@@ -391,6 +391,13 @@
       h += '<div class="axm-ci"><span class="axm-cr"><span class="t">' + esc(u.title) + '</span><span class="s">' +
         amb.creditHTML((window.IMAGE_CREDITS || {})[u.backdrop]) + '</span></span></div>';
     });
+    h += '<h5>Logos</h5>';
+    uniList().forEach(function (id) {
+      var u = amb.universe(id);
+      if (!u.emblem) return;
+      h += '<div class="axm-ci"><span class="axm-cr"><span class="t">' + esc(u.title) + '</span><span class="s">' +
+        amb.creditHTML((window.IMAGE_CREDITS || {})[u.emblem]) + '</span></span></div>';
+    });
     body.innerHTML = h + '</div>';
     peek.hidden = true;
   }
