@@ -4,7 +4,8 @@
 
    universes – one entry per universe that has ambience. A universe with
                no entry (or no backdrop) shows the plain grey page.
-     id        matches ARCHIVE_INDEX.universes ids; 'multiversal' is the
+     id        matches ARCHIVE_INDEX.universes ids, or a library-only id
+               (give it a title + color here, e.g. 'halloween'); 'multiversal' is the
                Archive's own: Worlds Entwined, The Summoner, and pages
                with no universe (home, portals, categories, Memories
                library, Power rankings)
@@ -49,7 +50,7 @@
      universe  universe id ('multiversal' for the Multiversal theme)
      icon      image for the library grid (optional). Champions default to
                their index portrait, arcs to their index icon, main themes
-               to the universe backdrop
+               and battlefields to the universe backdrop
      champion  (type 'champion') the character's index id: their page gets
                a "Play Champion theme" button
      arc       (type 'arc') the arc's index id
@@ -59,15 +60,165 @@ window.ARCHIVE_AMBIENCE = {
 
   universes: [
     { id: 'multiversal',     title: 'Multiversal', color: '#a78bfa',
-      backdrop: 'images/backdrops/multiversal.webp',     focus: '62% 45%' },
+      backdrop: 'images/backdrops/multiversal.webp',     focus: '62% 45%', track: 'multiversal' },
+    { id: 'marvel', emblem: 'images/lore/logos/marvel.png',
+      backdrop: 'images/backdrops/marvel.webp',          focus: '40% 40%', track: 'marvel' },
+    { id: 'dc', emblem: 'images/lore/logos/dc.png',
+      backdrop: 'images/backdrops/dc.webp',              focus: '50% 35%', track: 'dc' },
+    { id: 'dragon-ball', emblem: 'images/lore/logos/dragon-ball.png',
+      backdrop: 'images/backdrops/dragon-ball.webp',     focus: '50% 55%', track: 'dragon-ball' },
     { id: 'wizarding-world',               emblem: 'images/lore/logos/wizarding-world.png',
-      backdrop: 'images/backdrops/wizarding-world.webp', focus: '50% 45%', track: 'the-wizarding-world' }
+      backdrop: 'images/backdrops/wizarding-world.webp', focus: '50% 45%', track: 'the-wizarding-world' },
+    { id: 'sonic-the-hedgehog', emblem: 'images/lore/logos/sonic-the-hedgehog.png',
+      backdrop: 'images/backdrops/sonic-the-hedgehog.webp', focus: '50% 55%', track: 'sonic-the-hedgehog' },
+    { id: 'mouthwashing', emblem: 'images/lore/logos/mouthwashing.png',
+      backdrop: 'images/backdrops/mouthwashing.webp',    focus: '62% 50%', track: 'mouthwashing' },
+    /* library-only (not in ARCHIVE_INDEX yet) */
+    { id: 'halloween',       title: 'Halloween',   color: '#e0661f', emblem: 'images/lore/logos/halloween.png',
+      backdrop: 'images/backdrops/halloween.webp',       focus: '68% 40%', track: 'halloween' }
   ],
 
   tracks: [
+    /* ---------- Multiversal ---------- */
+    { id: 'multiversal', title: 'Multiversal', original: 'Final Destination',
+      work: 'Super Smash Bros. Brawl', year: 2008,
+      file: 'audio/universe-themes/multiversal.mp3', type: 'main', universe: 'multiversal' },
+    { id: 'champion-the-summoner', title: 'The Gateway', original: 'PHY SSJ3 Vegeta (Mini) (Daima) Intro OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/the-summoner.mp3', type: 'champion', universe: 'multiversal', icon: 'images/champion-images/the-summoner.jpg' },
+    { id: 'battlefield-the-backrooms', title: 'Forgotten Memory', original: 'Handprint',
+      by: 'Kane Parsons & Edo Van Breemen', work: 'Backrooms', year: 2026,
+      file: 'audio/universe-themes/battlefield-the-backrooms.mp3', type: 'battlefield', universe: 'multiversal', icon: 'images/battlefields/the-backrooms.jpg' },
+
+    /* ---------- Marvel ---------- */
+    { id: 'marvel', title: 'Marvel', original: 'The Avengers',
+      by: 'Alan Silvestri', work: 'The Avengers', year: 2012,
+      file: 'audio/universe-themes/marvel.mp3', type: 'main', universe: 'marvel' },
+    { id: 'champion-spider-man', title: 'Great Power', original: 'PHY LR SSJ Future Trunks Finish Skill OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/spider-man.mp3', type: 'champion', universe: 'marvel', champion: 'spider-man', icon: 'images/champion-images/spider-man.jpg' },
+    { id: 'champion-miles-morales', title: 'Leap of Faith', original: 'AGL LR Super Saiyan 4 Gogeta Intro OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/miles-morales.mp3', type: 'champion', universe: 'marvel', icon: 'images/champion-images/miles-morales.jpg' },
+    { id: 'champion-iron-man', title: 'Maximum Pulse', original: 'AGL LR Dr. Wheelo Intro OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/iron-man.mp3', type: 'champion', universe: 'marvel', icon: 'images/champion-images/iron-man.jpg' },
+    { id: 'champion-captain-america', title: 'No Surrender', original: 'AGL Gamma 1 Reversible Exchange OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/captain-america.mp3', type: 'champion', universe: 'marvel', icon: 'images/champion-images/captain-america.jpg' },
+    { id: 'champion-thor', title: 'King of Asgard', original: 'TEQ LR Power Awakening Piccolo Intro OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/thor.mp3', type: 'champion', universe: 'marvel', icon: 'images/champion-images/thor.jpg' },
+    { id: 'champion-the-hulk', title: 'Vessel of Anger', original: 'PHY LR Bio Broly Active Skill OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/the-hulk.mp3', type: 'champion', universe: 'marvel', icon: 'images/champion-images/the-hulk.jpg' },
+    { id: 'champion-black-widow', title: 'The Red Death', original: 'INT Majin Buu (Good) Intro OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/black-widow.mp3', type: 'champion', universe: 'marvel', icon: 'images/champion-images/black-widow.jpg' },
+    { id: 'champion-wolverine', title: 'Adamantium Weapon', original: 'PHY Mercenary Tao Active Skill OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/wolverine.mp3', type: 'champion', universe: 'marvel', icon: 'images/champion-images/wolverine.jpg' },
+    { id: 'champion-deadpool', title: 'Whimsical War', original: 'STR Master Roshi Intro OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/deadpool.mp3', type: 'champion', universe: 'marvel', icon: 'images/champion-images/deadpool.jpg' },
+    { id: 'champion-loki', title: 'Fountain of Lies', original: 'LR STR Rose Goku Black + Zamasu Active Skill OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/loki.mp3', type: 'champion', universe: 'marvel', icon: 'images/champion-images/loki.jpg' },
+    { id: 'champion-carnage', title: 'Fragrant Lunacy', original: 'TEQ Dabura Intro OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/carnage.mp3', type: 'champion', universe: 'marvel', icon: 'images/champion-images/carnage.jpg' },
+    { id: 'champion-the-wasp', title: 'Stinging Sensation', original: 'PHY LR Majin Vegeta + SSJ2 Goku Reversible Exchange OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/the-wasp.mp3', type: 'champion', universe: 'marvel', icon: 'images/champion-images/the-wasp.jpg' },
+    { id: 'champion-the-winter-soldier', title: 'Brainwashed Meltdown', original: 'PHY Golden Frieza (Angel) Active Skill OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/the-winter-soldier.mp3', type: 'champion', universe: 'marvel', icon: 'images/champion-images/the-winter-soldier.jpg' },
+    { id: 'champion-the-punisher', title: 'The Executioner', original: 'AGL LR Carnival Super Saiyan 3 Goku Active Skill OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/the-punisher.mp3', type: 'champion', universe: 'marvel', icon: 'images/champion-images/the-punisher.jpg' },
+    { id: 'champion-black-cat', title: 'Eyes on the Prize', original: 'AGL Good Android 21 Active Skill OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/black-cat.mp3', type: 'champion', universe: 'marvel', icon: 'images/champion-images/black-cat.jpg' },
+    { id: 'champion-cloak', title: 'Symphony of Darkness', original: 'PHY Glorio Intro OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/cloak.mp3', type: 'champion', universe: 'marvel', icon: 'images/champion-images/cloak.jpg' },
+    { id: 'champion-dagger', title: 'Symphony of Light', original: 'PHY Glorio Active Skill OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/dagger.mp3', type: 'champion', universe: 'marvel', icon: 'images/champion-images/dagger.jpg' },
+    { id: 'battlefield-brooklyn-rooftops', title: 'Brawl in Kings County', original: 'City on Alert',
+      by: 'John Paesano', work: 'Marvel\u2019s Spider-Man', year: 2018,
+      file: 'audio/universe-themes/battlefield-brooklyn-rooftops.mp3', type: 'battlefield', universe: 'marvel', icon: 'images/battlefields/brooklyn-rooftops.jpg' },
+    { id: 'battlefield-pym-labs', title: 'Running The Numbers', original: 'Inside the Numbers',
+      by: 'John Paesano', work: 'Marvel\u2019s Spider-Man', year: 2018,
+      file: 'audio/universe-themes/battlefield-pym-labs.mp3', type: 'battlefield', universe: 'marvel', icon: 'images/battlefields/pym-labs.jpg' },
+
+    /* ---------- DC ---------- */
+    { id: 'dc', title: 'DC', original: 'Prelude and Main Title March',
+      by: 'John Williams', work: 'Superman', year: 1978,
+      file: 'audio/universe-themes/dc.mp3', type: 'main', universe: 'dc' },
+    { id: 'champion-batman', title: 'Vengeance in the Shadows', original: 'PHY LR Omega Shenron Intro OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/batman.mp3', type: 'champion', universe: 'dc', champion: 'batman', icon: 'images/champion-images/batman.jpg' },
+    { id: 'champion-superman', title: 'Hope of the Multiverse', original: 'STR LR GT Goku & SSJ4 Vegeta Finish Skill OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/superman.mp3', type: 'champion', universe: 'dc', champion: 'superman', icon: 'images/champion-images/superman.jpg' },
+    { id: 'champion-wonder-woman', title: 'Goddess Among Us', original: 'PHY LR SSJ2 Caulifla + SSJ2 Kale Active Skill OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/wonder-woman.mp3', type: 'champion', universe: 'dc', champion: 'wonder-woman', icon: 'images/champion-images/wonder-woman.jpg' },
+    { id: 'champion-the-flash', title: 'Blink of an Eye', original: 'TEQ SSJ4 Goku (Mini) (Daima) Active Skill OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/the-flash.mp3', type: 'champion', universe: 'dc', icon: 'images/champion-images/the-flash.jpg' },
+    { id: 'champion-green-lantern', title: 'Brightest Day', original: 'STR LR SSG Vegeta Active Skill OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/green-lantern.mp3', type: 'champion', universe: 'dc', icon: 'images/champion-images/green-lantern.jpg' },
+    { id: 'champion-cyborg', title: 'Metal of Man', original: 'AGL LR Dr. Wheelo Active Skill OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/cyborg.mp3', type: 'champion', universe: 'dc', icon: 'images/champion-images/cyborg.jpg' },
+    { id: 'champion-robin', title: 'Bird\u2019s Birthright', original: 'TEQ SSJ - SSJ2 Vegeta Active Skill OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/robin.mp3', type: 'champion', universe: 'dc', icon: 'images/champion-images/robin.jpg' },
+    { id: 'champion-batgirl', title: 'Breaking the Silence', original: 'INT Majin Vegeta Active Skill OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/batgirl.mp3', type: 'champion', universe: 'dc', icon: 'images/champion-images/batgirl.jpg' },
+    { id: 'battlefield-ace-chemicals', title: 'Under the Hood', original: 'Remnants',
+      by: 'Nick Arundel', work: 'Batman: Arkham Knight', year: 2015,
+      file: 'audio/universe-themes/battlefield-ace-chemicals.mp3', type: 'battlefield', universe: 'dc', icon: 'images/battlefields/ace-chemicals.jpg' },
+
+    /* ---------- Dragon Ball ---------- */
+    { id: 'dragon-ball', title: 'Dragon Ball', original: 'Cha-La Head-Cha-La',
+      by: 'Hironobu Kageyama', work: 'Dragon Ball Z', year: 1989,
+      file: 'audio/universe-themes/dragon-ball.mp3', type: 'main', universe: 'dragon-ball' },
+    { id: 'champion-goku', title: 'Arrival of Salvation', original: 'INT LR Goku Active Skill OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/goku.mp3', type: 'champion', universe: 'dragon-ball', champion: 'goku', icon: 'images/champion-images/goku.jpg' },
+    { id: 'champion-goku-super-saiyan', title: 'The Incarnate Legend', original: 'TEQ LR Super Saiyan Goku Transformation OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/goku(super-saiyan).mp3', type: 'champion', universe: 'dragon-ball', champion: 'goku', icon: 'images/champion-images/goku(super-saiyan).png' },
+    { id: 'champion-vegeta', title: 'Dust Beneath You', original: 'AGL Vegeta + Nappa Reversible Exchange OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/vegeta.mp3', type: 'champion', universe: 'dragon-ball', champion: 'vegeta' },
+    { id: 'champion-frieza', title: 'Dead by My Hand', original: 'PHY LR Final Form Frieza Intro OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/frieza.mp3', type: 'champion', universe: 'dragon-ball', champion: 'frieza' },
+    { id: 'champion-krillin', title: 'Discs of Destruction', original: 'AGL LR Krillin & Gohan OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/krillin.mp3', type: 'champion', universe: 'dragon-ball', champion: 'krillin' },
+
     /* ---------- The Wizarding World ---------- */
     { id: 'the-wizarding-world', title: 'The Wizarding World', original: 'Hedwig\u2019s Theme',
       by: 'John Williams', work: 'Harry Potter and the Philosopher\u2019s Stone', year: 2001,
-      file: 'audio/universe-themes/the-wizarding-world.mp3', type: 'main', universe: 'wizarding-world' }
+      file: 'audio/universe-themes/the-wizarding-world.mp3', type: 'main', universe: 'wizarding-world' },
+    { id: 'champion-harry-potter', title: 'The Boy Who Lived', original: 'AGL Super Saiyan 3 Goku (Angel) Intro OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/harry-potter.mp3', type: 'champion', universe: 'wizarding-world', champion: 'harry-potter' },
+    { id: 'champion-ron-weasley', title: 'King of Hufflepuff', original: 'AGL LR Jiren Finish Skill OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/ron-weasley.mp3', type: 'champion', universe: 'wizarding-world', champion: 'ron-weasley' },
+    { id: 'champion-hermione-granger', title: 'Bastion of Freedom', original: 'AGL Super Saiyan 2 Kale Active Skill OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/hermione-granger.mp3', type: 'champion', universe: 'wizarding-world', champion: 'hermione-granger' },
+    { id: 'champion-dracaena-malfoy', title: 'Pureblooded Princess', original: 'PHY Evil Android 21 Intro OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/dracaena-malfoy.mp3', type: 'champion', universe: 'wizarding-world', champion: 'dracaena-malfoy' },
+    { id: 'champion-lord-voldemort', title: 'Life Eternal', original: 'PHY God of Destruction Toppo Active Skill OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/lord-voldemort.mp3', type: 'champion', universe: 'wizarding-world', champion: 'lord-voldemort' },
+    { id: 'champion-duplicity-magnaloid', title: 'Forgotten to Time', original: 'TEQ Bardock Intro OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/duplicity-magnaloid.mp3', type: 'champion', universe: 'wizarding-world', champion: 'duplicity-magnaloid' },
+
+    /* ---------- Sonic the Hedgehog ---------- */
+    { id: 'sonic-the-hedgehog', title: 'Sonic the Hedgehog', original: 'Sky Sanctuary: Act 2',
+      by: 'Jun Senoue', work: 'Sonic Generations', year: 2011,
+      file: 'audio/universe-themes/sonic-the-hedgehog.mp3', type: 'main', universe: 'sonic-the-hedgehog' },
+    { id: 'champion-sonic', title: 'Live and Learn', original: 'Live & Learn', by: 'Crush 40', work: 'Sonic Adventure 2', year: 2001,
+      file: 'audio/champion-themes/sonic.mp3', type: 'champion', universe: 'sonic-the-hedgehog', icon: 'images/champion-images/sonic.jpg' },
+    { id: 'champion-shadow', title: 'All of Me', original: 'I Am... All of Me', by: 'Crush 40', work: 'Shadow the Hedgehog', year: 2005,
+      file: 'audio/champion-themes/shadow.mp3', type: 'champion', universe: 'sonic-the-hedgehog', icon: 'images/champion-images/shadow.jpg' },
+
+    /* ---------- Mouthwashing ---------- */
+    { id: 'mouthwashing', title: 'Mouthwashing', original: 'Main Theme',
+      by: 'Martin Halldin', work: 'Mouthwashing', year: 2024,
+      file: 'audio/universe-themes/mouthwashing.mp3', type: 'main', universe: 'mouthwashing' },
+    { id: 'champion-jimmy', title: 'Your Fault', original: 'INT LR SSJ Gohan & Goten Possessed (GT) Intro OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/jimmy.mp3', type: 'champion', universe: 'mouthwashing', icon: 'images/champion-images/jimmy.jpg' },
+    { id: 'champion-curly', title: 'Taking Responsibility', original: 'STR LR GT Goku & SSJ4 Vegeta Standby Skill OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/curly.mp3', type: 'champion', universe: 'mouthwashing', icon: 'images/champion-images/curly.jpg' },
+    { id: 'champion-anya', title: 'Always There', original: 'PHY Kid Goku Active Skill OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/anya.mp3', type: 'champion', universe: 'mouthwashing', icon: 'images/champion-images/anya.jpg' },
+    { id: 'champion-daisuke', title: 'Ray of Sunshine', original: 'AGL LR Pilaf & Shu & Mai Intro OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/daisuke.mp3', type: 'champion', universe: 'mouthwashing', icon: 'images/champion-images/daisuke.jpg' },
+    { id: 'champion-swansea', title: 'Empty Bottle', original: 'STR Boujack Active Skill OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/swansea.mp3', type: 'champion', universe: 'mouthwashing', icon: 'images/champion-images/swansea.jpg' },
+
+    /* ---------- Halloween ---------- */
+    { id: 'halloween', title: 'Halloween', original: 'Halloween Theme \u2013 Main Title',
+      by: 'John Carpenter', work: 'Halloween', year: 1978,
+      file: 'audio/universe-themes/halloween.mp3', type: 'main', universe: 'halloween' },
+    { id: 'champion-the-shape', title: 'Last Halloween', original: 'Halloween Ends (Main Title)', by: 'John Carpenter, Cody Carpenter & Daniel Davies', work: 'Halloween Ends', year: 2022,
+      file: 'audio/champion-themes/the-shape.mp3', type: 'champion', universe: 'halloween', icon: 'images/champion-images/the-shape.jpg' }
   ]
 };

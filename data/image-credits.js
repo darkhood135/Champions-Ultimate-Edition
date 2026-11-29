@@ -170,7 +170,22 @@ window.IMAGE_CREDITS = {
      note – how the image was made, shown after the source            */
   'images/backdrops/wizarding-world.webp':                                { source: 'Hogwarts Legacy', owner: 'Avalanche Software / Warner Bros. Games, 2023', note: 'in-game screenshot' },
   'images/backdrops/multiversal.webp':                                    { artist: 'George P\u00e9rez', work: 'JLA/Avengers (Kurt Busiek & George P\u00e9rez, DC/Marvel, 2003)' },
+  'images/backdrops/marvel.webp':                                         { artist: 'Mark Bagley, Scott Hanna & Justin Ponsor', work: 'Ultimate End #1 (Marvel)' },
+  'images/backdrops/dc.webp':                                             { artist: 'Claudio Castellini', work: 'official DC art' },
+  'images/backdrops/dragon-ball.webp':                                    { source: 'Dragon Ball Super', owner: 'Toei Animation', note: 'official art' },
+  'images/backdrops/sonic-the-hedgehog.webp':                             { source: 'Sonic Superstars', owner: 'SEGA, 2023', note: 'in-game screenshot' },
+  'images/backdrops/mouthwashing.webp':                                   { source: 'Mouthwashing', owner: 'Wrong Organ, 2024', note: 'in-game screenshot' },
+  'images/backdrops/halloween.webp':                                      { artist: 'Mark Levy', work: 'licensed Halloween art' },
 
   /* ---------- Universe logos (lore/data/ambience.js) ---------- */
-  'images/lore/logos/wizarding-world.png':                                { source: 'Harry Potter logo', owner: '\u00a9 Warner Bros. Entertainment Inc.' }
+  'images/lore/logos/wizarding-world.png':                                { source: 'Harry Potter logo', owner: '\u00a9 Warner Bros. Entertainment Inc.' },
+  'images/lore/logos/marvel.png':                                          { source: 'Marvel logo', owner: '\u00a9 MARVEL' },
+  'images/lore/logos/dc.png':                                              { source: 'DC logo', owner: '\u00a9 DC Comics', note: 'the "DC bullet", designed by Milton Glaser' },
+  'images/lore/logos/dragon-ball.png':                                     { artist: 'CmOrigins', url: 'https://www.deviantart.com/cmorigins', work: 'Dragon Ball Z logo (fan design)' },
+  'images/lore/logos/sonic-the-hedgehog.png':                              { source: 'Sonic the Hedgehog emblem', owner: '\u00a9 SEGA' },
+  'images/lore/logos/mouthwashing.png':                                    { source: 'Pony Express logo', owner: '\u00a9 Wrong Organ / CRITICAL REFLEX', note: 'from Mouthwashing' },
+  'images/lore/logos/halloween.png':                                       { artist: 'Bob Gleason', work: 'Halloween (1978) poster art' },
+
+  /* ---------- Battlefield images (library tiles in lore/data/ambience.js) ---------- */
+  'images/battlefields/pym-labs.jpg':                                      { artist: 'Elsa Charretier & Ian Herring', work: 'The Unstoppable Wasp #8 cover (Marvel, 2017)' }
 };
