@@ -52,11 +52,16 @@
      icon      image for the library grid (optional). Champions default to
                their index portrait, arcs to their index icon, main themes
                and battlefields to the universe backdrop
+<<<<<<< HEAD
      champion  (type 'champion') the character's index id: it is that page's
                track (Follow page) and gets a "Play Champion theme" button.
                A character with several themes (forms) has one track each;
                the page picks by the form's index theme.audio = file, and
                the first track listed is the default form's
+=======
+     champion  (type 'champion') the character's index id: their page gets
+               a "Play Champion theme" button
+>>>>>>> 18995070c668ea07f828475d61a83e4370f11f3e
      arc       (type 'arc') the arc's index id
      location  (type 'battlefield') the location page's index id: it is
                that page's track (Follow page) and is marked "Here"
