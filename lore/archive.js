@@ -28,7 +28,6 @@
     if (window.ArchiveShell && window.ArchiveShell.go) window.ArchiveShell.go(url);
     else location.href = url;
   }
-  var THEMES = []; /* Champion theme players on the current page */
 
   var byId = {};
   IDX.universes.forEach(function (u) { u.type = 'universe'; byId[u.id] = u; });
@@ -821,40 +820,64 @@
   }
 
   /* ------------------------------------------------------------------
-     Theme music:  <div data-theme-audio="audio/…mp3" data-track="…" data-source="…"></div>
-     Click to play (never autoplays on articles); loops.
+     Theme box:  <div data-theme-audio="audio/champion-themes/<slug>.mp3"></div>
+     Hands off to the Archive music player (lore/archive-music.js): the
+     credit comes from the track in lore/data/ambience.js whose `file` is
+     this theme file, and ▶ plays it there (music on, Follow page off).
+     Shows ❚❚ while that track is playing. On a character page with forms,
+     initForms() swaps data-theme-audio to the form's theme.audio.
      ------------------------------------------------------------------ */
-  function buildTheme(box) {
-    if (box._audio) { box._audio.pause(); box._audio = null; }
-    box.classList.remove('playing', 'missing');
-    var audio = new Audio(ROOT + box.getAttribute('data-theme-audio'));
-    audio.loop = true; audio.volume = 0.6; audio.preload = 'none';
-    box._audio = audio;
-    THEMES.push(audio);
+  function themeTrack(file) {
+    var M = window.ArchiveMusic;
+    if (M && M.track) return M.track(file);
+    var A = window.ARCHIVE_AMBIENCE;
+    return (A && (A.tracks || []).filter(function (t) { return t.file === file; })[0]) || null;
+  }
+  /* by · work (year), as in the music player */
+  function themeSource(t) {
+    var w = esc(t.work || '') + (t.year ? ' (' + esc(t.year) + ')' : '');
+    return t.by ? esc(t.by) + ' &middot; ' + w : w;
+  }
+  function renderTheme(box) {
+    var file = box.getAttribute('data-theme-audio') || '', t = themeTrack(file);
+    var M = window.ArchiveMusic, st = M && M.state ? M.state() : null;
+    var known = !!window.ARCHIVE_AMBIENCE, isCur = !!(t && st && st.track === t.id);
+    var on = isCur && st.playing, missing = isCur && st.missing;
     box.classList.add('ax-theme');
-    box.innerHTML = '<button type="button" aria-label="Play theme">&#9654;</button><div><div class="k">Theme</div>' +
-      '<div class="tr">' + esc(box.getAttribute('data-track') || 'Theme') + '</div>' +
-      (box.getAttribute('data-source') ? '<div class="src">from ' + esc(box.getAttribute('data-source')) + '</div>' : '') + '</div>';
+    var key = file + '|' + (t ? t.id : known ? '-' : '?');
+    if (box._themeKey !== key) {
+      box._themeKey = key;
+      box.innerHTML = '<button type="button">&#9654;</button><div><div class="k">Theme</div>' +
+        (t ? '<div class="tr">' + esc(t.title) + '</div>' +
+             '<div class="og">Original: &ldquo;' + esc(t.original) + '&rdquo;</div>' +
+             '<div class="src">' + themeSource(t) + '</div>'
+           : '<div class="src">' + (known ? 'Not in the music library yet' : 'Loading&hellip;') + '</div>') + '</div>';
+    }
     var btn = box.querySelector('button');
-    function set(on) { box.classList.toggle('playing', on); btn.innerHTML = on ? '&#10074;&#10074;' : '&#9654;'; btn.setAttribute('aria-label', on ? 'Pause theme' : 'Play theme'); }
-    btn.addEventListener('click', function () {
-      if (audio.paused) { audio.play().then(function () { set(true); }).catch(function () { box.classList.add('missing'); btn.disabled = true; }); }
-      else { audio.pause(); set(false); }
-    });
-    audio.addEventListener('error', function () { if (box._audio !== audio) return; set(false); box.classList.add('missing'); btn.disabled = true; btn.title = 'Audio file not added yet'; });
-    /* the Archive music player (archive-music.js) pauses while a Champion theme plays */
-    audio.addEventListener('play', function () { themeEvent(true); });
-    audio.addEventListener('pause', function () { set(false); themeEvent(false); });
+    box.classList.toggle('playing', !!on);
+    box.classList.toggle('missing', !t || !!missing);
+    btn.disabled = !t || !M || !!missing;
+    btn.innerHTML = on ? '&#10074;&#10074;' : '&#9654;';
+    btn.setAttribute('aria-label', on ? 'Pause music' : 'Play theme in the music player' + (t ? ': ' + t.title : ''));
+    btn.title = missing ? 'Audio file not found' : (t && !M ? 'Music player not loaded' : '');
   }
-  function themeEvent(playing) {
-    var ev;
-    try { ev = new CustomEvent('archive:theme', { detail: { playing: playing } }); }
-    catch (e) { ev = document.createEvent('CustomEvent'); ev.initCustomEvent('archive:theme', false, false, { playing: playing }); }
-    document.dispatchEvent(ev);
-  }
-  function pauseThemes() { THEMES.forEach(function (a) { try { a.pause(); } catch (e) {} }); }
   function initTheme() {
-    document.querySelectorAll('[data-theme-audio]').forEach(buildTheme);
+    var boxes = document.querySelectorAll('[data-theme-audio]');
+    if (!boxes.length) return;
+    boxes.forEach(function (box) {
+      renderTheme(box);
+      box.addEventListener('click', function (ev) {
+        var b = ev.target.closest('button'), M = window.ArchiveMusic;
+        if (!b || b.disabled || !M) return;
+        var t = themeTrack(box.getAttribute('data-theme-audio')), st = M.state();
+        if (!t) return;
+        if (st.playing && st.track === t.id) M.pause(); else M.pick(t.id);
+      });
+    });
+    /* the player says what it is doing; boxes mirror it */
+    on(document, 'archive:music', function () {
+      document.querySelectorAll('[data-theme-audio]').forEach(renderTheme);
+    });
   }
 
   /* ------------------------------------------------------------------
@@ -863,7 +886,7 @@
        <div data-forms></div>                 tab strip (above the portrait)
        <img data-form-img>  <div data-form-caption>  <div data-form-credit>
        <div data-form-card></div>             Champion / transformation note
-       <div data-theme-audio data-form-theme> theme player (per Champion)
+       <div data-theme-audio data-form-theme> Theme box (form's theme.audio)
        <div data-form-champions></div>        list of every Champion sheet
      and <div data-power data-form-power> for the Power overview.
      ?form=<key> in the URL opens a form directly.
@@ -926,10 +949,8 @@
         theme.style.display = t ? '' : 'none';
         if (t && theme.getAttribute('data-theme-audio') !== t.audio) {
           theme.setAttribute('data-theme-audio', t.audio);
-          theme.setAttribute('data-track', t.track || '');
-          theme.setAttribute('data-source', t.source || '');
-          buildTheme(theme);
-        } else if (!t && theme._audio) { theme._audio.pause(); }
+          renderTheme(theme);
+        }
       }
       if (power && f.power) renderPowerBox(power, f.power, f.tier || '', f.name);
       if (push && window.history && history.replaceState) {
@@ -1140,8 +1161,6 @@
   function teardown() {
     if (CTRL) CTRL.abort();
     CTRL = null;
-    THEMES.forEach(function (a) { try { a.pause(); } catch (e) {} });
-    THEMES = [];
   }
   function init() {
     teardown();
@@ -1171,7 +1190,7 @@
   initImageFallbacks();
   }
 
-  window.ArchiveJS = { init: init, teardown: teardown, pauseThemes: pauseThemes };
+  window.ArchiveJS = { init: init, teardown: teardown };
   init();
 
   /* the persistent shell (seamless navigation, backdrops, music) */

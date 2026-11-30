@@ -17,7 +17,8 @@
      backdrop  1920×1080 WebP; its credit lives in data/image-credits.js
      focus     CSS background-position: keeps the key subject in view
                when the screen crops the image (phones show the middle)
-     track     default track id (what plays on its pages with Follow page on)
+     track     main theme id (what its pages play with Follow page on when
+               they have no track of their own)
 
    Which universe a page uses (from lore/data/archive-index.js):
      character pages   → their home universe (Multiversal if none)
@@ -51,10 +52,31 @@
      icon      image for the library grid (optional). Champions default to
                their index portrait, arcs to their index icon, main themes
                and battlefields to the universe backdrop
-     champion  (type 'champion') the character's index id: their page gets
-               a "Play Champion theme" button
+     champion  (type 'champion') the character's index id: it is that page's
+               track (Follow page) and gets a "Play Champion theme" button.
+               A character with several themes (forms) has one track each;
+               the page picks by the form's index theme.audio = file, and
+               the first track listed is the default form's
      arc       (type 'arc') the arc's index id
+     location  (type 'battlefield') the location page's index id: it is
+               that page's track (Follow page) and is marked "Here"
      pages     index ids of other pages this track belongs to ("Here")
+
+   What a page plays with Follow page on (lore/archive-music.js):
+     1. its index entry's track: override
+     2. its own track: the Champion theme (character pages, for the form
+        the page opens on) or the battlefield with location: <page id>
+     3. its universe's main theme (universes[].track)
+   A track that is already playing just carries on.
+
+   Loop modes (player button, cycles): Repeat track → Play universe (the
+   universe's tracks in library order) → Shuffle all (every track here,
+   nothing repeats until all have played).
+
+   The Theme box on character pages (lore/archive.js) finds its track by
+   file (data-theme-audio, or the form's theme.audio) and shows this
+   file's title / original / source, so custom titles live here and on
+   the Champion sheet (.theme-track) only.
    ===================================================================== */
 window.ARCHIVE_AMBIENCE = {
 

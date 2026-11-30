@@ -433,8 +433,9 @@ a.ax-red:hover { text-decoration: underline dotted; }
 .ax-theme.playing button { box-shadow: 0 0 0 4px var(--accent-soft); }
 .ax-theme .k { font-size: 9.5px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--dim); }
 .ax-theme .tr { font-size: 13.5px; font-weight: 600; color: var(--text); line-height: 1.3; }
+.ax-theme .og { font-size: 11.5px; font-style: italic; color: var(--muted); line-height: 1.35; }
 .ax-theme .src { font-size: 11.5px; color: var(--accent-bright); line-height: 1.35; }
-.ax-theme.missing button { background: var(--border); color: var(--faint); cursor: not-allowed; }
+.ax-theme.missing button, .ax-theme button:disabled { background: var(--border); color: var(--faint); cursor: not-allowed; filter: none; }
 
 /* ---------------------------------------------------------------------
    Hover previews

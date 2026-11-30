@@ -9,9 +9,26 @@
      remembered (localStorage 'ax-music'). The current track and position
      are kept for the browser tab (sessionStorage 'ax-music-pos') so a
      plain page load (file://, reload) resumes where it was.
-   - Never plays over a Champion theme: archive.js fires 'archive:theme'
-     and the player steps aside, then comes back when the theme stops.
+   - One audio path: Champion themes play here too. The Theme box on
+     character pages (archive.js) hands off with ArchiveMusic.pick().
+   - Follow page: each page picks its own track (index `track:` override →
+     the Champion theme of the form the page opens on → the battlefield
+     track with `location:` = the page → the universe's main theme). If that
+     track is already playing it just carries on, otherwise it fades in.
+   - Loop modes (one button that cycles): Repeat track → Play universe →
+     Shuffle all (every track, from a shuffled bag: nothing repeats until
+     all have played, never the track that just ended).
    - Every track shows: custom title / Original: "real name" / by · work (year).
+
+   API: window.ArchiveMusic = {
+     play()  pause()  open()  close()     on / off, library panel
+     pick(idOrFile)   play a track (turns music on, Follow page off)
+     track(idOrFile)  look a track up by id or file → track | null
+     state()          { on, playing, pending, missing, follow, loop, vol,
+                        track, time, volume }
+   }
+   Fires on document:  archive:music  detail { track, file, on, playing,
+                       pending, missing }  whenever any of those change.
    ===================================================================== */
 (function () {
   'use strict';
@@ -22,8 +39,10 @@
   var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var DATA = window.ARCHIVE_AMBIENCE || {};
   var TRACKS = (DATA.tracks || []).filter(function (t) { return t && t.id && t.file; });
-  var BYID = {};
-  TRACKS.forEach(function (t) { BYID[t.id] = t; });
+  var BYID = {}, BYFILE = {};
+  TRACKS.forEach(function (t) { BYID[t.id] = t; if (!BYFILE[t.file]) BYFILE[t.file] = t; });
+  function find(k) { return (k && (BYID[k] || BYFILE[k])) || null; }
+  var LOOPS = ['one', 'all', 'shuffle'];
   var ROWS = [['main', 'Main Theme'], ['champion', 'Champions'], ['battlefield', 'Battlefields'], ['arc', 'Arcs']];
 
   function asset(p) { return new URL(p, ROOT).href; }
@@ -45,6 +64,7 @@
     if (st) Object.keys(S).forEach(function (k) { if (st[k] != null) S[k] = st[k]; });
   } catch (e) {}
   S.vol = Math.min(1, Math.max(0, +S.vol || 0));
+  if (LOOPS.indexOf(S.loop) < 0) S.loop = 'one';
   function save() { try { localStorage.setItem('ax-music', JSON.stringify(S)); } catch (e) {} }
 
   /* ---------- track helpers ---------- */
@@ -74,16 +94,37 @@
 
   /* ---------- page context ---------- */
   var CTX = amb.context(location.href);
-  function pageTrack(ctx) {
-    var e = ctx.entry;
-    if (e && e.track && BYID[e.track]) return BYID[e.track];
+  function mainTrack(ctx) {
     var u = amb.universe(ctx.universe);
     return (u && u.track && BYID[u.track]) || null;
   }
+  /* a character page's Champion theme, for the form in the address bar
+     (?form=, else the default form). The form's theme file (index
+     `forms[].theme.audio`; a transformation uses its Champion's) picks the
+     track; otherwise the first track with champion: <page id>. */
   function champTrack(ctx) {
     var e = ctx.entry;
     if (!e || e.type !== 'character') return null;
-    return TRACKS.filter(function (t) { return t.type === 'champion' && t.champion === e.id; })[0] || null;
+    var mine = TRACKS.filter(function (t) { return t.type === 'champion' && t.champion === e.id; });
+    if (!mine.length) return null;
+    var forms = e.forms || [], key = null;
+    try { key = new URL(location.href).searchParams.get('form'); } catch (x) {}
+    var f = (key && forms.filter(function (x) { return x.key === key; })[0]) || forms[0];
+    if (f && f.kind === 'transformation') f = forms.filter(function (x) { return x.key === f.of; })[0] || f;
+    var th = (f && f.theme) || e.theme, t = th && BYFILE[th.audio];
+    return (t && mine.indexOf(t) >= 0) ? t : mine[0];
+  }
+  /* a location page's battlefield track (track location: <page id>) */
+  function placeTrack(ctx) {
+    var e = ctx.entry;
+    if (!e) return null;
+    return TRACKS.filter(function (t) { return t.location && t.location === e.id; })[0] || null;
+  }
+  /* what this page plays with Follow page on (plan §3) */
+  function pageTrack(ctx) {
+    var e = ctx.entry;
+    if (e && e.track && BYID[e.track]) return BYID[e.track];
+    return champTrack(ctx) || placeTrack(ctx) || mainTrack(ctx);
   }
   /* tracks tied to the current page get a "Here" marker */
   function hereSet(ctx) {
@@ -91,14 +132,14 @@
     if (w) set[w.id] = true;
     if (e) TRACKS.forEach(function (t) {
       if ((t.champion && t.champion === e.id) || (t.arc && (t.arc === e.id || t.arc === e.arc)) ||
-          (t.pages && t.pages.indexOf(e.id) >= 0)) set[t.id] = true;
+          (t.location && t.location === e.id) || (t.pages && t.pages.indexOf(e.id) >= 0)) set[t.id] = true;
     });
     return set;
   }
 
   /* ---------- audio engine: two players so tracks crossfade ---------- */
   var P = [new Audio(), new Audio()];
-  var act = 0, cur = null, playing = false, ducked = false, pending = false;
+  var act = 0, cur = null, playing = false, pending = false;
   var MISSING = {}, lastAnnounced = null;
   P.forEach(function (a) { a.preload = 'auto'; });
 
@@ -124,11 +165,10 @@
       if (a !== P[act]) return;
       var n = Date.now(); if (n - lastSave > 2500) { lastSave = n; savePos(); }
     });
-    /* only fires in "Play universe" mode (Repeat track loops the element) */
+    /* only fires in "Play universe" / "Shuffle all" (Repeat track loops the element) */
     a.addEventListener('ended', function () {
       if (a !== P[act] || !cur) return;
-      var list = tracksOf(cur.universe), i = list.indexOf(cur);
-      start(list.length ? list[(i + 1) % list.length] : cur, { restart: true });
+      start(nextTrack(), { restart: true });
     });
     a.addEventListener('error', function () {
       if (a !== P[act] || !cur || !a.getAttribute('src')) return;
@@ -137,9 +177,36 @@
   });
   window.addEventListener('pagehide', savePos);
 
-  function stepAsideFromThemes() {
-    ducked = false;
-    if (window.ArchiveJS && window.ArchiveJS.pauseThemes) window.ArchiveJS.pauseThemes();
+  /* what plays when a track ends */
+  function nextTrack() {
+    if (S.loop === 'shuffle') return drawShuffle();
+    var list = tracksOf(cur.universe), i = list.indexOf(cur);
+    return list.length ? list[(i + 1) % list.length] : cur;
+  }
+
+  /* Shuffle all: a shuffled bag of every track. Whatever plays (picked,
+     followed or drawn) leaves the bag, so nothing repeats until all have
+     played; when it runs dry it refills, minus the track that just ended.
+     Kept for the browser tab (sessionStorage 'ax-music-bag'). */
+  var BAG = null;
+  try { BAG = JSON.parse(sessionStorage.getItem('ax-music-bag') || 'null'); } catch (e) {}
+  BAG = (BAG || []).filter(function (id) { return BYID[id]; });
+  function saveBag() { try { sessionStorage.setItem('ax-music-bag', JSON.stringify(BAG)); } catch (e) {} }
+  function refillBag() {
+    BAG = TRACKS.map(function (t) { return t.id; }).filter(function (id) { return !cur || id !== cur.id; });
+    for (var i = BAG.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = BAG[i]; BAG[i] = BAG[j]; BAG[j] = x; }
+  }
+  function drawShuffle() {
+    BAG = BAG.filter(function (id) { return !cur || id !== cur.id; });
+    if (!BAG.length) refillBag();
+    if (!BAG.length) return cur;             /* a library of one */
+    var t = BYID[BAG.shift()];
+    saveBag();
+    return t;
+  }
+  function spend(t) {
+    var i = BAG.indexOf(t.id);
+    if (i >= 0) { BAG.splice(i, 1); saveBag(); }
   }
 
   function playActive(fade) {
@@ -163,8 +230,8 @@
   function start(t, opts) {
     opts = opts || {};
     if (!t) return;
-    stepAsideFromThemes();
     if (cur && cur.id === t.id && !opts.restart) { resume(); return; }
+    spend(t);
     var old = P[act], nu = P[1 - act];
     if (cur) fadeOut(old, opts.fade ? 900 : 150);
     clearInterval(nu._ramp); nu._ramp = null;
@@ -187,7 +254,6 @@
   }
   function resume() {
     if (!cur) return;
-    stepAsideFromThemes();
     var a = P[act];
     if (!a.paused) { playing = true; ramp(a, S.vol, 300); render(); return; }
     a.volume = 0;
@@ -203,30 +269,22 @@
   function turnOn() {
     S.on = true; save();
     var t = pageTrack(CTX);
-    if (cur && S.follow && t && t.id !== cur.id && ((CTX.entry && CTX.entry.track) || cur.universe !== CTX.universe)) { start(t, { fade: true }); return; }
+    if (cur && S.follow && t && t.id !== cur.id) { start(t, { fade: true }); return; }
     if (cur) { resume(); return; }
     if (t) start(t, { fade: true });
     else { render(); openPanel(); }          /* nothing for this page: let the reader choose */
   }
-  function turnOff() { S.on = false; ducked = false; save(); pause(400); }
+  function turnOff() { S.on = false; save(); pause(400); }
 
-  /* Follow page */
+  /* Follow page: every page plays its own track (pageTrack). Already
+     playing → carry on; otherwise fade to it. A universe with no tracks at
+     all keeps whatever is playing. */
   function follow() {
     if (!S.on || !S.follow) return;
     var w = pageTrack(CTX);
     if (!w || (cur && cur.id === w.id)) return;
-    var override = !!(CTX.entry && CTX.entry.track);
-    if (cur && !override && cur.universe === CTX.universe) return;    /* same universe: keep playing */
-    if (ducked) { ducked = false; P[act].pause(); }
     start(w, { fade: true });
   }
-
-  /* a Champion theme (infobox) started or stopped */
-  document.addEventListener('archive:theme', function (ev) {
-    var on = ev.detail && ev.detail.playing;
-    if (on) { if (playing) { pause(250); ducked = true; render(); } }
-    else if (ducked && S.on && cur) { ducked = false; resume(); }
-  });
 
   /* autoplay was blocked: the next click or key press starts it */
   function unblock() { if (pending && S.on && cur) { pending = false; P[act].volume = 0; playActive(true); } }
@@ -239,10 +297,18 @@
     note: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 12.2V3.6l7-1.4v8.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="4.4" cy="12.3" rx="1.9" ry="1.5" fill="currentColor"/><ellipse cx="11.4" cy="10.7" rx="1.9" ry="1.5" fill="currentColor"/></svg>',
     one: '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3 7.5V6a2 2 0 0 1 2-2h7.5M10.5 2l2 2-2 2M13 8.5V10a2 2 0 0 1-2 2H3.5M5.5 14l-2-2 2-2"/><path d="M7.4 6.8l1-.6v3.6" stroke-linecap="round"/></svg>',
     all: '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3 7.5V6a2 2 0 0 1 2-2h7.5M10.5 2l2 2-2 2M13 8.5V10a2 2 0 0 1-2 2H3.5M5.5 14l-2-2 2-2"/></svg>',
+    shuffle: '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 4.5h2.2c1.4 0 2.2.6 3 1.9l1.6 3.2c.8 1.3 1.6 1.9 3 1.9H13.5M11.8 9.6l1.9 1.9-1.9 1.9M2 11.5h2.2c.9 0 1.5-.2 2.1-.8M9.7 5.3c.6-.6 1.2-.8 2.1-.8h1.7M11.8 2.6l1.9 1.9-1.9 1.9"/></svg>',
     follow: '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 8.5h4l1.5-4 2 8 1.5-4H14" stroke-linejoin="round" stroke-linecap="round"/></svg>',
     vol: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6h2.3L8 3.3v9.4L4.8 10H2.5z" fill="currentColor"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.2 3.8a6 6 0 0 1 0 8.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>',
     back: '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 3L5 8l5 5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     x: '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/></svg>'
+  };
+
+  var LOOP_LBL = { one: IC.one + 'Repeat track', all: IC.all + 'Play universe', shuffle: IC.shuffle + 'Shuffle all' };
+  var LOOP_TIP = {
+    one: 'Loop mode: the track repeats.',
+    all: 'Loop mode: plays through this universe&rsquo;s tracks.',
+    shuffle: 'Loop mode: shuffles every track in the library.'
   };
 
   var root = document.createElement('div');
@@ -273,7 +339,6 @@
     if (!cur) return 'Music off';
     if (MISSING[cur.id]) return 'Audio file not found';
     if (pending) return 'Click anywhere to resume';
-    if (ducked) return 'Paused for Champion theme';
     return playing ? 'Now playing' : 'Paused';
   }
 
@@ -284,6 +349,21 @@
   function renderPill() {
     renderPillContent();
     measurePill();
+    emit();
+  }
+
+  /* archive:music: lets page widgets (the Theme box) mirror the player */
+  var lastSig = null;
+  function emit() {
+    var d = { track: cur ? cur.id : null, file: cur ? cur.file : null, on: S.on, playing: playing,
+      pending: pending, missing: !!(cur && MISSING[cur.id]) };
+    var sig = JSON.stringify(d);
+    if (sig === lastSig) return;
+    lastSig = sig;
+    var ev;
+    try { ev = new CustomEvent('archive:music', { detail: d }); }
+    catch (e) { ev = document.createEvent('CustomEvent'); ev.initCustomEvent('archive:music', false, false, d); }
+    document.dispatchEvent(ev);
   }
   function renderPillContent() {
     pill.classList.toggle('is-playing', playing);
@@ -309,8 +389,8 @@
         (cur ? creditBlock(cur) : '<span class="axm-cr"><span class="s">Press play for this page&rsquo;s music, or pick a track below.</span></span>') +
       '</div></div>' +
       '<div class="axm-ctrls">' +
-        '<button type="button" class="axm-chip' + (S.follow ? ' on' : '') + '" data-act="follow" aria-pressed="' + S.follow + '" title="Switch music to match each page&rsquo;s universe">' + IC.follow + 'Follow page: ' + (S.follow ? 'On' : 'Off') + '</button>' +
-        '<button type="button" class="axm-chip" data-act="loop" title="Loop mode: click to change">' + (S.loop === 'one' ? IC.one + 'Repeat track' : IC.all + 'Play universe') + '</button>' +
+        '<button type="button" class="axm-chip' + (S.follow ? ' on' : '') + '" data-act="follow" aria-pressed="' + S.follow + '" title="Switch music to match each page: its own track, else its universe&rsquo;s theme">' + IC.follow + 'Follow page: ' + (S.follow ? 'On' : 'Off') + '</button>' +
+        '<button type="button" class="axm-chip" data-act="loop" data-loop="' + S.loop + '" title="' + LOOP_TIP[S.loop] + ' Click to change.">' + LOOP_LBL[S.loop] + '</button>' +
         '<label class="axm-vol" title="Volume">' + IC.vol + '<input type="range" min="0" max="1" step="0.01" value="' + S.vol + '" aria-label="Volume"></label>' +
       '</div>' +
       (ch && (!cur || cur.id !== ch.id || !playing) ? '<button type="button" class="axm-champ" data-act="champ">' + IC.play + 'Play Champion theme <span>' + esc(ch.title) + '</span></button>' : '');
@@ -455,7 +535,7 @@
     var a = b.getAttribute('data-act');
     if (a === 'pp') { if (playing) turnOff(); else turnOn(); return; }
     if (a === 'follow') { S.follow = !S.follow; save(); render(); if (S.follow) follow(); return; }
-    if (a === 'loop') { S.loop = S.loop === 'one' ? 'all' : 'one'; save(); P[act].loop = S.loop === 'one'; render(); return; }
+    if (a === 'loop') { S.loop = LOOPS[(LOOPS.indexOf(S.loop) + 1) % LOOPS.length]; save(); P[act].loop = S.loop === 'one'; render(); return; }
     if (a === 'champ') { var ch = champTrack(CTX); if (ch) { S.on = true; save(); start(ch, { fade: true }); } return; }
     if (a === 'back') { STEP = null; SEL = null; render(); return; }
     if (a === 'peekplay') { pick(BYID[b.getAttribute('data-track')]); return; }
@@ -498,12 +578,23 @@
     render();
   });
 
-  /* first load: carry on from this tab's last track (plain page loads), else the page's own */
+  window.ArchiveMusic = {
+    play: turnOn, pause: turnOff, open: openPanel, close: closePanel,
+    pick: function (k) { pick(find(k)); },
+    track: find,
+    state: function () {
+      return { on: S.on, playing: playing, pending: pending, missing: !!(cur && MISSING[cur.id]), follow: S.follow,
+        loop: S.loop, vol: S.vol, track: cur && cur.id, time: P[act].currentTime, volume: P[act].volume };
+    }
+  };
+
+  /* first load: carry on from this tab's last track (plain page loads), else
+     the page's own; with Follow page on, the page's own track wins */
   (function boot() {
     var saved = null;
     try { saved = JSON.parse(sessionStorage.getItem('ax-music-pos') || 'null'); } catch (e) {}
     var sv = saved && BYID[saved.id], w = pageTrack(CTX), first = sv || w;
-    if (S.follow && sv && w && w.id !== sv.id && ((CTX.entry && CTX.entry.track) || sv.universe !== CTX.universe)) first = w;
+    if (S.follow && w) first = w;
     if (S.on && first) {
       if (first === sv) lastAnnounced = sv.id;      /* resuming: no "Now playing" notice */
       start(first, { time: first === sv ? saved.t : 0, fade: true });
@@ -518,12 +609,4 @@
     }
     render();
   })();
-
-  window.ArchiveMusic = {
-    play: turnOn, pause: turnOff, open: openPanel, close: closePanel,
-    state: function () {
-      return { on: S.on, playing: playing, pending: pending, ducked: ducked, follow: S.follow, loop: S.loop,
-        vol: S.vol, track: cur && cur.id, time: P[act].currentTime, volume: P[act].volume };
-    }
-  };
 })();
