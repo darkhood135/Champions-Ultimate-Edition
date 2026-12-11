@@ -615,7 +615,7 @@
      ------------------------------------------------------------------ */
   var NAV_GROUPS = [
     ['story', 'Story arcs'], ['character', 'Characters'], ['relationship', 'Relationships'], ['location', 'Locations'],
-    ['faction', 'Factions'], ['object', 'Objects'], ['ability', 'Abilities'], ['system', 'Systems']
+    ['faction', 'Factions'], ['event', 'Events'], ['object', 'Objects'], ['ability', 'Abilities'], ['system', 'Systems']
   ];
   function initNavbox() {
     document.querySelectorAll('[data-navbox]').forEach(function (box) {
@@ -796,6 +796,29 @@
       this.textContent = box.classList.contains('show-scale') ? 'hide scale' : 'show scale';
     });
     render();
+  }
+
+  /* ------------------------------------------------------------------
+     Content notice for universes with mature themes (e.g. Mouthwashing).
+     Set `contentNotice` on the universe in the index (or on one page to
+     override it); every page of that universe shows it: above the tabs on
+     articles, under the hero on portals, otherwise at the top of the page.
+     ------------------------------------------------------------------ */
+  function initContentNotice() {
+    var me = byId[PAGE];
+    if (!me) return;
+    var u = me.type === 'universe' ? me : byId[me.universe];
+    var cn = me.contentNotice || (u && u.contentNotice);
+    if (!cn) return;
+    var el = document.createElement('div');
+    el.className = 'ax-cnotice';
+    el.setAttribute('role', 'note');
+    el.innerHTML = '<span class="ico" aria-hidden="true">&#9888;</span><div><b>Content Notice.</b> Deals with ' +
+      esc(cn) + '. Read at your own discretion.</div>';
+    var tabs = document.querySelector('.ax-tabs'), hero = document.querySelector('.ax-hero'), main = document.querySelector('.ax-page');
+    if (tabs) tabs.parentNode.insertBefore(el, tabs);
+    else if (hero) hero.parentNode.insertBefore(el, hero.nextSibling);
+    else if (main) main.insertBefore(el, main.firstChild);
   }
 
   /* ------------------------------------------------------------------
@@ -1179,6 +1202,7 @@
   initMemLinks();
   initTOC();
   initTabs();
+  initContentNotice();
   initSpoiler();
   initPower();
   initRankings();

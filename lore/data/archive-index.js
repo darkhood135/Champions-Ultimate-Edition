@@ -25,7 +25,7 @@ window.ARCHIVE_INDEX = {
     { id: 'sonic-the-hedgehog', title: 'Sonic the Hedgehog',   color: '#3b63e0', status: 'planned', path: 'lore/worlds-apart/sonic-the-hedgehog.html' },
     { id: 'resident-evil',      title: 'Resident Evil',        color: '#8bc53f', status: 'planned', path: 'lore/worlds-apart/resident-evil.html' },
     { id: 'halo',               title: 'Halo',                 color: '#33b7c9', status: 'planned', path: 'lore/worlds-apart/halo.html' },
-    { id: 'mouthwashing',       title: 'Mouthwashing',         color: '#c75d82', status: 'planned', path: 'lore/worlds-apart/mouthwashing.html' }
+    { id: 'mouthwashing',       title: 'Mouthwashing',         color: '#c75d82', status: 'built',   path: 'lore/worlds-apart/mouthwashing.html', release: 'v1.17.0', contentNotice: 'Sexual Assault, Suicide, Cannibalism and Graphic Violence', blurb: 'Five crew aboard a doomed Pony Express freighter, and the five months after its crash.' }
   ],
 
   /* ---------- everything else ---------- */
@@ -350,6 +350,94 @@ window.ARCHIVE_INDEX = {
     { id: 'ultra-instinct', title: 'Ultra Instinct',     type: 'system',   universe: 'dragon-ball', status: 'planned', path: 'lore/wiki/ultra-instinct.html' },
     { id: 'the-dragon-balls', title: 'The Dragon Balls', type: 'object',   universe: 'dragon-ball', status: 'planned', path: 'lore/wiki/the-dragon-balls.html' },
 
+    /* ---------- Mouthwashing (Worlds Apart) ----------
+       Plan: Project doc claude/mouthwashing-plan.md. Told in the order it happened;
+       hallucinations live on wiki articles, never in the story arcs. Every page
+       carries the universe's content notice (see contentNotice on the universe). */
+    /* story arcs */
+    { id: 'the-final-delivery',    title: 'The Final Delivery',    type: 'story', universe: 'mouthwashing', half: 'apart', order: 1, label: 'Before the crash', release: 'v1.17.0', status: 'built', path: 'lore/worlds-apart/mouthwashing/the-final-delivery.html', icon: 'images/lore/icons/the-final-delivery-icon.jpg', banner: 'images/lore/banners/the-final-delivery.jpg',
+      blurb: 'Pony Express’s last haul: layoffs, a birthday, a pregnancy kept quiet, and the night the Tulpar was flown into an asteroid.' },
+    { id: 'adrift',                title: 'Adrift',                type: 'story', universe: 'mouthwashing', half: 'apart', order: 2, label: 'After the crash', release: 'v1.17.0', status: 'built', path: 'lore/worlds-apart/mouthwashing/adrift.html', icon: 'images/lore/icons/adrift-icon.jpg', banner: 'images/lore/banners/adrift.jpg',
+      blurb: 'Stranded behind the crash foam: Jimmy takes the captain’s chair, the cargo turns out to be mouthwash, and Swansea starts drinking again.' },
+    { id: 'judgement',             title: 'Judgement',             type: 'story', universe: 'mouthwashing', half: 'apart', order: 3, label: 'Five months on', release: 'v1.17.0', status: 'built', path: 'lore/worlds-apart/mouthwashing/judgement.html', icon: 'images/lore/icons/judgement-icon.jpg', banner: 'images/lore/banners/judgement.jpg',
+      blurb: 'The end of the Tulpar’s crew: a locked medical bay, a hidden cryopod, and the reckoning Jimmy spent five months avoiding.' },
+    { id: 'electric-and-constant', title: 'Electric and Constant', type: 'story', universe: 'mouthwashing', half: 'apart', order: 4, label: 'After the cryopod', glyph: '✦', release: 'v1.17.0', status: 'planned', path: 'lore/worlds-apart/mouthwashing/electric-and-constant.html', icon: 'images/lore/icons/electric-and-constant-icon.jpg',
+      blurb: 'What became of Curly after the cryopod closed, up to the moment the worlds began to merge.' },
+
+    /* characters (the five crew are all on the roster; Polle joins later) */
+    { id: 'jimmy',   title: 'Jimmy',   type: 'character', universe: 'mouthwashing', release: 'v1.17.0', status: 'built',   path: 'lore/wiki/jimmy.html',   image: 'images/champion-images/jimmy.jpg',   champion: 'champions/jimmy.html',   lifeStatus: 'deceased',
+      aliases: ['Jimmy Zare'],
+      blurb: 'The Tulpar’s co-pilot and Curly’s oldest friend, who crashed the ship and then called himself its captain.',
+      tier: 'Human tier \u00b7 manipulator',
+      power: { strength: 1, durability: 1, speed: 1, combat: 3, intellect: 3, power: 1, versatility: 2 } },
+    { id: 'curly',   title: 'Curly',   type: 'character', universe: 'mouthwashing', release: 'v1.17.0', status: 'built',   path: 'lore/wiki/curly.html',   image: 'images/champion-images/curly.jpg',   champion: 'champions/curly.html',   color: '#14b8a6', lifeStatus: 'alive',
+      aliases: ['Orion Carling', 'Captain Curly'],
+      blurb: 'Captain Orion “Curly” Carling: well-meaning, fond of his crew, and too slow to see what his best friend had done.',
+      tier: 'Human tier \u00b7 captain',
+      power: { strength: 1, durability: 1, speed: 2, combat: 2, intellect: 4, power: 1, versatility: 2 } },
+    { id: 'anya',    title: 'Anya',    type: 'character', universe: 'mouthwashing', release: 'v1.17.0', status: 'built',   path: 'lore/wiki/anya.html',    image: 'images/champion-images/anya.jpg',    champion: 'champions/anya.html',    color: '#fb7185', lifeStatus: 'deceased',
+      aliases: ['Anya Musume'],
+      blurb: 'The Tulpar’s medic, who tried to tell her captain what Jimmy had done to her.',
+      tier: 'Human tier \u00b7 medic',
+      power: { strength: 1, durability: 1, speed: 1, combat: 1, intellect: 4, power: 1, versatility: 2 } },
+    { id: 'daisuke', title: 'Daisuke', type: 'character', universe: 'mouthwashing', release: 'v1.17.0', status: 'built',   path: 'lore/wiki/daisuke.html', image: 'images/champion-images/daisuke.jpg', champion: 'champions/daisuke.html', lifeStatus: 'deceased',
+      aliases: ['Daisuke Juarez'],
+      blurb: 'Swansea’s cheerful intern: the youngest aboard, and the one the crew most wanted to protect.',
+      tier: 'Human tier \u00b7 intern',
+      power: { strength: 2, durability: 1, speed: 2, combat: 1, intellect: 2, power: 1, versatility: 1 } },
+    { id: 'swansea', title: 'Swansea', type: 'character', universe: 'mouthwashing', release: 'v1.17.0', status: 'built',   path: 'lore/wiki/swansea.html', image: 'images/champion-images/swansea.jpg', champion: 'champions/swansea.html', lifeStatus: 'deceased',
+      aliases: ['Swansea Roberts'],
+      blurb: 'The Tulpar’s veteran mechanic: a gruff recovering alcoholic who came to love his intern like a son.',
+      tier: 'Human tier \u00b7 mechanic',
+      power: { strength: 2, durability: 2, speed: 1, combat: 3, intellect: 4, power: 1, versatility: 2 } },
+    { id: 'polle',   title: 'Polle',   type: 'character', universe: 'mouthwashing', release: 'v1.17.0', status: 'planned', path: 'lore/wiki/polle.html',
+      blurb: 'Pony Express’s smiling horse mascot, and the voice Jimmy’s guilt finally gave him.' },
+
+    /* relationships */
+    { id: 'echo-of-judas',     title: 'Echo of Judas',     type: 'relationship', universe: 'mouthwashing', release: 'v1.17.0', status: 'planned', path: 'lore/wiki/echo-of-judas.html',
+      image: 'images/lore/wiki/echo-of-judas.jpg',
+      aliases: ['Jimmy and Curly', 'Curly and Jimmy'],
+      blurb: 'Jimmy and Curly: a lifelong friendship that only one of them ever truly kept.' },
+    { id: 'failure-to-act',    title: 'Failure to Act',    type: 'relationship', universe: 'mouthwashing', release: 'v1.17.0', status: 'planned', path: 'lore/wiki/failure-to-act.html',
+      image: 'images/lore/wiki/failure-to-act.jpg',
+      aliases: ['Anya and Curly', 'Curly and Anya'],
+      blurb: 'Anya and Curly: a medic who tried to warn her captain, and a captain who failed to see it, then failed to act.' },
+    { id: 'saved-for-the-boy', title: 'Saved for the Boy', type: 'relationship', universe: 'mouthwashing', release: 'v1.17.0', status: 'planned', path: 'lore/wiki/saved-for-the-boy.html',
+      aliases: ['Swansea and Daisuke', 'Daisuke and Swansea'],
+      blurb: 'Swansea and Daisuke: a gruff mechanic, his intern, and the cryopod he was keeping for him.' },
+    { id: 'the-tulpar-crew',   title: 'The Tulpar Crew',   type: 'relationship', universe: 'mouthwashing', release: 'v1.17.0', status: 'planned', path: 'lore/wiki/the-tulpar-crew.html',
+      gallery: ['images/lore/wiki/the-tulpar-crew(gallery-1).jpg'],
+      aliases: ['Tulpar crew', 'The crew of the Tulpar'],
+      blurb: 'Curly, Jimmy, Anya, Swansea and Daisuke: five people on Pony Express’s last haul.' },
+
+    /* places, factions, events */
+    { id: 'the-tulpar',   title: 'The Tulpar',   type: 'location', universe: 'mouthwashing', release: 'v1.17.0', status: 'planned', path: 'lore/wiki/the-tulpar.html', aliases: ['Tulpar'],
+      blurb: 'The Pony Express freighter the crew lived and died on, from its cockpit to its cargo hold of mouthwash.' },
+    { id: 'pony-express', title: 'Pony Express', type: 'faction',  universe: 'mouthwashing', release: 'v1.17.0', status: 'planned', path: 'lore/wiki/pony-express.html',
+      blurb: 'The failing delivery company that owned the Tulpar, and whose mascot smiled down from every wall.' },
+    { id: 'the-crash-of-the-tulpar', title: 'The Crash of the Tulpar', type: 'event', universe: 'mouthwashing', half: 'apart', release: 'v1.17.0', status: 'planned', path: 'lore/wiki/the-crash-of-the-tulpar.html', aliases: ['The crash'],
+      blurb: 'The night Jimmy flew the Tulpar into an asteroid, and the turn everything after it took.' },
+
+    /* objects */
+    { id: 'dragonbreath-x',           title: 'Dragonbreath X',           type: 'object', universe: 'mouthwashing', release: 'v1.17.0', status: 'planned', path: 'lore/wiki/dragonbreath-x.html', aliases: ['Mouthwash'],
+      blurb: 'The Tulpar’s confidential cargo: crate after crate of mouthwash, and the only alcohol left aboard.' },
+    { id: 'cake-pony-express',        title: 'Cake (Pony Express)',      type: 'object', universe: 'mouthwashing', release: 'v1.17.0', status: 'planned', path: 'lore/wiki/cake-pony-express.html',
+      blurb: 'The ration cake made for Curly’s birthday, and made again for the last party aboard the Tulpar.' },
+    { id: 'mocktail-pony-express',    title: 'Mocktail (Pony Express)',  type: 'object', universe: 'mouthwashing', release: 'v1.17.0', status: 'planned', path: 'lore/wiki/mocktail-pony-express.html', aliases: ['Birthday mocktail', 'Spiked mocktail'],
+      blurb: 'Two ration recipes: the birthday mocktail, and the spiked one made with mouthwash and isopropyl.' },
+    { id: 'captains-revolver',        title: 'Captain’s Revolver',  type: 'object', universe: 'mouthwashing', release: 'v1.17.0', status: 'planned', path: 'lore/wiki/captains-revolver.html', aliases: ['Pony Express Protection Kit', 'The revolver'],
+      blurb: 'The revolver kept in the captain’s Pony Express Protection Kit.' },
+    { id: 'the-tulpar-cryopod',       title: 'The Tulpar Cryopod',       type: 'object', universe: 'mouthwashing', release: 'v1.17.0', status: 'planned', path: 'lore/wiki/the-tulpar-cryopod.html', aliases: ['Cryopod'],
+      blurb: 'The ship’s only working cryopod, and the one real chance anyone aboard had of surviving.' },
+    { id: 'swanseas-axe',             title: 'Swansea’s Axe',       type: 'object', universe: 'mouthwashing', release: 'v1.17.0', status: 'planned', path: 'lore/wiki/swanseas-axe.html', aliases: ['Fire axe'],
+      blurb: 'The fire axe Curly lent to Swansea before the crash.' },
+    { id: 'crash-foam',               title: 'Crash Foam',               type: 'object', universe: 'mouthwashing', release: 'v1.17.0', status: 'planned', path: 'lore/wiki/crash-foam.html',
+      blurb: 'The emergency foam that sealed off most of the ship after the crash.' },
+    { id: 'curlys-painkillers',       title: 'Curly’s Painkillers', type: 'object', universe: 'mouthwashing', release: 'v1.17.0', status: 'planned', path: 'lore/wiki/curlys-painkillers.html', aliases: ['Painkillers'],
+      blurb: 'The dwindling supply of painkillers that kept Curly sedated after the crash.' },
+    { id: 'pony-express-memorabilia', title: 'Pony Express Memorabilia', type: 'object', universe: 'mouthwashing', release: 'v1.17.0', status: 'planned', path: 'lore/wiki/pony-express-memorabilia.html', aliases: ['Polle statues', 'Polle posters'],
+      blurb: 'The Polle statues, posters and branding that filled the Tulpar.' },
+
     /* ---------- Memories (story order, by arc) ---------- */
     /* the-ancient-legacy (prequel) */
     { id: 'costs-nothing', title: 'Costs Nothing', type: 'memory', universe: 'wizarding-world', arc: 'the-ancient-legacy', anchor: 'duplicity-magnaloid', written: false, cast: ['eleazar-fig'], status: 'legacy', path: 'lore/memories/costs-nothing.html' },
@@ -548,6 +636,30 @@ window.ARCHIVE_INDEX = {
     { id: 'date-of-my-dreams', title: 'Date of My Dreams', type: 'memory', universe: 'wizarding-world', arc: 'the-summer-after', anchor: 'dracaena-malfoy', written: false, cast: ['harry-potter'], status: 'legacy', path: 'lore/memories/date-of-my-dreams.html' },
     { id: 'only-hers', title: 'Only Hers', type: 'memory', universe: 'wizarding-world', arc: 'the-summer-after', anchor: 'harry-potter', written: false, mature: true, banner: 'images/lore/banners/memories/only-hers.jpg', cast: ['dracaena-malfoy'], status: 'legacy', path: 'lore/memories/only-hers.html' },
     { id: 'finally-mine', title: 'Finally Mine', type: 'memory', universe: 'wizarding-world', arc: 'the-summer-after', anchor: 'dracaena-malfoy', written: false, mature: true, banner: 'images/lore/banners/memories/finally-mine.jpg', cast: ['harry-potter'], status: 'legacy', path: 'lore/memories/finally-mine.html' },
-    { id: 'imprints-of-ignorance', title: 'Imprints of Ignorance', type: 'memory', universe: 'wizarding-world', arc: 'the-summer-after', anchor: 'harry-potter', written: false, banner: 'images/lore/banners/memories/imprints-of-ignorance.jpg', cast: ['dracaena-malfoy'], status: 'legacy', path: 'lore/memories/imprints-of-ignorance.html' }
+    { id: 'imprints-of-ignorance', title: 'Imprints of Ignorance', type: 'memory', universe: 'wizarding-world', arc: 'the-summer-after', anchor: 'harry-potter', written: false, banner: 'images/lore/banners/memories/imprints-of-ignorance.jpg', cast: ['dracaena-malfoy'], status: 'legacy', path: 'lore/memories/imprints-of-ignorance.html' },
+    /* the-final-delivery (Mouthwashing) */
+    { id: 'talk-to-him', title: 'Talk To Him', type: 'memory', universe: 'mouthwashing', arc: 'the-final-delivery', anchor: 'curly', written: false, banner: 'images/lore/banners/memories/talk-to-him.jpg', cast: ['anya', 'jimmy'], status: 'legacy', path: 'lore/memories/talk-to-him.html' },
+    { id: 'take-care-of-it', title: 'Take Care of It', type: 'memory', universe: 'mouthwashing', arc: 'the-final-delivery', anchor: 'anya', written: false, banner: 'images/lore/banners/memories/take-care-of-it.jpg', cast: ['jimmy'], status: 'legacy', path: 'lore/memories/take-care-of-it.html' },
+    { id: 'our-agreement', title: 'Our Agreement', type: 'memory', universe: 'mouthwashing', arc: 'the-final-delivery', anchor: 'jimmy', written: false, banner: 'images/lore/banners/memories/our-agreement.jpg', cast: ['curly', 'anya', 'swansea', 'daisuke'], status: 'legacy', path: 'lore/memories/our-agreement.html' },
+    { id: 'agony', title: 'Agony', type: 'memory', universe: 'mouthwashing', arc: 'the-final-delivery', anchor: 'anya', written: false, banner: 'images/lore/banners/memories/agony.jpg', cast: ['curly', 'swansea', 'daisuke'], status: 'legacy', path: 'lore/memories/agony.html' },
+    /* adrift (Mouthwashing) */
+    { id: 'likely-story', title: 'Likely Story', type: 'memory', universe: 'mouthwashing', arc: 'adrift', anchor: 'anya', written: false, banner: 'images/lore/banners/memories/likely-story.jpg', cast: ['jimmy', 'swansea', 'daisuke'], status: 'legacy', path: 'lore/memories/likely-story.html' },
+    { id: 'your-failure', title: 'Your Failure', type: 'memory', universe: 'mouthwashing', arc: 'adrift', anchor: 'anya', written: false, banner: 'images/lore/banners/memories/your-failure.jpg', cast: ['curly'], status: 'legacy', path: 'lore/memories/your-failure.html' },
+    { id: 'pain', title: 'Pain', type: 'memory', universe: 'mouthwashing', arc: 'adrift', anchor: 'curly', written: false, banner: 'images/lore/banners/memories/pain.jpg', cast: ['jimmy'], status: 'legacy', path: 'lore/memories/pain.html' },
+    { id: 'broken-cyst', title: 'Broken Cyst', type: 'memory', universe: 'mouthwashing', arc: 'adrift', anchor: 'swansea', written: false, banner: 'images/lore/banners/memories/broken-cyst.jpg', status: 'legacy', path: 'lore/memories/broken-cyst.html' },
+    { id: 'left-in-the-dark', title: 'Left in the Dark', type: 'memory', universe: 'mouthwashing', arc: 'adrift', anchor: 'daisuke', written: false, banner: 'images/lore/banners/memories/left-in-the-dark.jpg', cast: ['swansea', 'anya'], status: 'legacy', path: 'lore/memories/left-in-the-dark.html' },
+    { id: 'making-the-choice', title: 'Making the Choice', type: 'memory', universe: 'mouthwashing', arc: 'adrift', anchor: 'anya', written: false, banner: 'images/lore/banners/memories/making-the-choice.jpg', cast: ['swansea'], status: 'legacy', path: 'lore/memories/making-the-choice.html' },
+    { id: 'failure-of-a-son', title: 'Failure of a Son', type: 'memory', universe: 'mouthwashing', arc: 'adrift', anchor: 'daisuke', written: false, banner: 'images/lore/banners/memories/failure-of-a-son.jpg', status: 'legacy', path: 'lore/memories/failure-of-a-son.html' },
+    { id: 'accursed-temptation', title: 'Accursed Temptation', type: 'memory', universe: 'mouthwashing', arc: 'adrift', anchor: 'anya', written: false, banner: 'images/lore/banners/memories/accursed-temptation.jpg', status: 'legacy', path: 'lore/memories/accursed-temptation.html' },
+    /* judgement (Mouthwashing) */
+    { id: 'taking-care-of-it', title: 'Taking Care of It', type: 'memory', universe: 'mouthwashing', arc: 'judgement', anchor: 'anya', written: false, banner: 'images/lore/banners/memories/taking-care-of-it.jpg', cast: ['curly'], status: 'legacy', path: 'lore/memories/taking-care-of-it.html' },
+    { id: 'my-failure', title: 'My Failure', type: 'memory', universe: 'mouthwashing', arc: 'judgement', anchor: 'curly', written: false, banner: 'images/lore/banners/memories/my-failure.jpg', cast: ['anya'], status: 'legacy', path: 'lore/memories/my-failure.html' },
+    { id: 'too-late', title: 'Too Late', type: 'memory', universe: 'mouthwashing', arc: 'judgement', anchor: 'daisuke', written: false, banner: 'images/lore/banners/memories/too-late.jpg', cast: ['anya', 'curly'], status: 'legacy', path: 'lore/memories/too-late.html' },
+    { id: 'fuck-you', title: 'Fuck You', type: 'memory', universe: 'mouthwashing', arc: 'judgement', anchor: 'swansea', written: false, banner: 'images/lore/banners/memories/fuck-you.jpg', status: 'legacy', path: 'lore/memories/fuck-you.html' },
+    { id: 'hatred', title: 'Hatred', type: 'memory', universe: 'mouthwashing', arc: 'judgement', anchor: 'curly', written: false, banner: 'images/lore/banners/memories/hatred.jpg', cast: ['jimmy'], status: 'legacy', path: 'lore/memories/hatred.html' },
+    { id: 'sick-of-you', title: 'Sick of You', type: 'memory', universe: 'mouthwashing', arc: 'judgement', anchor: 'jimmy', written: false, banner: 'images/lore/banners/memories/sick-of-you.jpg', cast: ['swansea'], status: 'legacy', path: 'lore/memories/sick-of-you.html' },
+    { id: 'sacrificial-lamb', title: 'Sacrificial Lamb', type: 'memory', universe: 'mouthwashing', arc: 'judgement', anchor: 'curly', written: false, banner: 'images/lore/banners/memories/sacrificial-lamb.jpg', cast: ['jimmy', 'anya', 'swansea', 'daisuke'], status: 'legacy', path: 'lore/memories/sacrificial-lamb.html' },
+    { id: 'last-supper', title: 'Last Supper', type: 'memory', universe: 'mouthwashing', arc: 'judgement', anchor: 'jimmy', written: false, banner: 'images/lore/banners/memories/last-supper.jpg', cast: ['curly', 'anya', 'swansea', 'daisuke'], status: 'legacy', path: 'lore/memories/last-supper.html' },
+    { id: 'misery', title: 'Misery', type: 'memory', universe: 'mouthwashing', arc: 'judgement', anchor: 'curly', written: false, banner: 'images/lore/banners/memories/misery.jpg', cast: ['jimmy'], status: 'legacy', path: 'lore/memories/misery.html' }
   ]
 };

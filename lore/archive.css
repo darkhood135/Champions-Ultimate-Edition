@@ -423,6 +423,13 @@ a.ax-red:hover { text-decoration: underline dotted; }
 .ax-spoiler .ico { color: #f5c46a; font-size: 16px; line-height: 1.3; }
 .ax-spoiler b { color: #f5c46a; font-weight: 600; }
 
+/* Content notice (universes with mature themes; see initContentNotice in archive.js) */
+.ax-cnotice { display: flex; gap: 12px; align-items: flex-start; margin: 14px 0 0; padding: 11px 16px; border-radius: 10px;
+  background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.38); font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+.ax-cnotice .ico { color: #f87171; font-size: 16px; line-height: 1.3; }
+.ax-cnotice b { color: #f87171; font-weight: 600; }
+.ax-hero + .ax-cnotice { margin-bottom: 4px; }
+
 /* ---------------------------------------------------------------------
    Theme music (infobox)
    --------------------------------------------------------------------- */
