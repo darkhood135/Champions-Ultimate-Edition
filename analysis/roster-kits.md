@@ -617,5 +617,34 @@ Companion to `roster-index.md` (stats). Read a champion's entry here when a crit
 - Costumes: Modern none; Entwined +3% ATK & MAG to Firearm Expert allies; Cinematic +5% MAX HP.
 - Synergies: Sonic *Faker* (Dynamic *Black and Blue*: Shadow 40EN + Sonic 40EN, CD6, R6 — Chaos Control warps both beside the target; Sonic 350% ATK, Shadow 250% ATK + 200% MAG; Vulnerable 2t. New Passive *Teamwork in Desperate Scenarios*: transforms into Super Shadow for 3t when Sonic transforms (Super Shadow slotted; no entry DR); +5% ATK & MAG to Sonic). Mirrored on Sonic's sheet (Sonic-side passive transforms him when Shadow transforms; +5% ATK & MAG to Shadow). Best Partners also lists Vegeta, Winter Soldier, Voldemort, Summoner (unwritten).
 
+## Femme Soule — Breaker, transformer (Base ↔ Drunk; drink-budget lockdown → glass caster; → Bar Counter)
+- Leader *Obsession Beyond Sanity* — Fatal Attraction +20% ATK&MAG, +8% MAX HP; Demon in a Bottle +12% ATK&MAG (doesn't stack with the +20%).
+### Base (18,000 HP, 0 ATK/MAG, 50 DEF, 180 RES)
+- Basic *Hell's Liquor* — self Intoxication 20t (20% 5 / 40% 3 / 40% 1 stacks; avg 2.6); +10 with Rule Reinforcement (consumes it).
+- S1 *Portable Pandemonium* — summon Bar Counter (3x1, horizontal in front of her, empty panels; replaces old) (20EN, CD6, R1; off cooldown on turn 1).
+- S2 *New Round* — Duel self + target 2t; Thirst for Alcohol 2t if a Bar Counter exists; RR 2t if an attempted infliction misses; Youth: no Duel/Thirst, −20 EN instead (20EN, CD3, R8).
+- S3 *Cheers* — self Intoxication 20t (20% 10 / 30% 5 / 50% 3; avg 5) +10 with RR (doesn't consume it); target 3t (10% 20 / 30% 12 / 60% 8; avg 10.4); +5 to each if the target is adjacent to a Bar Counter; RR on miss; Youth enemy: strip all buffs instead (40EN, CD3, R3).
+- S4 *Getting Jiggy* — allies ≤5p 2 Acceleration 2t; self Excitement 2t (40EN, CD4).
+- [R] *Detoxicate* — nullify up to 10 own Intoxication (newest first); Taunt + 2 Regeneration 1t (20EN, CD4). [R] *Playful Smirk* — Anxiety 2t (20EN, CD3, R5).
+- Core *Demon of The Drink* — immune Poison; transforms at 35+ stacks; self-Vulnerable 1t if Hell's Liquor unused in either of her last 2 turns (base only); +3% ULT per Hell's Liquor; Portable Pandemonium off cooldown at battle start.
+- P1 *Get Me Drunk* — own stacks persistent after 4t (stay persistent through transforming; her own kit can still remove them); threshold 30.
+- P2 *Deceitful Play* — Cheers on non-Youth allies (their stacks −5, no RR, CD −1).
+- [R] *Bartender of the Helpless* (Detoxicate Taunt +1t; allies who Use the Bar Counter gain Armor + Shield 3t). [R] *Pitying the Water Chasers* (40% to nullify Bar Counter Intoxication on allies; those allies get 3 debuffs cleansed).
+- ULT *Armageddon* — ignores Youth; self 9 Intoxication 20t (guaranteed); 50% each other ally/enemy 9 stacks 3t; allies it misses get 3 debuffs cleansed. [R] *Last Call* — Last Call 3t (can't die unless one attack deals >18% MAX HP).
+### Drunk (35+ stacks; +310 ATK, +400 MAG, DEF/RES → 0, +8% ACC, +35% EVA; MAX HP unchanged, Intoxication does the cutting)
+- Basic *Hand of Fate* — 220% ATK (+120% ATK with RR); 50% 2 Intoxication (melee R2). Shares the once-per-turn Basic limit with Hell's Liquor.
+- S1 *Acidic Puke* — guaranteed; 250% MAG + 3 Poison 3t in a 4-long line (8 directions); 40% 5 Intoxication (50EN, CD3).
+- S2 *Reaching Your Limit* — Duel self + target 2t, Predictable 1t; RR on miss; can't target Youth (30EN, CD3, R8).
+- S3 *Selfish Desire* — steal all Intoxication from an ally/enemy (timers kept) + 5% of their MAX HP (can't kill) (30EN, CD2, R3).
+- S4 *Abundant Ecstasy* — allies ≤7p 2 Acceleration 2t; self Excitement + Focus 2t (30EN, CD3).
+- [R] *Drunken Fury* — 520% MAG to non-Youth enemies ≤3p; deals all her stacks out evenly among them (ends Drunk) (70EN, CD3). [R] *Intimidating Eyes* — persistent Terrify 2t (20EN, CD3, R7).
+- Core *Drunken Collector of Souls* — immune Poison; detransforms below 35; Stolen Soul 5t on final blows (+10% ATK&MAG each, no resurrection); Wait removes all her stacks; +3% ULT per Hand of Fate.
+- P1 *Liking It Rough* — +1% ATK per stack, +1% EVA per 4 full stacks; detransforms below 30.
+- P2 *Disgusting Play* — Acidic Puke 3-wide; Hand of Fate 35% Poison 1t.
+- [R] *Foggy Mind* (specials: 20% CD set to 1, 30% no EN). [R] *Heaven or Hell* (her enemy Intoxication inflictions: 50% +5 stacks, else she takes 3 stacks 20t herself).
+- ULT *Chaos Trick* — every special of all other units set to a random 1–3 turn cooldown (ready ones included; Basics/ULTs untouched). [R] *Triple Deception* — triples stackable status stacks on all other units (+10 max per status per unit, capped at the status's limit, timers copied).
+- **Bar Counter (Booster summon, 3,000 HP, 0 DEF, 500 RES, 3x1, persistent):** half obstacle; halves enemy ranged ACC shot over it (not guaranteed hits); roots Femme (no Move); allies (not Femme) Use it once per 3t: 5 Intoxication 3t + 30 EN + Regeneration 3t (Youth: 4% HP, 10 EN, 2 STA); can't be healed; Femme's Use removes it free (Portable Pandemonium CD −1); destroyed when Femme is defeated.
+- Synergies: Summoner *My Darling* (Dynamic *Pukey Kiss*: Summoner gives all their Intoxication to Femme, doubled, +3t; Femme *Souls Bound by Fate*: Summoner takes 1–2 stacks per Hell's Liquor, +7% ATK/MAG/DEF/RES; Summoner *Familiar Taste*: receives Fatal Attraction buffs incl. Leader, +2% ATK/MAG/HEAL per own stack). Swansea *Drinks Without Limit*, Deadpool *The Fourth Round*, Black Cat *Lucky Choice*: abilities unwritten.
+
 ## Coverage
-All 37 implemented champions have an entry (backfilled 2026-10-21; The Winter Soldier added 2026-10-22; The Hulk added 2026-10-23; Black Widow added 2026-10-24; The Shape added 2026-10-29; The Flash added 2026-11-11).
+All 40 implemented champions have an entry (backfilled 2026-10-21; The Winter Soldier added 2026-10-22; The Hulk added 2026-10-23; Black Widow added 2026-10-24; The Shape added 2026-10-29; The Flash added 2026-11-11; Sonic and Shadow added 2026-11-14 to 11-15; Femme Soule added 2026-12-11).

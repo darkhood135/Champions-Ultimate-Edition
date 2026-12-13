@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Femme Soule — Champions Ultimate Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #0d0e11;
+    color: #f0f1f3;
+    line-height: 1.55;
+    padding: 36px 28px;
+    min-height: 100vh;
+  }
+
+  .sheet { max-width: 1320px; margin: 0 auto; }
+
+  /* ====================== BACK LINK ====================== */
+  .back-link {
+    color: #a3a8b3;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    margin-bottom: 20px;
+    display: inline-block;
+    transition: color 0.15s ease;
+  }
+  .back-link:hover { color: #ec4899; }
+
+  /* ====================== HERO BAR ====================== */
+  .hero-bar {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+
+  .character-column {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .character-image {
+    background: #17181c;
+    border-radius: 14px;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #4f535c;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 2.5px;
+    border: 1px solid #2c3038;
+    overflow: hidden;
+  }
+
+  .character-image img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* ---------- TRANSFORMATION PORTRAIT (below main image) ---------- */
+  .transformation-portraits {
+    background: #14161a;
+    border-radius: 14px;
+    padding: 14px 16px 16px;
+    border: 1px solid #2c3038;
+  }
+
+  .transformation-portraits-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2.4px;
+    text-transform: uppercase;
+    color: #6b7280;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #2c3038;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .transformation-portraits-title .count { color: #4f535c; font-weight: 500; letter-spacing: 1px; }
+
+  .transformation-portrait-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .transformation-portrait {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    color: #f0f1f3;
+    cursor: pointer;
+  }
+
+  .transformation-portrait-image {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: #1c1d20;
+    border: 2px solid #2c3038;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6b7280;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .transformation-portrait:hover .transformation-portrait-image {
+    transform: scale(1.05);
+    border-color: #e11d48;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+  }
+
+  .transformation-portrait-image img { width: 100%; height: 100%; object-fit: cover; }
+
+  .transformation-portrait-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    color: #fb7185;
+    text-align: center;
+    line-height: 1.2;
+    max-width: 100px;
+  }
+
+  /* ---------- IDENTITY ---------- */
+  .identity {
+    background: #14161a;
+    border-radius: 14px;
+    padding: 28px 32px;
+    border: 1px solid #2c3038;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .name {
+    font-size: 40px;
+    font-weight: 800;
+    color: #ec4899;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+
+  .subtitle {
+    font-size: 15px;
+    color: #a3a8b3;
+    font-weight: 500;
+    font-style: italic;
+    margin-bottom: 14px;
+  }
+
+  .role-badge {
+    display: inline-block;
+    background: rgba(236, 72, 153, 0.12);
+    color: #f472b6;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    border: 1px solid rgba(236, 72, 153, 0.3);
+    align-self: flex-start;
+  }
+
+  .description {
+    color: #c5c8d0;
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+
+  .quote {
+    font-style: italic;
+    color: #f0f1f3;
+    font-size: 15px;
+    font-weight: 600;
+    border-left: 3px solid #ec4899;
+    padding-left: 14px;
+    line-height: 1.5;
+  }
+
+  /* ====================== MAIN GRID ====================== */
+  .main-grid { display: grid; grid-template-columns: 340px 1fr; gap: 18px; }
+  .left-col, .right-col { display: flex; flex-direction: column; gap: 14px; }
+
+  /* ====================== SIDE PANELS ====================== */
+  .panel {
+    background: #14161a;
+    border-radius: 14px;
+    padding: 18px 22px;
+    border: 1px solid #2c3038;
+  }
+
+  .panel-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: #6b7280;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #2c3038;
+  }
+
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+    font-size: 14px;
+  }
+
+  .stat-row .label { color: #a3a8b3; font-weight: 500; }
+  .stat-row .value { color: #f0f1f3; font-weight: 600; }
+
+  /* ---------- STAT BOOST (transformation modifier) ---------- */
+  .stat-boost {
+    color: #f43f5e;
+    font-weight: 700;
+    font-size: 12.5px;
+    margin-left: 6px;
+    letter-spacing: 0.3px;
+  }
+  /* Optional prefix tooltip on hover — shows which form provides the boost */
+  .stat-boost[title] { cursor: help; }
+
+  .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .pill {
+    background: rgba(255, 255, 255, 0.06);
+    color: #d0d3da;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 11px;
+    border-radius: 6px;
+    border: 1px solid #2c3038;
+  }
+
+  a.pill {
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  a.pill:hover {
+    background: rgba(236, 72, 153, 0.1);
+    border-color: #ec4899;
+    color: #f0f1f3;
+  }
+
+  /* ====================== BEST PARTNERS ====================== */
+  .partners-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    padding-top: 4px;
+  }
+
+  .partner-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .partner-image {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    background: #1c1d20;
+    border: 2px solid #2c3038;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+    color: #6b7280;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  .partner-card:hover .partner-image { border-color: #ec4899; transform: scale(1.06); }
+  .partner-image img { width: 100%; height: 100%; object-fit: cover; }
+
+  .partner-tooltip {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    background: #0a0b0e;
+    border: 1px solid #3c4047;
+    border-radius: 8px;
+    padding: 10px 14px;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.15s ease, visibility 0.15s ease, transform 0.15s ease;
+    z-index: 10;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .partner-card:hover .partner-tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .partner-tooltip strong {
+    color: #f0f1f3;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .partner-tooltip .real-name {
+    color: #a3a8b3;
+    font-size: 11px;
+    font-style: italic;
+  }
+
+  .partner-tooltip .synergy-name {
+    color: #f472b6;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    margin-top: 4px;
+    padding-top: 6px;
+    border-top: 1px solid #2c3038;
+    width: 100%;
+    text-align: center;
+  }
+
+  .partner-tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: #3c4047;
+  }
+
+  /* ====================== ABILITY CARDS ====================== */
+  .right-col-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 4px 6px 0;
+  }
+  .right-col-header h2 { font-size: 22px; font-weight: 700; }
+  .stack-note { font-size: 12px; color: #6b7280; font-weight: 500; }
+
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 14px 6px 0;
+    color: #6b7280;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+  }
+  .section-divider::after { content: ''; flex: 1; height: 1px; background: #2c3038; }
+
+  .ability {
+    border-radius: 14px;
+    padding: 20px 24px;
+    border: 1px solid transparent;
+  }
+
+  .ability-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+    gap: 12px;
+  }
+
+  .ability-name { font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
+  .ability-tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    opacity: 0.65;
+    white-space: nowrap;
+  }
+  .ability-meta {
+    font-size: 13px;
+    font-style: italic;
+    font-weight: 500;
+    margin-bottom: 12px;
+    opacity: 0.85;
+  }
+
+  .ability ul { list-style: none; padding: 0; }
+  .ability ul li {
+    position: relative;
+    padding-left: 18px;
+    font-size: 14px;
+    margin-bottom: 6px;
+    line-height: 1.5;
+  }
+  .ability ul li::before { content: '•'; position: absolute; left: 4px; font-weight: 700; }
+  .ability ul ul {
+    margin-top: 6px;
+    margin-left: 6px;
+  }
+  .ability ul ul li {
+    font-size: 13px;
+  }
+  .ability ul li.condition {
+    font-style: italic;
+    opacity: 0.9;
+  }
+
+  em.kw { font-style: normal; font-weight: 700; }
+
+  /* ---------- TRANS-OVERRIDE (cousin of syn-override) ---------- */
+  .trans-override {
+    font-size: 12.5px;
+    padding: 6px 10px;
+    margin: -4px 0 12px;
+    background: rgba(0, 0, 0, 0.32);
+    border-radius: 4px;
+    border-left: 2px solid rgba(255, 255, 255, 0.25);
+    line-height: 1.45;
+    opacity: 0.95;
+  }
+  .trans-override strong { font-weight: 700; }
+
+  /* ====================== ABILITY COLOR VARIANTS ======================
+     Femme Soule theme — Sakura Pink / Pandemonium Violet / Uniform Charcoal.
+       Pink = her hair, the hostess's smile, the base kit's face.
+       Violet = Pandemonium itself, the bar's haze, her passives.
+       Charcoal + silver = the stitched-cross uniform, the bell, the horns.
+       Plum = ULTIMATUM, the goddess buried beneath the demon.
+       Drunk rose = the transformation: crimson rim-light, spiralling eyes.
+  */
+
+  .ability--leader { background: #831843; color: #fdf2f8; }
+
+  .ability--basic {
+    background: #1a0f16;
+    border: 1px solid #9d174d;
+    color: #f0f1f3;
+  }
+  .ability--basic .ability-name { color: #f472b6; }
+  .ability--basic .ability-tag  { color: #ec4899; }
+  .ability--basic .ability-meta { color: #ec4899; }
+
+  .ability--special-1 { background: #db2777; color: #fdf2f8; } /* sakura pink — her hair */
+  .ability--special-2 { background: #4c1d95; color: #ede9fe; } /* Pandemonium violet */
+  .ability--special-3 { background: #3b3644; color: #ece9f2; } /* charcoal — the bartender's uniform */
+  .ability--special-4 { background: #9d174d; color: #fce7f3; } /* deep rose — Hell's liquor */
+
+  .ability--reserve {
+    background: #1c1d20;
+    border-left: 4px solid #444;
+    color: #c5c8d0;
+    opacity: 0.75;
+  }
+  .ability--reserve .ability-name { color: #f0f1f3; }
+  .ability--reserve .ability-tag,
+  .ability--reserve .ability-meta { color: #a3a8b3; }
+  .ability--reserve-special   { border-left-color: #ec4899; }
+  .ability--reserve-passive   { border-left-color: #a78bfa; }
+  .ability--reserve-ultimatum { border-left-color: #a21caf; }
+
+  .ability--core-passive { background: #170f24; color: #ede9fe; }
+
+  .ability--passive { background: #ede9fe; color: #4c1d95; }
+
+  .ability--ultimatum { background: #701a75; color: #fae8ff; }
+
+  .ability--synergy { background: #f5f5f4; color: #1c1917; }
+
+  .ability--artifact {
+    background: #c98226;
+    color: #2a1808;
+  }
+
+  .ability--costume {
+    background: #b46aff;
+    color: #1d0a3b;
+  }
+
+  /* ---------- TRANSFORMATION ABILITY COLORS ----------
+     Drunk variants — same slot semantics as base but shifted onto the
+     crimson-rose palette. Each mirrors its base counterpart. */
+  .ability--ss-basic {
+    background: #1a080f;
+    border: 1px solid #881337;
+    color: #ffe4e6;
+  }
+  .ability--ss-basic .ability-name { color: #fb7185; }
+  .ability--ss-basic .ability-tag  { color: #f43f5e; }
+  .ability--ss-basic .ability-meta { color: #f43f5e; }
+
+  .ability--ss-special-1 { background: #be123c; color: #ffe4e6; }
+  .ability--ss-special-2 { background: #881337; color: #fecdd3; }
+  .ability--ss-special-3 { background: #9f1239; color: #ffe4e6; }
+  .ability--ss-special-4 { background: #6b0f2e; color: #fecdd3; }
+
+  .ability--ss-core-passive { background: #190810; color: #fecdd3; }
+  .ability--ss-passive { background: #ffe4e6; color: #6b0f2e; }
+
+  .ability--ss-ultimatum { background: #881337; color: #fecdd3; }
+
+  .ability--reserve-ss-special   { border-left-color: #e11d48; }
+  .ability--reserve-ss-passive   { border-left-color: #fb7185; }
+  .ability--reserve-ss-ultimatum { border-left-color: #9f1239; }
+
+  /* ====================== FORM BLOCKS (collapsible) ======================
+     Each transformation is a details/summary block containing a full
+     kit. Base Form is open by default; transformations closed. The
+     summary shows the form's name, tagline and a chevron. */
+  .form-note {
+    font-size: 12px;
+    color: #6b7280;
+    font-style: italic;
+    margin: 2px 6px;
+    line-height: 1.45;
+  }
+
+  .form-block {
+    background: #14161a;
+    border: 1px solid #2c3038;
+    border-radius: 14px;
+    overflow: hidden;
+    transition: border-color 0.15s ease;
+    margin-top: 8px;
+  }
+  .form-block[open] { border-color: #ec4899; }
+  .form-block.form-block--ss[open] { border-color: #e11d48; }
+
+  .form-summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 22px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .form-summary::-webkit-details-marker { display: none; }
+  .form-summary:hover { background: rgba(236, 72, 153, 0.05); }
+  .form-block--ss .form-summary:hover { background: rgba(225, 29, 72, 0.07); }
+
+  .form-badge {
+    flex-shrink: 0;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(236, 72, 153, 0.15);
+    color: #f472b6;
+    border: 1px solid rgba(236, 72, 153, 0.4);
+  }
+  .form-block--ss .form-badge {
+    background: rgba(225, 29, 72, 0.15);
+    color: #fb7185;
+    border-color: rgba(225, 29, 72, 0.4);
+  }
+
+  .form-summary-text { flex: 1; min-width: 0; }
+  .form-name {
+    font-size: 17px;
+    font-weight: 700;
+    color: #f0f1f3;
+    letter-spacing: -0.2px;
+    margin-bottom: 2px;
+  }
+  .form-tagline {
+    font-size: 12.5px;
+    color: #a3a8b3;
+    line-height: 1.4;
+  }
+
+  .form-chevron {
+    flex-shrink: 0;
+    color: #6b7280;
+    font-size: 14px;
+    transition: transform 0.2s ease, color 0.15s ease;
+  }
+  .form-block[open] .form-chevron { transform: rotate(180deg); color: #f472b6; }
+  .form-block--ss[open] .form-chevron { color: #f43f5e; }
+
+  .form-body {
+    padding: 4px 22px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-top: 1px solid #2c3038;
+  }
+  .form-body .section-divider { margin-top: 10px; }
+
+  /* ====================== SYNERGY BLOCKS (kept from base template) ====== */
+  .synergy-note {
+    font-size: 12px;
+    color: #6b7280;
+    font-style: italic;
+    margin: 2px 6px 2px;
+    line-height: 1.45;
+  }
+  .synergy-block {
+    background: #14161a;
+    border: 1px solid #2c3038;
+    border-radius: 14px;
+    overflow: hidden;
+    transition: border-color 0.15s ease;
+  }
+  .synergy-block[open] { border-color: #ec4899; }
+  .synergy-summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 15px 20px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .synergy-summary::-webkit-details-marker { display: none; }
+  .synergy-summary:hover { background: rgba(236, 72, 153, 0.04); }
+  .synergy-icon {
+    flex-shrink: 0;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid #2c3038;
+    background: #1c1d20;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .synergy-summary:hover .synergy-icon { transform: scale(1.05); }
+  .synergy-block[open] .synergy-icon { border-color: #ec4899; }
+  .synergy-icon img { width: 100%; height: 100%; object-fit: cover; }
+  .synergy-summary-text { flex: 1; min-width: 0; }
+  .synergy-title-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 3px;
+  }
+  .synergy-bond-name { font-size: 16px; font-weight: 700; color: #f0f1f3; letter-spacing: -0.2px; }
+  .synergy-partner-tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #6b7280;
+  }
+  .synergy-desc { font-size: 13px; color: #a3a8b3; line-height: 1.45; margin: 0; }
+  .synergy-chevron {
+    flex-shrink: 0;
+    color: #6b7280;
+    font-size: 13px;
+    transition: transform 0.2s ease, color 0.15s ease;
+  }
+  .synergy-block[open] .synergy-chevron { transform: rotate(180deg); color: #ec4899; }
+  .synergy-summary:hover .synergy-chevron { color: #c5c8d0; }
+  .synergy-body {
+    padding: 2px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-top: 1px solid #2c3038;
+  }
+  .syn-ability {
+    background: #17181c;
+    border: 1px solid #2c3038;
+    border-left-width: 4px;
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .syn-ability-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+  .syn-ability-name { font-size: 15px; font-weight: 700; color: #f0f1f3; }
+  .syn-type-badge {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .syn-override {
+    font-size: 12px;
+    color: #a3a8b3;
+    font-style: italic;
+    margin-bottom: 6px;
+    padding: 4px 8px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 4px;
+  }
+  .syn-override strong { color: #a3a8b3; font-style: normal; font-weight: 700; }
+  .syn-ability-meta { font-size: 12px; font-style: italic; color: #a3a8b3; margin-bottom: 8px; }
+  .syn-ability ul { list-style: none; padding: 0; }
+  .syn-ability ul li {
+    position: relative;
+    padding-left: 16px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 5px;
+  }
+  .syn-ability ul li::before { content: '•'; position: absolute; left: 3px; color: #ec4899; }
+
+  /* Dynamic special dual opt-in cost chips */
+  .syn-dual-cost { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .syn-cost-chip {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 6px;
+    background: rgba(236, 72, 153, 0.1);
+    border: 1px solid rgba(236, 72, 153, 0.3);
+    color: #f9a8d4;
+  }
+  .syn-cost-chip .who { color: #f472b6; font-weight: 700; }
+
+  /* Type accents */
+  .syn-ability--upgraded-special   { border-left-color: #4aa3ff; }
+  .syn-ability--upgraded-special   .syn-type-badge { background: rgba(74, 163, 255, 0.15); color: #7dc0ff; border: 1px solid rgba(74, 163, 255, 0.4); }
+  .syn-ability--dynamic-special    { border-left-color: #5da8d6; }
+  .syn-ability--dynamic-special    .syn-type-badge { background: rgba(93, 168, 214, 0.15); color: #8fd0ee; border: 1px solid rgba(93, 168, 214, 0.4); }
+  .syn-ability--new-passive        { border-left-color: #c5c8d0; }
+  .syn-ability--new-passive        .syn-type-badge { background: rgba(197, 200, 208, 0.13); color: #d0d3da; border: 1px solid rgba(197, 200, 208, 0.35); }
+  .syn-ability--upgraded-ultimatum { border-left-color: #ff5b5b; }
+  .syn-ability--upgraded-ultimatum .syn-type-badge { background: rgba(255, 91, 91, 0.15); color: #ff8585; border: 1px solid rgba(255, 91, 91, 0.4); }
+  .syn-ability--new-special        { border-left-color: #2c5fcc; }
+  .syn-ability--new-special        .syn-type-badge { background: rgba(44, 95, 204, 0.18); color: #7d9dea; border: 1px solid rgba(44, 95, 204, 0.45); }
+
+  /* Placeholder synergy ability — type not chosen yet */
+  .syn-ability--unassigned { border-left-color: #4f535c; }
+  .syn-ability--unassigned .syn-type-badge { background: rgba(107, 114, 128, 0.15); color: #9ca3af; border: 1px solid rgba(107, 114, 128, 0.4); }
+
+  /* ====================== COSTUMES SECTION ====================== */
+  .costumes-section {
+    margin-top: 18px;
+    background: #14161a;
+    border-radius: 14px;
+    padding: 24px 28px 28px;
+    border: 1px solid #2c3038;
+  }
+
+  .costumes-section .section-divider {
+    margin: 0 0 20px;
+  }
+
+  .costume-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 14px;
+  }
+
+  .costume-card {
+    background: #1c1d20;
+    border: 1px solid #2c3038;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+
+  .costume-card:hover {
+    transform: translateY(-2px);
+    border-color: #3c4047;
+  }
+
+  .costume-image {
+    aspect-ratio: 1 / 1;
+    background: #17181c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #4f535c;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    border-bottom: 1px solid #2c3038;
+  }
+
+  .costume-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .costume-info {
+    padding: 12px 14px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+
+  .costume-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #f0f1f3;
+    line-height: 1.3;
+  }
+
+  .costume-effect-label {
+    font-size: 11px;
+    color: #a3a8b3;
+    font-style: italic;
+    line-height: 1.4;
+  }
+
+  .rarity {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    align-self: flex-start;
+    margin-top: 2px;
+  }
+
+  .rarity--common    { background: rgba(107, 114, 128, 0.18); color: #b8bdc8; border: 1px solid rgba(107, 114, 128, 0.4); }
+  .rarity--uncommon  { background: rgba(63, 177, 108, 0.18);  color: #5fd189; border: 1px solid rgba(63, 177, 108, 0.4); }
+  .rarity--rare      { background: rgba(54, 144, 238, 0.18);  color: #5fb0ff; border: 1px solid rgba(54, 144, 238, 0.4); }
+  .rarity--epic      { background: rgba(139, 63, 219, 0.18);  color: #b378f0; border: 1px solid rgba(139, 63, 219, 0.4); }
+  .rarity--legendary { background: rgba(239, 183, 63, 0.18);  color: #ffd680; border: 1px solid rgba(239, 183, 63, 0.4); }
+  .rarity--mythic    { background: rgba(214, 58, 58, 0.18);   color: #ff7878; border: 1px solid rgba(214, 58, 58, 0.4); }
+
+  /* ====================== CHANGELOG ====================== */
+  .changelog-section {
+    margin-top: 18px;
+    background: #14161a;
+    border-radius: 14px;
+    padding: 28px 32px;
+    border: 1px solid #2c3038;
+  }
+  .changelog-section .section-divider { margin: 0 0 20px; }
+  .changelog-intro { font-size: 13px; color: #6b7280; font-style: italic; margin-bottom: 22px; }
+  .changelog-entries { display: flex; flex-direction: column; gap: 14px; }
+  .changelog-entry {
+    background: #1c1d20;
+    border-radius: 10px;
+    padding: 16px 20px 18px;
+    border-left: 3px solid #2c3038;
+  }
+  .changelog-entry.release { border-left-color: #ec4899; }
+  .entry-meta { display: flex; align-items: baseline; gap: 14px; margin-bottom: 12px; }
+  .entry-meta .version { font-size: 15px; font-weight: 700; color: #f0f1f3; }
+  .entry-meta .date { font-size: 12px; color: #6b7280; font-style: italic; }
+  .changes { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .changes li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #c5c8d0;
+  }
+  .change-tag {
+    flex-shrink: 0;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    line-height: 1.4;
+    min-width: 64px;
+    text-align: center;
+  }
+  .changes li.buff    .change-tag { background: rgba(63, 177, 108, 0.15); color: #5fd189; border: 1px solid rgba(63, 177, 108, 0.4); }
+  .changes li.nerf    .change-tag { background: rgba(214, 58, 58, 0.15);  color: #ff7878; border: 1px solid rgba(214, 58, 58, 0.4); }
+  .changes li.rework  .change-tag { background: rgba(139, 63, 219, 0.15); color: #b378f0; border: 1px solid rgba(139, 63, 219, 0.4); }
+  .changes li.release .change-tag { background: rgba(236, 72, 153, 0.15); color: #f472b6; border: 1px solid rgba(236, 72, 153, 0.4); }
+
+  .rationale {
+    font-size: 12.5px;
+    color: #a3a8b3;
+    font-style: italic;
+    line-height: 1.55;
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.025);
+    border-left: 2px solid #3c4047;
+    border-radius: 4px;
+  }
+
+  .rationale::before {
+    content: 'Rationale: ';
+    color: #6b7280;
+    font-weight: 700;
+    font-style: normal;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 10px;
+    margin-right: 4px;
+  }
+
+  /* ====================== RESPONSIVE ====================== */
+  @media (max-width: 1000px) {
+    .hero-bar, .main-grid { grid-template-columns: 1fr; }
+    .character-image { max-width: 400px; margin: 0 auto; }
+    .transformation-portraits { max-width: 400px; margin: 0 auto; }
+  }
+
+  /* ====================== THEME MUSIC PLAYER ====================== */
+  /* Autoplay is attempted on load; if the browser blocks it, playback starts
+     on the visitor's first interaction (see script at end of body). */
+  .hero-left { align-self: start; display: flex; flex-direction: column; gap: 14px; }
+
+  .theme-player {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #14161a;
+    border: 1px solid #2c3038;
+    border-radius: 14px;
+    padding: 11px 14px;
+  }
+
+  .theme-toggle {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ec4899;
+    color: #0d0e11;
+    transition: transform 0.12s ease, filter 0.12s ease;
+  }
+  .theme-toggle:hover  { filter: brightness(1.1); transform: scale(1.05); }
+  .theme-toggle:active { transform: scale(0.96); }
+  .theme-toggle svg { width: 18px; height: 18px; display: block; fill: currentColor; }
+  .theme-toggle .icon-pause { display: none; }
+  .theme-player.playing .theme-toggle .icon-play  { display: none; }
+  .theme-player.playing .theme-toggle .icon-pause { display: block; }
+
+  .theme-meta { min-width: 0; flex: 1; }
+  .theme-eyebrow {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: #6b7280;
+    margin-bottom: 3px;
+  }
+  .theme-track {
+    font-size: 14px;
+    font-weight: 700;
+    color: #f0f1f3;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .theme-source {
+    font-size: 11.5px;
+    font-style: italic;
+    color: #f9a8d4;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* Link to this Champion's article in The Archive (lore wiki) */
+  .archive-link { display: inline-flex; align-self: flex-start; width: fit-content; align-items: center; gap: 8px; margin-top: 14px; padding: 8px 14px; border-radius: 8px;
+    font-size: 13px; font-weight: 600; text-decoration: none; color: #f9a8d4;
+    background: rgba(236, 72, 153,0.10); border: 1px solid rgba(236, 72, 153,0.45); transition: background .15s ease, border-color .15s ease; }
+  .archive-link:hover { background: rgba(236, 72, 153,0.20); border-color: #ec4899; }
+  
+  /* ---------- SUMMON PORTRAITS (below theme player) ---------- */
+  .summon-portraits {
+    background: #14161a;
+    border-radius: 14px;
+    padding: 14px 16px 16px;
+    border: 1px solid #2c3038;
+  }
+  .summon-portraits-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2.4px;
+    text-transform: uppercase;
+    color: #6b7280;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #2c3038;
+  }
+  .summon-portrait-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .summon-portrait {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    color: #f0f1f3;
+    cursor: pointer;
+  }
+  .summon-portrait-image {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: #1c1d20;
+    border: 2px solid #2c3038;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .summon-portrait:hover .summon-portrait-image {
+    transform: scale(1.05);
+    border-color: #a78bfa;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+  }
+  .summon-portrait-image img { width: 100%; height: 100%; object-fit: cover; }
+  .summon-portrait-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    color: #c4b5fd;
+    text-align: center;
+    line-height: 1.2;
+    max-width: 100px;
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <a href="../champions.html" class="back-link">← Back to Champions</a>
+
+  <!-- =============================================
+       HERO BAR — Character image, transformation
+       portrait(s), and identity block.
+       ============================================= -->
+  <div class="hero-bar">
+
+    <!-- Left column: main portrait + transformation portrait strip -->
+    <div class="character-column">
+      <div class="character-image">
+        <img src="../images/champion-images/femme-soule.jpg" alt="Femme Soule">
+      </div>
+
+      <div class="transformation-portraits">
+        <div class="transformation-portraits-title">
+          <span>Transformation</span>
+        </div>
+        <div class="transformation-portrait-list">
+          <a href="#form-drunk" class="transformation-portrait" title="Jump to Drunk form">
+            <div class="transformation-portrait-image">
+              <img src="../images/champion-images/transformations/femme-soule(drunk).jpg" alt="Drunk Femme Soule">
+            </div>
+            <div class="transformation-portrait-label">Drunk</div>
+          </a>
+        </div>
+      </div>
+      <!-- Champion theme music player. Drop the track at the data-theme / src path.
+           Fill in .theme-track (name) and .theme-source (original game it is from). -->
+      <div class="theme-player" id="theme-player" data-theme="../audio/champion-themes/femme-soule.mp3">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Play or pause theme">
+          <svg class="icon-play"  viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+        </button>
+        <div class="theme-meta">
+          <div class="theme-eyebrow">Theme</div>
+          <div class="theme-track">Die for Me</div>
+          <div class="theme-source">Drunken Goddess Reflux OST: Vice (Aiobahn +81)</div>
+        </div>
+        <audio id="theme-audio" loop preload="auto" src="../audio/champion-themes/femme-soule.mp3"></audio>
+      </div>
+            <!-- Summons — links to each summon's sheet -->
+      <div class="summon-portraits">
+        <div class="summon-portraits-title">
+          <span>Summons</span>
+        </div>
+        <div class="summon-portrait-list">
+          <a href="../summons/bar-counter.html" class="summon-portrait" title="View Bar Counter">
+            <div class="summon-portrait-image">
+              <img src="../images/summon-images/bar-counter.jpg" alt="Bar Counter">
+            </div>
+            <div class="summon-portrait-label">Bar Counter</div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="identity">
+      <h1 class="name">Femme Soule</h1>
+      <p class="subtitle">Femme Soule</p>
+      <span class="role-badge">Breaker</span>
+      <p class="description">Once worshipped as a goddess of fertility, then cast aside by a world that chose purity over plenty, Femme Soule became the Demon of Drink: keeper of Pandemonium, Hell's bar, and of every soul that stumbles through its door looking for a way out.</p>
+      <p class="description">Pandemonium isn't where the damned are sent. It's where the hurting go, drawn down by drink and despair to a bar where no tab comes due and nobody ever has to wake up. Femme pours for all of them, but she waits for only one: her Darling, a soul so tangled up with hers that she would drink it to death before letting it climb back to a world crueler than any Hell. Her love is possessive, reckless and completely sincere. She swallows Darling's pain so he never has to carry it, and she calls keeping him a kindness. Still, she plays fair. Every door out of Pandemonium is real and every glass is honest about its odds, and when her Darling finally chose to close Hell, she nailed herself to the cross with her own keys and said goodbye. The Cataclysm pried those nails loose. Now her Darling stands before her again as The Summoner, looking at her like a stranger, and Femme has never been happier to pour someone a drink.</p>
+      <p class="description">She fights the way she drinks: Hell's liquor in every glass, odds stacked like a roulette chamber, and card tricks up the sleeve of her uniform. The drunker she gets, the looser the rules of the fight become. Her limits climb, her deceptions get sharper, and the battlefield starts to sway to her whims. Rivals who match her glass for glass don't fall so much as surrender, vomiting up their souls for her to keep. Somewhere under the horns she is still a goddess, generous, fruitful and more than a little unhinged, and she'll share that power with anyone, so long as Darling stays for one more round.</p>
+      <p class="quote">"Surrender your life to me, darling. Let's spend eternity together."</p>
+    </div>
+  </div>
+
+  <!-- =============================================
+       MAIN GRID — Stats / Vitals / Links / Tags | Kit
+       ============================================= -->
+  <div class="main-grid">
+
+    <!-- LEFT COLUMN ============================ -->
+    <aside class="left-col">
+
+      <!-- Stats — inline "(+X)" modifiers show what the transformation adds:
+           <span class="stat-boost" title="Drunk">+X</span>
+           Tags/Links are shared across forms so they only appear once. -->
+      <div class="panel">
+        <div class="panel-title">Stats</div>
+        <div class="stat-row"><span class="label">MAX HP</span><span class="value">18,000</span></div>
+        <div class="stat-row"><span class="label">ATK</span><span class="value">0<span class="stat-boost" title="Drunk">+310</span></span></div>
+        <div class="stat-row"><span class="label">MAG</span><span class="value">0<span class="stat-boost" title="Drunk">+400</span></span></div>
+        <div class="stat-row"><span class="label">HEAL</span><span class="value">0</span></div>
+        <div class="stat-row"><span class="label">DEF</span><span class="value">50<span class="stat-boost" title="Drunk">-50</span></span></div>
+        <div class="stat-row"><span class="label">RES</span><span class="value">180<span class="stat-boost" title="Drunk">-180</span></span></div>
+        <div class="stat-row"><span class="label">ACC</span><span class="value">99%<span class="stat-boost" title="Drunk">+8%</span></span></div>
+        <div class="stat-row"><span class="label">CRIT</span><span class="value">150%</span></div>
+        <div class="stat-row"><span class="label">CRIT RATE</span><span class="value">35%</span></div>
+        <div class="stat-row"><span class="label">SPD</span><span class="value">116</span></div>
+        <div class="stat-row"><span class="label">EVA</span><span class="value">0%<span class="stat-boost" title="Drunk">+35%</span></span></div>
+        <div class="stat-row"><span class="label">SIZE</span><span class="value">1x1</span></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Vitals</div>
+        <div class="stat-row"><span class="label">MAX EN</span><span class="value">120</span></div>
+        <div class="stat-row"><span class="label">MAX STA</span><span class="value">7</span></div>
+        <div class="stat-row"><span class="label">REGEN</span><span class="value">4%</span></div>
+      </div>
+
+      <!-- Links — shared across all forms -->
+      <div class="panel">
+        <div class="panel-title">Links</div>
+        <div class="pill-group">
+          <a href="../links/drunken-goddess-reflux-universe.html" class="pill">Drunken Goddess Reflux Universe</a>
+          <a href="../links/anti-hero.html" class="pill">Anti-Hero</a>
+          <a href="../links/demon.html" class="pill">Demon</a>
+          <a href="../links/lords-of-hell.html" class="pill">Lords of Hell</a>
+          <a href="../links/transformation-boost.html" class="pill">Transformation Boost</a>
+          <a href="../links/demon-in-a-bottle.html" class="pill">Demon in a Bottle</a>
+          <a href="../links/gifted-by-the-gods.html" class="pill">Gifted by the Gods</a>
+          <a href="../links/eyes-beyond.html" class="pill">Eyes Beyond</a>
+          <a href="../links/psychotic-tendencies.html" class="pill">Psychotic Tendencies</a>
+          <a href="../links/misaligned-morals.html" class="pill">Misaligned Morals</a>
+          <a href="../links/rampant-deception.html" class="pill">Rampant Deception</a>
+          <a href="../links/fatal-attraction.html" class="pill">Fatal Attraction</a>
+        </div>
+      </div>
+
+      <!-- Tags — shared across all forms -->
+      <div class="panel">
+        <div class="panel-title">Tags</div>
+        <div class="pill-group">
+          <span class="pill">Enemy Reposition</span>
+          <span class="pill">Taunt</span>
+          <span class="pill">Infliction Resist</span>
+          <span class="pill">Cleanse</span>
+          <span class="pill">Death Prevention</span>
+          <span class="pill">DEF Down</span>
+          <span class="pill">RES Down</span>
+          <span class="pill">ACC Down</span>
+          <span class="pill">EVA Down</span>
+          <span class="pill">MAX HP Down</span>
+          <span class="pill">Damage Over Time</span>
+          <span class="pill">EN Drain</span>
+          <span class="pill">Cooldown Increase</span>
+          <span class="pill">Buff Removal</span>
+          <span class="pill">Forced Target</span>
+          <span class="pill">ATK Up</span>
+          <span class="pill">DEF Up</span>
+          <span class="pill">MAG Up</span>
+          <span class="pill">RES Up</span>
+          <span class="pill">SPD Up</span>
+          <span class="pill">EVA Up</span>
+          <span class="pill">ACC Up</span>
+          <span class="pill">Healing</span>
+          <span class="pill">Affliction Boost</span>
+          <span class="pill">Transformation</span>
+          <span class="pill">Area of Effect</span>
+          <span class="pill">Line Ability</span>
+          <span class="pill">Guaranteed Hit</span>
+          <span class="pill">Summon</span>
+          <span class="pill">ULT Generation</span>
+          <span class="pill">Cooldown Reduction</span>
+        </div>
+      </div>
+
+      <!-- Best Partners -->
+      <div class="panel">
+        <div class="panel-title">Best Partners</div>
+        <div class="partners-grid">
+
+          <a href="the-summoner.html" class="partner-card">
+            <div class="partner-image">
+              <img src="../images/champion-images/the-summoner.jpg" alt="The Summoner">
+            </div>
+            <div class="partner-tooltip">
+              <strong>The Summoner</strong>
+              <span class="real-name">Unknown</span>
+              <span class="synergy-name">My Darling</span>
+            </div>
+          </a>
+
+          <a href="swansea.html" class="partner-card">
+            <div class="partner-image">
+              <img src="../images/champion-images/swansea.jpg" alt="Swansea">
+            </div>
+            <div class="partner-tooltip">
+              <strong>Swansea</strong>
+              <span class="real-name">Swansea Roberts</span>
+              <span class="synergy-name">Drinks Without Limit</span>
+            </div>
+          </a>
+
+          <a href="deadpool.html" class="partner-card">
+            <div class="partner-image">
+              <img src="../images/champion-images/deadpool.jpg" alt="Deadpool">
+            </div>
+            <div class="partner-tooltip">
+              <strong>Deadpool</strong>
+              <span class="real-name">Wade Wilson</span>
+              <span class="synergy-name">The Fourth Round</span>
+            </div>
+          </a>
+
+          <a href="black-cat.html" class="partner-card">
+            <div class="partner-image">
+              <img src="../images/champion-images/black-cat.jpg" alt="Black Cat">
+            </div>
+            <div class="partner-tooltip">
+              <strong>Black Cat</strong>
+              <span class="real-name">Felicia Hardy</span>
+              <span class="synergy-name">Lucky Choice</span>
+            </div>
+          </a>
+
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT COLUMN ============================ -->
+    <main class="right-col">
+
+      <div class="right-col-header">
+        <h2>Combat Kit</h2>
+        <span class="stack-note">Each form is a collapsible block — click a summary row to expand.</span>
+      </div>
+
+      <!-- LEADER ABILITY — shared, does not transform -->
+      <div class="section-divider">Leader Ability</div>
+      <div class="ability ability--leader">
+        <div class="ability-header">
+          <span class="ability-name">Obsession Beyond Sanity</span>
+          <span class="ability-tag">Leader</span>
+        </div>
+        <ul>
+          <li>"Fatal Attraction" allies gain +20% ATK and MAG in battle.</li>
+          <li>"Fatal Attraction" allies gain +8% MAX HP in battle.</li>
+          <li>"Demon in a Bottle" allies gain +12% ATK and MAG in battle (does not stack with the ATK and MAG bonus above).</li>
+        </ul>
+      </div>
+
+      <p class="form-note">Transformations are a full second sheet of abilities that <em>transform</em> the base kit — see the Catechism for the mechanic details. Leader Ability and Synergies are shared across forms and appear outside the form blocks.</p>
+
+      <!-- =============================================
+           BASE FORM — Femme Soule (open by default)
+           ============================================= -->
+      <details class="form-block" open>
+        <summary class="form-summary">
+          <span class="form-badge">Base Form</span>
+          <div class="form-summary-text">
+            <div class="form-name">Femme Soule</div>
+            <div class="form-tagline">Hell's bartender with her wits still about her: teasing, attentive and sober enough to stack every glass in her favor, playing the long game for a soul she has already decided to keep.</div>
+          </div>
+          <span class="form-chevron">▾</span>
+        </summary>
+
+        <div class="form-body">
+
+          <!-- BASIC -->
+          <div class="section-divider">Basic Ability</div>
+          <div class="ability ability--basic">
+            <div class="ability-header">
+              <span class="ability-name">Hell's Liquor</span>
+              <span class="ability-tag">Basic</span>
+            </div>
+            <div class="ability-meta">Type: Support · Target: Self · Energy: None · Cooldown: None · Range: N/A</div>
+            <ul>
+              <li>Inflicts self with a random amount of "Intoxication" for 20 turns (20% chance for 5 stacks, 40% chance for 3 stacks, 40% chance for 1 stack).</li>
+              <li>Inflicts self with an additional 10 stacks of "Intoxication" for 20 turns if self has "Rule Reinforcement".</li>
+            </ul>
+          </div>
+
+          <!-- SPECIALS -->
+          <div class="section-divider">Special Abilities (4 of 6 active)</div>
+
+          <div class="ability ability--special-1">
+            <div class="ability-header">
+              <span class="ability-name">Portable Pandemonium</span>
+              <span class="ability-tag">Special 1</span>
+            </div>
+            <div class="ability-meta">Type: Support · Target: 3x1 Area  · Energy: 20 · Cooldown: 6 turns · Range: 1</div>
+            <ul>
+              <li>Summons a Bar Counter horizontally on the 3 panels directly in front of self in any cardinal direction (north, south, east or west), with self standing one panel behind its center panel.</li>
+              <li>All 3 panels must be empty.</li>
+              <li>Replaces the existing Bar Counter if one is already on the battlefield (the old one is destroyed).</li>
+            </ul>
+          </div>
+
+          <div class="ability ability--special-2">
+            <div class="ability-header">
+              <span class="ability-name">New Round</span>
+              <span class="ability-tag">Special 2</span>
+            </div>
+            <div class="ability-meta">Type: Support · Target: One Enemy · Energy: 20 · Cooldown: 3 turns · Range: 8</div>
+            <ul>
+              <li>Inflicts "Duel" to self and the target for 2 turns if the target is not "Youth".</li>
+              <li>Inflicts "Thirst for Alcohol" to the target for 2 turns if the target is not "Youth" and there is a Bar Counter present.</li>
+              <li>Self gains "Rule Reinforcement" for 2 turns if any infliction attempted on the target fails to land ("Thirst for Alcohol" is not attempted without a Bar Counter; does not apply for "Youth" targets).</li>
+              <li>If the target is "Youth", depletes their EN by 20 instead.</li>
+            </ul>
+          </div>
+
+          <div class="ability ability--special-3">
+            <div class="ability-header">
+              <span class="ability-name">Cheers</span>
+              <span class="ability-tag">Special 3</span>
+            </div>
+            <div class="ability-meta">Type: Support · Target: One Enemy · Energy: 40 · Cooldown: 3 turns · Range: 3</div>
+            <ul>
+              <li>Inflicts self with a random amount of "Intoxication" for 20 turns (20% chance for 10 stacks, 30% chance for 5 stacks, 50% chance for 3 stacks).</li>
+              <li>Inflicts self with an additional 10 stacks of "Intoxication" for 20 turns if self has "Rule Reinforcement".</li>
+              <li>If the target isn't "Youth", they're inflicted with a random amount of "Intoxication" for 3 turns (10% chance for 20 stacks, 30% chance for 12 stacks, 60% chance for 8 stacks).</li>
+              <li>If the target is adjacent to a Bar Counter, each "Intoxication" infliction from this ability (on self, and on the target if they aren't "Youth") gains 5 more stacks.</li>
+              <li>Self gains "Rule Reinforcement" for 2 turns if the infliction on the target fails to land (does not apply for "Youth" targets).</li>
+              <li>If the target is a "Youth" enemy, removes all of their buffs (status effect or otherwise) instead.</li>
+            </ul>
+          </div>
+
+          <div class="ability ability--special-4">
+            <div class="ability-header">
+              <span class="ability-name">Getting Jiggy</span>
+              <span class="ability-tag">Special 4</span>
+            </div>
+            <div class="ability-meta">Type: Support · Target: All Allies in Range · Energy: 40 · Cooldown: 4 turns · Range: 5</div>
+            <ul>
+              <li>All allies within 5 panels of self gain 2 stacks of "Acceleration" for 2 turns.</li>
+              <li>Self gains "Excitement" for 2 turns.</li>
+            </ul>
+          </div>
+
+          <div class="ability ability--reserve ability--reserve-special">
+            <div class="ability-header">
+              <span class="ability-name">Detoxicate</span>
+              <span class="ability-tag">Special — Reserve</span>
+            </div>
+            <div class="ability-meta">Type: Support · Target: Self · Energy: 20 · Cooldown: 4 turns · Range: N/A</div>
+            <ul>
+              <li>Nullifies up to 10 stacks of "Intoxication" on self (newest first).</li>
+              <li>Gains "Taunt" and 2 stacks of "Regeneration" for 1 turn.</li>
+            </ul>
+          </div>
+
+          <div class="ability ability--reserve ability--reserve-special">
+            <div class="ability-header">
+              <span class="ability-name">Playful Smirk</span>
+              <span class="ability-tag">Special — Reserve</span>
+            </div>
+            <div class="ability-meta">Type: Support · Target: One Enemy · Energy: 20 · Cooldown: 3 turns · Range: 5</div>
+            <ul>
+              <li>Inflicts "Anxiety" to the target for 2 turns.</li>
+            </ul>
+          </div>
+
+          <!-- PASSIVES -->
+          <div class="section-divider">Passive Abilities (Core + 2 of 4 active)</div>
+
+          <div class="ability ability--core-passive">
+            <div class="ability-header">
+              <span class="ability-name">Demon of The Drink</span>
+              <span class="ability-tag">Core Passive</span>
+            </div>
+            <ul>
+              <li>Immune to "Poison".</li>
+              <li>Transforms into Drunk Femme Soule when self has 35 or more stacks of "Intoxication".</li>
+              <li>Inflicts "Vulnerable" to self for 1 turn at the start of her turn if Hell's Liquor wasn't used in either of her last 2 turns (turns spent transformed don't count).</li>
+              <li>Gains 3% ULT each time Hell's Liquor is used.</li>
+              <li>Portable Pandemonium starts the battle off cooldown (usable on turn 1).</li>
+            </ul>
+          </div>
+
+          <div class="ability ability--passive">
+            <div class="ability-header">
+              <span class="ability-name">Get Me Drunk</span>
+              <span class="ability-tag">Passive 1</span>
+            </div>
+            <ul>
+              <li>"Intoxication" stacks on self become persistent once they've been on self for more than 4 turns, and stay persistent after transforming.</li>
+              <li>Femme Soule's own abilities can still remove persistent "Intoxication" from self, whatever its source.</li>
+              <li>"Intoxication" requirement for transforming into Drunk Femme Soule is set to 30.</li>
+            </ul>
+          </div>
+
+          <div class="ability ability--passive">
+            <div class="ability-header">
+              <span class="ability-name">Deceitful Play</span>
+              <span class="ability-tag">Passive 2</span>
+            </div>
+            <ul>
+              <li>Cheers can be used on allies who aren't "Youth".</li>
+              <li>If Cheers is used on an ally, each possible stack amount inflicted on them is reduced by 5.</li>
+              <li>If Cheers is used on an ally, self cannot gain "Rule Reinforcement" from that ability.</li>
+              <li>If Cheers is used on an ally, its cooldown is reduced by 1 turn after use.</li>
+            </ul>
+          </div>
+
+          <div class="ability ability--reserve ability--reserve-passive">
+            <div class="ability-header">
+              <span class="ability-name">Bartender of the Helpless</span>
+              <span class="ability-tag">Passive — Reserve</span>
+            </div>
+            <ul>
+              <li>Detoxicate's "Taunt" lasts for 1 extra turn.</li>
+              <li>Allies who Use the Bar Counter also gain "Armor" and "Shield" for 3 turns.</li>
+            </ul>
+          </div>
+
+          <div class="ability ability--reserve ability--reserve-passive">
+            <div class="ability-header">
+              <span class="ability-name">Pitying the Water Chasers</span>
+              <span class="ability-tag">Passive — Reserve</span>
+            </div>
+            <ul>
+              <li>40% chance that any "Intoxication" infliction dealt to an ally by the Bar Counter is nullified immediately.</li>
+              <li>When an ally's "Intoxication" is nullified by this passive, they also have 3 debuffs cleansed (one stack at a time).</li>
+            </ul>
+          </div>
+
+          <!-- ULTIMATUM -->
+          <div class="section-divider">ULTIMATUM (1 of 2 active)</div>
+
+          <div class="ability ability--ultimatum">
+            <div class="ability-header">
+              <span class="ability-name">Armageddon</span>
+              <span class="ability-tag">ULTIMATUM 1</span>
+            </div>
+            <div class="ability-meta">Type: Support · Target: All Allies and Enemies · Range: ∞ · Cost: 100% ULT</div>
+            <ul>
+              <li>Does not affect "Youth" allies or enemies (treated as if they weren't on the field).</li>
+              <li>Inflicts self with 9 stacks of "Intoxication" for 20 turns (guaranteed).</li>
+              <li>50% chance to inflict 9 stacks of "Intoxication" for 3 turns on each other ally and each enemy (rolled separately).</li>
+              <li>If the infliction doesn't land on an ally, nullifies 3 of their debuffs instead (one stack at a time).</li>
+            </ul>
+          </div>
+
+          <div class="ability ability--reserve ability--reserve-ultimatum">
+            <div class="ability-header">
+              <span class="ability-name">Last Call</span>
+              <span class="ability-tag">ULTIMATUM — Reserve</span>
+            </div>
+            <div class="ability-meta">Type: Support · Target: Self · Range: N/A · Cost: 100% ULT</div>
+            <ul>
+              <li>Self gains "Last Call" for 3 turns.</li>
+            </ul>
+          </div>
+
+        </div>
+      </details>
+
+      <!-- =============================================
+           TRANSFORMATION — Drunk (closed by default)
+           ============================================= -->
+      <details class="form-block form-block--ss" id="form-drunk">
+        <summary class="form-summary">
+          <span class="form-badge">Transformation</span>
+          <div class="form-summary-text">
+            <div class="form-name">Drunk Femme Soule</div>
+            <div class="form-tagline">Past her limit and still pouring: her form slips at the edges, the rules of the fight come unglued, and every glass she drains makes her more dangerous and a little less herself.</div>
+          </div>
+          <span class="form-chevron">▾</span>
+        </summary>
+
+        <div class="form-body">
+
+          <!-- BASIC -->
+          <div class="section-divider">Basic Ability</div>
+          <div class="ability ability--ss-basic">
+            <div class="ability-header">
+              <span class="ability-name">Hand of Fate</span>
+              <span class="ability-tag">Basic</span>
+            </div>
+            <div class="trans-override">Transforms <strong>Hell's Liquor</strong></div>
+            <div class="ability-meta">Type: Melee · Target: One Enemy · Energy: None · Cooldown: None · Range: 2</div>
+            <ul>
+              <li>Deals 220% ATK damage to the target.</li>
+              <li>Deals an additional 120% ATK damage to the target if self has "Rule Reinforcement".</li>
+              <li>If the target is not "Youth", 50% chance for the target to be inflicted with 2 stacks of "Intoxication".</li>
+            </ul>
+          </div>
+
+          <!-- SPECIALS -->
+          <div class="section-divider">Special Abilities</div>
+
+          <div class="ability ability--ss-special-1">
+            <div class="ability-header">
+              <span class="ability-name">Acidic Puke</span>
+              <span class="ability-tag">Special 1</span>
+            </div>
+            <div class="trans-override">Transforms <strong>Portable Pandemonium</strong></div>
+            <div class="ability-meta">Type: Ranged · Target: All Enemies in 1-Wide Line · Energy: 50 · Cooldown: 3 turns · Range: 4</div>
+            <ul>
+              <li>Guaranteed to land.</li>
+              <li>Pukes 4 panels in any of the 8 directions from self, sweeping through a 1-panel-wide line.</li>
+              <li>Deals 250% MAG damage to all enemies caught in the line.</li>
+              <li>Inflicts 3 stacks of "Poison" for 3 turns to all enemies caught in the line.</li>
+              <li>If an enemy caught is not "Youth", 40% chance for the enemy to be inflicted with 5 stacks of "Intoxication".</li>
+            </ul>
+          </div>
+
+          <div class="ability ability--ss-special-2">
+            <div class="ability-header">
+              <span class="ability-name">Reaching Your Limit</span>
+              <span class="ability-tag">Special 2</span>
+            </div>
+            <div class="trans-override">Transforms <strong>New Round</strong></div>
+            <div class="ability-meta">Type: Support · Target: One Enemy · Energy: 30 · Cooldown: 3 turns · Range: 8</div>
+            <ul>
+              <li>Cannot target "Youth" enemies.</li>
+              <li>Inflicts "Duel" to self and the target for 2 turns.</li>
+              <li>Inflicts "Predictable" to the target for 1 turn.</li>
+              <li>Self gains "Rule Reinforcement" for 2 turns if either infliction on the target fails to land.</li>
+            </ul>
+          </div>
+
+          <div class="ability ability--ss-special-3">
+            <div class="ability-header">
+              <span class="ability-name">Selfish Desire</span>
+              <span class="ability-tag">Special 3</span>
+            </div>
+            <div class="trans-override">Transforms <strong>Cheers</strong></div>
+            <div class="ability-meta">Type: Support · Target: One Ally or Enemy · Energy: 30 · Cooldown: 2 turns · Range: 3</div>
+            <ul>
+              <li>Steals all "Intoxication" stacks from the target (each keeps its remaining duration).</li>
+              <li>Steals 5% of the target's MAX HP as HP, restoring it to self (cannot kill).</li>
+            </ul>
+          </div>
+
+          <div class="ability ability--ss-special-4">
+            <div class="ability-header">
+              <span class="ability-name">Abundant Ecstasy</span>
+              <span class="ability-tag">Special 4</span>
+            </div>
+            <div class="trans-override">Transforms <strong>Getting Jiggy</strong></div>
+            <div class="ability-meta">Type: Support · Target: All Allies in Range · Energy: 30 · Cooldown: 3 turns · Range: 7</div>
+            <ul>
+              <li>All allies within 7 panels of self gain 2 stacks of "Acceleration" for 2 turns.</li>
+              <li>Self gains "Excitement" and "Focus" for 2 turns.</li>
+            </ul>
+          </div>
+
+          <div class="ability ability--reserve ability--reserve-ss-special">
+            <div class="ability-header">
+              <span class="ability-name">Drunken Fury</span>
+              <span class="ability-tag">Special — Reserve</span>
+            </div>
+            <div class="trans-override">Transforms <strong>Detoxicate</strong></div>
+            <div class="ability-meta">Type: Ranged · Target: AoE (3 panels) · Energy: 70 · Cooldown: 3 turns · Range: 3</div>
+            <ul>
+              <li>Deals 520% MAG damage to all enemies within 3 panels ("Youth" enemies are ignored and take no damage).</li>
+              <li>Distributes all stacks of "Intoxication" on self as evenly as possible among the enemies hit (each stack keeps its remaining duration; any remainder goes to the enemies nearest to self). If no enemy is hit, no stacks are distributed.</li>
+            </ul>
+          </div>
+
+          <div class="ability ability--reserve ability--reserve-ss-special">
+            <div class="ability-header">
+              <span class="ability-name">Intimidating Eyes</span>
+              <span class="ability-tag">Special — Reserve</span>
+            </div>
+            <div class="trans-override">Transforms <strong>Playful Smirk</strong></div>
+            <div class="ability-meta">Type: Support · Target: One Enemy · Energy: 20 · Cooldown: 3 turns · Range: 7</div>
+            <ul>
+              <li>Inflicts persistent "Terrify" to the target for 2 turns.</li>
+            </ul>
+          </div>
+
+          <!-- PASSIVES -->
+          <div class="section-divider">Passive Abilities</div>
+
+          <div class="ability ability--ss-core-passive">
+            <div class="ability-header">
+              <span class="ability-name">Drunken Collector of Souls</span>
+              <span class="ability-tag">Core Passive</span>
+            </div>
+            <div class="trans-override">Transforms <strong>Demon of The Drink</strong></div>
+            <ul>
+              <li>Immune to "Poison".</li>
+              <li>Transforms back into Femme Soule when self has fewer than 35 stacks of "Intoxication".</li>
+              <li>Upon landing a final blow on an enemy, inflicts "Stolen Soul" for 5 turns to the enemy (inflicts before their defeat).</li>
+              <li>Using the Wait basic ability removes all stacks of "Intoxication" from self.</li>
+              <li>Gains 3% ULT each time Hand of Fate is used.</li>
+              <li>Hell's Liquor and Hand of Fate share the once-per-turn Basic limit (transforming mid-turn doesn't grant a second Basic).</li>
+            </ul>
+          </div>
+
+          <div class="ability ability--ss-passive">
+            <div class="ability-header">
+              <span class="ability-name">Liking It Rough</span>
+              <span class="ability-tag">Passive 1</span>
+            </div>
+            <div class="trans-override">Transforms <strong>Get Me Drunk</strong></div>
+            <ul>
+              <li>+1% ATK per "Intoxication" stack on self.</li>
+              <li>+1% EVA per 4 full stacks of "Intoxication" on self.</li>
+              <li>"Intoxication" requirement for detransforming into Femme Soule is set to fewer than 30.</li>
+            </ul>
+          </div>
+
+          <div class="ability ability--ss-passive">
+            <div class="ability-header">
+              <span class="ability-name">Disgusting Play</span>
+              <span class="ability-tag">Passive 2</span>
+            </div>
+            <div class="trans-override">Transforms <strong>Deceitful Play</strong></div>
+            <ul>
+              <li>Acidic Puke's line width is increased to 3 panels wide.</li>
+              <li>Hand of Fate has a 35% chance to inflict "Poison" for 1 turn.</li>
+            </ul>
+          </div>
+
+          <div class="ability ability--reserve ability--reserve-ss-passive">
+            <div class="ability-header">
+              <span class="ability-name">Foggy Mind</span>
+              <span class="ability-tag">Passive — Reserve</span>
+            </div>
+            <div class="trans-override">Transforms <strong>Bartender of the Helpless</strong></div>
+            <ul>
+              <li>20% chance a special ability's cooldown is set to 1 turn upon being used.</li>
+              <li>30% chance a special ability doesn't consume EN upon being used (rolled separately).</li>
+            </ul>
+          </div>
+
+          <div class="ability ability--reserve ability--reserve-ss-passive">
+            <div class="ability-header">
+              <span class="ability-name">Heaven or Hell</span>
+              <span class="ability-tag">Passive — Reserve</span>
+            </div>
+            <div class="trans-override">Transforms <strong>Pitying the Water Chasers</strong></div>
+            <ul>
+              <li>50% chance that any "Intoxication" infliction dealt to an enemy by self has its stacks increased by 5.</li>
+              <li>If the 50% chance fails, self is inflicted with 3 stacks of "Intoxication" for 20 turns instead.</li>
+            </ul>
+          </div>
+
+          <!-- ULTIMATUM -->
+          <div class="section-divider">ULTIMATUM</div>
+
+          <div class="ability ability--ss-ultimatum">
+            <div class="ability-header">
+              <span class="ability-name">Chaos Trick</span>
+              <span class="ability-tag">ULTIMATUM 1</span>
+            </div>
+            <div class="trans-override">Transforms <strong>Armageddon</strong></div>
+            <div class="ability-meta">Type: Support · Target: All Allies and Enemies · Range: ∞ · Cost: 100% ULT</div>
+            <ul>
+              <li>Sets the cooldown of every special ability of all allies and enemies on the field (self excluded) to a random 1–3 turns (equal chances, rolled per ability), including abilities that are ready to use.</li>
+              <li>Unique Basic Abilities stay at no cooldown, and ULTIMATUMs are unaffected.</li>
+            </ul>
+          </div>
+
+          <div class="ability ability--reserve ability--reserve-ss-ultimatum">
+            <div class="ability-header">
+              <span class="ability-name">Triple Deception</span>
+              <span class="ability-tag">ULTIMATUM — Reserve</span>
+            </div>
+            <div class="trans-override">Transforms <strong>Last Call</strong></div>
+            <div class="ability-meta">Type: Support · Target: All Allies and Enemies · Range: ∞ · Cost: 100% ULT</div>
+            <ul>
+              <li>Triples the stacks of every stackable status effect on all allies and enemies (self excluded).</li>
+              <li>Each unit gains at most 10 extra stacks per status effect, and never more than that status effect's stack limit.</li>
+              <li>New stacks copy the remaining duration of the stacks they were copied from. Non-stackable status effects and stat buffs are unaffected.</li>
+            </ul>
+          </div>
+
+        </div>
+      </details>
+
+      <!-- SYNERGIES — shared across forms, do not transform -->
+      <div class="section-divider">Synergies</div>
+      <p class="synergy-note">Synergies are shared across both forms. Passive abilities granted by synergies persist between transformations.</p>
+
+      <details class="synergy-block">
+        <summary class="synergy-summary">
+          <div class="synergy-icon">
+            <img src="../images/champion-images/the-summoner.jpg" alt="The Summoner">
+          </div>
+          <div class="synergy-summary-text">
+            <div class="synergy-title-row">
+              <span class="synergy-bond-name">My Darling</span>
+              <span class="synergy-partner-tag">w/ The Summoner</span>
+            </div>
+            <p class="synergy-desc">Femme knew The Summoner the instant they were dragged before her. Not by the face, which is new, or the silence, which never used to be there, but by the soul, still tangled with hers exactly as it was the night it first stumbled into Pandemonium looking for a way out. They don't remember her. They don't remember the glasses, the candles, the long nights at the counter, or the morning they chose to close Hell and she let them, nailing herself up with her own keys so her Darling could walk away clean. She swallowed every last drop of it for them and has never once regretted the taste. Now the Cataclysm has poured them back into her arms, and she is giddy, devoted and more than a little dangerous about it, because she can feel what still moves behind their eyes, the one she has loved through them all along, and she has no intention of being forgotten twice. Whether The Summoner ever remembers is up to them. Whether she lets them out of her sight again is not.</p>
+          </div>
+          <span class="synergy-chevron">▾</span>
+        </summary>
+        <div class="synergy-body">
+
+          <div class="syn-ability syn-ability--dynamic-special">
+            <div class="syn-ability-header">
+              <span class="syn-ability-name">Pukey Kiss</span>
+              <span class="syn-type-badge">Dynamic Special</span>
+            </div>
+            <div class="syn-override">Combo — both Champions must opt in; each spends their own resources on activation.</div>
+            <div class="syn-dual-cost">
+              <span class="syn-cost-chip"><span class="who">Femme Soule</span> · 10 EN</span>
+              <span class="syn-cost-chip"><span class="who">The Summoner</span> · 40 EN · 2 STA</span>
+            </div>
+            <div class="syn-ability-meta">Type: Support · Target: Femme Soule · Cooldown: 4 turns · Range: 1</div>
+            <ul>
+              <li>Locked to Level 5 Romantic Bond.</li>
+              <li>The Summoner must be adjacent to Femme Soule.</li>
+              <li>The Summoner gives all of their "Intoxication" stacks to Femme Soule, doubled (each stack's duration is increased by 3 turns).</li>
+            </ul>
+          </div>
+          
+          <div class="syn-ability syn-ability--new-passive">
+            <div class="syn-ability-header">
+              <span class="syn-ability-name">Souls Bound by Fate</span>
+              <span class="syn-type-badge">New Passive</span>
+            </div>
+            <ul>
+              <li>The Summoner is inflicted with 1–2 stacks of "Intoxication" (equal chances) for 5 turns whenever self uses Hell's Liquor.</li>
+              <li>+7% ATK, MAG, DEF and RES.</li>
+            </ul>
+          </div>
+
+        </div>
+      </details>
+
+      <details class="synergy-block">
+        <summary class="synergy-summary">
+          <div class="synergy-icon">
+            <img src="../images/champion-images/swansea.jpg" alt="Swansea">
+          </div>
+          <div class="synergy-summary-text">
+            <div class="synergy-title-row">
+              <span class="synergy-bond-name">Drinks Without Limit</span>
+              <span class="synergy-partner-tag">w/ Swansea</span>
+            </div>
+            <p class="synergy-desc">Most souls who sit across from Femme fold by the third glass. Swansea just asks what's next. Thirteen years drunk, fifteen sober, and one long nightmare adrift in the dark that put the bottle right back in his hand: the old engineer's tolerance was hammered into him by a lifetime of reasons, and Femme has never been so delighted to watch someone outlast her pours. She calls him the best company she's had in ages, and she means it, because nothing earns her respect like a man who can keep up. But she knows exactly what he's drinking against, since it's the same thing every soul in Pandemonium is running from, and that is the part she never says aloud: a man like him should have found her bar years ago, and she would have poured for him gladly, for as long as it took him to forget.</p>
+          </div>
+          <span class="synergy-chevron">▾</span>
+        </summary>
+        <div class="synergy-body">
+          <div class="syn-ability syn-ability--unassigned">
+            <div class="syn-ability-header">
+              <span class="syn-ability-name">Unnamed</span>
+              <span class="syn-type-badge">Type TBD</span>
+            </div>
+            <div class="syn-ability-meta">Type: — · Target: — · Energy: — · Cooldown: — · Range: —</div>
+            <ul>
+              <li>—</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+
+      <details class="synergy-block">
+        <summary class="synergy-summary">
+          <div class="synergy-icon">
+            <img src="../images/champion-images/deadpool.jpg" alt="Deadpool">
+          </div>
+          <div class="synergy-summary-text">
+            <div class="synergy-title-row">
+              <span class="synergy-bond-name">The Fourth Round</span>
+              <span class="synergy-partner-tag">w/ Deadpool</span>
+            </div>
+            <p class="synergy-desc">Deadpool is the only other soul she has ever met who talks to the same someone she does, the presence just past the edge of the world that never stops watching, and she cannot stand it. Wade waves at the one she loves like an old drinking buddy, plays to them shamelessly and hogs their attention like a man who has never known the meaning of the word, and Femme takes every wink as a declaration of war. Worse, he is the one opponent her game can't finish: a healing factor that laughs off every poison means he can drink her under the table round after round and simply refuse to die, which is a cruel joke when her love ends in death and death is the only thing he's ever wanted. So they keep pouring, a demon who wants Darling all to herself and a mercenary who just wants someone to laugh, both of them glancing past the fight to make sure someone is still looking. It's the one table in Pandemonium where neither has to pretend they can't see.</p>
+          </div>
+          <span class="synergy-chevron">▾</span>
+        </summary>
+        <div class="synergy-body">
+          <div class="syn-ability syn-ability--unassigned">
+            <div class="syn-ability-header">
+              <span class="syn-ability-name">Unnamed</span>
+              <span class="syn-type-badge">Type TBD</span>
+            </div>
+            <div class="syn-ability-meta">Type: — · Target: — · Energy: — · Cooldown: — · Range: —</div>
+            <ul>
+              <li>—</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+
+      <details class="synergy-block">
+        <summary class="synergy-summary">
+          <div class="synergy-icon">
+            <img src="../images/champion-images/black-cat.jpg" alt="Black Cat">
+          </div>
+          <div class="synergy-summary-text">
+            <div class="synergy-title-row">
+              <span class="synergy-bond-name">Lucky Choice</span>
+              <span class="synergy-partner-tag">w/ Black Cat</span>
+            </div>
+            <p class="synergy-desc">Femme deals in honest odds and dishonest hands: every glass on her counter is exactly as dangerous as it looks, and every card up her sleeve is a lie. Felicia Hardy understood that within a single round, because it's how she has lived her whole life. The thief who sours an enemy's luck on command and the bartender who turns every drink into a coin toss ought to have been rivals; instead they make the most dangerous pair of card sharks in any world, Felicia tilting the odds while Femme picks the glass, neither of them ever losing a bet they actually cared about. Femme adores her for it, a woman with style, nerve and no patience for rules she didn't write herself, though she watches those clever hands very closely whenever Darling is at the table. Some things are not up for grabs.</p>
+          </div>
+          <span class="synergy-chevron">▾</span>
+        </summary>
+        <div class="synergy-body">
+          <div class="syn-ability syn-ability--unassigned">
+            <div class="syn-ability-header">
+              <span class="syn-ability-name">Unnamed</span>
+              <span class="syn-type-badge">Type TBD</span>
+            </div>
+            <div class="syn-ability-meta">Type: — · Target: — · Energy: — · Cooldown: — · Range: —</div>
+            <ul>
+              <li>—</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+
+    </main>
+  </div>
+
+  <!-- =============================================
+       COSTUMES — Gallery of unlockable costumes
+       ============================================= -->
+  <section class="costumes-section">
+    <div class="section-divider">Costumes</div>
+    <div class="costume-grid">
+
+      <div class="costume-card">
+        <div class="costume-image">
+          <img src="../images/champion-images/femme-soule.jpg" alt="Classic">
+        </div>
+        <div class="costume-info">
+          <div class="costume-name">Classic</div>
+          <div class="costume-effect-label">Default — No costume effect</div>
+          <span class="rarity rarity--common">Common</span>
+        </div>
+      </div>
+
+      <div class="costume-card">
+        <div class="costume-image">
+          <img src="../images/champion-images/costumes/femme-soule(modern).jpg" alt="Modern">
+        </div>
+        <div class="costume-info">
+          <div class="costume-name">Modern</div>
+          <div class="costume-effect-label">Souls of Sin — 10% chance to gain one of the following status effects once per turn (equal chances, lasting one turn): "Acceleration", "Regeneration", "Focus".</div>
+          <span class="rarity rarity--rare">Rare</span>
+        </div>
+      </div>
+
+      <div class="costume-card">
+        <div class="costume-image">
+          <img src="../images/champion-images/costumes/femme-soule(tattered).jpg" alt="Modern">
+        </div>
+        <div class="costume-info">
+          <div class="costume-name">Tattered</div>
+          <div class="costume-effect-label">The Day He Closed Hell — +4% ATK and MAG to "Lords of Hell" allies.</div>
+          <span class="rarity rarity--epic">Epic</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =============================================
+       CHANGELOG
+       ============================================= -->
+  <section class="changelog-section">
+    <div class="section-divider">Changelog</div>
+    <p class="changelog-intro">Balance changes since this Champion's release. Newest first.</p>
+    <div class="changelog-entries">
+      <div class="changelog-entry release">
+        <div class="entry-meta">
+          <span class="version">v1.29.0</span>
+          <span class="date">September 28, 2029</span>
+        </div>
+        <ul class="changes">
+          <li class="release">
+            <span class="change-tag">Release</span>
+            <span>Femme Soule enters the roster.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</div>
+<script>
+  // Champion theme player: attempt autoplay on load; if blocked by the
+  // browser's autoplay policy, start on the visitor's first interaction.
+  (function () {
+    const player = document.getElementById('theme-player');
+    if (!player) return;
+    const audio  = document.getElementById('theme-audio');
+    const toggle = document.getElementById('theme-toggle');
+    audio.volume = 0.6;
+
+    audio.addEventListener('play',  () => player.classList.add('playing'));
+    audio.addEventListener('pause', () => player.classList.remove('playing'));
+
+    const events = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
+    function clearFallback() {
+      events.forEach(e => window.removeEventListener(e, firstInteraction));
+    }
+    function firstInteraction(e) {
+      if (e && e.target && e.target.closest && e.target.closest('#theme-toggle')) return;
+      clearFallback();
+      if (audio.paused) audio.play().catch(() => {});
+    }
+
+    toggle.addEventListener('click', () => {
+      clearFallback();
+      if (audio.paused) audio.play().catch(() => {});
+      else audio.pause();
+    });
+
+    audio.play().then(clearFallback).catch(() => {
+      events.forEach(e => window.addEventListener(e, firstInteraction, { passive: true }));
+    });
+  })();
+</script>
+
+</body>
+</html>

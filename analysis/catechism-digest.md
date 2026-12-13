@@ -8,12 +8,15 @@ Fast lookup for the Critique lane. Read this instead of grepping/reading `catech
 - **Indestructible** (Mythic) — cannot die.
 - **Impenetrable** (Mythic) — cannot receive damage.
 - **Overdrive** (Mythic) — ignores cooldowns (cooldowns still reset on use).
+- **Last Call** (Mythic) — cannot die unless an attack dealt (or would have dealt) more than 18% of MAX HP. Uses current MAX HP, so Intoxication lowers the threshold. Femme Soule (Last Call ULT).
 - **Invisible** (Legendary) — untargetable AND unseen by enemies (does NOT break on attacking — the upgraded Stealth).
 - **Stealth** (Epic) — untargetable by enemies; expires one stack at a time on attacking.
+- **Rule Reinforcement** (Epic) — strengthens a certain Champion's unique Basic; consumed when that Basic is used (only the Basic consumes it). Femme Soule.
 - **Bloodlust** (Epic) — attacks inflict Bleed 2t; Bleed damage lifesteals 20%.
 - **Confidence** (Rare) — +20% ACC, +10% ATK & MAG.
 - **Determination** (Rare, stackable) — +2 MAX STA; excess STA kept after expiry.
 - **Pinpoint** (Rare) — next ability guaranteed crit; expires on use (one stack).
+- **Excitement** (Rare) — the unique Basic can be used a second time this turn; expires on that second use. Femme Soule.
 - **Overflow** (Rare) — +30 MAX EN; excess EN kept after expiry.
 - **Dark Vessel** (Rare) — next attack inflicts Darkness 2t; expires on use.
 - **Energy Barrier** / **Shield Charm** (Rare) — negates next received attack; expires on negating.
@@ -22,6 +25,8 @@ Fast lookup for the Critique lane. Read this instead of grepping/reading `catech
 - **Might** (Uncommon) — +15% ATK.
 - **Technique** (Uncommon) — +15% MAG.
 - **Focus** (Uncommon) — +20% ACC.
+- **Armor** (Uncommon) — +15% DEF.
+- **Shield** (Uncommon) — +15% RES.
 - **Focused Power** (Rare, stackable) — next special deals +20% damage per stack (not basics); all stacks expire on activation. Shadow (Chaos Boost / Chaos Surge).
 - **Acceleration** (Uncommon) — +8% SPD. Sonic (Gotta Go Fast).
 - **Regeneration** (Uncommon) — restores 4% HP/turn.
@@ -30,6 +35,8 @@ Fast lookup for the Critique lane. Read this instead of grepping/reading `catech
 
 ## Hard/soft CC & control (negative)
 - **Brainwash** (Mythic) — all actions randomized (ability/target), within resource limits; can hit allies or enemies.
+- **Thirst for Alcohol** (Mythic) — on its first active turn, consumes all STA and repositions the holder within 1 panel of a Bar Counter (the inflictor's takes priority); then cannot move. Expires if no Bar Counter is on the battlefield. Femme Soule (New Round).
+- **Stolen Soul** (Mythic) — +10% ATK & MAG for the inflictor; cannot be resurrected while it lasts (Deathbound rules; Deathbound-immune units can't get it). Femme Soule (Drunk core, on final blows, 5t).
 - **Deathbound** (Mythic) — cannot be resurrected; stays on defeated units; a resurrection attempt is cancelled but still spends its resources. Units immune to Deathbound (The Shape) can't be inflicted with it.
 - **Imperius Curse** (Mythic) — target joins inflictor's team for the duration (full control of its resources/abilities).
 - **Horcrux** (Legendary, non-stackable) — NEGATIVE status (inflicted). While active, the INFLICTOR cannot be defeated by any means (incl. Instant Defeat and HP costs) but still takes damage; the carrier is unaffected. Ends when its carrier is defeated. Removed by any cleanse, incl. from the carrier's own allies (Dark Seal absorbs a cleanse first). One per unit, but several carriers can exist at once; carriers can be Champions or summons (Nagini). Voldemort only.
@@ -38,7 +45,8 @@ Fast lookup for the Critique lane. Read this instead of grepping/reading `catech
 - **Chaos Control** (Legendary) — −50% SPD, −25% ACC, movement costs 2 STA per panel. Shadow.
 - **Predator's Prey** (Legendary) — the INFLICTOR deals +30% damage to the carrier (only the inflictor benefits). The Shape.
 - **Constraint** (Legendary) — cannot move or act.
-- **Duel** (Legendary) — can only target others inflicted with Duel.
+- **Duel** (Legendary) — can only target others inflicted with Duel. Self-only abilities stay usable, but the holder cannot buff allies (ruled 2026-12-11, Femme Soule critique).
+- **Intoxication** (Legendary, stackable to 80) — −1% ACC and −200 MAX HP per stack (current HP trimmed to fit; MAX HP floor 200). The MAX HP loss is not damage: it can't defeat the holder and triggers nothing that reacts to damage/attacks (ruled 2026-12-11). Femme Soule's fuel (transforms at 35, or 30) and her main affliction. Tag: **MAX HP Down** (Affliction; coined 2026-12-11).
 - **Frozen** (Legendary) — cannot act until hit (that hit is a guaranteed crit; ends the effect).
 - **Cruciatus Curse** (Legendary) — 50%/turn unable to act; −8% MAX HP per turn active.
 - **Spider's Web** (Epic) — cannot act until an attack is received (ends it).
@@ -96,6 +104,8 @@ Fast lookup for the Critique lane. Read this instead of grepping/reading `catech
 - **Persistent** — a kit-declared amplifier; a persistent effect only leaves via duration elapse or removal BY ITS SOURCE; enemy cleanse/nullify/steal can't touch it.
 - **Cooldown-ignore** (Deadpool) — spend 6% HP per remaining CD turn to use an on-CD ability; Overdrive bypasses the cost; cooldowns still reset on use.
 - **Elevation Bypass** — ignores elevation for movement (full variant also for targeting: melee can reach other tiers / airborne).
+- **Usable summons** (Catechism Use action; added 2026-12-11) — a summon whose kit says so can be Used like a battlefield interactable; the kit sets who, how often and the effect. Ref: Bar Counter (allies only, once per ally per 3 turns; Femme's Use removes it at no cost).
+- **Guaranteed hits vs half obstacles** (ruled 2026-12-11) — guaranteed-to-land abilities ignore the half-obstacle ACC cut and similar cuts (Bar Counter).
 - **Taunt + Retribution** — Retribution takes precedence at any range (overrides Taunt's 6-panel rule) for the afflicted enemy; Taunt still applies to all other enemies.
 - **Summon persistence on summoner death** — per-summon, defined by its own passives; NOT roster-wide (Loki Clone, Champion Mimic & both Patronuses end when their summoner is defeated; Nagini & Frieza Force Soldier persist until defeated). Always read the summon's passive.
 - **Items** — up to 8 unique items, max 3 of each; consumables are used via the "Item" basic action.
@@ -103,7 +113,7 @@ Fast lookup for the Critique lane. Read this instead of grepping/reading `catech
 - **Debuff Stacking & Stat Floor** — all debuffs stack, incl. identical effects from different sources (two Patronus −30% ATK/MAG auras = −60%); a stat can't be debuffed below 5% of its normal value; the floor doesn't apply to outright prohibitions (Patronus vs "Vast Darkness" damage, Stun). Named-status re-application still follows the Stackable? flag.
 - **Ability Nullifying** (Impediment Jinx) — cancels the target's NEXT ability: specials, ULTIMATUM, unique Basic, Block, Wait and Item (item consumed, no effect); Move/Use/End Turn don't count; one stack per nullify; cost + cooldown still paid; nullified Block/Wait still ends the turn; burning a stack with a free Basic is intended counterplay. ≠ Interrupt (reactive cancel by the interrupter).
 - **Disabling** — the status stays present but does nothing while disabled (keeps ticking; works again if disabling ends); beats Persistent (Tracker disables a persistent Invisible).
-- **SIZE / Multi-Panel Units** (Catechism `#stats`, `#multi-panel-units`; added 2026-10-22) — SIZE = footprint, length x width, shown under EVA on every sheet. Everything is 1x1 except Boom Tube (2x2). Not a normal stat: never upgrades, unaffected by buffs/debuffs, changes only if an ability explicitly says so (and that ability must state how the new footprint is placed). Multi-panel rules: blocks all its panels (unless its kit says otherwise, e.g. Boom Tube teleports whoever enters); range measured to/from the closest footprint panel; hit by AoE/line/domain if any panel is covered but only ONCE per ability; its own "within N panels" area is measured from the footprint edge, excluding the footprint; moves as one piece at 1 STA/panel, every panel must be valid and on the same elevation tier unless airborne; Panel Occupancy HP rule checked against each unit under it (any ≥ HP → stops short, else each displaced to nearest valid panel outside the footprint); pushes stop if any panel is blocked; on an edge if any panel is. Orientation of non-square footprints is deliberately undefined until one exists. **Line abilities from a multi-panel caster** start next to the footprint edge; a 2x2 unit's 2-wide line covers the 2 panels in front each step (cardinal) and, diagonally, uses the 3-wide staircase from its corner panel (= the footprint sliding diagonally); all 8 directions valid. The Hulk is the first 2x2 Champion.
+- **SIZE / Multi-Panel Units** (Catechism `#stats`, `#multi-panel-units`; added 2026-10-22) — SIZE = footprint, length x width, shown under EVA on every sheet. Everything is 1x1 except Boom Tube (2x2). Not a normal stat: never upgrades, unaffected by buffs/debuffs, changes only if an ability explicitly says so (and that ability must state how the new footprint is placed). Multi-panel rules: blocks all its panels (unless its kit says otherwise, e.g. Boom Tube teleports whoever enters); range measured to/from the closest footprint panel; hit by AoE/line/domain if any panel is covered but only ONCE per ability; its own "within N panels" area is measured from the footprint edge, excluding the footprint; moves as one piece at 1 STA/panel, every panel must be valid and on the same elevation tier unless airborne; Panel Occupancy HP rule checked against each unit under it (any ≥ HP → stops short, else each displaced to nearest valid panel outside the footprint); pushes stop if any panel is blocked; on an edge if any panel is. **Orientation** (ruled 2026-12-11): SIZE lists the long side first (3x1 = 3 long, 1 wide); a non-square unit's orientation is set by the ability that places it, then fixed (rotates only if an ability says so; keeps it when moving). Ref: Bar Counter (3x1), always horizontal in front of Femme Soule, centred on her, on empty panels only. **Line abilities from a multi-panel caster** start next to the footprint edge; a 2x2 unit's 2-wide line covers the 2 panels in front each step (cardinal) and, diagonally, uses the 3-wide staircase from its corner panel (= the footprint sliding diagonally); all 8 directions valid. The Hulk is the first 2x2 Champion.
 - **Invisible/Stealth vs. untargeted** — they only block being *targeted*; panel-targeted, line and area abilities (incl. domains, thrown items) still hit the unit if they cover its panel.
 - **Cooldown Increase** — "all cooldowns +N" hits every cooldown ability, incl. ready ones (put on cooldown for N turns); Basic abilities have no cooldown and are unaffected. Ref: Harry's Expelliarmus.
 - **REGEN = healing received** — healing modifiers ("receives X% less healing", Deep Wound, Light) apply to REGEN.

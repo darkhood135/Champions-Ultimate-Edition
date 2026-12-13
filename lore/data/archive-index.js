@@ -25,7 +25,8 @@ window.ARCHIVE_INDEX = {
     { id: 'sonic-the-hedgehog', title: 'Sonic the Hedgehog',   color: '#3b63e0', status: 'planned', path: 'lore/worlds-apart/sonic-the-hedgehog.html' },
     { id: 'resident-evil',      title: 'Resident Evil',        color: '#8bc53f', status: 'planned', path: 'lore/worlds-apart/resident-evil.html' },
     { id: 'halo',               title: 'Halo',                 color: '#33b7c9', status: 'planned', path: 'lore/worlds-apart/halo.html' },
-    { id: 'mouthwashing',       title: 'Mouthwashing',         color: '#c75d82', status: 'built',   path: 'lore/worlds-apart/mouthwashing.html', release: 'v1.17.0', contentNotice: 'Sexual Assault, Suicide, Cannibalism and Graphic Violence', blurb: 'Five crew aboard a doomed Pony Express freighter, and the five months after its crash.' }
+    { id: 'mouthwashing',       title: 'Mouthwashing',         color: '#c75d82', status: 'built',   path: 'lore/worlds-apart/mouthwashing.html', release: 'v1.17.0', contentNotice: 'Sexual Assault, Suicide, Cannibalism and Graphic Violence', blurb: 'Five crew aboard a doomed Pony Express freighter, and the five months after its crash.' },
+    { id: 'drunken-goddess-reflux', title: 'Drunken Goddess Reflux', color: '#ec4899', status: 'built',   path: 'lore/worlds-apart/drunken-goddess-reflux.html', release: 'v1.29.0', contentNotice: 'Alcohol Abuse, Vomit, Death and Crucifixion', blurb: 'Pandemonium, Hell\u2019s bar: a fallen goddess of drink, and the one soul she could never bear to let go.' }
   ],
 
   /* ---------- everything else ---------- */
@@ -46,6 +47,9 @@ window.ARCHIVE_INDEX = {
     /* Worlds Entwined events */
     { id: 'the-incursion-crisis', title: 'The Incursion Crisis', type: 'event', half: 'entwined', status: 'planned', path: 'lore/wiki/the-incursion-crisis.html' },
     { id: 'the-cataclysm',        title: 'The Cataclysm',        type: 'event', half: 'entwined', status: 'planned', path: 'lore/wiki/the-cataclysm.html' },
+
+    /* Worlds Entwined characters */
+    { id: 'the-summoner', title: 'The Summoner', type: 'character', half: 'entwined', status: 'planned', path: 'lore/wiki/the-summoner.html', image: 'images/champion-images/the-summoner.jpg', champion: 'champions/the-summoner.html' },
 
     /* Wizarding World — story arcs (Worlds Apart) */
     { id: 'the-ancient-legacy',       title: 'The Ancient Legacy',       type: 'story', universe: 'wizarding-world', half: 'apart', order: 0, label: 'Prequel \u00b7 1890', status: 'built',   icon: 'images/lore/icons/the-ancient-legacy-icon.jpg', blurb: 'A century before Harry Potter: Duplicity Magnaloid, the Keepers\u2019 trials, the goblin rebellion of 1890, and the race for Isidora Morganach\u2019s last repository.', path: 'lore/worlds-apart/wizarding-world/the-ancient-legacy.html', release: 'v2.0.0' },
@@ -438,6 +442,60 @@ window.ARCHIVE_INDEX = {
     { id: 'pony-express-memorabilia', title: 'Pony Express Memorabilia', type: 'object', universe: 'mouthwashing', release: 'v1.17.0', status: 'planned', path: 'lore/wiki/pony-express-memorabilia.html', aliases: ['Polle statues', 'Polle posters'],
       blurb: 'The Polle statues, posters and branding that filled the Tulpar.' },
 
+    /* ---------- Drunken Goddess Reflux (Worlds Apart) ----------
+       Plan: Project doc claude/drunken-goddess-reflux-plan.md. A small portal
+       (about 8 pages). Canon ending: Goddess Regained (Darling closes Hell,
+       Femme crucifies herself with the three keys); the Cataclysm reopens it.
+       Every page carries the universe's content notice. */
+    /* story arc */
+    { id: 'abandon-all-despair', title: 'Abandon All Despair', type: 'story', universe: 'drunken-goddess-reflux', release: 'v1.29.0', half: 'apart', order: 1, label: 'Hell\u2019s last nights', status: 'built', path: 'lore/worlds-apart/drunken-goddess-reflux/abandon-all-despair.html', icon: 'images/lore/icons/abandon-all-despair-icon.jpg', banner: 'images/lore/banners/abandon-all-despair.jpg',
+      blurb: 'A soul stumbles into Hell\u2019s bar, a demon who will not let him leave, and the night her Darling finally closed Hell behind him.' },
+
+    /* characters */
+    { id: 'femme-soule', title: 'Femme Soule', type: 'character', universe: 'drunken-goddess-reflux', release: 'v1.29.0', status: 'built', path: 'lore/wiki/femme-soule.html', image: 'images/champion-images/femme-soule.jpg', champion: 'champions/femme-soule.html', color: '#f472b6', lifeStatus: 'alive',
+      aliases: ['Femme', 'The Demon of Drink'],
+      blurb: 'The Demon of Drink: a fertility goddess humanity cast aside, who keeps Pandemonium, Hell\u2019s bar, and loved one soul there above all others.',
+      tier: 'Superhuman \u00b7 fallen goddess',
+      power: { strength: 3, durability: 3, speed: 2, combat: 2, intellect: 6, power: 3, versatility: 7 },
+      /* forms: her Champion sheet and its one transformation. Ratings are her at the counter of Pandemonium. */
+      forms: [
+        { key: 'base',  name: 'Femme Soule', tab: 'Base',  kind: 'champion', role: 'Breaker', champion: 'champions/femme-soule.html', built: true, color: '#f472b6',
+          image: 'images/champion-images/femme-soule.jpg', era: 'Abandon All Despair',
+          theme: { audio: 'audio/champion-themes/femme-soule.mp3' },
+          tier: 'Superhuman \u00b7 fallen goddess', power: { strength: 3, durability: 3, speed: 2, combat: 2, intellect: 6, power: 3, versatility: 7 } },
+        { key: 'drunk', name: 'Drunk',       tab: 'Drunk', kind: 'transformation', of: 'base', color: '#f43f5e',
+          image: 'images/champion-images/transformations/femme-soule(drunk).jpg', era: 'Abandon All Despair',
+          tier: 'Superhuman \u00b7 past her limit', power: { strength: 3, durability: 4, speed: 3, combat: 3, intellect: 4, power: 4, versatility: 7 } }
+      ] },
+    { id: 'darling', title: 'Darling', type: 'character', universe: 'drunken-goddess-reflux', release: 'v1.29.0', status: 'built', path: 'lore/wiki/darling.html', image: 'images/lore/wiki/darling.jpg', lifeStatus: 'unknown',
+      blurb: 'The nameless soul Femme Soule loves above all others, and the only one who ever walked out of Pandemonium for good.' },
+
+    /* places, events */
+    { id: 'pandemonium', title: 'Pandemonium', type: 'location', universe: 'drunken-goddess-reflux', release: 'v1.29.0', status: 'built', path: 'lore/wiki/pandemonium.html', image: 'images/battlefields/pandemonium.jpg',
+      gallery: ['images/lore/wiki/pandemonium-stairway.jpg', 'images/lore/wiki/painting-goddess-of-fertility.jpg', 'images/lore/wiki/painting-decay.jpg', 'images/lore/wiki/painting-the-demon-of-drink.jpg'], aliases: ['Hell\u2019s bar', 'Pandemonium Bar', 'The restroom', 'Femme\u2019s room', 'Wall mirror', 'Cursed Soul', 'Cursed Souls', 'Black rabbit', 'Candles'],
+      blurb: 'The bar at the bottom of Hell, where the hurting come to drink until they forget, and where the door only opens with a key.' },
+    { id: 'the-closing-of-hell', title: 'The Closing of Hell', type: 'event', universe: 'drunken-goddess-reflux', release: 'v1.29.0', half: 'apart', status: 'built', path: 'lore/wiki/the-closing-of-hell.html', image: 'images/lore/wiki/final-choice.jpg',
+      gallery: ['images/lore/wiki/goddess-regained.jpg'], aliases: ['Goddess Regained'],
+      blurb: 'The night Darling chose the world over Pandemonium, and Femme Soule nailed herself to the cross with her own keys to let him go.' },
+
+    /* objects, systems */
+    { id: 'hells-liquor', title: 'Hell\u2019s Liquor', type: 'object', universe: 'drunken-goddess-reflux', release: 'v1.29.0', status: 'built', path: 'lore/wiki/hells-liquor.html', image: 'images/lore/wiki/liquor-lineup.jpg',
+      gallery: ['images/lore/wiki/liquor-lucifabsinthe.png', 'images/lore/wiki/liquor-mammotreau.png', 'images/lore/wiki/liquor-astaquila.png'],
+      /* every bottle is a section of this page, so search finds them here */
+      aliases: ['House Special', 'House Specials', 'Hell\u2019s liquor', 'Hellmouth', 'Hellquila', 'Water', 'Hellspirytus', 'Lucifabsinthe', 'Belphemead', 'Asmoretto', 'Satavodka', 'Mammotreau', 'Leviavit', 'Beelzebourbon', 'Astaquila'],
+      blurb: 'What Femme pours: drink strong enough to make a soul vomit itself up, and sweet enough that most never mind.' },
+    { id: 'the-keys-of-pandemonium', title: 'The Keys of Pandemonium', type: 'object', universe: 'drunken-goddess-reflux', release: 'v1.29.0', status: 'built', path: 'lore/wiki/the-keys-of-pandemonium.html', image: 'images/lore/wiki/silver-key.jpg',
+      gallery: ['images/lore/wiki/silver-key.jpg', 'images/lore/wiki/golden-key.jpg', 'images/lore/wiki/goddess-fragment.jpg', 'images/lore/wiki/golden-soul-mirror.jpg', 'images/lore/wiki/goddess-regained.jpg'],
+      aliases: ['Silver Key', 'Golden Key', 'Goddess Fragment', 'Key of Sin', 'Key of Absolution', 'Key of the Mother', 'Silver Soul', 'Golden Soul'],
+      blurb: 'The Silver Key, the Golden Key and the Goddess Fragment: the way out of Pandemonium, and the nails that sealed its demon away.' },
+    { id: 'the-shot-trick', title: 'The Shot Trick', type: 'system', universe: 'drunken-goddess-reflux', release: 'v1.29.0', status: 'built', path: 'lore/wiki/the-shot-trick.html', image: 'images/lore/wiki/the-shot-trick.jpg',
+      gallery: ['images/lore/wiki/card-check.jpg', 'images/lore/wiki/card-heaven-or-hell.jpg', 'images/lore/wiki/card-pukey-kiss.jpg'],
+      /* every card and every one of Femme's rules is a section of this page, so search finds them here */
+      aliases: ['Drunken Deception', 'Drunken Deception cards', 'Shot-glass roulette', 'Femme\u2019s Deception', 'Femme\u2019s rules',
+        'Check', 'Double-Fist', 'Cool Off', 'Demon\u2019s Blessing', 'Bell of Confusion', 'Breakthrough', 'Doping', 'Heaven or Hell', 'Pukey Kiss', 'Resetting Shot', 'Demon\u2019s Liver', 'Bad Buzz',
+        'Double', 'Triple', 'Water Chaser', 'Sudden Death', 'Armageddon', 'Chaos Trick', 'Brain Fog', 'Limit', 'Prohibition', 'Hangover', 'Demon\u2019s Decree', 'Last Call', 'Femme\u2019s Blessing', 'Trick Tax', 'Overkill'],
+      blurb: 'Femme\u2019s game of three glasses, where whoever vomits up their soul first loses it, and where the rules bend the drunker everyone gets.' },
+
     /* ---------- Memories (story order, by arc) ---------- */
     /* the-ancient-legacy (prequel) */
     { id: 'costs-nothing', title: 'Costs Nothing', type: 'memory', universe: 'wizarding-world', arc: 'the-ancient-legacy', anchor: 'duplicity-magnaloid', written: false, cast: ['eleazar-fig'], status: 'legacy', path: 'lore/memories/costs-nothing.html' },
@@ -660,6 +718,15 @@ window.ARCHIVE_INDEX = {
     { id: 'sick-of-you', title: 'Sick of You', type: 'memory', universe: 'mouthwashing', arc: 'judgement', anchor: 'jimmy', written: false, banner: 'images/lore/banners/memories/sick-of-you.jpg', cast: ['swansea'], status: 'legacy', path: 'lore/memories/sick-of-you.html' },
     { id: 'sacrificial-lamb', title: 'Sacrificial Lamb', type: 'memory', universe: 'mouthwashing', arc: 'judgement', anchor: 'curly', written: false, banner: 'images/lore/banners/memories/sacrificial-lamb.jpg', cast: ['jimmy', 'anya', 'swansea', 'daisuke'], status: 'legacy', path: 'lore/memories/sacrificial-lamb.html' },
     { id: 'last-supper', title: 'Last Supper', type: 'memory', universe: 'mouthwashing', arc: 'judgement', anchor: 'jimmy', written: false, banner: 'images/lore/banners/memories/last-supper.jpg', cast: ['curly', 'anya', 'swansea', 'daisuke'], status: 'legacy', path: 'lore/memories/last-supper.html' },
-    { id: 'misery', title: 'Misery', type: 'memory', universe: 'mouthwashing', arc: 'judgement', anchor: 'curly', written: false, banner: 'images/lore/banners/memories/misery.jpg', cast: ['jimmy'], status: 'legacy', path: 'lore/memories/misery.html' }
+    { id: 'misery', title: 'Misery', type: 'memory', universe: 'mouthwashing', arc: 'judgement', anchor: 'curly', written: false, banner: 'images/lore/banners/memories/misery.jpg', cast: ['jimmy'], status: 'legacy', path: 'lore/memories/misery.html' },
+    /* Drunken Goddess Reflux: Abandon All Despair, in story order */
+    { id: 'your-first-time', title: 'Your First Time', type: 'memory', universe: 'drunken-goddess-reflux', arc: 'abandon-all-despair', anchor: 'darling', written: false, banner: 'images/lore/banners/memories/your-first-time.jpg', cast: ['femme-soule'], status: 'legacy', path: 'lore/memories/your-first-time.html' },
+    { id: 'beginners-luck', title: 'Beginner\u2019s Luck', type: 'memory', universe: 'drunken-goddess-reflux', arc: 'abandon-all-despair', anchor: 'femme-soule', written: false, banner: 'images/lore/banners/memories/beginners-luck.jpg', cast: ['darling'], status: 'legacy', path: 'lore/memories/beginners-luck.html' },
+    { id: 'not-yet', title: 'Not Yet', type: 'memory', universe: 'drunken-goddess-reflux', arc: 'abandon-all-despair', anchor: 'femme-soule', written: false, banner: 'images/lore/banners/memories/not-yet.jpg', cast: ['darling'], status: 'legacy', path: 'lore/memories/not-yet.html' },
+    { id: 'sweet-dreams', title: 'Sweet Dreams', type: 'memory', universe: 'drunken-goddess-reflux', arc: 'abandon-all-despair', anchor: 'darling', written: true, words: 3334, mature: true, banner: 'images/lore/banners/memories/sweet-dreams.jpg', cast: ['femme-soule'], status: 'legacy', path: 'lore/memories/sweet-dreams.html' },
+    { id: 'the-last-of-her', title: 'The Last of Her', type: 'memory', universe: 'drunken-goddess-reflux', arc: 'abandon-all-despair', anchor: 'femme-soule', written: false, banner: 'images/lore/banners/memories/the-last-of-her.jpg', cast: ['darling'], status: 'legacy', path: 'lore/memories/the-last-of-her.html' },
+    { id: 'taking-it-back', title: 'Taking It Back', type: 'memory', universe: 'drunken-goddess-reflux', arc: 'abandon-all-despair', anchor: 'darling', written: false, banner: 'images/lore/banners/memories/taking-it-back.jpg', cast: ['femme-soule'], status: 'legacy', path: 'lore/memories/taking-it-back.html' },
+    { id: 'bye-bye', title: 'Bye-Bye', type: 'memory', universe: 'drunken-goddess-reflux', arc: 'abandon-all-despair', anchor: 'femme-soule', written: false, banner: 'images/lore/banners/memories/bye-bye.jpg', cast: ['darling'], status: 'legacy', path: 'lore/memories/bye-bye.html' },
+    { id: 'the-stars-again', title: 'The Stars Again', type: 'memory', universe: 'drunken-goddess-reflux', arc: 'abandon-all-despair', anchor: 'darling', written: false, banner: 'images/lore/banners/memories/the-stars-again.jpg', status: 'legacy', path: 'lore/memories/the-stars-again.html' }
   ]
 };

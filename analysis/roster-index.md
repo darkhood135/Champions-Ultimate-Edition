@@ -6,7 +6,7 @@ Compact stat backbone for the **Critique** and **Meta Analysis** lanes. Read THI
 
 **SIZE:** every Champion, Enemy and Summon is **1x1** unless noted (The Hulk and Boom Tube are 2x2), so SIZE is only shown on lines where it isn't 1x1.
 
-**Last updated:** 2026-11-15 (through the Shadow critique). **Maintenance:** when a champion is added or re-tuned, update their one line here in the same pass as the sheet edit. One line changed = index stays current; no full-sheet re-reads needed next session.
+**Last updated:** 2026-12-11 (through the Femme Soule critique). **Maintenance:** when a champion is added or re-tuned, update their one line here in the same pass as the sheet edit. One line changed = index stays current; no full-sheet re-reads needed next session.
 
 ---
 
@@ -69,6 +69,7 @@ Compact stat backbone for the **Critique** and **Meta Analysis** lanes. Read THI
 - **Batman** — 7,500 / 370 / 280 / 0 / 120 / 80 / 99% / 180%·25% / 108 / 15%
 - **Krillin** — 4,800 / 290 / 340 / 0 / 70 / 140 / 99% / 200%·35% / 115 / 40%, EN 120·STA 10, REGEN 4% — glass high-crit evasive (best average crit in roster, ×1.35); Solar Flare Blind/Stun loop (capped 2026-10-25); Senzu Bean dispenser (first bean per user = full HP, later ones ≤8,000 HP)
 - **Dracaena Malfoy** — 5,200 / 110 / 370 / 0 / 40 / 180 / 95% / 150%·50% / 112 / 35% — curse-lockdown caster, magic-tanky/physical-paper
+- **Femme Soule** (base ↔ Drunk) — 18,000 / 0 / 0 / 0 / 50 / 180 / 99% / 150%·35% / 116 / 0%, EN 120·STA 7, REGEN 4% — drink-budget Breaker: the 18k HP is fuel. Intoxication (−200 MAX HP and −1% ACC per stack) is how she transforms (35 stacks, 30 with Get Me Drunk), so she enters Drunk at ~11k. Base deals no damage: Duel + Thirst for Alcohol (pulls the target to her Bar Counter, then roots it) lockdown; Cheers puts 8–20 (+5 at the bar) Intoxication on an enemy, which works like true damage against healthy targets and floors frail supports. Rule Reinforcement (gained when her inflictions miss) adds +10 stacks per drink, so her falling ACC speeds her up; Drunk ≈ turn 4–5 typical (2 at best, ~7–8 with no RR). Drunk (+310 ATK, +400 MAG, DEF/RES → 0, +8% ACC, +35% EVA; no HP delta): Hand of Fate 220% ATK (+120% with RR) free basic, Acidic Puke 250% MAG guaranteed line + 3 Poison (3-wide with Disgusting Play), Drunken Fury 520% MAG r3 that dumps all her stacks onto enemies and ends Drunk. Her stacks last 20t, so Drunk is a stance she leaves by Wait/Drunken Fury. Sober Bouncer build (Detoxicate Taunt, Last Call, Duel, bar cover, never transforms) is a Defender-grade wall with 0 damage — watch it. ULT: 5%/turn + 3% per Hell's Liquor (base) or per Hand of Fate (Drunk). Bar Counter summon (Booster, 3x1, usable turn 1; roots her while it stands). Leader: Fatal Attraction +20% ATK/MAG +8% MAX HP (self; The Summoner via Familiar Taste), Demon in a Bottle +12% ATK/MAG (Iron Man, Wolverine; no stacking)
 
 ### Summoner
 - **The Summoner** — 9,000 / 300 / 300 / 300 / 120 / 120 / 100% / 150%·20% / 110 / 10% — balanced toolbox, copies any champion
@@ -84,8 +85,8 @@ Compact stat backbone for the **Critique** and **Meta Analysis** lanes. Read THI
 ## Quick role bands (for meta/benchmarking)
 - **Defender HP:** 13.5k–16.8k (Curly is the 10k evasion/mitigation outlier; The Hulk is the 18.8k 2x2 ramp outlier). **Lowest SPD:** The Hulk 96. **Lowest EVA:** The Hulk 0%.
 - **Healer:** frail bodies (4.5k–6.2k), HEAL 300–420 (Anya top), high EVA.
-- **Breaker:** 4.8k–7.5k, mostly caster/control; low DEF common.
+- **Breaker:** 4.8k–7.5k, mostly caster/control; low DEF common. Femme Soule (18k) is the outlier: her HP is a drink budget she burns to ~11k to transform.
 - **Summoner:** 5.8k–9k; the summon carries much of the value.
 - **Plunderer:** fragile, high ATK/CRIT, anti-ally or steal mechanics.
 - **Berserker:** 4.6k–9.2k HP; spends HP/safety for damage; each has a survival valve (endure, transform, Horcrux).
-- **Highest ATK:** Carnage 420, Wolverine 410. **Highest MAG:** Super Shadow 420, Harry 400 / Iron Man 390 / Loki 380 / Punisher·Vegeta·Dracaena 370. **Highest CRIT mult:** Carnage/Krillin/Robin 200%. **Highest SPD:** The Flash 132, Sonic 131 (140 as Super Sonic). **Highest EVA:** The Flash 50%, Anya 45%, Robin 42%, Krillin 40%. **Lowest RES:** Anya / The Shape 20. **0% EVA:** The Hulk, The Shape.
+- **Highest ATK:** Carnage 420, Wolverine 410. **Highest MAG:** Super Shadow 420, Harry 400 / Drunk Femme Soule 400 / Iron Man 390 / Loki 380 / Punisher·Vegeta·Dracaena 370. **Highest CRIT mult:** Carnage/Krillin/Robin 200%. **Highest SPD:** The Flash 132, Sonic 131 (140 as Super Sonic). **Highest EVA:** The Flash 50%, Anya 45%, Robin 42%, Krillin 40%. **Lowest RES:** Anya / The Shape 20. **0% EVA:** The Hulk, The Shape.

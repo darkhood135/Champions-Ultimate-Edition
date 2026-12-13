@@ -729,7 +729,7 @@
         <li><strong>Consumable items</strong> (e.g., Medkit) target the Champion themselves. They require no range check, no line-of-sight, and are not subject to ACC or EVA rolls — their effect resolves automatically on use.</li>
         <li><strong>Throwable items</strong> (e.g., Lantern, Firework) are aimed at a target panel within the item's listed range. They follow standard line-of-sight rules for targeting. The throw itself is not subject to ACC or EVA rolls — it lands on the chosen panel regardless. Any effects the item then applies to Champions on or around that panel (damage, status inflictions, etc.) follow normal ability calculation rules, including EVA rolls for affected targets.</li>
       </ul>
-      <p>The <strong>Use</strong> action can be activated when a Champion is adjacent to an interactable object on the battlefield — a computer terminal, a button, a lever, or similar — that carries a triggered special effect. Activating it resolves the object's effect as described by the battlefield or mission context. Not every obstacle or object is interactable; only those explicitly flagged as such will respond to this action.</p>
+      <p>The <strong>Use</strong> action can be activated when a Champion is adjacent to an interactable object on the battlefield — a computer terminal, a button, a lever, or similar — that carries a triggered special effect. Activating it resolves the object's effect as described by the battlefield or mission context. Not every obstacle or object is interactable; only those explicitly flagged as such will respond to this action. Some summons can also be Used when their kit says so (for example, the Bar Counter): the summon's kit states who can Use it, how often, and what happens.</p>
       <p><strong>Blocking</strong> causes the Champion to be inactive until their next turn. While blocking, the Champion's <strong>DEF and RES are multiplied by 1.5x</strong> for incoming damage. There is danger, however: some abilities can break a Champion's block for the turn (called <em>Precise</em> abilities). Precise abilities are specialized anti-block attacks. When a Precise ability strikes a target that is currently blocking, it breaks that target's block for the turn, ignores the block's 1.5× DEF/RES multiplier, and lands as an automatic critical hit. Against a target that is not blocking, a Precise ability resolves as a normal attack — it does not gain a guaranteed critical hit. Blocking can only be chosen as the first ability used in the turn and will end the turn for that Champion.</p>
       <p><strong>Auto-Block</strong> is a passive form of blocking granted by some kits (e.g. <em>"50% chance to Auto-Block each received ability"</em>). Each received ability rolls separately. When it succeeds, the Champion counts as blocking against that one ability only: their DEF and RES are multiplied by 1.5x for it, but they do not become inactive, their turn is not ended, and the block does not carry over to any other ability. Precise abilities break an auto-block like any other block: they ignore the 1.5x multiplier and land as an automatic critical hit.</p>
       <p><strong>Waiting</strong> causes the Champion to be inactive until their next turn with the benefit that, on the next turn, the Champion gains <strong>1.5x</strong> the EN, STA and HP regeneration they would normally. The block multiplier does not apply while waiting — only while blocking. Waiting can only be chosen as the first ability used in the turn and will end the turn for that Champion. Some kits trigger effects when the Champion Waits — for example, Deadpool's core passive increases Trickshot's cooldown by 3 turns each time he Waits — so Waiting is a hookable action, not only a regenerate-and-skip button.</p>
@@ -972,7 +972,7 @@
       <p>Obstacles will get in the way of abilities. They can only have their HP reduced, not increased. Some may have special effects. A player can choose to target an obstacle with an attack instead of an enemy.</p>
       <p>There are two types of obstacles:</p>
       <ul>
-        <li><strong>Half obstacles</strong> — cut the accuracy of the ability in half. If the attack misses the target, it'll hit the obstacle.</li>
+        <li><strong>Half obstacles</strong> — cut the accuracy of the ability in half. If the attack misses the target, it'll hit the obstacle. Abilities that are guaranteed to land ignore this accuracy cut (and any similar one, such as the Bar Counter's).</li>
         <li><strong>Full obstacles</strong> — block the ability entirely and take the full force of the attack.</li>
       </ul>
       <p>If an obstacle is blocking an ability, the ability will not go through unless the obstacle is avoided or destroyed. Obstacles have differing amounts of HP.</p>
@@ -1056,7 +1056,7 @@
         <li><strong>Spawning.</strong> A multi-panel summon must be placed with its whole footprint on valid panels. If it is spawned onto panels holding other units, its kit decides what happens (Boom Tube's <em>Sudden Banishment</em> teleports an enemy away). If the kit says nothing, the landing rule above applies.</li>
         <li><strong>Changing SIZE.</strong> An ability that changes a unit's SIZE mid-battle must state how the new footprint is placed.</li>
       </ul>
-      <p>Every current multi-panel unit is square, so a footprint's orientation does not yet matter. Which way length runs on the grid, and whether a footprint can rotate, will be defined when the first non-square unit is added.</p>
+      <p><strong>Orientation of non-square footprints.</strong> SIZE lists the long side first (3x1 = 3 panels long, 1 panel wide). A non-square unit's orientation is set when it is placed, by the ability that places it, and is then fixed: it can only rotate if an ability says so, and when it moves its footprint keeps the same orientation. Reference: the Bar Counter (3x1), which Portable Pandemonium always places horizontally on the 3 panels directly in front of Femme Soule in a cardinal direction, with her standing one panel behind its center panel.</p>
 
       <h4 id="obstacle-states">Obstacle States</h4>
       <p>Obstacles do not remain in their original state indefinitely once interacted with:</p>
@@ -1260,6 +1260,12 @@
             <td><span class="tier-label mythic">Mythic</span></td>
           </tr>
           <tr>
+            <td><div class="status-name"><span class="tier-square legendary"></span>Last Call</div></td>
+            <td>Cannot die unless from receiving an attack that dealt (or would have dealt) more than 18% of MAX HP.</td>
+            <td class="stack-cell"><span class="stack-badge no">✕</span></td>
+            <td><span class="tier-label legendary">Legendary</span></td>
+          </tr>
+          <tr>
             <td><div class="status-name"><span class="tier-square legendary"></span>Invisible</div></td>
             <td>Unable to be targeted or seen by enemies.</td>
             <td class="stack-cell"><span class="stack-badge no">✕</span></td>
@@ -1269,6 +1275,12 @@
             <td><div class="status-name"><span class="tier-square epic"></span>Stealth</div></td>
             <td>Unable to be targeted by enemies. Expires (one stack at a time) upon using an attacking move.</td>
             <td class="stack-cell"><span class="stack-badge yes">✓</span></td>
+            <td><span class="tier-label epic">Epic</span></td>
+          </tr>
+          <tr>
+            <td><div class="status-name"><span class="tier-square epic"></span>Rule Reinforcement</div></td>
+            <td>Strengthens a Unique Basic Ability for a certain Champion(s). Consumed when a unique Basic Ability is used.</td>
+            <td class="stack-cell"><span class="stack-badge yes">✕</span></td>
             <td><span class="tier-label epic">Epic</span></td>
           </tr>
           <tr>
@@ -1293,6 +1305,12 @@
             <td><div class="status-name"><span class="tier-square rare"></span>Pinpoint</div></td>
             <td>Next ability is a guaranteed critical hit. Expires upon activation (one stack at a time).</td>
             <td class="stack-cell"><span class="stack-badge yes">✓</span></td>
+            <td><span class="tier-label rare">Rare</span></td>
+          </tr>
+          <tr>
+            <td><div class="status-name"><span class="tier-square rare"></span>Excitement</div></td>
+            <td>Gains the ability to use a unique Basic Ability a second time within the turn. Expires upon first activation of this benefit.</td>
+            <td class="stack-cell"><span class="stack-badge yes">✕</span></td>
             <td><span class="tier-label rare">Rare</span></td>
           </tr>
           <tr>
@@ -1356,6 +1374,18 @@
             <td><span class="tier-label uncommon">Uncommon</span></td>
           </tr>
           <tr>
+            <td><div class="status-name"><span class="tier-square uncommon"></span>Armor</div></td>
+            <td>+15% DEF.</td>
+            <td class="stack-cell"><span class="stack-badge yes">✓</span></td>
+            <td><span class="tier-label uncommon">Uncommon</span></td>
+          </tr>
+          <tr>
+            <td><div class="status-name"><span class="tier-square uncommon"></span>Shield</div></td>
+            <td>+15% RES.</td>
+            <td class="stack-cell"><span class="stack-badge yes">✓</span></td>
+            <td><span class="tier-label uncommon">Uncommon</span></td>
+          </tr>
+          <tr>
             <td><div class="status-name"><span class="tier-square uncommon"></span>Acceleration</div></td>
             <td>+8% SPD.</td>
             <td class="stack-cell"><span class="stack-badge yes">✓</span></td>
@@ -1406,8 +1436,20 @@
             <td><span class="tier-label mythic">Mythic</span></td>
           </tr>
           <tr>
+            <td><div class="status-name"><span class="tier-square mythic"></span>Thirst for Alcohol</div></td>
+            <td>Consumes all STA and repositions holder within 1 panel of a Bar Counter (the inflictor's Bar Counter takes priority) on the first turn this is active. After this, cannot move. Expires if there is no Bar Counter present on the battlefield.</td>
+            <td class="stack-cell"><span class="stack-badge no">✕</span></td>
+            <td><span class="tier-label mythic">Mythic</span></td>
+          </tr>
+          <tr>
             <td><div class="status-name"><span class="tier-square mythic"></span>Deathbound</div></td>
             <td>Cannot be resurrected. Remains even on defeated targets. Duration turns are dependent on the start of each battle turn. If an attempt of resurrection is made, it is cancelled while still consuming the resources. Units immune to "Deathbound" cannot be inflicted with it.</td>
+            <td class="stack-cell"><span class="stack-badge no">✕</span></td>
+            <td><span class="tier-label mythic">Mythic</span></td>
+          </tr>
+          <tr>
+            <td><div class="status-name"><span class="tier-square mythic"></span>Stolen Soul</div></td>
+            <td>+10% ATK and MAG for the inflictor of this status effect. Cannot be resurrected. Remains even on defeated targets. Duration turns are dependent on the start of each battle turn. If an attempt of resurrection is made, it is cancelled while still consuming the resources. Units immune to "Deathbound" can, similarly, not be inflicted with this.</td>
             <td class="stack-cell"><span class="stack-badge no">✕</span></td>
             <td><span class="tier-label mythic">Mythic</span></td>
           </tr>
@@ -1424,6 +1466,12 @@
             <td><span class="tier-label legendary">Legendary</span></td>
           </tr>
           <tr>
+            <td><div class="status-name"><span class="tier-square legendary"></span>Intoxication</div></td>
+            <td>-1% ACC and -200 MAX HP (removing current HP if needed to fit the threshold). Cannot reduce the holder's MAX HP below 200. Can be stacked up to 80 times. Losing MAX HP this way is not damage: it cannot defeat the holder and does not trigger effects that react to damage or attacks.</td>
+            <td class="stack-cell"><span class="stack-badge yes">✓</span></td>
+            <td><span class="tier-label legendary">Legendary</span></td>
+          </tr>
+          <tr>
             <td><div class="status-name"><span class="tier-square legendary"></span>Timebound</div></td>
             <td>Cannot move or act.</td>
             <td class="stack-cell"><span class="stack-badge no">✕</span></td>
@@ -1437,7 +1485,7 @@
           </tr>
           <tr>
             <td><div class="status-name"><span class="tier-square legendary"></span>Duel</div></td>
-            <td>Can only target other Champions inflicted with "Duel".</td>
+            <td>Can only target other Champions inflicted with "Duel". Abilities that target only self are still usable, but the holder cannot buff allies.</td>
             <td class="stack-cell"><span class="stack-badge no">✕</span></td>
             <td><span class="tier-label legendary">Legendary</span></td>
           </tr>
@@ -1713,7 +1761,7 @@
       <p>A <strong>Piercing</strong> ability passes through obstacles and enemies alike, potentially striking multiple targets in a line — see <a href="#movement">Movement and the Battlefield</a> (obstacle and range rules) for the full rule. <em>Not to be confused with <a href="#precise">Precise</a>, which is about breaking a target's block, not about passing through things.</em></p>
 
       <h3 id="guaranteed-to-land">Guaranteed to Land</h3>
-      <p>An ability that is <strong>guaranteed to land</strong> cannot miss and cannot be evaded: it ignores ACC and EVA and any evasion effects. It is also not stopped by effects that negate an attack — "Energy Barrier", "Shield Charm" and block negation (e.g. <em>"Blocking negates 80% of ranged attack damage"</em>) do not stop it.</p>
+      <p>An ability that is <strong>guaranteed to land</strong> cannot miss and cannot be evaded: it ignores ACC and EVA and any evasion effects. It is also not stopped by effects that negate an attack — "Energy Barrier", "Shield Charm" and block negation (e.g. <em>"Blocking negates 80% of ranged attack damage"</em>) do not stop it. It also ignores the accuracy cut from half obstacles and similar effects.</p>
       <p>The one exception is an effect that explicitly says it works against guaranteed hits, which still works — for example Frieza's <em>Hurt for the First Time</em> (<em>"20% chance to evade attacks guaranteed to land while below 50% HP"</em>) or The Hulk's <em>Immeasurable Resistance</em>, which nullifies the first ULTIMATUM he receives each battle, including one that is guaranteed to land. Lord Voldemort's <em>Avada Kedavra</em> is the reference guaranteed-to-land ability. Guaranteed to land is tracked as the <a href="#links-and-tags">mechanic tag</a> <strong>Guaranteed Hit</strong> (Offense).</p>
       <p><strong>Hit priority.</strong> When these effects meet, each beats everything before it: <strong>evasion</strong> (EVA, evade effects) &lt; <strong>guaranteed to land</strong> &lt; <strong>effects that explicitly evade or nullify guaranteed hits</strong> (e.g. Frieza's <em>Hurt for the First Time</em>, The Flash's <em>The Scarlet Speedster</em>, The Hulk's <em>Immeasurable Resistance</em>) &lt; <strong>Standby rescues</strong>, a <a href="#standby">Standby</a> that saves an ally from an attack (e.g. Superman's <em>Soaring Save</em>, The Flash's <em>Respond and Rescue</em>). A Standby rescue stops a guaranteed hit even if the granting ability doesn't say so.</p>
       <p><em>Not to be confused with a guaranteed critical hit</em> ("Pinpoint", or a <a href="#precise">Precise</a> ability breaking a block), which decides whether a hit crits, not whether it lands. An ability can have either property without the other.</p>

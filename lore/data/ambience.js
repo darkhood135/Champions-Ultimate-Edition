@@ -52,16 +52,11 @@
      icon      image for the library grid (optional). Champions default to
                their index portrait, arcs to their index icon, main themes
                and battlefields to the universe backdrop
-<<<<<<< HEAD
      champion  (type 'champion') the character's index id: it is that page's
                track (Follow page) and gets a "Play Champion theme" button.
                A character with several themes (forms) has one track each;
                the page picks by the form's index theme.audio = file, and
                the first track listed is the default form's
-=======
-     champion  (type 'champion') the character's index id: their page gets
-               a "Play Champion theme" button
->>>>>>> 18995070c668ea07f828475d61a83e4370f11f3e
      arc       (type 'arc') the arc's index id
      location  (type 'battlefield') the location page's index id: it is
                that page's track (Follow page) and is marked "Here"
@@ -100,6 +95,8 @@ window.ARCHIVE_AMBIENCE = {
       backdrop: 'images/backdrops/sonic-the-hedgehog.webp', focus: '50% 55%', track: 'sonic-the-hedgehog' },
     { id: 'mouthwashing', emblem: 'images/lore/logos/mouthwashing.png',
       backdrop: 'images/backdrops/mouthwashing.webp',    focus: '62% 50%', track: 'mouthwashing' },
+    { id: 'drunken-goddess-reflux', emblem: 'images/lore/logos/drunken-goddess-reflux.png',
+      backdrop: 'images/backdrops/drunken-goddess-reflux.webp', focus: '72% 38%', track: 'drunken-goddess-reflux' },
     /* library-only (not in ARCHIVE_INDEX yet) */
     { id: 'halloween',       title: 'Halloween',   color: '#e0661f', emblem: 'images/lore/logos/halloween.png',
       backdrop: 'images/backdrops/halloween.webp',       focus: '68% 40%', track: 'halloween' }
@@ -240,6 +237,16 @@ window.ARCHIVE_AMBIENCE = {
       file: 'audio/champion-themes/daisuke.mp3', type: 'champion', universe: 'mouthwashing', icon: 'images/champion-images/daisuke.jpg' },
     { id: 'champion-swansea', title: 'Empty Bottle', original: 'STR Boujack Active Skill OST', work: 'Dragon Ball Z Dokkan Battle',
       file: 'audio/champion-themes/swansea.mp3', type: 'champion', universe: 'mouthwashing', icon: 'images/champion-images/swansea.jpg' },
+
+    /* ---------- Drunken Goddess Reflux ---------- */
+    { id: 'drunken-goddess-reflux', title: 'Drunken Goddess Reflux', original: 'Welcome Shot',
+      by: 'Aiobahn +81', work: 'Drunken Goddess Reflux', year: 2026,
+      file: 'audio/universe-themes/drunken-goddess-reflux.mp3', type: 'main', universe: 'drunken-goddess-reflux' },
+    { id: 'champion-femme-soule', title: 'Die for Me', original: 'Vice', by: 'Aiobahn +81', work: 'Drunken Goddess Reflux', year: 2026,
+      file: 'audio/champion-themes/femme-soule.mp3', type: 'champion', universe: 'drunken-goddess-reflux', champion: 'femme-soule', icon: 'images/champion-images/femme-soule.jpg' },
+    { id: 'battlefield-pandemonium', title: 'One More Round', original: 'Velvet Wake',
+      by: 'Aiobahn +81', work: 'Drunken Goddess Reflux', year: 2026,
+      file: 'audio/universe-themes/battlefield-pandemonium.mp3', type: 'battlefield', universe: 'drunken-goddess-reflux', location: 'pandemonium', icon: 'images/battlefields/pandemonium.jpg' },
 
     /* ---------- Halloween ---------- */
     { id: 'halloween', title: 'Halloween', original: 'Halloween Theme \u2013 Main Title',

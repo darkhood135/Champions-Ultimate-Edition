@@ -63,6 +63,18 @@ window.IMAGE_CREDITS = {
   'images/lore/banners/memories/her-fathers-daughter.jpg': { artist: '@SNovelite', url: 'https://x.com/SNovelite' },
   'images/lore/banners/memories/to-gryffindor.jpg': { source: 'Harry Potter official website', url: 'https://www.harrypotter.com' },
 
+  'images/lore/wiki/pandemonium-bar.jpg': { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art' },
+  'images/lore/wiki/rule-triple.jpg': { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art' },
+  /* Drunken Goddess Reflux Memory art (2026-12-12) */
+  'images/lore/banners/memories/your-first-time.jpg': { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art' },
+  'images/lore/banners/memories/beginners-luck.jpg': { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art' },
+  'images/lore/banners/memories/not-yet.jpg': { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art' },
+  'images/lore/banners/memories/sweet-dreams.jpg': { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art' },
+  'images/lore/banners/memories/the-last-of-her.jpg': { artist: '@tabakko', url: 'https://x.com/tabakko' },
+  'images/lore/banners/memories/taking-it-back.jpg': { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art' },
+  'images/lore/banners/memories/bye-bye.jpg': { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art' },
+  'images/lore/banners/memories/the-stars-again.jpg': { artist: '@__kokuhaku', url: 'https://x.com/__kokuhaku' },
+
   /* ---------- Story banners ---------- */
   'images/lore/banners/the-philosophers-stone.jpg':                { artist: 'Jim Kay',        url: 'https://www.creepyscrawlers.com' },
   'images/lore/banners/the-chamber-of-secrets.jpg':             { artist: 'Jonny Duddle',   url: 'https://www.arenaillustration.com/artists/jonny-duddle/' },
@@ -175,6 +187,7 @@ window.IMAGE_CREDITS = {
   'images/backdrops/dragon-ball.webp':                                    { source: 'Dragon Ball Super', owner: 'Toei Animation', note: 'official art' },
   'images/backdrops/sonic-the-hedgehog.webp':                             { source: 'Sonic Superstars', owner: 'SEGA, 2023', note: 'in-game screenshot' },
   'images/backdrops/mouthwashing.webp':                                   { source: 'Mouthwashing', owner: 'Wrong Organ, 2024', note: 'in-game screenshot' },
+  'images/backdrops/drunken-goddess-reflux.webp':                         { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art' },
   'images/backdrops/halloween.webp':                                      { artist: 'Mark Levy', work: 'licensed Halloween art' },
 
   /* ---------- Universe logos (lore/data/ambience.js) ---------- */
@@ -183,6 +196,7 @@ window.IMAGE_CREDITS = {
   'images/lore/logos/dc.png':                                              { source: 'DC logo', owner: '\u00a9 DC Comics', note: 'the "DC bullet", designed by Milton Glaser' },
   'images/lore/logos/dragon-ball.png':                                     { artist: 'CmOrigins', url: 'https://www.deviantart.com/cmorigins', work: 'Dragon Ball Z logo (fan design)' },
   'images/lore/logos/sonic-the-hedgehog.png':                              { source: 'Sonic the Hedgehog emblem', owner: '\u00a9 SEGA' },
+  'images/lore/logos/drunken-goddess-reflux.png':                         { source: 'Lustful Soul', owner: '\u00a9 Alliance Arts / WHO YOU, 2026', note: 'official art from Drunken Goddess Reflux, cropped' },
   'images/lore/logos/mouthwashing.png':                                    { source: 'Pony Express logo', owner: '\u00a9 Wrong Organ / CRITICAL REFLEX', note: 'from Mouthwashing' },
   'images/lore/banners/the-final-delivery.jpg':                        { source: 'Mouthwashing', owner: 'Wrong Organ, 2024', note: 'in-game screenshot' },
   'images/lore/banners/adrift.jpg':                                    { source: 'Mouthwashing', owner: 'Wrong Organ, 2024', note: 'in-game screenshot' },
@@ -239,5 +253,55 @@ window.IMAGE_CREDITS = {
   'images/lore/logos/halloween.png':                                       { artist: 'Bob Gleason', work: 'Halloween (1978) poster art' },
 
   /* ---------- Battlefield images (library tiles in lore/data/ambience.js) ---------- */
-  'images/battlefields/pym-labs.jpg':                                      { artist: 'Elsa Charretier & Ian Herring', work: 'The Unstoppable Wasp #8 cover (Marvel, 2017)' }
+  'images/battlefields/pym-labs.jpg':                                      { artist: 'Elsa Charretier & Ian Herring', work: 'The Unstoppable Wasp #8 cover (Marvel, 2017)' },
+
+  /* Drunken Goddess Reflux official art (2026-12-11) */
+  'images/champion-images/femme-soule.jpg':                   { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art' },
+  'images/champion-images/transformations/femme-soule(drunk).jpg': { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art' },
+  'images/champion-images/costumes/femme-soule(modern).jpg':   { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art' },
+  'images/champion-images/costumes/femme-soule(tattered).jpg': { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art' },
+
+  /* ---------- Drunken Goddess Reflux (all official art) ---------- */
+  'images/battlefields/pandemonium.jpg':                       { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art' },
+  'images/lore/banners/abandon-all-despair.jpg':               { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art' },
+  'images/lore/icons/abandon-all-despair-icon.jpg':            { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art' },
+  'images/lore/wiki/darling.jpg':                              { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art' },
+  'images/lore/wiki/silver-key.jpg':                           { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art' },
+  'images/lore/wiki/golden-key.jpg':                           { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art' },
+  'images/lore/wiki/goddess-fragment.jpg':                     { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art' },
+  'images/lore/wiki/painting-goddess-of-fertility.jpg':    { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art' },
+  'images/lore/wiki/painting-decay.jpg':                   { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art' },
+  'images/lore/wiki/painting-the-demon-of-drink.jpg':      { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art' },
+  'images/lore/wiki/golden-soul-mirror.jpg':               { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art' },
+  'images/lore/wiki/the-shot-trick.jpg':                   { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art' },
+  'images/lore/wiki/drunk-femme.jpg':                      { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art' },
+  'images/lore/wiki/goddess-regained.jpg':                 { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art' },
+  'images/lore/wiki/pandemonium-stairway.jpg':             { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art' },
+  'images/lore/wiki/final-choice.jpg':                     { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art' },
+  'images/lore/wiki/card-check.jpg':                      { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art (Drunken Deception card)' },
+  'images/lore/wiki/card-double-fist.jpg':                { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art (Drunken Deception card)' },
+  'images/lore/wiki/card-cool-off.jpg':                   { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art (Drunken Deception card)' },
+  'images/lore/wiki/card-demons-blessing.jpg':            { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art (Drunken Deception card)' },
+  'images/lore/wiki/card-bell-of-confusion.jpg':          { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art (Drunken Deception card)' },
+  'images/lore/wiki/card-breakthrough.jpg':               { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art (Drunken Deception card)' },
+  'images/lore/wiki/card-doping.jpg':                     { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art (Drunken Deception card)' },
+  'images/lore/wiki/card-heaven-or-hell.jpg':             { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art (Drunken Deception card)' },
+  'images/lore/wiki/card-pukey-kiss.jpg':                 { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art (Drunken Deception card)' },
+  'images/lore/wiki/card-resetting-shot.jpg':             { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art (Drunken Deception card)' },
+  'images/lore/wiki/card-demons-liver.jpg':               { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art (Drunken Deception card)' },
+  'images/lore/wiki/card-bad-buzz.jpg':                   { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art (Drunken Deception card)' },
+  'images/lore/wiki/liquor-hellmouth.png':                { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art (liquor bottle)' },
+  'images/lore/wiki/liquor-hellquila.png':                { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art (liquor bottle)' },
+  'images/lore/wiki/liquor-water.png':                    { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art (liquor bottle)' },
+  'images/lore/wiki/liquor-hellspirytus.png':             { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art (liquor bottle)' },
+  'images/lore/wiki/liquor-lucifabsinthe.png':            { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art (liquor bottle)' },
+  'images/lore/wiki/liquor-belphemead.png':               { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art (liquor bottle)' },
+  'images/lore/wiki/liquor-asmoretto.png':                { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art (liquor bottle)' },
+  'images/lore/wiki/liquor-satavodka.png':                { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art (liquor bottle)' },
+  'images/lore/wiki/liquor-mammotreau.png':               { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art (liquor bottle)' },
+  'images/lore/wiki/liquor-leviavit.png':                 { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art (liquor bottle)' },
+  'images/lore/wiki/liquor-beelzebourbon.png':            { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art (liquor bottle)' },
+  'images/lore/wiki/liquor-astaquila.png':                { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art (liquor bottle)' },
+  'images/lore/wiki/liquor-lineup.jpg':                   { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'official art, the twelve bottles arranged in one image' },
+  'images/summon-images/bar-counter.jpg':                     { source: 'Drunken Goddess Reflux', owner: 'Alliance Arts / WHO YOU, 2026', note: 'in-game image' },
 };

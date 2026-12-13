@@ -1,6 +1,6 @@
 # Champions Ultimate Edition — Release Roadmap
 
-*Cumulative season-by-season plan for the in-fiction release timeline. Started 2026-10-29 · Lore wording updated 2026-11-02 · Sonic waves (Seasons 5–6) added 2026-11-15 · Year-one plan revised and year two planned 2026-11-15 (mixed seasons, Champions Fest).*
+*Cumulative season-by-season plan for the in-fiction release timeline. Started 2026-10-29 · Lore wording updated 2026-11-02 · Sonic waves (Seasons 5–6) added 2026-11-15 · Year-one plan revised and year two planned 2026-11-15 (mixed seasons, Champions Fest) · Season 30 (Indie Horror) added 2026-12-12.*
 *Companion to `version-history-launch-plan.md`, which covers the launch itself and the patch-notes system. Lore terms follow `archive-architecture.md` (The Archive · Worlds Apart · Worlds Entwined).*
 
 Each Season gets an entry here once it has a plan. Seasons with no plan yet stay in the calendar as open slots. Anything wanted but not yet scheduled goes in the Backlog at the bottom.
@@ -64,8 +64,12 @@ Main Story Seasons (Act releases) aren't on the calendar yet; when one is schedu
 | **22** | **Jan 28, 2029** | **v1.21.0** | Standard | **Resident Evil** (planned) |
 | **23** | **Feb 28, 2029** | **v1.22.0** | Standard | **Mixed: Next Generation** (planned) |
 | **24** | **Mar 28, 2029** | **v1.23.0** | Standard | **Halo** (planned) |
-| **25** | **Apr 28, 2029** | **v1.24.0** | **Celebration (Anniversary)** | **2nd Anniversary: Super Mario + 5** (planned) |
+| **25** | **Apr 28, 2029** | **v1.24.0** | **Celebration (Anniversary)** | **2nd Anniversary: Super Mario + All-Stars** (planned) |
 | **26** | **May 28, 2029** | **v1.25.0** | Standard | **Mixed: Villains** (planned) |
+| 27 | Jun 28, 2029 | v1.26.0 | Standard | Open |
+| 28 | Jul 28, 2029 | v1.27.0 | **Celebration (Champions Fest)** | Champions Fest 2029 (open) |
+| 29 | Aug 28, 2029 | v1.28.0 | Standard | Open |
+| **30** | **Sep 28, 2029** | **v1.29.0** | Standard | **Indie Horror** (Drunken Goddess Reflux; planned) |
 
 ---
 
@@ -352,7 +356,7 @@ The run-up to the 1st Anniversary.
 | Invincible | Striker | New superhero franchise |
 | Omni-Man | Berserker | Arrives with his son |
 | Doom Slayer | Berserker | Surprise guest from a one-character franchise |
-| *Open* | — | 10th slot (Doctor Fate moved to Season 14) |
+| Apocalypse | Booster | The biggest unscheduled X-Men villain, arriving with Phoenix (Doctor Fate moved to Season 14) |
 
 - **Battlefields:** the World of Void (Tournament of Power), Latveria, Viltrum.
 
@@ -484,8 +488,20 @@ The next arc after the Androids & Cell (Season 4).
 
 **Celebration season** (up to 10 Champions, 3 battlefields).
 
-- **Super Mario:** Mario, Luigi, Princess Peach, Bowser, Yoshi.
-- **Five anniversary picks:** not yet chosen.
+| Champion | Role | Hook |
+|---|---|---|
+| Mario | Striker | Super Mario headliner |
+| Luigi | Breaker | Super Mario |
+| Princess Peach | Healer | Super Mario |
+| Bowser | Defender | Super Mario |
+| Yoshi | Booster | Super Mario |
+| Goku (Super Saiyan 3) | Blaster | Follows the Majin Buu Saga (Season 21), where the form debuted |
+| Golden Frieza | Berserker | Frieza's comeback form from *Resurrection 'F'* |
+| Deathstroke | Plunderer | DC's top unreleased villain |
+| Ultron | Summoner | Marvel's top unreleased villain |
+| Magneto | Defender | The X-Men's defining villain |
+
+- The ten cover all nine roles.
 - **Battlefields:** Mushroom Kingdom + 2 TBD.
 
 ---
@@ -504,14 +520,38 @@ The next arc after the Androids & Cell (Season 4).
 
 ---
 
+## Season 30: Indie Horror (v1.29.0, Sep 28, 2029)
+
+**Theme:** indie horror, in the run-up to Halloween, one year on from Mouthwashing (Season 18). It completes the Tulpar crew and brings in Drunken Goddess Reflux as a new franchise. Stays in the v1.x branch.
+
+**New franchises:** Drunken Goddess Reflux; The Backrooms (battlefield only, no Champions).
+
+### Champions (2 of 5 chosen)
+
+| Champion | Role | Status |
+|---|---|---|
+| Femme Soule | Breaker | **Built** (sheet, tags, links, Bar Counter summon done) |
+| Polle | Breaker | Placeholder (completes Mouthwashing) |
+| *Open* | — | A third indie horror pick, not yet chosen |
+
+### Battlefields (2 of 2)
+- **The Backrooms** (built; moves here from the Backlog)
+- **Pandemonium** (Hell's Bar; image in place, theme "Velvet Wake")
+
+### Notes
+- **Leader rule:** Femme leads both Fatal Attraction and Demon in a Bottle, and is the only Drunken Goddess Reflux Champion. The Backrooms ships no Champions, so it is the planned exception to the "every new franchise ships with a Leader" rule (see `franchise-expansion.md`).
+- **The Archive:** the Drunken Goddess Reflux portal (built) and its pages ship with v1.29.0; so do Polle's Champion page and any Backrooms pages.
+- Femme Soule's and the Bar Counter's changelogs now read v1.29.0 · September 28, 2029.
+
+---
+
 ## Backlog (wanted, not yet scheduled)
 
-*Everything earlier in the backlog (Laurie Strode, Ash Williams, Billy the Puppet, Resident Evil, Zelda, Halo, Sawyer Residence, Badham Preschool) is now scheduled above.*
+*Everything earlier in the backlog (Laurie Strode, Ash Williams, Billy the Puppet, Resident Evil, Zelda, Halo, Sawyer Residence, Badham Preschool, The Backrooms) is now scheduled above.*
 
 ### Battlefields
 | Battlefield | Notes | Suggested slot |
 |---|---|---|
-| The Backrooms | Built; surprise crossover | A Halloween season, or any surprise drop |
 | The Dark Dimension | Ships with its mode | With the Dark Dimension mode |
 
 ### Modes

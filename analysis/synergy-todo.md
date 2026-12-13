@@ -45,6 +45,7 @@ Bonds on a built sheet whose partner has no sheet yet. Add each partner's side w
 | The Shape | Two of a Kind | Jason | Jason's side (Shape's has Upgraded Special *Immovable Grasp*) |
 | The Shape | Nothing to Dream | Freddy | Freddy's side (Shape's has passive *Play With Your Food*) |
 | The Shape | No Punchline | The Joker | Joker's side (Shape's has passive *Evil Without Motive*) |
+| Femme Soule | Drinks Without Limit | Swansea | Swansea's side: description already written, kept in the Project doc `claude/drunken-goddess-reflux-plan.md`. Abilities on both sides still to write. |
 
 ## Planned bonds (neither side written yet)
 
@@ -61,6 +62,9 @@ Bonds named in a sheet's Best Partners panel whose synergy content isn't written
 | Shadow | Memories Not Their Own | The Winter Soldier | Both sides to write. |
 | Shadow | The Price of Forever | Lord Voldemort | Both sides to write. |
 | Shadow | Author of Himself | The Summoner | Both sides to write. |
+| Femme Soule | My Darling | The Summoner | Both sides have their descriptions (2026-12-11); every ability still to write. |
+| Femme Soule | The Fourth Round | Deadpool | Both sides have their descriptions (2026-12-11); every ability still to write. |
+| Femme Soule | Lucky Choice | Black Cat | Both sides have their descriptions (2026-12-11); every ability still to write. |
 
 Sonic's bonds added 2026-11-14; Shadow's 2026-11-15 (his *Faker* bond with Sonic is written on both sheets). Anything that grants Chaos Emeralds or ULT shortens Super Sonic's clock (he otherwise reaches 7 emeralds alone around turn 21).
 

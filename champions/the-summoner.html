@@ -1026,6 +1026,9 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  /* Placeholder synergy ability — type not chosen yet */
+  .syn-ability--unassigned { border-left-color: #4f535c; }
+  .syn-ability--unassigned .syn-type-badge { background: rgba(107, 114, 128, 0.15); color: #9ca3af; border: 1px solid rgba(107, 114, 128, 0.4); }
 </style>
 </head>
 <body>
@@ -1180,6 +1183,17 @@
               <strong>Batman</strong>
               <span class="real-name">Bruce Wayne</span>
               <span class="synergy-name">Nothing But Questions</span>
+            </div>
+          </a>
+
+          <a href="femme-soule.html" class="partner-card">
+            <div class="partner-image">
+              <img src="../images/champion-images/femme-soule.jpg" alt="Femme Soule">
+            </div>
+            <div class="partner-tooltip">
+              <strong>Femme Soule</strong>
+              <span class="real-name">Femme Soule</span>
+              <span class="synergy-name">My Darling</span>
             </div>
           </a>
 
@@ -1438,6 +1452,55 @@
           </div>
         </div>
       </details>
+
+      <details class="synergy-block">
+        <summary class="synergy-summary">
+          <div class="synergy-icon">
+            <img src="../images/champion-images/femme-soule.jpg" alt="Femme Soule">
+          </div>
+          <div class="synergy-summary-text">
+            <div class="synergy-title-row">
+              <span class="synergy-bond-name">My Darling</span>
+              <span class="synergy-partner-tag">w/ Femme Soule</span>
+            </div>
+            <p class="synergy-desc">The Summoner had never seen Femme Soule before in their life, and yet she greeted them like a lover home from a long trip: arms flung wide, a drink already poured, calling them Darling as if the word had always belonged to them. They don't remember Pandemonium. They don't remember the candles, the glasses, or the choice made on the last night the bar was open. What they cannot explain is everything else: how the taste of her liquor feels like something they once knew, how her laugh lands squarely in the hollow where their past should be, how her eyes never quite stop at their face, as though she is looking at someone standing just behind them. She is devoted, reckless and frankly frightening, and every instinct says to keep her at arm's length. But she is the only soul in all the colliding worlds who swears she knew them before any of this began, and for someone built from nothing, that is one door the Summoner cannot bring themselves to close.</p>
+          </div>
+          <span class="synergy-chevron">▾</span>
+        </summary>
+        <div class="synergy-body">
+          
+          <div class="syn-ability syn-ability--dynamic-special">
+            <div class="syn-ability-header">
+              <span class="syn-ability-name">Pukey Kiss</span>
+              <span class="syn-type-badge">Dynamic Special</span>
+            </div>
+            <div class="syn-override">Combo — both Champions must opt in; each spends their own resources on activation.</div>
+            <div class="syn-dual-cost">
+              <span class="syn-cost-chip"><span class="who">Femme Soule</span> · 10 EN</span>
+              <span class="syn-cost-chip"><span class="who">The Summoner</span> · 40 EN · 2 STA</span>
+            </div>
+            <div class="syn-ability-meta">Type: Support · Target: Femme Soule · Cooldown: 4 turns · Range: 1</div>
+            <ul>
+              <li>Locked to Level 5 Romantic Bond.</li>
+              <li>The Summoner must be adjacent to Femme Soule.</li>
+              <li>The Summoner gives all of their "Intoxication" stacks to Femme Soule, doubled (each stack's duration is increased by 3 turns).</li>
+            </ul>
+          </div>
+          
+          <div class="syn-ability syn-ability--new-passive">
+            <div class="syn-ability-header">
+              <span class="syn-ability-name">Familiar Taste</span>
+              <span class="syn-type-badge">New Passive</span>
+            </div>
+            <ul>
+              <li>Can receive buffs granted to "Fatal Attraction" allies (including Leader Abilities).</li>
+              <li>+2% ATK, MAG and HEAL per stack of "Intoxication" on self.</li>
+            </ul>
+          </div>
+
+        </div>
+      </details>
+
 
 
     </main>

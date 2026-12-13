@@ -475,7 +475,7 @@
           '<div class="body"><div class="k"><span class="sw" style="background:' + (u.color || '#888') + '"></span>' + esc(u.title || '') + '</div>' +
           '<div class="t">' + esc(p.title) + '</div>' +
           (p.blurb ? '<div class="d">' + esc(p.blurb) + '</div>' : '') +
-          '<div class="tags">' + (p.forms ? '<span class="ax-pill">' + p.forms.filter(function (f) { return f.kind === 'champion'; }).length + ' Champion forms</span>' : '') +
+          '<div class="tags">' + (p.forms ? (function (n) { return '<span class="ax-pill">' + (n === 1 ? 'Champion + transformation' : n + ' Champion forms') + '</span>'; })(p.forms.filter(function (f) { return f.kind === 'champion'; }).length) : '') +
           (p.release && !(IDX.current && verCmp(p.release, IDX.current) <= 0) ? '<span class="ax-pill ax-pill--upcoming">Upcoming &middot; ' + esc(p.release) + '</span>' : '') +
           '</div></div></a>';
       }).join('');
@@ -1170,6 +1170,60 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+     Keep sections apart: an in-text image (figure.ax-thumb) that hangs
+     past the end of its section would squeeze the next <h2> (and the
+     lists under it) in beside it. Before each h2, a spacer pushes the
+     heading down until every earlier floated thumb has ended (only for
+     thumbs that start beside the section's own text). The infobox is not
+     a thumb, so headings still run beside it. Re-runs
+     when images load, the window resizes, fonts load or a tab opens.
+     ------------------------------------------------------------------ */
+  function clearSectionFloats() {
+    document.querySelectorAll('.ax-float-gap').forEach(function (g) { g.parentNode.removeChild(g); });
+    document.querySelectorAll('.ax-article').forEach(function (art) {
+      if (!art.offsetParent) return;                       /* hidden tab */
+      var thumbs = [].slice.call(art.querySelectorAll('figure.ax-thumb')).filter(function (f) {
+        return f.offsetParent && getComputedStyle(f).cssFloat !== 'none';
+      });
+      if (!thumbs.length) return;
+      art.querySelectorAll('h2').forEach(function (h) {
+        var top = h.getBoundingClientRect().top, need = 0;
+        /* where the section's own text ends: a thumb that only starts below that
+           (pushed down by the infobox) would leave a blank gap, so it is skipped */
+        var prev = h.previousElementSibling;
+        while (prev && prev.classList.contains('ax-float-gap')) prev = prev.previousElementSibling;
+        var textEnd = prev ? prev.getBoundingClientRect().bottom : top;
+        thumbs.forEach(function (f) {
+          if (!(f.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
+          var r = f.getBoundingClientRect();
+          if (r.top >= textEnd) return;
+          var b = r.bottom + (parseFloat(getComputedStyle(f).marginBottom) || 0);
+          if (b - top > need) need = b - top;
+        });
+        if (need > 0.5) {
+          var g = document.createElement('div');
+          g.className = 'ax-float-gap';
+          g.setAttribute('aria-hidden', 'true');
+          g.style.height = Math.ceil(need) + 'px';
+          h.parentNode.insertBefore(g, h);
+        }
+      });
+    });
+  }
+  function initSectionFloats() {
+    var t = null;
+    function later() { clearTimeout(t); t = setTimeout(clearSectionFloats, 60); }
+    clearSectionFloats();
+    document.querySelectorAll('figure.ax-thumb img').forEach(function (img) {
+      if (!img.complete) img.addEventListener('load', later);
+    });
+    on(window, 'load', later);
+    on(window, 'resize', later);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
+    document.querySelectorAll('.ax-tab').forEach(function (b) { b.addEventListener('click', later); });
+  }
+
   /* hide images whose file is missing, keep layout tidy */
   function initImageFallbacks() {
     document.querySelectorAll('img[data-fallback]').forEach(function (img) {
@@ -1212,6 +1266,7 @@
   initForms();
   initLightbox();
   initImageFallbacks();
+  initSectionFloats();
   }
 
   window.ArchiveJS = { init: init, teardown: teardown };
