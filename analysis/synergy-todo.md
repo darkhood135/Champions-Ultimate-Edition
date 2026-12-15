@@ -62,7 +62,23 @@ Bonds named in a sheet's Best Partners panel whose synergy content isn't written
 | Shadow | Memories Not Their Own | The Winter Soldier | Both sides to write. |
 | Shadow | The Price of Forever | Lord Voldemort | Both sides to write. |
 | Shadow | Author of Himself | The Summoner | Both sides to write. |
-| Femme Soule | My Darling | The Summoner | Both sides have their descriptions (2026-12-11); every ability still to write. |
+| Dracaena Malfoy | It’s Alright, Mate | Ron Weasley | Both sides to write. Kept as a Planned tile in the sheet's Synergies menu (added 2026-12-13, from the old Best Partners panel). |
+| Dracaena Malfoy | A Guarded Truce | Hermione Granger | Both sides to write. Kept as a Planned tile in the sheet's Synergies menu (added 2026-12-13, from the old Best Partners panel). |
+| Dracaena Malfoy | The Mercy She Couldn't Take | Dumbledore | Both sides to write. Kept as a Planned tile in the sheet's Synergies menu (added 2026-12-13, from the old Best Partners panel). |
+| Dracaena Malfoy | Pride Reforged | Vegeta (Super Saiyan Blue Evolution) | Both sides to write. Kept as a Planned tile in the sheet's Synergies menu (added 2026-12-13, from the old Best Partners panel). |
+| Dracaena Malfoy | Women of the Grey | Catwoman | Both sides to write. Kept as a Planned tile in the sheet's Synergies menu (added 2026-12-13, from the old Best Partners panel). |
+| Harry Potter | Brothers by Choice | Ron Weasley | Both sides to write. Kept as a Planned tile in the sheet's Synergies menu (added 2026-12-13, from the old Best Partners panel). |
+| Harry Potter | Steadfast | Hermione Granger | Both sides to write. Kept as a Planned tile in the sheet's Synergies menu (added 2026-12-13, from the old Best Partners panel). |
+| Harry Potter | The Man Who Prepared Him | Dumbledore | Both sides to write. Kept as a Planned tile in the sheet's Synergies menu (added 2026-12-13, from the old Best Partners panel). |
+| Harry Potter | The One Who Opened the Door | Hagrid | Both sides to write. Kept as a Planned tile in the sheet's Synergies menu (added 2026-12-13, from the old Best Partners panel). |
+| Harry Potter | Grief's Two Roads | Batman | Both sides to write. Kept as a Planned tile in the sheet's Synergies menu (added 2026-12-13, from the old Best Partners panel). |
+| Harry Potter | Heroes of Prophecy | Link | Both sides to write. Kept as a Planned tile in the sheet's Synergies menu (added 2026-12-13, from the old Best Partners panel). |
+| Harry Potter | Young Shoulders | Spider-Man | Both sides to write. Kept as a Planned tile in the sheet's Synergies menu (added 2026-12-13, from the old Best Partners panel). |
+| Lord Voldemort | Villains of Prophecy | Ganondorf | Both sides to write. Kept as a Planned tile in the sheet's Synergies menu (added 2026-12-13, from the old Best Partners panel). |
+| Lord Voldemort | The One He Feared | Dumbledore | Both sides to write. Kept as a Planned tile in the sheet's Synergies menu (added 2026-12-13, from the old Best Partners panel). |
+| Lord Voldemort | Superior Blood | Albert Wesker | Both sides to write. Kept as a Planned tile in the sheet's Synergies menu (added 2026-12-13, from the old Best Partners panel). |
+| The Winter Soldier | Strings Cut | Jill Valentine | Both sides to write. Kept as a Planned tile in the sheet's Synergies menu (added 2026-12-13, from the old Best Partners panel). |
+| The Winter Soldier | White Wolf | Black Panther | Both sides to write. Kept as a Planned tile in the sheet's Synergies menu (added 2026-12-13, from the old Best Partners panel). |
 | Femme Soule | The Fourth Round | Deadpool | Both sides have their descriptions (2026-12-11); every ability still to write. |
 | Femme Soule | Lucky Choice | Black Cat | Both sides have their descriptions (2026-12-11); every ability still to write. |
 

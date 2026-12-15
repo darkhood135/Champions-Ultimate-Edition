@@ -41,7 +41,7 @@ Every character, item, ability, tag, stage, and rule is designed and written by 
 - `links/<slug>.html` — one file per faction/tag. Lists Members, Leaders (Champions whose Leader Ability buffs the tag), Supporters (Champions with non-Leader effects that buff), Opposers, and best-team recommendations per mode.
 
 ### Templates
-- `character-sheet-template.html` — canonical Champion sheet skeleton.
+- `data/champions/_template.js` — the empty Champion data file to copy. Every `champions/<slug>.html` is a stub drawn from `data/champions/<slug>.js` by `js/champion-sheet.js`; the authoring format is the Kit Spec (Claude project doc `claude/champion-kit-spec.md`). It replaced `character-sheet-template.html` (retired 2026-12-14).
 - `battlefield-template.html` — canonical Battlefield sheet skeleton, with a worked example (Brooklyn Rooftops) baked in for reference.
 
 ---
@@ -116,9 +116,9 @@ Champions Ultimate Edition/
 ├── links.html                # Faction/tag roster
 ├── catechism.html            # Canonical rulebook
 ├── lore.html, missions.html, tier-lists.html, game-modes.html
-├── character-sheet-template.html
 ├── battlefield-template.html
-├── champions/                # One file per Champion
+├── champions/                # One stub per Champion, drawn from data/champions/<slug>.js
+├── data/                     # Champion data (data/champions/, _template.js), roster, links, tags, statuses, meta
 ├── battlefields/             # One file per stage
 ├── enemies/                  # One file per enemy
 ├── summons/                  # One file per summon

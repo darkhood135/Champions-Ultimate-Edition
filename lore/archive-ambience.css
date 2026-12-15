@@ -18,7 +18,10 @@
   position: absolute; inset: 0;
   background: radial-gradient(ellipse at 50% 45%, rgba(13,14,17,0.10) 0%, rgba(13,14,17,0.45) 75%, rgba(13,14,17,0.65) 100%);
 }
-@media (prefers-reduced-motion: reduce) { .axa-bd-layer { transition: none; } }
+/* per-backdrop darkness (ambience.js dim: 0–1), on top of the shade on sheets and Archive pages alike */
+.axa-bd-dim { position: absolute; inset: 0; background: #0d0e11; opacity: var(--axa-dim, 0); transition: opacity .7s ease; }
+.axa-bd.instant .axa-bd-dim { transition: none; }
+@media (prefers-reduced-motion: reduce) { .axa-bd-layer, .axa-bd-dim { transition: none; } }
 
 /* ---------- text always sits on solid surfaces ---------- */
 /* wiki pages: the content column and footer */

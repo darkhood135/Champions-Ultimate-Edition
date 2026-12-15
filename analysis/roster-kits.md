@@ -81,8 +81,8 @@ Companion to `roster-index.md` (stats). Read a champion's entry here when a crit
 - [R] *Brazen Confidence* (40% Confidence on damage; 30% ability +20% dmg at 7% HP). [R] *On-The-Fly Thinking* (all CD −1; −30% ATK/MAG).
 - ULT *Green Gatling* — 800% MAG, 5-ahead 5-wide line (R5). [R] *Shared Willpower* — allies ≤4p +120EN/12STA; self +50% DEF/RES, +20% EVA 2t.
 
-## Frieza — Summoner, transformer (Final ↔ Full Power)
-### Final Form (base)
+## Frieza — Summoner, transformer (base ↔ Frieza (Full Power))
+### Frieza (base)
 - Leader *Emperor of the Universe* — Frieza Force/Cosmic Threat/Galactic Invasion +5% MAX HP; Villain+(Cosmic/Galactic) +20% MAG&RES.
 - Basic *Tail Whip* — 160% ATK, 50% Sting 2t (R3).
 - S1 *Death Beam* — 600% piercing+precise MAG + 300% piercing+precise to others in front (50EN, CD4, R15).
@@ -95,7 +95,7 @@ Companion to `roster-index.md` (stats). Read a champion's entry here when a crit
 - P2 *Hurt for the First Time* — 20% evade guaranteed hits <50% HP; +5% EVA to Frieza Force <50% HP.
 - [R] *Evil Intentions* / [R] *Expectant Betrayal* (can damage allies; +10% ATK/MAG on ally-damage).
 - ULT *Death Ball* — 850% MAG, 2p-radius (R7). [R] *Invading Horde* — defeat own soldiers, summon 4 at random.
-### Full Power (transform; +3,000 HP/+80 ATK/+30 MAG/+70 DEF/+70 RES/+10% CR/−25% EVA)
+### Frieza (Full Power) (transform; +3,000 HP/+80 ATK/+30 MAG/+70 DEF/+70 RES/+10% CR/−25% EVA)
 - Basic *Tail Slash* 180% ATK ×1, 70% Sting. S1 *Full Power Death Beam* 630% + 400% piercing+precise MAG (CD3). S2 *Death Drive* 115% ATK ×3 + 250% MAG. S3 *Aerial Supremacy* +20% DEF/RES + airborne 3t. S4 *No Army Necessary* +15%HP/50EN/4STA, Frieza Force +10EN. ULT *Full Power Death Ball* 700% precise MAG 2p.
 - **Soldier (1,800 HP):** Clumsy Swings (70% ATK, Frieza +10EN); Energy Blast (120% MAG + 2 Sting, 100EN); Taunt on summon; +5% ATK/MAG to Frieza Force while alive; on death Frieza gains Focus 2t; persists until defeated.
 - **Hover Pod (5,000 HP):** mount — rider airborne/can't melee; 70% of rider damage redirected to pod; +5 STA/turn; 3t.
@@ -174,15 +174,15 @@ Companion to `roster-index.md` (stats). Read a champion's entry here when a crit
 - **Patronus (Potter) (Booster summon, invulnerable):** AoE Sting 3t (R5) + Harry +20EN/3STA per use; ally Might+Technique 3t (10EN, CD1, R30); −30% ATK/MAG to enemies ≤5p; Vast Darkness units ≤3p can't deal damage; Harry immune to Vast Darkness damage while present; persists until Harry defeated or 3t.
 - Synergy (w/ Dracaena) *The Boy She Couldn't Hate* — Dynamic Special *Fate-Defying Expelliarmus* (50EN each, CD8: both adjacent, each 550% MAG, EN/STA wipe, CD+1); passive *The Warmth Beneath The Mask* (+10% MAG/+5% EVA ≤3p of her; Anger 3t + 30% DEF/RES/EVA 1t on her defeat). Other partners pending.
 
-## Goku (Super Saiyan) — Defender, transformer (Super Saiyan ↔ Enraged)
-### Super Saiyan (base)
+## Goku (Super Saiyan) — Defender, transformer (base ↔ Goku (Enraged Super Saiyan))
+### Goku (Super Saiyan) (base)
 - Leader *Power Only Rumored to Exist* — Supreme Power/Transformation Boost +10% ATK&MAG; Supreme Power +12% MAX HP.
 - Basic *Fierce Swings* 180% ATK (R1). S1 *Super Kamehameha* 220% MAG 3-wide line (30EN, CD3, R7). S2 *Super Meteor Smash* 150% ATK ×3 + self Taunt 1t (30EN, CD2). S3 *Surging Ki* Anger 2t + Taunt 1t + 10%HP/3STA + nullify next attack + 50% block 2t (60EN, CD5). S4 *Cruelty Prevention* standby, save ally from melee (2 saves) (60EN, CD3, R5).
 - [R] *Gut Punch* 400% ATK piercing. [R] *Shocking Speed* relocate.
-- Core *Righteous Fury…* — transform to Enraged below 20% HP; 20% HP heal <20% once; +20% ATK/MAG if ally dies; +8% if Krillin dies; +2% ULT per hit received.
+- Core *Righteous Fury…* — transform to Goku (Enraged Super Saiyan) below 20% HP; 20% HP heal <20% once; +20% ATK/MAG if ally dies; +8% if Krillin dies; +2% ULT per hit received.
 - P1 *Transcendent Power to Overcome the Odds* (15% self-Taunt on basic; 10% counter 200% ATK; 10% Bruise on melee). P2 *Last Ditch Effort* (−8% dmg <20% HP; +2% DEF/RES per hit to 20%; +8% ATK/MAG <20%).
 - ULT *Fatal Kamehameha* — standby 2t airborne; on being hit, 800% MAG 12-long 3-wide line, +500% vs <25% HP (R12). [R] *Second Chance to Change* −70% ATK/MAG to enemies ≤5p.
-### Enraged (transform)
+### Goku (Enraged Super Saiyan) (transform)
 - Basic *Fierce Assault* 180% ATK ×2. S1 *Enraged Super Kamehameha* 320% MAG. S2 *Golden Crash* 200% ATK ×3 + Taunt. S3 *Saiyan Roar* Anger + Taunt 2t + 15%HP/5STA + nullify + 65% block. S4 *Protector of the Helpless* 3 ally-saves. [R] *Immeasurable Impact* 600% ATK piercing, guaranteed, Stun if >25% dealt. Core −5% dmg. ULT *Final Kamehameha* self-Taunt 1t + 850% MAG + 500% execute.
 
 ---
@@ -264,8 +264,8 @@ Companion to `roster-index.md` (stats). Read a champion's entry here when a crit
 - ULT *All for One* — spend all EN/STA, HP → 1%; 40% ATK per STA + 4% per EN + 7% per 1% HP spent; no healing 1t (R2). [R] *Bang Bang Bang* — 200% ATK per 20% HP lost, AoE R5, Bleed 2t.
 - Synergies: Wolverine *Regeneration Buddies* (can damage Wolverine ally, cannot kill; >20% MAX HP in one ability → Wolverine 2 Anger 2t). Punisher *Shoot Shoot Pow Pow* (*Bang Bang Bang Pow*: per 15% HP lost, 2 Bleed). Spider-Man *Reflection in Red* (New Special *Colorful Comments*: allies ≤3p +20EN/3% HP + Anger 1t).
 
-## Goku — Berserker, transformer (Base ↔ Kaioken)
-### Base Form
+## Goku — Berserker, transformer (base ↔ Goku (Kaioken))
+### Goku (base)
 - Leader *Saiyan Raised on Earth* — Pure Heart/Human +10% ATK, +8% MAX HP.
 - Basic *Basic Blows* — 150% ATK (R1).
 - S1 *Kamehameha* — 250% MAG, 8-long 1-wide line; +200% vs obstacles (40EN, CD3).
@@ -278,7 +278,7 @@ Companion to `roster-index.md` (stats). Read a champion's entry here when a crit
 - P2 *World Martial Artist* — STA regen 50%; Basic usable twice per turn (CD2).
 - [R] *Anticipated Arrival* (allies +10EN/1STA on landing attacks ≤3p of him; allies −7% ATK/MAG on his defeat). [R] *Zenkai Boost* (+3% REGEN <40% HP; +10% ATK/MAG/DEF/RES rest of battle on resurrection — no revive source in his own kit).
 - ULT *Spirit Bomb* — first action only; standby 2t airborne + stun-immune; then 1200% MAG target + 500% ≤3p; can't damage Pure Heart (R20). [R] *Channeling Energy* — +20% ATK/MAG 3t.
-### Kaioken (2t; most abilities cost 5–8% HP)
+### Goku (Kaioken) (2t; most abilities cost 5–8% HP)
 - Basic *Blazing Blows* 200% ATK, 70% Disorient 1t, −5% HP. S1 *Kaioken Kamehameha* 400% MAG 10-long 3-wide, pierces 30% RES, −7% HP (50EN, CD3). S2 *Genkidama Charge* +35% ULT, +80EN (30EN, CD4). S3 *Kaioken Ki Blasts* 60% MAG ×8, 30% persistent Sting 3t, −7% HP (40EN, CD2, R8). S4 *Quiet Wrath* 140% ATK ×6 (6th crit), pulls target 3p, Disorient 2t if >20% MAX HP dealt, −8% HP (55EN, CD3, R1). [R] *Supreme Solar Flare* Stun 1t in 4×3 line, −5% HP. [R] *Quick Flight* relocate 5p + airborne 2t + 20% EVA.
 - Core *King Kai's Training* — form +1t and +12% HP/30EN per kill; +10% ATK/MAG vs Saiyan/Villain; +2% ULT per attack landed. P1 *Sensing a Powerful Threat* (resource sight; +10% ATK/MAG vs higher MAX HP). P2 *Overwhelming Exertion* (STA regen 60%; double Basic; immune Retribution). [R] *Clash for Salvation* (ally EN/STA on Kaioken beams). [R] *Brink of Death* (+8% REGEN <40%; endure once; resurrection bonus).
 - ULT *Desperate Spirit Bomb* — 800% + 700% ≤3p; 300% ≤3p explosion if killed in standby. [R] *Kaioken x20* — +35% ATK/MAG 2t; own HP costs +2% for 2t.
@@ -617,9 +617,9 @@ Companion to `roster-index.md` (stats). Read a champion's entry here when a crit
 - Costumes: Modern none; Entwined +3% ATK & MAG to Firearm Expert allies; Cinematic +5% MAX HP.
 - Synergies: Sonic *Faker* (Dynamic *Black and Blue*: Shadow 40EN + Sonic 40EN, CD6, R6 — Chaos Control warps both beside the target; Sonic 350% ATK, Shadow 250% ATK + 200% MAG; Vulnerable 2t. New Passive *Teamwork in Desperate Scenarios*: transforms into Super Shadow for 3t when Sonic transforms (Super Shadow slotted; no entry DR); +5% ATK & MAG to Sonic). Mirrored on Sonic's sheet (Sonic-side passive transforms him when Shadow transforms; +5% ATK & MAG to Shadow). Best Partners also lists Vegeta, Winter Soldier, Voldemort, Summoner (unwritten).
 
-## Femme Soule — Breaker, transformer (Base ↔ Drunk; drink-budget lockdown → glass caster; → Bar Counter)
+## Femme Soule — Breaker, transformer (base ↔ Femme Soule (Drunk); drink-budget lockdown → glass caster; → Bar Counter)
 - Leader *Obsession Beyond Sanity* — Fatal Attraction +20% ATK&MAG, +8% MAX HP; Demon in a Bottle +12% ATK&MAG (doesn't stack with the +20%).
-### Base (18,000 HP, 0 ATK/MAG, 50 DEF, 180 RES)
+### Femme Soule (base) (18,000 HP, 0 ATK/MAG, 50 DEF, 180 RES)
 - Basic *Hell's Liquor* — self Intoxication 20t (20% 5 / 40% 3 / 40% 1 stacks; avg 2.6); +10 with Rule Reinforcement (consumes it).
 - S1 *Portable Pandemonium* — summon Bar Counter (3x1, horizontal in front of her, empty panels; replaces old) (20EN, CD6, R1; off cooldown on turn 1).
 - S2 *New Round* — Duel self + target 2t; Thirst for Alcohol 2t if a Bar Counter exists; RR 2t if an attempted infliction misses; Youth: no Duel/Thirst, −20 EN instead (20EN, CD3, R8).
@@ -631,7 +631,7 @@ Companion to `roster-index.md` (stats). Read a champion's entry here when a crit
 - P2 *Deceitful Play* — Cheers on non-Youth allies (their stacks −5, no RR, CD −1).
 - [R] *Bartender of the Helpless* (Detoxicate Taunt +1t; allies who Use the Bar Counter gain Armor + Shield 3t). [R] *Pitying the Water Chasers* (40% to nullify Bar Counter Intoxication on allies; those allies get 3 debuffs cleansed).
 - ULT *Armageddon* — ignores Youth; self 9 Intoxication 20t (guaranteed); 50% each other ally/enemy 9 stacks 3t; allies it misses get 3 debuffs cleansed. [R] *Last Call* — Last Call 3t (can't die unless one attack deals >18% MAX HP).
-### Drunk (35+ stacks; +310 ATK, +400 MAG, DEF/RES → 0, +8% ACC, +35% EVA; MAX HP unchanged, Intoxication does the cutting)
+### Femme Soule (Drunk) (35+ stacks; +310 ATK, +400 MAG, DEF/RES → 0, +8% ACC, +35% EVA; MAX HP unchanged, Intoxication does the cutting)
 - Basic *Hand of Fate* — 220% ATK (+120% ATK with RR); 50% 2 Intoxication (melee R2). Shares the once-per-turn Basic limit with Hell's Liquor.
 - S1 *Acidic Puke* — guaranteed; 250% MAG + 3 Poison 3t in a 4-long line (8 directions); 40% 5 Intoxication (50EN, CD3).
 - S2 *Reaching Your Limit* — Duel self + target 2t, Predictable 1t; RR on miss; can't target Youth (30EN, CD3, R8).

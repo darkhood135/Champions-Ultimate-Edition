@@ -947,6 +947,17 @@
       return '<button type="button" role="tab" class="' + (f.kind === 'transformation' ? 'tf' : '') + '" data-form="' + f.key + '" style="--fc:' + f.color + '" title="' + esc(tip) + '">' + esc(f.tab) + '</button>';
     }).join('') + '</div>';
 
+    /* the form's backdrop (lore/data/ambience.js champions): a Champion form uses its sheet's backdrop; a
+       transformation uses that sheet's forms[<id>] (sheetForm, else its key; 'ss-rage' also tries 'rage') */
+    function formBackdrop(f, ch) {
+      var tf = f.kind === 'transformation', id = tf ? (f.sheetForm || f.key) : null, ev,
+          d = { champion: ch && ch.champion ? String(ch.champion).replace(/^.*\//, '').replace(/\.html$/, '') : null, form: id,
+                alt: tf && f.of && f.key.indexOf(f.of + '-') === 0 ? f.key.slice(f.of.length + 1) : null, url: location.href };
+      window.ARCHIVE_FORM = d;
+      try { ev = new CustomEvent('archive:form', { detail: d }); }
+      catch (e) { ev = document.createEvent('CustomEvent'); ev.initCustomEvent('archive:form', false, false, d); }
+      document.dispatchEvent(ev);
+    }
     function set(key, push) {
       var f = byKey[key] || forms[0], ch = champOf(f);
       strip.querySelectorAll('button').forEach(function (b) {
@@ -976,6 +987,7 @@
         }
       }
       if (power && f.power) renderPowerBox(power, f.power, f.tier || '', f.name);
+      formBackdrop(f, ch);
       if (push && window.history && history.replaceState) {
         var u = new URL(location.href);
         if (f.key === forms[0].key) u.searchParams.delete('form'); else u.searchParams.set('form', f.key);

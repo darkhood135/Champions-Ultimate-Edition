@@ -1,7 +1,8 @@
 /* =====================================================================
    THE ARCHIVE — ambience (universe backdrops; music player in Stage 4)
 
-   Loaded by lore/archive-shell.js on every Archive page. Everything it
+   Loaded by lore/archive-shell.js on every Archive page (and on Champion
+   sheets, which load the shell so their theme plays in the Archive's player). Everything it
    draws lives inside the shell's persistent container (#ax-shell-keep),
    so it survives page swaps. Data: lore/data/ambience.js (universe map),
    lore/data/archive-index.js (which universe each page belongs to) and
@@ -76,28 +77,63 @@
     return entry.universe || 'multiversal';
   }
 
-  function backdropFor(entry, uid) {
-    var o = entry && entry.backdrop, src = null, focus = null;
+  /* a Champion's own backdrop (ARCHIVE_AMBIENCE.champions, keyed by sheet slug): on their
+     sheet (entry.champion, from js/champion-sheet.js) and their Archive page (lore/wiki/<slug>.html) */
+  function slugOf(path) { return path ? String(path).replace(/^.*\//, '').replace(/\.html$/, '') : null; }  // 'champions/x.html' (index) or 'x' (sheet)
+  /* champions[slug], or its forms[id] when that form has its own backdrop (alt: a second id to try) */
+  function championEntry(slug, form, alt) {
+    var C = (window.ARCHIVE_AMBIENCE || {}).champions || {}, c = slug && C[slug];
+    if (!c) return null;
+    var fs = c.forms || {}, fo = form && (fs[form] || (alt && fs[alt]));
+    if (fo && fo.backdrop) return { backdrop: fo.backdrop, focus: fo.focus || c.focus, dim: fo.dim != null ? fo.dim : c.dim };
+    return c.backdrop ? c : null;
+  }
+  /* the form picked on this page (sheet form tabs / Archive infobox), from the 'archive:form' event:
+     { champion: '<sheet slug>', form: '<form id>' | null, alt?, url } — only counts on the page that sent it */
+  var formSel = null;
+  function championBackdrop(entry, r) {
+    if (!entry) return null;
+    var slug = slugOf(entry.champion);
+    if (!slug && entry.type === 'character' && entry.path) {
+      var m = /^lore\/wiki\/([^\/]+)\.html$/.exec(entry.path);
+      if (m) slug = m[1];
+    }
+    var own = championEntry(slug, null);
+    if (formSel && formSel.rel === r && formSel.champion) {
+      var picked = championEntry(formSel.champion, formSel.form, formSel.alt);
+      if (picked) return picked;                     // the form's own (or that sheet's) backdrop
+    }
+    return own;                                      // else the page's Champion; a form without one keeps it
+  }
+
+  function backdropFor(entry, uid, r) {
+    var o = entry && entry.backdrop, src = null, focus = null, dim = 0, ch = o ? null : championBackdrop(entry, r);
     if (o === 'none') return null;
     if (o && o.indexOf('/') >= 0) { src = o; focus = entry.backdropFocus; }
+    else if (ch) { src = ch.backdrop; focus = ch.focus; dim = ch.dim; }
     else {
       var u = universe(o || uid);
       if (!u || !u.backdrop) return null;
-      src = u.backdrop; focus = (o ? null : entry && entry.backdropFocus) || u.focus;
+      src = u.backdrop; focus = (o ? null : entry && entry.backdropFocus) || u.focus; dim = u.dim;
     }
-    return { src: src, focus: focus || '50% 50%', credit: (window.IMAGE_CREDITS || {})[src] || null };
+    return { src: src, focus: focus || '50% 50%', dim: Math.max(0, Math.min(1, +dim || 0)),
+             credit: (window.IMAGE_CREDITS || {})[src] || null };
   }
 
+  /* Pages outside the Archive can describe themselves (Champion sheets do, from
+     js/champion-sheet.js): window.ARCHIVE_PAGE_ENTRY(relPath) → an index-like entry
+     { universe, track, champion: '<slug>', … } for that page, else null. */
   function context(url) {
-    var entry = indexByPath()[rel(url || location.href)] || null;
+    var r = rel(url || location.href);
+    var entry = indexByPath()[r] || (typeof window.ARCHIVE_PAGE_ENTRY === 'function' && window.ARCHIVE_PAGE_ENTRY(r)) || null;
     var uid = universeOf(entry);
-    return { universe: uid, entry: entry, backdrop: backdropFor(entry, uid) };
+    return { universe: uid, entry: entry, backdrop: backdropFor(entry, uid, r) };
   }
 
   /* ---------- backdrop layer ---------- */
   var bd = document.createElement('div');
   bd.className = 'axa-bd'; bd.setAttribute('aria-hidden', 'true');
-  bd.innerHTML = '<div class="axa-bd-layer"></div><div class="axa-bd-layer"></div><div class="axa-bd-shade"></div>';
+  bd.innerHTML = '<div class="axa-bd-layer"></div><div class="axa-bd-layer"></div><div class="axa-bd-shade"></div><div class="axa-bd-dim"></div>';
   var layers = bd.querySelectorAll('.axa-bd-layer');
   var front = 0, curKey = null, req = 0, offTimer = null;
 
@@ -155,6 +191,7 @@
   function clearBackdrop() {
     curKey = null;
     layers[0].classList.remove('on'); layers[1].classList.remove('on');
+    bd.style.setProperty('--axa-dim', 0);
     showCredit(null);
     clearTimeout(offTimer);
     offTimer = setTimeout(function () { if (!curKey) html.classList.remove('ax-bd'); }, REDUCED ? 0 : 700);
@@ -162,7 +199,7 @@
 
   function setBackdrop(b) {
     var key = b ? b.src + '|' + b.focus : null;
-    if (key === curKey) { showCredit(b); return; }
+    if (key === curKey) { bd.style.setProperty('--axa-dim', b.dim || 0); showCredit(b); return; }
     var token = ++req;
     if (!b) { clearBackdrop(); return; }
     var url = asset(b.src), img = new Image();
@@ -175,6 +212,7 @@
       var next = layers[1 - front];
       next.style.backgroundImage = 'url("' + url.replace(/"/g, '%22') + '")';
       next.style.backgroundPosition = b.focus;
+      bd.style.setProperty('--axa-dim', b.dim || 0);   /* per-backdrop darkness, faded with the swap */
       bd.classList.toggle('instant', cached || REDUCED);
       void next.offsetWidth;                 /* start the fade from 0 */
       next.classList.add('on');
@@ -200,6 +238,19 @@
 
   window.ArchiveAmbience = { context: context, universe: universe, creditHTML: creditMarkup };
 
+  /* a form picked on the page (js/champion-sheet.js tabs, lore/archive.js infobox): crossfade to its
+     backdrop. Only the backdrop changes; the music follows the form on its own. */
+  var ready = false;
+  function takeForm(d) {
+    if (!d) return;
+    formSel = { champion: d.champion || null, form: d.form || null, alt: d.alt || null, rel: rel(d.url || location.href) };
+  }
+  takeForm(window.ARCHIVE_FORM);               /* picked before this script loaded (first paint, ?form= / #form-) */
+  document.addEventListener('archive:form', function (ev) {
+    takeForm(ev.detail);
+    if (ready) setBackdrop(context(location.href).backdrop);
+  });
+
   /* data first (Memory pages don't carry it), then the current page */
   var need = [];
   if (!window.ARCHIVE_INDEX) need.push(shell.load('lore/data/archive-index.js'));
@@ -207,6 +258,7 @@
   need.push(shell.load('lore/data/ambience.js'));
   Promise.all(need).then(function () {
     BY_PATH = null;
+    ready = true;
     update(location.href);
     document.addEventListener('archive:page', function (ev) {
       if (ev.detail && ev.detail.swapped) update(ev.detail.url); else layoutCredit();

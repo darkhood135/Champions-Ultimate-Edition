@@ -215,6 +215,21 @@
 
   .content a:hover { border-bottom-color: #2dd4bf; }
 
+  /* Bond Rank lock badge (Summoner Bonds): same fixed light green as on the sheets */
+  .bond-rank-badge {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    vertical-align: 1px;
+    background: rgba(134, 239, 172, 0.12);
+    color: #86efac;
+    border: 1px solid rgba(134, 239, 172, 0.4);
+  }
+
   /* Callout-style blockquote for calculation order summaries */
   .callout {
     background: #14161a;
@@ -512,6 +527,7 @@
         <a href="#passive-abilities" class="toc-link toc-sub">Passive Abilities</a>
         <a href="#ultimatum" class="toc-link toc-sub">ULTIMATUM</a>
         <a href="#synergies" class="toc-link toc-sub">Synergies</a>
+        <a href="#summoner-bonds" class="toc-link toc-sub-sub">Summoner Bonds</a>
         <a href="#transformations" class="toc-link toc-sub">Transformations</a>
         <a href="#mounting" class="toc-link toc-sub">Mounting</a>
         <a href="#upgrades" class="toc-link toc-sub">Upgrades</a>
@@ -772,6 +788,16 @@
       <p>When two different synergies would upgrade the <em>same</em> base ability into different new forms, the Champion who owns that ability may choose <strong>at will</strong> which upgrade to use each time they use the ability during the match. Neither synergy overrides the other, and both remain usable — so a team fielding two partners that each modify one ability keeps the full value of both bonds.</p>
       <p>When a synergy <em>Upgrades</em> (overrides) a base ability into a new form, that upgraded form <strong>inherits the base ability's identity</strong> for all rule references. Any other kit line — a passive, costume, synergy, leader ability, and so on — that names the base ability continues to apply to the upgraded form while the override is active. For example, The Wasp's <em>Surge Model II</em> reduces the cooldown and healing of <em>Stinging Surge</em>. While Stinging Surge is overridden into <em>Starry Surge</em> by the Soul of the Avengers synergy, Surge Model II's modifiers still apply to Starry Surge — so it would still take the cooldown reduction, the healing reduction, and the extra EN loss.</p>
 
+      <p>Some synergies also have a <strong>Dynamic Story</strong>: a short written scene of the two partners together, kept in the Archive and linked from the synergy. Dynamic Stories are story only and grant nothing in battle.</p>
+
+      <h4 id="summoner-bonds">Summoner Bonds</h4>
+      <p>The Summoner forms a <strong>Bond</strong> with most Champions on the roster. Each Bond is measured in <strong>Bond Rank</strong>, from 0 to 5, and every Bond starts at Bond Rank 0. Ranks are earned through story progression: each one unlocks at a specific point in a main story or event story, and each comes with a <strong>Bond Story</strong>, a short scene between The Summoner and that Champion.</p>
+      <p>Bonds have no types. What a Bond means comes from who the Champion is, so Bond Rank 5 with a sworn enemy runs just as deep as Bond Rank 5 with a close friend. Variants of the same person share one Bond (Goku and Goku (Super Saiyan), for example). Not every Champion has a Bond, and a Bond can arrive after its Champion's release or not at all.</p>
+      <p>Each rank can grant any mix of the following: its Bond Story, synergy abilities (see below), a quote or battle line, a title, or a costume tint.</p>
+      <p><strong>Bond-locked synergies.</strong> The Summoner's synergies are the one exception to the rule that synergies never need unlocking (see <a href="#levels">Levels</a>). Each is locked behind its Bond, case by case: the synergy itself unlocks at a set Bond Rank, and individual abilities within it can unlock at a later rank. Because every bond is mutual, the partner's half of the synergy unlocks at the same rank as The Summoner's. Synergies between any other two Champions are never Bond-locked.</p>
+      <p>A lock is shown on the sheet as a light green <span class="bond-rank-badge">Bond Rank #</span> badge. It sits beside the synergy's name when the whole synergy is locked, or beside an ability's name when only that ability is. An ability with no badge is available as soon as its synergy is. For example, <em>Pukey Kiss</em> in Femme Soule's <em>My Darling</em> synergy carries a <span class="bond-rank-badge">Bond Rank 5</span> badge, while the synergy's passive is available as soon as the synergy itself is.</p>
+      <p>In ranked modes (<a href="#arena">Death Battle</a> and <a href="#clash-mode">Competitive Clash</a>), every Bond counts as Bond Rank 5, so no player is held back by story progress.</p>
+
       <h3 id="transformations">Transformations</h3>
       <p>A <strong>transformation</strong> is a complete second sheet of abilities a Champion can access — a full parallel kit rather than a single new move. Where a synergy grants one or two extra abilities from a partner, a transformation replaces the Champion's <em>entire</em> active kit with a transformed version of itself. Goku is the first Champion to implement the mechanic; his <em>Kaioken</em> form is the canonical example.</p>
       <p>A transformation provides a transformed version of every base ability the Champion has — the Basic, every Special and Special Reserve, the Core Passive, every Passive and Passive Reserve, and the ULTIMATUM and its Reserve. Two parts of the kit do <em>not</em> transform, because they are shared across all forms: the <strong>Leader Ability</strong> and <strong>Synergies</strong>. These are identical whichever form the Champion is in.</p>
@@ -821,7 +847,7 @@
       </div>
 
       <h4 id="levels">Levels</h4>
-      <p>At level 1, every Champion starts with their core passive and their first special ability. All other special/passive/ultimate abilities will be locked. Synergies and modifiers do not need to be unlocked.</p>
+      <p>At level 1, every Champion starts with their core passive and their first special ability. All other special/passive/ultimate abilities will be locked. Synergies and modifiers do not need to be unlocked, with one exception: The Summoner's synergies unlock by Bond Rank (see <a href="#summoner-bonds">Summoner Bonds</a>).</p>
       <p>Levels are gained by earning XP for a Champion. When a Champion levels up, they unlock stat boosts and new abilities. The unlock order is as follows:</p>
       <table>
         <thead>
@@ -1130,7 +1156,7 @@
         <strong>Attack Calculation Order</strong>
         <em>Baseline percentage damage → Critical roll/multiplier → Infliction roll (if relevant) → ACC + EVA rolls → Block multiplier on DEF/RES (if blocking) → Subtract defensive stat → Apply situational damage modifiers</em>
       </div>
-      <p><strong>Damage over time effects</strong> (Bleed, Shock, Burn, Frost, and equivalent DoT inflictions) deal their flat damage at the start of each affected turn and <strong>do not enter the attack calculation pipeline</strong>. They skip steps 2–7 entirely — no CRIT roll, no ACC/EVA roll, no block multiplier, and no defensive stat subtraction. DoT damage applies its flat value directly to HP. Any ability that deviates from this (e.g., a DoT that does scale with DEF) will say so explicitly in its description.</p>
+      <p><strong>Damage over time effects</strong> (Bleed, Shock, Burn, Incinerate, Frost, and equivalent DoT inflictions) deal their flat damage at the start of each affected turn and <strong>do not enter the attack calculation pipeline</strong>. They skip steps 2–7 entirely — no CRIT roll, no ACC/EVA roll, no block multiplier, and no defensive stat subtraction. DoT damage applies its flat value directly to HP. Any ability that deviates from this (e.g., a DoT that does scale with DEF) will say so explicitly in its description.</p>
       <p><strong>Multi-hit abilities:</strong> When an ability deals damage in multiple separate hits (e.g., <em>"deals 200% ATK damage to the target 3 times"</em>), the defender's DEF (or RES) subtraction in step 6 is applied independently to <strong>each hit</strong>. A 200% ATK × 3-hit move against a target with DEF 140 subtracts 140 three times — once per hit — rather than once for the whole ability. Abilities that describe a single combined damage total with no "times" qualifier apply the subtraction once as normal.</p>
       <p><strong>Area-of-Effect abilities:</strong> AoE abilities affect all valid targets within the defined area. Unless the ability explicitly states otherwise, AoE only affects <strong>enemies</strong> — allied Champions within the radius are unaffected. Each target within the area is resolved as a <strong>separate instance</strong> of the attack following the standard calculation order above. Specifically:</p>
       <ul>
@@ -1280,7 +1306,7 @@
           <tr>
             <td><div class="status-name"><span class="tier-square epic"></span>Rule Reinforcement</div></td>
             <td>Strengthens a Unique Basic Ability for a certain Champion(s). Consumed when a unique Basic Ability is used.</td>
-            <td class="stack-cell"><span class="stack-badge yes">✕</span></td>
+            <td class="stack-cell"><span class="stack-badge no">✕</span></td>
             <td><span class="tier-label epic">Epic</span></td>
           </tr>
           <tr>
@@ -1310,7 +1336,7 @@
           <tr>
             <td><div class="status-name"><span class="tier-square rare"></span>Excitement</div></td>
             <td>Gains the ability to use a unique Basic Ability a second time within the turn. Expires upon first activation of this benefit.</td>
-            <td class="stack-cell"><span class="stack-badge yes">✕</span></td>
+            <td class="stack-cell"><span class="stack-badge no">✕</span></td>
             <td><span class="tier-label rare">Rare</span></td>
           </tr>
           <tr>
@@ -1328,7 +1354,7 @@
           <tr>
             <td><div class="status-name"><span class="tier-square rare"></span>Focused Power</div></td>
             <td>Next special ability deals 20% more damage (does not work on basic abilities). Expires upon activation (all stacks at once).</td>
-            <td class="stack-cell"><span class="stack-badge no">✓</span></td>
+            <td class="stack-cell"><span class="stack-badge yes">✓</span></td>
             <td><span class="tier-label rare">Rare</span></td>
           </tr>
           <tr>
@@ -1568,9 +1594,15 @@
             <td><span class="tier-label epic">Epic</span></td>
           </tr>
           <tr>
+            <td><div class="status-name"><span class="tier-square epic"></span>Incinerate</div></td>
+            <td>Deals 160% MAG damage per turn (using the inflictor's stat). Ends if hit by Frozen but deals an additional single burst of 140% MAG.</td>
+            <td class="stack-cell"><span class="stack-badge yes">✓</span></td>
+            <td><span class="tier-label epic">Epic</span></td>
+          </tr>
+          <tr>
             <td><div class="status-name"><span class="tier-square rare"></span>Impediment Jinx</div></td>
             <td>The next ability used is nullified (still consumes resources). Expires upon activation (one stack at a time).</td>
-            <td class="stack-cell"><span class="stack-badge no">✓</span></td>
+            <td class="stack-cell"><span class="stack-badge yes">✓</span></td>
             <td><span class="tier-label rare">Rare</span></td>
           </tr>
           <tr>

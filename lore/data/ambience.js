@@ -32,6 +32,15 @@
      backdropFocus: '50% 40%'                    focus for that image
      track: 'some-track-id'                      a page's own track
 
+   champions – a Champion's own backdrop, keyed by the sheet slug (the file
+            name of champions/<slug>.html). It replaces the universe backdrop
+            on that Champion's sheet and on their Archive page
+            (lore/wiki/<slug>.html). Same rules as universe backdrops:
+            1920×1080 WebP in images/backdrops/champions/<slug>.webp,
+            credit in data/image-credits.js.
+     backdrop  image path
+     focus     CSS background-position for that image
+
    tracks – the music library. Every track is credited in full, as far as
             its source allows:
      id        unique; also the file name for universe themes
@@ -101,6 +110,27 @@ window.ARCHIVE_AMBIENCE = {
     { id: 'halloween',       title: 'Halloween',   color: '#e0661f', emblem: 'images/lore/logos/halloween.png',
       backdrop: 'images/backdrops/halloween.webp',       focus: '68% 40%', track: 'halloween' }
   ],
+
+  /* a Champion's own backdrop, keyed by sheet slug (shown on the sheet and on their Archive page).
+     focus: background-position (keep the character in view on phones and at 1100px)
+     dim:   optional extra darkness, 0–1, for bright or busy art (sheet and Archive page alike)
+     forms: optional per-transformation backdrops, keyed by the form's id in data/champions/<slug>.js
+            (e.g. goku → forms.kaioken); a form without one keeps the Champion's backdrop */
+  champions: {
+    'spider-man':      { backdrop: 'images/backdrops/champions/spider-man.webp',      focus: '62% 20%' },
+    'miles-morales':   { backdrop: 'images/backdrops/champions/miles-morales.webp',   focus: '45% 25%' },
+    'batman':          { backdrop: 'images/backdrops/champions/batman.webp',          focus: '50% 25%' },
+    'superman':        { backdrop: 'images/backdrops/champions/superman.webp',        focus: '45% 30%' },
+    'wonder-woman':    { backdrop: 'images/backdrops/champions/wonder-woman.webp',    focus: '50% 30%' },
+    'captain-america': { backdrop: 'images/backdrops/champions/captain-america.webp', focus: '66% 20%' },
+    'goku':            { backdrop: 'images/backdrops/champions/goku.webp',            focus: '80% 60%',
+                         forms: { kaioken: { backdrop: 'images/backdrops/champions/goku(kaioken).webp', focus: '70% 35%' } } },
+    'goku(super-saiyan)': { backdrop: 'images/backdrops/champions/goku(super-saiyan).webp', focus: '50% 45%',
+                         forms: { rage: { backdrop: 'images/backdrops/champions/goku(super-saiyan,rage).webp', focus: '20% 25%' } } },
+    /* Goku (Ultra Instinct -Sign-): unreleased Champion, no sheet yet; shows on Goku's Archive page (UI Sign tab,
+       and its UI transformation until that has its own) */
+    'goku(ultra-instinct-sign)': { backdrop: 'images/backdrops/champions/goku(ultra-instinct-sign).webp', focus: '78% 50%' }
+  },
 
   tracks: [
     /* ---------- Multiversal ---------- */

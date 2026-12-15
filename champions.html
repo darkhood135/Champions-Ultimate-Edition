@@ -198,7 +198,7 @@
   }
 
   .filter-panel.open {
-    max-height: 1200px;
+    max-height: 2400px;   /* room for the split link groups, even at narrow widths */
     padding: 18px 22px 20px;
     margin-bottom: 22px;
   }
@@ -240,6 +240,26 @@
     border-color: #ff5b5b;
     color: #ff8585;
   }
+
+  /* Coloured filters: link and tag groups take their category colour (.fc on the group, --tc inline),
+     role pills their role colour (.fc on the pill). Active chips copy the colour of their pill. */
+  .filter-group.fc .filter-label { color: var(--tc); }
+  .filter-group.fc .filter-pill, .filter-pill.fc {
+    background: color-mix(in srgb, var(--tc) 7%, #1c1d22);
+    border-color: color-mix(in srgb, var(--tc) 26%, #2c3038);
+  }
+  .filter-group.fc .filter-pill:hover, .filter-pill.fc:hover { color: #f0f1f3; border-color: color-mix(in srgb, var(--tc) 60%, #2c3038); }
+  .filter-group.fc .filter-pill.active, .filter-pill.fc.active {
+    background: color-mix(in srgb, var(--tc) 18%, transparent);
+    border-color: var(--tc);
+    color: color-mix(in srgb, var(--tc) 55%, #fff);
+  }
+  .chip.fc {
+    background: color-mix(in srgb, var(--tc) 12%, transparent);
+    border-color: color-mix(in srgb, var(--tc) 55%, transparent);
+    color: color-mix(in srgb, var(--tc) 55%, #fff);
+  }
+  .chip.fc:hover { background: color-mix(in srgb, var(--tc) 22%, transparent); }
 
   /* ====================== CHAMPION GRID ====================== */
   .champion-grid {
@@ -408,28 +428,32 @@
   <!-- FILTER PANEL -->
   <div class="filter-panel" id="filter-panel">
     <div class="filter-group">
-      <div class="filter-label">Role</div>
+      <div class="filter-label">Roles</div>
       <div class="filter-pills" data-category="role">
-        <button class="filter-pill" data-value="Striker">Striker</button>
-        <button class="filter-pill" data-value="Blaster">Blaster</button>
-        <button class="filter-pill" data-value="Defender">Defender</button>
-        <button class="filter-pill" data-value="Healer">Healer</button>
-        <button class="filter-pill" data-value="Booster">Booster</button>
-        <button class="filter-pill" data-value="Breaker">Breaker</button>
-        <button class="filter-pill" data-value="Summoner">Summoner</button>
-        <button class="filter-pill" data-value="Berserker">Berserker</button>
-        <button class="filter-pill" data-value="Plunderer">Plunderer</button>
+        <button class="filter-pill fc" style="--tc:#ff8585" data-value="Striker">Striker</button>
+        <button class="filter-pill fc" style="--tc:#f0894a" data-value="Blaster">Blaster</button>
+        <button class="filter-pill fc" style="--tc:#6bb4ff" data-value="Defender">Defender</button>
+        <button class="filter-pill fc" style="--tc:#5fd189" data-value="Healer">Healer</button>
+        <button class="filter-pill fc" style="--tc:#c084fc" data-value="Booster">Booster</button>
+        <button class="filter-pill fc" style="--tc:#ffd680" data-value="Breaker">Breaker</button>
+        <button class="filter-pill fc" style="--tc:#5fe0c8" data-value="Summoner">Summoner</button>
+        <button class="filter-pill fc" style="--tc:#ff5757" data-value="Berserker">Berserker</button>
+        <button class="filter-pill fc" style="--tc:#ff7eb3" data-value="Plunderer">Plunderer</button>
       </div>
     </div>
-    <div class="filter-group">
-      <div class="filter-label">Link</div>
+    <div class="filter-group fc" data-link-cat="morality" style="--tc:#e0524f">
+      <div class="filter-label">Morality Links</div>
       <div class="filter-pills" data-category="link">
         <button class="filter-pill" data-value="Anti-Hero">Anti-Hero</button>
         <button class="filter-pill" data-value="Hero">Hero</button>
         <button class="filter-pill" data-value="Villain">Villain</button>
         <button class="filter-pill" data-value="Anchors of Hope">Anchors of Hope</button>
         <button class="filter-pill" data-value="Anchors of Ruin">Anchors of Ruin</button>
-        <button class="filter-pill" data-value="Misaligned Morals">Misaligned Morals</button>
+      </div>
+    </div>
+    <div class="filter-group fc" data-link-cat="team" style="--tc:#4a9cf0">
+      <div class="filter-label">Team Links</div>
+      <div class="filter-pills" data-category="link">
         <button class="filter-pill" data-value="Avengers">Avengers</button>
         <button class="filter-pill" data-value="Defenders">Defenders</button>
         <button class="filter-pill" data-value="Bat-Family">Bat-Family</button>
@@ -452,6 +476,12 @@
         <button class="filter-pill" data-value="Team Sonic">Team Sonic</button>
         <button class="filter-pill" data-value="Team Dark">Team Dark</button>
         <button class="filter-pill" data-value="Lords of Hell">Lords of Hell</button>
+        <button class="filter-pill" data-value="Servants of Knull">Servants of Knull</button>
+      </div>
+    </div>
+    <div class="filter-group fc" data-link-cat="universe" style="--tc:#a66ef7">
+      <div class="filter-label">Universe Links</div>
+      <div class="filter-pills" data-category="link">
         <button class="filter-pill" data-value="DC Universe">DC Universe</button>
         <button class="filter-pill" data-value="Marvel Universe">Marvel Universe</button>
         <button class="filter-pill" data-value="Dragon Ball Universe">Dragon Ball Universe</button>
@@ -461,6 +491,11 @@
         <button class="filter-pill" data-value="Wizarding World Universe">Wizarding World Universe</button>
         <button class="filter-pill" data-value="Sonic Universe">Sonic Universe</button>
         <button class="filter-pill" data-value="Drunken Goddess Reflux Universe">Drunken Goddess Reflux Universe</button>
+      </div>
+    </div>
+    <div class="filter-group fc" data-link-cat="species" style="--tc:#47bf77">
+      <div class="filter-label">Species Links</div>
+      <div class="filter-pills" data-category="link">
         <button class="filter-pill" data-value="Human">Human</button>
         <button class="filter-pill" data-value="Kryptonian">Kryptonian</button>
         <button class="filter-pill" data-value="Mutant">Mutant</button>
@@ -472,12 +507,23 @@
         <button class="filter-pill" data-value="Monster">Monster</button>
         <button class="filter-pill" data-value="Hedgehog">Hedgehog</button>
         <button class="filter-pill" data-value="Demon">Demon</button>
+      </div>
+    </div>
+    <div class="filter-group fc" data-link-cat="physiology" style="--tc:#e2608c">
+      <div class="filter-label">Physiology Links</div>
+      <div class="filter-pills" data-category="link">
         <button class="filter-pill" data-value="Mechanical Physiology">Mechanical Physiology</button>
         <button class="filter-pill" data-value="Rapid Regeneration">Rapid Regeneration</button>
         <button class="filter-pill" data-value="Super Soldier">Super Soldier</button>
         <button class="filter-pill" data-value="Lab Experiment">Lab Experiment</button>
         <button class="filter-pill" data-value="Transformation Boost">Transformation Boost</button>
         <button class="filter-pill" data-value="Youth">Youth</button>
+      </div>
+    </div>
+    <div class="filter-group fc" data-link-cat="mindset" style="--tc:#efb73f">
+      <div class="filter-label">Mindset Links</div>
+      <div class="filter-pills" data-category="link">
+        <button class="filter-pill" data-value="Misaligned Morals">Misaligned Morals</button>
         <button class="filter-pill" data-value="Comedic Genius">Comedic Genius</button>
         <button class="filter-pill" data-value="Elite Class">Elite Class</button>
         <button class="filter-pill" data-value="Firearm Expert">Firearm Expert</button>
@@ -497,30 +543,39 @@
         <button class="filter-pill" data-value="Demon in a Bottle">Demon in a Bottle</button>
         <button class="filter-pill" data-value="Eyes Beyond">Eyes Beyond</button>
         <button class="filter-pill" data-value="Fatal Attraction">Fatal Attraction</button>
+        <button class="filter-pill" data-value="Fierce Combatant">Fierce Combatant</button>
+        <button class="filter-pill" data-value="Psychotic Tendencies">Psychotic Tendencies</button>
+        <button class="filter-pill" data-value="Slashers">Slashers</button>
+        <button class="filter-pill" data-value="Stalker in the Shadows">Stalker in the Shadows</button>
+        <button class="filter-pill" data-value="Unexplainable Motivations">Unexplainable Motivations</button>
+        <button class="filter-pill" data-value="Worthy">Worthy</button>
+        <button class="filter-pill" data-value="Rampant Deception">Rampant Deception</button>
+      </div>
+    </div>
+    <div class="filter-group fc" data-link-cat="powertier" style="--tc:#22b4cf">
+      <div class="filter-label">Power Tier Links</div>
+      <div class="filter-pills" data-category="link">
         <button class="filter-pill" data-value="Cosmic Threat">Cosmic Threat</button>
         <button class="filter-pill" data-value="Reality Warper">Reality Warper</button>
         <button class="filter-pill" data-value="Immeasurable Speed">Immeasurable Speed</button>
         <button class="filter-pill" data-value="Street Level">Street Level</button>
         <button class="filter-pill" data-value="Supreme Power">Supreme Power</button>
         <button class="filter-pill" data-value="Golden Warriors">Golden Warriors</button>
+      </div>
+    </div>
+    <div class="filter-group fc" data-link-cat="force" style="--tc:#7477f3">
+      <div class="filter-label">Force Links</div>
+      <div class="filter-pills" data-category="link">
         <button class="filter-pill" data-value="Radiating Light">Radiating Light</button>
         <button class="filter-pill" data-value="Vast Darkness">Vast Darkness</button>
         <button class="filter-pill" data-value="Vessel for Destruction">Vessel for Destruction</button>
         <button class="filter-pill" data-value="Vessel of the Speed Force">Vessel of the Speed Force</button>
         <button class="filter-pill" data-value="Gifted by the Gods">Gifted by the Gods</button>
-        <button class="filter-pill" data-value="Fierce Combatant">Fierce Combatant</button>
-        <button class="filter-pill" data-value="Servants of Knull">Servants of Knull</button>
-        <button class="filter-pill" data-value="Psychotic Tendencies">Psychotic Tendencies</button>
-        <button class="filter-pill" data-value="Slashers">Slashers</button>
-        <button class="filter-pill" data-value="Stalker in the Shadows">Stalker in the Shadows</button>
-        <button class="filter-pill" data-value="Unexplainable Motivations">Unexplainable Motivations</button>
-        <button class="filter-pill" data-value="Worthy">Worthy</button>
         <button class="filter-pill" data-value="Control of Nature">Control of Nature</button>
-        <button class="filter-pill" data-value="Rampant Deception">Rampant Deception</button>
       </div>
     </div>
-    <div class="filter-group">
-      <div class="filter-label">Movement</div>
+    <div class="filter-group fc" data-tag-cat="Movement" style="--tc:#2dd4bf">
+      <div class="filter-label">Movement Tags</div>
       <div class="filter-pills" data-category="tag">
         <button class="filter-pill" data-value="Self-Reposition">Self-Reposition</button>
         <button class="filter-pill" data-value="Ally Reposition">Ally Reposition</button>
@@ -532,8 +587,8 @@
         <button class="filter-pill" data-value="Airborne">Airborne</button>
       </div>
     </div>
-    <div class="filter-group">
-      <div class="filter-label">Mitigation</div>
+    <div class="filter-group fc" data-tag-cat="Mitigation" style="--tc:#60a5fa">
+      <div class="filter-label">Mitigation Tags</div>
       <div class="filter-pills" data-category="tag">
         <button class="filter-pill" data-value="Evasion">Evasion</button>
         <button class="filter-pill" data-value="Counter">Counter</button>
@@ -551,8 +606,8 @@
         <button class="filter-pill" data-value="Revival">Revival</button>
       </div>
     </div>
-    <div class="filter-group">
-      <div class="filter-label">Affliction</div>
+    <div class="filter-group fc" data-tag-cat="Affliction" style="--tc:#f87171">
+      <div class="filter-label">Affliction Tags</div>
       <div class="filter-pills" data-category="tag">
         <button class="filter-pill" data-value="ATK Down">ATK Down</button>
         <button class="filter-pill" data-value="DEF Down">DEF Down</button>
@@ -575,8 +630,8 @@
         <button class="filter-pill" data-value="Mind Control">Mind Control</button>
       </div>
     </div>
-    <div class="filter-group">
-      <div class="filter-label">Empowerment</div>
+    <div class="filter-group fc" data-tag-cat="Empowerment" style="--tc:#fbbf24">
+      <div class="filter-label">Empowerment Tags</div>
       <div class="filter-pills" data-category="tag">
         <button class="filter-pill" data-value="ATK Up">ATK Up</button>
         <button class="filter-pill" data-value="DEF Up">DEF Up</button>
@@ -594,8 +649,8 @@
         <button class="filter-pill" data-value="Transformation">Transformation</button>
       </div>
     </div>
-    <div class="filter-group">
-      <div class="filter-label">Offense</div>
+    <div class="filter-group fc" data-tag-cat="Offense" style="--tc:#fb923c">
+      <div class="filter-label">Offense Tags</div>
       <div class="filter-pills" data-category="tag">
         <button class="filter-pill" data-value="Area of Effect">Area of Effect</button>
         <button class="filter-pill" data-value="Line Ability">Line Ability</button>
@@ -609,8 +664,8 @@
         <button class="filter-pill" data-value="HP Cost">HP Cost</button>
       </div>
     </div>
-    <div class="filter-group">
-      <div class="filter-label">Utility</div>
+    <div class="filter-group fc" data-tag-cat="Utility" style="--tc:#a78bfa">
+      <div class="filter-label">Utility Tags</div>
       <div class="filter-pills" data-category="tag">
         <button class="filter-pill" data-value="Item Spawn">Item Spawn</button>
         <button class="filter-pill" data-value="Item Steal">Item Steal</button>
@@ -730,7 +785,7 @@
     </a>
 
     <a href="champions/the-hulk.html" class="champion-card"
-       data-name="The Hulk" data-realname="Bruce Banner" data-role="Defender"
+       data-name="The Hulk" data-realname="Robert Bruce Banner" data-role="Defender"
        data-links="Marvel Universe,Hero,Human,Monster,Avengers,Defenders,Supreme Power,Incredible Intelligence,Second Nature,Lab Experiment"
        data-tags="Self-Reposition,Enemy Reposition,Elevation Bypass,Anti-Air,Counter,Taunt,Displacement Immunity,Damage Reduction,Death Prevention,DEF Down,Stun,Forced Target,ATK Up,DEF Up,MAG Up,RES Up,CRIT Up,Healing,Area of Effect,Line Ability,ULT Generation,Resource Refill">
       <div class="champion-image"><img src="images/champion-images/the-hulk.jpg" alt="The Hulk"></div>
@@ -758,7 +813,7 @@
     </a>
 
     <a href="champions/goku.html" class="champion-card"
-       data-name="Goku" data-realname="Son Goku / Kakarot" data-role="Berserker"
+       data-name="Goku" data-realname="Son Goku · Kakarot" data-role="Berserker"
        data-links="Dragon Ball Universe,Hero,Anchors of Hope,Saiyan,Z Fighters,Pure Heart,Supreme Power,Parental Bond,Transformation Boost,Fierce Combatant,Echo of the Past"
        data-tags="Self-Reposition,Enemy Reposition,Airborne,Standby,Infliction Resist,Endurance,ACC Down,RES Down,Stun,Area of Effect,Line Ability,Multi-Hit,HP Cost,ATK Up,MAG Up,DEF Up,RES Up,EVA Up,Healing,ULT Generation,Resource Refill,STA Support,Transformation,Improved STA Gain">
       <div class="champion-image"><img src="images/champion-images/goku.jpg" alt="Goku"></div>
@@ -768,8 +823,8 @@
     </a>
 
     <a href="champions/goku(super-saiyan).html" class="champion-card"
-       data-name="Goku (Super Saiyan)" data-realname="Son Goku / Kakarot" data-role="Defender"
-       data-links="Dragon Ball Universe,Hero,Anchors of Hope,Saiyan,Z Fighters,Pure Heart,Supreme Power,Parental Bond,Transformation Boost,Fierce Combatant,Echo of the Past,Golden Warriors" data-tags="Self-Reposition,Elevation Bypass,Airborne,Taunt,Standby,Counter,Damage Reduction,Infliction Resist,DEF Down,ATK Down,MAG Down,Stun,Line Ability,Multi-Hit,Precise,Guaranteed Hit,Extension,ATK Up,MAG Up,DEF Up,RES Up,SPD Up,EVA Up,Healing,ULT Generation,Resource Refill">
+       data-name="Goku (Super Saiyan)" data-realname="Son Goku · Kakarot" data-role="Defender"
+       data-links="Dragon Ball Universe,Hero,Anchors of Hope,Saiyan,Z Fighters,Pure Heart,Supreme Power,Parental Bond,Transformation Boost,Fierce Combatant,Echo of the Past,Golden Warriors" data-tags="Self-Reposition,Elevation Bypass,Airborne,Taunt,Standby,Counter,Damage Reduction,Infliction Resist,DEF Down,ATK Down,MAG Down,Stun,Line Ability,Multi-Hit,Precise,Guaranteed Hit,Extension,ATK Up,MAG Up,DEF Up,RES Up,SPD Up,EVA Up,Healing,Transformation,ULT Generation,Resource Refill">
       <div class="champion-image"><img src="images/champion-images/goku(super-saiyan).png" alt="Goku (Super Saiyan)"></div>
       <div class="champion-overlay"></div>
       <div class="role-badge" data-role="Defender">Defender</div>
@@ -777,7 +832,7 @@
     </a>
 
     <a href="champions/goku(super-saiyan-2).html" class="champion-card"
-       data-name="Goku (Super Saiyan 2)" data-realname="" data-role="Booster"
+       data-name="Goku (Super Saiyan 2)" data-realname="Son Goku · Kakarot" data-role="Booster"
        data-links="" data-tags="">
       <div class="champion-image"><img src="images/champion-images/goku(super-saiyan-2).jpg" alt="Goku (Super Saiyan 2)"></div>
       <div class="champion-overlay"></div>
@@ -786,7 +841,7 @@
     </a>
 
     <a href="champions/goku(super-saiyan-3).html" class="champion-card"
-       data-name="Goku (Super Saiyan 3)" data-realname="" data-role="Blaster"
+       data-name="Goku (Super Saiyan 3)" data-realname="Son Goku · Kakarot" data-role="Blaster"
        data-links="" data-tags="">
       <div class="champion-image"><img src="images/champion-images/goku(super-saiyan-3).jpg" alt="Goku (Super Saiyan 3)"></div>
       <div class="champion-overlay"></div>
@@ -795,7 +850,7 @@
     </a>
 
     <a href="champions/goku(super-saiyan-4).html" class="champion-card"
-       data-name="Goku (Super Saiyan 4)" data-realname="" data-role="Healer"
+       data-name="Goku (Super Saiyan 4)" data-realname="Son Goku · Kakarot" data-role="Healer"
        data-links="" data-tags="">
       <div class="champion-image"><img src="images/champion-images/goku(super-saiyan-4).jpg" alt="Goku (Super Saiyan 4)"></div>
       <div class="champion-overlay"></div>
@@ -804,7 +859,7 @@
     </a>
 
     <a href="champions/goku(super-saiyan-god).html" class="champion-card"
-       data-name="Goku (Super Saiyan God)" data-realname="" data-role="Breaker"
+       data-name="Goku (Super Saiyan God)" data-realname="Son Goku · Kakarot" data-role="Breaker"
        data-links="" data-tags="">
       <div class="champion-image"><img src="images/champion-images/goku(super-saiyan-god).jpg" alt="Goku (Super Saiyan God)"></div>
       <div class="champion-overlay"></div>
@@ -813,7 +868,7 @@
     </a>
 
     <a href="champions/goku(ultra-instinct-sign).html" class="champion-card"
-       data-name="Goku (Ultra Instinct -Sign-)" data-realname="" data-role="Striker"
+       data-name="Goku (Ultra Instinct -Sign-)" data-realname="Son Goku · Kakarot" data-role="Striker"
        data-links="" data-tags="">
       <div class="champion-image"><img src="images/champion-images/goku(ultra-instinct-sign).jpg" alt="Goku (Ultra Instinct -Sign-)"></div>
       <div class="champion-overlay"></div>
@@ -832,7 +887,7 @@
     </a>
 
     <a href="champions/vegeta(super-saiyan).html" class="champion-card"
-       data-name="Vegeta (Super Saiyan)" data-realname="" data-role="Berserker"
+       data-name="Vegeta (Super Saiyan)" data-realname="Prince Vegeta IV" data-role="Berserker"
        data-links="" data-tags="">
       <div class="champion-image"><img src="images/champion-images/vegeta(super-saiyan).jpg" alt="Vegeta (Super Saiyan)"></div>
       <div class="champion-overlay"></div>
@@ -841,7 +896,7 @@
     </a>
 
     <a href="champions/vegeta(super-saiyan-2).html" class="champion-card"
-       data-name="Vegeta (Super Saiyan 2)" data-realname="" data-role="Defender"
+       data-name="Vegeta (Super Saiyan 2)" data-realname="Prince Vegeta IV" data-role="Defender"
        data-links="" data-tags="">
       <div class="champion-image"><img src="images/champion-images/vegeta(super-saiyan-2).jpg" alt="Vegeta (Super Saiyan 2)"></div>
       <div class="champion-overlay"></div>
@@ -850,7 +905,7 @@
     </a>
 
     <a href="champions/vegeta(super-saiyan-3).html" class="champion-card"
-       data-name="Vegeta (Super Saiyan 3)" data-realname="" data-role="Booster"
+       data-name="Vegeta (Super Saiyan 3)" data-realname="Prince Vegeta IV" data-role="Booster"
        data-links="" data-tags="">
       <div class="champion-image"><img src="images/champion-images/vegeta(super-saiyan-3).jpg" alt="Vegeta (Super Saiyan 3)"></div>
       <div class="champion-overlay"></div>
@@ -859,7 +914,7 @@
     </a>
 
     <a href="champions/vegeta(super-saiyan-god).html" class="champion-card"
-       data-name="Vegeta (Super Saiyan God)" data-realname="" data-role="Striker"
+       data-name="Vegeta (Super Saiyan God)" data-realname="Prince Vegeta IV" data-role="Striker"
        data-links="" data-tags="">
       <div class="champion-image"><img src="images/champion-images/vegeta(super-saiyan-god).jpg" alt="Vegeta (Super Saiyan God)"></div>
       <div class="champion-overlay"></div>
@@ -868,7 +923,7 @@
     </a>
 
     <a href="champions/vegeta(super-saiyan-blue-evolution).html" class="champion-card"
-       data-name="Vegeta (Super Saiyan Blue Evolution)" data-realname="" data-role="Defender"
+       data-name="Vegeta (Super Saiyan Blue Evolution)" data-realname="Prince Vegeta IV" data-role="Defender"
        data-links="" data-tags="">
       <div class="champion-image"><img src="images/champion-images/vegeta(super-saiyan-blue-evolution).jpg" alt="Vegeta (Super Saiyan Blue Evolution)"></div>
       <div class="champion-overlay"></div>
@@ -877,7 +932,7 @@
     </a>
 
     <a href="champions/wolverine.html" class="champion-card"
-       data-name="Wolverine" data-realname="James Howlett" data-role="Striker"
+       data-name="Wolverine" data-realname="James &quot;Logan&quot; Howlett" data-role="Striker"
        data-links="Marvel Universe,Hero,Anti-Hero,Mutant,X-Men,New Avengers,Tactical Mind,Road to Redemption,Rapid Regeneration,Lab Experiment,Demon in a Bottle"
        data-tags="Self-Reposition,Elevation Bypass,Anti-Air,Cleanse,Endurance,Death Prevention,Revival,Damage Over Time,ATK Up,DEF Up,RES Up,SPD Up,EVA Up,HEAL Up,Healing,Multi-Hit,Line Ability,Resource Refill,ULT Generation">
       <div class="champion-image"><img src="images/champion-images/wolverine.jpg" alt="Wolverine"></div>
@@ -897,7 +952,7 @@
     </a>
 
     <a href="champions/the-joker.html" class="champion-card"
-       data-name="The Joker" data-realname="" data-role="Breaker"
+       data-name="The Joker" data-realname="&quot;Jack Napier&quot;" data-role="Breaker"
        data-links="" data-tags="">
       <div class="champion-image"><img src="images/champion-images/the-joker.jpg" alt="The Joker"></div>
       <div class="champion-overlay"></div>
@@ -970,7 +1025,7 @@
     </a>
 
     <a href="champions/sonic.html" class="champion-card"
-       data-name="Sonic" data-realname="" data-role="Striker"
+       data-name="Sonic" data-realname="Sonic the Hedgehog" data-role="Striker"
        data-links="Sonic Universe,Hero,Anchors of Hope,Hedgehog,Team Sonic,Supreme Power,Transformation Boost,Comedic Genius,Immeasurable Speed,Golden Warriors"
        data-tags="Self-Reposition,Elevation Bypass,Airborne,Evasion,Cleanse,Damage Reduction,Auto-Block,DEF Down,ACC Down,Forced Target,ATK Up,DEF Up,MAG Up,RES Up,SPD Up,EVA Up,ACC Up,Healing,Transformation,Area of Effect,Line Ability,Multi-Hit,Guaranteed Hit,Item Spawn,ULT Generation,Resource Refill,Cooldown Reduction">
       <div class="champion-image"><img src="images/champion-images/sonic.jpg" alt="Sonic"></div>
@@ -980,7 +1035,7 @@
     </a>
 
     <a href="champions/shadow.html" class="champion-card"
-       data-name="Shadow" data-realname="" data-role="Blaster"
+       data-name="Shadow" data-realname="Shadow the Hedgehog" data-role="Blaster"
        data-links="Sonic Universe,Anti-Hero,Team Dark,Hedgehog,Supreme Power,Lab Experiment,Transformation Boost,Firearm Expert,Golden Warriors,Road to Redemption,Immeasurable Speed"
        data-tags="Self-Reposition,Elevation Bypass,Airborne,Counter,Infliction Resist,Damage Reduction,SPD Down,ACC Down,Stun,ATK Up,DEF Up,MAG Up,RES Up,SPD Up,EVA Up,CRIT Up,Healing,Transformation,Area of Effect,Line Ability,Multi-Hit,Piercing,Precise,Item Spawn,Summon,ULT Generation,Resource Refill,Cooldown Reduction">
       <div class="champion-image"><img src="images/champion-images/shadow.jpg" alt="Shadow"></div>
@@ -1008,7 +1063,7 @@
     </a>
 
     <a href="champions/link.html" class="champion-card"
-       data-name="Link" data-realname="" data-role="Striker"
+       data-name="Link" data-realname="Hero of Hyrule" data-role="Striker"
        data-links="" data-tags="">
       <div class="champion-image"><img src="images/champion-images/link.jpg" alt="Link"></div>
       <div class="champion-overlay"></div>
@@ -1026,7 +1081,7 @@
     </a>
 
     <a href="champions/ganondorf.html" class="champion-card"
-       data-name="Ganondorf" data-realname="" data-role="Plunderer"
+       data-name="Ganondorf" data-realname="Ganondorf &quot;Ganon&quot; Dragmire" data-role="Plunderer"
        data-links="" data-tags="">
       <div class="champion-image"><img src="images/champion-images/ganondorf.jpg" alt="Ganondorf"></div>
       <div class="champion-overlay"></div>
@@ -1046,7 +1101,7 @@
     <!-- ===== TIER B — MAJOR FIGURES ===== -->
 
     <a href="champions/black-panther.html" class="champion-card"
-       data-name="Black Panther" data-realname="" data-role="Plunderer"
+       data-name="Black Panther" data-realname="T&#x27;Challa" data-role="Plunderer"
        data-links="" data-tags="">
       <div class="champion-image"><img src="images/champion-images/black-panther.jpg" alt="Black Panther"></div>
       <div class="champion-overlay"></div>
@@ -1169,7 +1224,7 @@
     <a href="champions/frieza.html" class="champion-card"
        data-name="Frieza" data-realname="Emperor Frieza" data-role="Summoner"
        data-links="Dragon Ball Universe,Villain,Anchors of Ruin,Unknown Species,Frieza Force,Galactic Invasion,Elite Class,Psychotic Tendencies,Rampant Deception,Supreme Power,Cosmic Threat,Transformation Boost,Echo of the Past"
-       data-tags="Airborne,Evasion,Damage Reduction,Endurance,RES Down,DEF Down,EVA Down,Stun,Piercing,Precise,Multi-Hit,Area of Effect,ATK Up,MAG Up,DEF Up,RES Up,SPD Up,ACC Up,EVA Up,Healing,Summon,ULT Generation,Resource Refill">
+       data-tags="Airborne,Evasion,Damage Reduction,Endurance,RES Down,DEF Down,EVA Down,Stun,Piercing,Precise,Multi-Hit,Area of Effect,ATK Up,MAG Up,DEF Up,RES Up,SPD Up,ACC Up,EVA Up,Healing,Transformation,Summon,ULT Generation,Resource Refill">
       <div class="champion-image"><img src="images/champion-images/frieza.jpg" alt="Frieza"></div>
       <div class="champion-overlay"></div>
       <div class="role-badge" data-role="Summoner">Summoner</div>
@@ -1267,7 +1322,7 @@
     </a>
 
     <a href="champions/ron-weasley.html" class="champion-card"
-       data-name="Ron Weasley" data-realname="" data-role="Booster"
+       data-name="Ron Weasley" data-realname="Ronald Bilius Weasley" data-role="Booster"
        data-links="" data-tags="">
       <div class="champion-image"><img src="images/champion-images/ron-weasley.jpg" alt="Ron"></div>
       <div class="champion-overlay"></div>
@@ -1276,7 +1331,7 @@
     </a>
 
     <a href="champions/hermione-granger.html" class="champion-card"
-       data-name="Hermione Granger" data-realname="" data-role="Blaster"
+       data-name="Hermione Granger" data-realname="Hermione Jean Granger" data-role="Blaster"
        data-links="" data-tags="">
       <div class="champion-image"><img src="images/champion-images/hermione-granger.jpg" alt="Hermione"></div>
       <div class="champion-overlay"></div>
@@ -1304,7 +1359,7 @@
     </a>
 
     <a href="champions/dumbledore.html" class="champion-card"
-       data-name="Dumbledore" data-realname="" data-role="Healer"
+       data-name="Dumbledore" data-realname="Albus Percival Wulfric Brian Dumbledore" data-role="Healer"
        data-links="" data-tags="">
       <div class="champion-image"><img src="images/champion-images/dumbledore.jpg" alt="Dumbledore"></div>
       <div class="champion-overlay"></div>
@@ -1322,7 +1377,7 @@
     </a>
 
     <a href="champions/hagrid.html" class="champion-card"
-       data-name="Hagrid" data-realname="" data-role="Defender"
+       data-name="Hagrid" data-realname="Rubeus Hagrid" data-role="Defender"
        data-links="" data-tags="">
       <div class="champion-image"><img src="images/champion-images/hagrid.jpg" alt="Hagrid"></div>
       <div class="champion-overlay"></div>
@@ -1376,7 +1431,7 @@
     </a>
 
     <a href="champions/albert-wesker.html" class="champion-card"
-       data-name="Albert Wesker" data-realname="" data-role="Berserker"
+       data-name="Albert Wesker" data-realname="Albert Wesker" data-role="Berserker"
        data-links="" data-tags="">
       <div class="champion-image"><img src="images/champion-images/albert-wesker.jpg" alt="Albert Wesker"></div>
       <div class="champion-overlay"></div>
@@ -1394,7 +1449,7 @@
     </a>
 
     <a href="champions/jill-valentine.html" class="champion-card"
-       data-name="Jill Valentine" data-realname="" data-role="Blaster"
+       data-name="Jill Valentine" data-realname="Jill Valentine" data-role="Blaster"
        data-links="" data-tags="">
       <div class="champion-image"><img src="images/champion-images/jill-valentine.jpg" alt="Jill Valentine"></div>
       <div class="champion-overlay"></div>
@@ -1640,7 +1695,7 @@
     </a>
 
     <a href="champions/catwoman.html" class="champion-card"
-       data-name="Catwoman" data-realname="" data-role="Striker"
+       data-name="Catwoman" data-realname="Selina Kyle" data-role="Striker"
        data-links="" data-tags="">
       <div class="champion-image"><img src="images/champion-images/catwoman.jpg" alt="Catwoman"></div>
       <div class="champion-overlay"></div>
@@ -3849,7 +3904,7 @@
     </a>
 
     <a href="champions/swansea.html" class="champion-card"
-       data-name="Swansea" data-realname="" data-role="Berserker"
+       data-name="Swansea" data-realname="Swansea Roberts" data-role="Berserker"
        data-links="" data-tags="">
       <div class="champion-image"><img src="images/champion-images/swansea.jpg" alt="Swansea"></div>
       <div class="champion-overlay"></div>
@@ -4574,6 +4629,11 @@
         chip.className = 'chip';
         chip.dataset.category = category;
         chip.dataset.value = value;
+        {                                   // colour the chip like its pill (role, link category or tag category)
+          const src = pills.find(p => p.dataset.value === value && p.parentElement.dataset.category === category);
+          const tc = src && getComputedStyle(src).getPropertyValue('--tc').trim();
+          if (tc) { chip.classList.add('fc'); chip.style.setProperty('--tc', tc); }
+        }
         chip.innerHTML = `${value} <span class="x">×</span>`;
         chip.addEventListener('click', () => {
           active[category].delete(value);
