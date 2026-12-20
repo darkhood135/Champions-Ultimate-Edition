@@ -73,6 +73,12 @@
     { name: 'Elmer Santos', role: 'colors', url: 'https://dc.fandom.com/wiki/Category:Elmer_Santos/Colorist_Images' }
   ];
 
+  /* official sources added in the 2026-12-20 credits audit */
+  var BATTLE_LINES = { kind: 'official', source: 'Marvel Battle Lines', owner: '\u00a9 MARVEL / Nexon' };
+  var MARVEL_RIVALS = { kind: 'official', source: 'Marvel Rivals', url: 'https://www.marvelrivals.com/', owner: '\u00a9 MARVEL / NetEase Games' };
+  var BACKROOMS = { kind: 'screenshot', source: 'Backrooms', owner: '\u00a9 A24, 2026', work: 'film by Kane Parsons' };
+  var FORTNITE_ITEM = { kind: 'official', source: 'Fortnite', owner: '\u00a9 Epic Games', work: 'item art' };
+
   var CREDITS = window.IMAGE_CREDITS = {
 
     /* ---------- Memory art ---------- */
@@ -158,7 +164,6 @@
     'images/lore/banners/the-goblet-of-fire.jpg':                 { artist: 'Jonny Duddle',   url: 'https://www.arenaillustration.com/artists/jonny-duddle/' },
     'images/lore/banners/the-order-of-the-phoenix.jpg':           { artist: 'Mary GrandPr\u00e9', url: 'https://www.marygrandpre.com' },
     'images/lore/banners/the-half-blood-prince.jpg':              { artist: 'Mary GrandPr\u00e9', url: 'https://www.marygrandpre.com' },
-    /* (Deathly Hallows banner not credited yet) */
 
     /* ---------- Arc icons: Wizarding World (all seven by Olly Moss) ---------- */
     'images/lore/icons/the-philosophers-stone-icon.jpg':             { artist: 'Olly Moss',      url: 'https://www.ollymoss.com' },
@@ -357,7 +362,6 @@
     'images/champion-images/renders/curly(render-3).jpg': as(MOUTHWASHING, { work: 'render' }),
     'images/champion-images/swansea.jpg': { artist: '@rorokonaa', url: 'https://x.com/rorokonaa' },
     'images/champion-images/daisuke.jpg': { artist: '@rorokonaa', url: 'https://x.com/rorokonaa' },
-    'images/champion-images/jimmy.jpg': { kind: 'unknown' },
     'images/lore/icons/electric-and-constant-icon.jpg':                   MOUTHWASHING,
     'images/lore/logos/halloween.png':                                       { artist: 'Bob Gleason', work: 'Halloween (1978) poster art' },
 
@@ -420,6 +424,284 @@
     'images/lore/wiki/liquor-astaquila.png':                as(DGR, { work: 'liquor bottle' }),
     'images/lore/wiki/liquor-lineup.jpg':                   as(DGR, { work: 'the twelve bottles, arranged in one image' }),
     'images/summon-images/bar-counter.jpg':                     as(DGR, { kind: 'screenshot' }),
+    /* =================================================================
+       Credits from the 2026-12-20 audit (Sheet "Uncredited images").
+       Lines marked  /* check *\/  came from Google's AI alone and still
+       need a human look before they're treated as final.
+       ================================================================= */
+
+    /* ---------- Champion portraits ---------- */
+    'images/champion-images/albert-wesker.jpg':          { artist: 'Daniel Kamarudin', work: 'TEPPEN card art (GungHo / Capcom)' },
+    'images/champion-images/amy.jpg':                    { artist: 'PastelPlasma', url: 'https://www.reddit.com/user/PastelPlasma' },
+    'images/champion-images/aquaman.jpg':                { artist: 'Paul Pelletier', work: 'Aquaman (Vol. 7) #18 cover (DC, 2013)' },
+    'images/champion-images/batgirl.jpg':                { artist: 'Stanley \u201cArtgerm\u201d Lau' },
+    'images/champion-images/black-cat.jpg':              { artists: [{ name: 'Emanuela Lupacchino' }, { name: 'David Curiel', role: 'colors' }], work: 'Absolute Carnage: Miles Morales #1 variant cover (Marvel, 2019)' },
+    'images/champion-images/black-panther.jpg':          as(BATTLE_LINES, { work: 'promo art' }),
+    'images/champion-images/black-widow.jpg':            { artist: 'Andrea Sorrentino', work: 'Secret Empire #7 cover (Marvel, 2017)' },
+    'images/champion-images/captain-america.jpg':        { artists: [{ name: 'Bryan Hitch' }, { name: 'Butch Guice', role: 'inks' }, { name: 'Paul Mounts', role: 'colors' }] },
+    'images/champion-images/carnage.jpg':                { artist: 'Kendrick \u201cKunkka\u201d Lim', work: 'Carnage #1 cover (Marvel, 2022)' },
+    'images/champion-images/catwoman.jpg':               { artist: 'Matt Haley' },
+    'images/champion-images/cloak.jpg':                  { artist: 'David Mack', work: 'Marvel Snap card art' },
+    'images/champion-images/cyborg.jpg':                 { artists: [{ name: 'Tyler Kirkham' }, { name: 'Arif Prianto', role: 'colors' }], work: 'Justice League (Vol. 3) #33 (DC, 2017)' },
+    'images/champion-images/dagger.jpg':                 { artist: 'David Nakayama', work: 'Cloak or Dagger #1 variant cover (Marvel, 2025)' },
+    'images/champion-images/deadpool.jpg':               { artists: [{ name: 'Rog\u00ea Ant\u00f4nio' }, { name: 'Guru-eFX', role: 'colors' }], work: 'Deadpool (Vol. 9) #1 cover (Marvel)' },
+    'images/champion-images/frankenstein.jpg':           { artists: [{ name: 'Patrick Gleason' }, { name: 'Mick Gray', role: 'inks' }, { name: 'John Kalisz', role: 'colors' }], work: 'Batman and Robin (Vol. 2) #31 cover (DC)' },
+    'images/champion-images/freddy.jpg':                 { artist: 'VamkireTrannel', url: 'https://www.deviantart.com/vamkiretrannel', work: '\u201cA Beautiful Nightmare\u201d' }, /* check */
+    'images/champion-images/frieza.jpg':                 as(DOKKAN, { work: 'LR PHY Final Form Frieza' }),
+    'images/champion-images/ganondorf.jpg':              { artist: 'Melissa Gabric', url: 'https://www.deviantart.com/mgabric', work: 'Link\u2019s Blacklist series (2015)' },
+    'images/champion-images/ghostface.jpg':              { artist: 'Mariano Mattos', url: 'https://www.instagram.com/marianomattosart' },
+    'images/champion-images/gohan(super-saiyan-2).jpg':  { artist: '@horang4628', url: 'https://x.com/horang4628', work: 'fan redraw of a Super Hero scene (edited)' }, /* check */
+    'images/champion-images/gohan(ultimate).jpg':        as(DB_LEGENDS, { work: 'Ultimate Gohan (DBL65-02S)' }),
+    'images/champion-images/golden-frieza.jpg':          as(DOKKAN, { work: 'LR AGL Golden Frieza' }),
+    'images/champion-images/grace-ashcroft.jpg':         { artist: 'Magion LoVun', aka: '@magion02', url: 'https://x.com/magion02' }, /* check */
+    'images/champion-images/green-lantern.jpg':          { artist: 'Liam Sharp', work: 'The Green Lantern (DC, 2019)' },
+    'images/champion-images/harley-quinn.jpg':           { artists: [{ name: 'Ken Lashley' }, { name: 'Matt Yackey', role: 'colors' }], work: 'Suicide Squad (Vol. 4) #14 solicited cover (DC, 2012)' },
+    'images/champion-images/hawkeye.jpg':                { artists: [{ name: 'Stefano Caselli' }, { name: 'Federico Blee', role: 'colors' }], work: 'Thunderbolts (Vol. 5) #1 variant cover (Marvel, 2022)' },
+    'images/champion-images/iron-fist.jpg':              { artists: [{ name: 'David Wachter' }, { name: 'Neeraj Menon', role: 'colors' }], work: 'Iron Fist: Heart of the Dragon #1 (Marvel, 2021)' }, /* check */
+    'images/champion-images/iron-man.jpg':               { artists: [{ name: 'CAFU' }, { name: 'Frank D\'Armata', role: 'colors' }], work: 'Iron Man (Vol. 6) #1 (Marvel, 2020)' },
+    'images/champion-images/jason.jpg':                  { artist: 'Frederick Cooper', url: 'https://www.instagram.com/frederickcooperarts' }, /* check */
+    'images/champion-images/jill-valentine.jpg':         { artist: 'Cher-Ro', url: 'https://www.reddit.com/user/Cher-Ro' },
+    'images/champion-images/krillin.jpg':                as(DB_LEGENDS, { work: 'SPARKING Krillin (DBL03-03S)' }),
+    'images/champion-images/leon-kennedy.jpg':           { artist: 'almalvo', url: 'https://www.reddit.com/user/almalvo' },
+    'images/champion-images/link.jpg':                   { artist: '@Amedan1126', url: 'https://x.com/Amedan1126' },
+    'images/champion-images/loki.jpg':                   { artist: 'Jong-Ju Kim', work: 'Marvel Battle Lines card art (Nexon, 2018)' },
+    'images/champion-images/martian-manhunter.jpg':      { artist: 'Don Hillsman II', work: 'JLA Secret Files and Origins #1 (DC, 1997)' }, /* check */
+    'images/champion-images/master-chief.jpg':           { kind: 'official', source: 'Halo 3', owner: '\u00a9 Microsoft', work: 'key art (Bungie, 2007)' },
+    'images/champion-images/miles-morales.jpg':          { artists: [{ name: 'Dike Ruan' }, { name: 'Alejandro S\u00e1nchez', role: 'colors' }], work: 'Miles Morales: Spider-Man (2022) #1 cover (Marvel)' }, /* check */
+    'images/champion-images/minerva-mcgonagall.jpg':     { artist: 'kit466', url: 'https://www.deviantart.com/kit466' },
+    'images/champion-images/robin.jpg':                  { artist: 'Javier Fern\u00e1ndez', work: 'Batman and Robin (2023) #14 cover (DC, 2024)' }, /* check */
+    'images/champion-images/sonic.jpg':                  { artist: 'Tyson Hesse', work: 'Sonic the Hedgehog #75 1:50 variant cover (IDW)' }, /* check */
+    'images/champion-images/spider-man.jpg':             { artists: [{ name: 'Dale Keown' }, { name: 'Frank D\'Armata', role: 'colors' }], work: 'Amazing Spider-Man: You\u2019re Hired! #1 variant cover (Marvel, 2011)' },
+    'images/champion-images/tails.jpg':                  { artist: 'John Thacker', work: 'Magic: The Gathering Secret Lair x Sonic the Hedgehog, Miles \u201cTails\u201d Prower' },
+    'images/champion-images/thanos.jpg':                 { artist: 'Kendrick \u201cKunkka\u201d Lim', work: 'Thanos (2023) #1 1:100 virgin variant cover (Marvel)' },
+    'images/champion-images/the-flash.jpg':              { artist: 'Ivan Reis', work: 'The Flash (Vol. 4) #1 1:25 variant cover (DC, 2011)' },
+    'images/champion-images/the-hulk.jpg':               { artists: [{ name: 'Olivier Coipel' }, { name: 'Mark Morales', role: 'inks' }, { name: 'Laura Martin', role: 'colors' }], work: 'Avengers vs. X-Men #11 (Marvel, 2012)' }, /* check */
+    'images/champion-images/the-joker.jpg':              { artist: 'Gabriele Dell\'Otto', work: 'The Joker 80th Anniversary 100-Page Super Spectacular #1, 1990s variant cover (DC, 2020)' },
+    'images/champion-images/the-punisher.jpg':           { artists: [{ name: 'David Marquez' }, { name: 'Guru-eFX', role: 'colors' }], work: 'Punisher (2026) #1 cover (Marvel)' },
+    'images/champion-images/the-shape.jpg':              { artist: 'Vezaanto', work: 'Michael Myers print' },
+    'images/champion-images/the-wasp.jpg':               { artist: 'Sujin Jo', work: 'Marvel Battle Lines card art (Nexon, 2018)' },
+    'images/champion-images/the-winter-soldier.jpg':     { artist: 'Marco Checchetto', work: 'Tales of Suspense #100 cover (Marvel, 2017)' }, /* check */
+    'images/champion-images/thor.jpg':                   { artists: [{ name: 'Marko Djurdjevic' }, { name: 'Jelena Kevic-Djurdjevic', role: 'colors' }], work: 'Thor (Vol. 3) #8 cover (Marvel, 2008)' },
+    'images/champion-images/vegeta.jpg':                 as(DB_LEGENDS, { work: 'Saiyan Saga Vegeta' }),
+    'images/champion-images/vegeta(super-saiyan).jpg':   as(DB_LEGENDS, { work: 'Super Saiyan Vegeta (DBL20-06S)' }),
+    'images/champion-images/vegeta(super-saiyan-2).jpg': as(DB_LEGENDS, { work: 'SS3 Goku & SS2 Vegeta tag unit' }),
+    'images/champion-images/vegeta(super-saiyan-3).jpg': as(DB_LEGENDS, { work: 'official wallpaper' }),
+    'images/champion-images/vegeta(super-saiyan-blue-evolution).jpg': as(DOKKAN, { work: 'LR SSBE Vegeta' }),
+    'images/champion-images/vegeta(super-saiyan-god).jpg': as(DB_LEGENDS, { work: 'SSG Vegeta' }),
+    'images/champion-images/venom.jpg':                  { artists: [{ name: 'Ryan Stegman' }, { name: 'Frank Martin', role: 'colors' }], work: 'Venom (Vol. 4) #1 cover (Marvel, 2018)' }, /* check */
+    'images/champion-images/wonder-woman.jpg':           { artist: 'Daniel Sampere', work: 'Wonder Woman #3 (DC, 2023)' },
+    'images/champion-images/jimmy.jpg':                  { artist: '@klerdraws', url: 'https://www.instagram.com/klerdraws' },
+
+    /* ---------- Renders added 2026-12-20 ---------- */
+    'images/champion-images/renders/albert-wesker(render-1).jpg':  { artist: 'Daniel Kamarudin', work: 'TEPPEN card art (GungHo / Capcom)' },
+    'images/champion-images/renders/amy(render-1).jpg':            { artist: 'PastelPlasma', url: 'https://www.reddit.com/user/PastelPlasma' },
+    'images/champion-images/renders/aquaman(render-1).jpg':        { artist: 'Paul Pelletier' },
+    'images/champion-images/renders/batgirl(render-1).jpg':        { artist: 'Stanley \u201cArtgerm\u201d Lau' },
+    'images/champion-images/renders/captain-america(render-1).jpg': { artists: [{ name: 'Bryan Hitch' }, { name: 'Butch Guice', role: 'inks' }, { name: 'Paul Mounts', role: 'colors' }] },
+    'images/champion-images/renders/catwoman(render-1).jpg':       { artist: 'Matt Haley' },
+    'images/champion-images/renders/cyborg(render-1).jpg':         { artists: [{ name: 'Tyler Kirkham' }, { name: 'Arif Prianto', role: 'colors' }] },
+    'images/champion-images/renders/deadpool(render-1).jpg':       { artists: [{ name: 'Rog\u00ea Ant\u00f4nio' }, { name: 'Guru-eFX', role: 'colors' }], work: 'Deadpool (Vol. 9) #1 cover (Marvel)' },
+    'images/champion-images/renders/frankenstein(render-1).jpg':   { artists: [{ name: 'Patrick Gleason' }, { name: 'Mick Gray', role: 'inks' }, { name: 'John Kalisz', role: 'colors' }], work: 'Batman and Robin (Vol. 2) #31 cover (DC)' },
+    'images/champion-images/renders/ganondorf(render-1).jpg':      { artist: 'Melissa Gabric', url: 'https://www.deviantart.com/mgabric', work: 'Link\u2019s Blacklist series (2015)' },
+    'images/champion-images/renders/jimmy(render-1).jpg':          { artist: '@klerdraws', url: 'https://www.instagram.com/klerdraws' },
+
+    /* ---------- Transformations ---------- */
+    'images/champion-images/transformations/frieza(full-power).jpg': as(DOKKAN, { work: 'LR AGL Frieza (Full Power)' }),
+    'images/champion-images/transformations/shadow(super).jpg':      { artist: '@DaffDuff_Art', url: 'https://x.com/DaffDuff_Art' },
+    'images/champion-images/transformations/sonic(super).jpg':       { artist: 'KenzaiPhx', work: '\u201cSuper Sonic 2\u201d print' },
+
+    /* ---------- Costumes ---------- */
+    'images/champion-images/costumes/batgirl(orphan).jpg':          { artists: [{ name: '\u00c1lvaro Mart\u00ednez Bueno' }, { name: 'Ra\u00fal Fern\u00e1ndez', role: 'inks' }, BRAD_ANDERSON], work: 'Detective Comics #938 (DC, 2016)' },
+    'images/champion-images/costumes/batman(the_animated_series).jpg': { kind: 'official', source: 'Batman: The Animated Series', owner: '\u00a9 Warner Bros.', work: 'key art (1992)' },
+    'images/champion-images/costumes/black-cat(luxury).jpg':        { artist: 'Sabine Rich', work: 'The Amazing Spider-Man #35 variant cover (Marvel, 2023)' },
+    'images/champion-images/costumes/black-cat(rivals).jpg':        MARVEL_RIVALS,
+    'images/champion-images/costumes/black-cat(spider).jpg':        { artist: 'Derrick Chew', work: 'Black Cat #1 variant cover (Marvel, 2025)' },
+    'images/champion-images/costumes/black-cat(swimsuit).jpg':      { artist: 'J. Scott Campbell', work: 'Marvel Swimsuit Special: Brand New Beach Day #1 cover (Marvel, 2026)' },
+    'images/champion-images/costumes/black-widow(retro).jpg':       { artist: 'Don Heck', work: 'The Avengers #36 (Marvel, 1967)' }, /* check */
+    'images/champion-images/costumes/black-widow(venomized).jpg':   { artist: 'Derrick Chew', work: 'Venom War: Venomous #1 variant cover (Marvel, 2024)' },
+    'images/champion-images/costumes/black-widow(war-widow).jpg':   { artist: 'Ed McGuinness', work: 'Avengers (Vol. 8) #28 (Marvel, 2020)' },
+    'images/champion-images/costumes/captain-america(nomad).jpg':   { artist: 'Sal Buscema', work: 'Captain America #180 (Marvel, 1974)' },
+    'images/champion-images/costumes/captain-america(traitor).jpg': { artist: 'Jes\u00fas Saiz', work: 'Captain America: Steve Rogers #1 (Marvel, 2016)' },
+    'images/champion-images/costumes/captain-america(ultimate).jpg': { artists: [{ name: 'Bryan Hitch' }, { name: 'Andrew Currie', role: 'inks' }, { name: 'Paul Mounts', role: 'colors' }], work: 'The Ultimates (Marvel, 2002)' },
+    'images/champion-images/costumes/carnage(superior).jpg':        { artist: 'Clayton Crain', work: 'Superior Carnage #5 cover (Marvel, 2013)' },
+    'images/champion-images/costumes/cloak(rivals).jpg':            MARVEL_RIVALS,
+    'images/champion-images/costumes/cyborg(classic).jpg':          { artists: [{ name: 'Ivan Reis' }, JOE_PRADO, { name: 'Adriano Lucas', role: 'colors' }], work: 'Cyborg #1 cover (DC, 2015)' },
+    'images/champion-images/costumes/cyborg(retro).jpg':            { artists: [{ name: 'Ken Lashley' }, { name: 'Jonathan Glapion', role: 'inks' }, { name: 'J.D. Smith', role: 'colors' }], work: 'DC Special: Cyborg #1 cover (DC, 2008)' }, /* check */
+    'images/champion-images/costumes/cyborg(teen-titans).jpg':      { kind: 'screenshot', source: 'Teen Titans', owner: '\u00a9 Warner Bros. Animation', work: 'animated series (2003)' },
+    'images/champion-images/costumes/dagger(rivals).jpg':           MARVEL_RIVALS,
+    'images/champion-images/costumes/deadpool(damaged).jpg':        { artist: 'Tyler Kirkham', work: 'Deadpool/Wolverine #1 battle-damage variant cover (Marvel, 2025)' },
+    'images/champion-images/costumes/frieza(first-form).jpg':       as(DOKKAN, { work: '\u201cBeautiful Final View\u201d Frieza (1st Form)' }),
+    'images/champion-images/costumes/frieza(second-form).jpg':      { kind: 'screenshot', source: 'Dragon Ball: Sparking! ZERO', owner: DB + ', \u00a9Bandai Namco Entertainment Inc.' },
+    'images/champion-images/costumes/frieza(third-form).jpg':       as(DB_ANIME, { kind: 'screenshot', work: 'episode 82' }),
+    'images/champion-images/costumes/green-lantern(spectre).jpg':   { artist: 'Ethan Van Sciver', work: 'Green Lantern: Rebirth #1 cover (DC, 2004)' },
+    'images/champion-images/costumes/green-lantern(war).jpg':       { kind: 'screenshot', source: 'Justice League: War', owner: '\u00a9 Warner Bros. Animation', work: 'animated film (2014)' },
+    'images/champion-images/costumes/iron-man(model-37).jpg':       { artists: [{ name: 'David Marquez' }, { name: 'Justin Ponsor', role: 'colors' }], work: 'Invincible Iron Man (Vol. 3) #1 (Marvel, 2015)' }, /* check */
+    'images/champion-images/costumes/iron-man(model-4).jpg':        { artist: 'Marc Silvestri', work: 'Invincible Iron Man #14 variant cover (Marvel, 2009)' },
+    'images/champion-images/costumes/iron-man(model-49).jpg':       { artist: 'Greg Land', work: 'Iron Man (Vol. 5) #4 (Marvel, 2013)' }, /* check */
+    'images/champion-images/costumes/iron-man(model-50).jpg':       { artist: 'Y\u0131ld\u0131ray \u00c7\u0131nar', work: 'Superior Iron Man #1 (Marvel, 2014)' },
+    'images/champion-images/costumes/iron-man(model-7).jpg':        { artists: [{ name: 'Mark Bright' }, { name: 'Ian Akin & Brian Garvey', role: 'inks' }, { name: 'Bob Sharen', role: 'colors' }], work: 'Iron Man #200 (Marvel, 1985)' },
+    'images/champion-images/costumes/krillin(classic).jpg':         as(DB_ANIME, { kind: 'screenshot', source: 'Dragon Ball' }),
+    'images/champion-images/costumes/krillin(police).jpg':          as(DB_ANIME, { kind: 'screenshot', source: 'Dragon Ball Super', work: 'episode 75' }),
+    'images/champion-images/costumes/krillin(saiyan-armor).jpg':    as(DB_ANIME, { kind: 'screenshot' }),
+    'images/champion-images/costumes/krillin(tattered).jpg':        as(DB_ANIME, { kind: 'screenshot', source: 'Dragon Ball Z Kai', work: 'Saiyan Saga' }),
+    'images/champion-images/costumes/loki(classic).jpg':            { artist: 'Lee Garbett', work: 'Loki: Agent of Asgard (Marvel, 2014)' },
+    'images/champion-images/costumes/loki(lady-loki).jpg':          { artist: 'Stanley \u201cArtgerm\u201d Lau', work: 'Loki #1 variant cover (Marvel, 2023)' },
+    'images/champion-images/costumes/loki(president).jpg':         { artists: [{ name: 'Tradd Moore' }, { name: 'Matthew Wilson', role: 'colors' }], work: 'Vote Loki #1 cover (Marvel, 2016)' },
+    'images/champion-images/costumes/lord-voldemort(cinematic).jpg': as(WIZARDING_WORLD, { kind: 'screenshot', source: 'Harry Potter films', work: 'film still' }),
+    'images/champion-images/costumes/lord-voldemort(classic).jpg':  { artist: 'Clay Isaac', aka: '@uruvarinart', url: 'https://www.instagram.com/uruvarinart' },
+    'images/champion-images/costumes/lord-voldemort(tom-riddle).jpg': { artist: 'Karina Giada', aka: '@karinagiada', url: 'https://www.reddit.com/user/karinagiada' },
+    'images/champion-images/costumes/miles-morales(into-the-spider-verse).jpg': { kind: 'official', source: 'Spider-Man: Into the Spider-Verse', owner: '\u00a9 Sony Pictures Animation', work: 'promo art (2018)' },
+    'images/champion-images/costumes/miles-morales(modern).jpg':    { artist: 'Sara Pichelli', work: 'Miles Morales: Spider-Man #30 variant cover (Marvel, 2021)' },
+    'images/champion-images/costumes/robin(classic).jpg':           { artists: [{ name: 'Frank Quitely' }, { name: 'Alex Sinclair', role: 'colors' }], work: 'Batman and Robin (Vol. 1) #1 (DC, 2009)' }, /* check */
+    'images/champion-images/costumes/robin(league_of_assassins).jpg': { artist: 'Duh Dude', work: '\u201cDamian Wayne\u201d (ArtStation, 2021)' },
+    'images/champion-images/costumes/shadow(cinematic).jpg':        { kind: 'official', source: 'Sonic the Hedgehog 3', owner: '\u00a9 Paramount Pictures / SEGA', work: 'promo art (2024)' },
+    'images/champion-images/costumes/shadow(entwined).jpg':         { artist: 'heikokuru1224', url: 'https://heikokuru1224.tumblr.com' },
+    'images/champion-images/costumes/sonic(boom).jpg':              { kind: 'official', source: 'Sonic Boom', owner: '\u00a9 SEGA' },
+    'images/champion-images/costumes/sonic(cinematic).jpg':         { kind: 'official', source: 'Sonic the Hedgehog (film series)', owner: '\u00a9 Paramount Pictures / SEGA' },
+    'images/champion-images/costumes/sonic(modern).jpg':            { artist: 'art.by.joe02', url: 'https://www.instagram.com/art.by.joe02' },
+    'images/champion-images/costumes/sonic(the-black-knight).jpg':  { kind: 'official', source: 'Sonic and the Black Knight', owner: '\u00a9 SEGA, 2009', work: 'key art' },
+    'images/champion-images/costumes/sonic(werehog).jpg':           { kind: 'official', source: 'Archie Comics', owner: '\u00a9 SEGA', work: 'Sonic the Hedgehog #265 cover (2014)' },
+    'images/champion-images/costumes/spider-man(infiltration-suit).jpg': { artists: [{ name: 'Ed McGuinness' }, { name: 'Mark Morales & John Livesay', role: 'inks' }, { name: 'Jason Keith', role: 'colors' }], work: 'Spider-Man/Deadpool #8 (Marvel, 2016)' },
+    'images/champion-images/costumes/spider-man(iron-spider).jpg':  { kind: 'official', source: 'Marvel: War of Heroes', owner: '\u00a9 MARVEL / DeNA', work: 'card art' },
+    'images/champion-images/costumes/the-flash(blue-lantern).jpg':  { artists: [{ name: 'Ivan Reis' }, { name: 'Oclair Albert & Joe Prado', role: 'inks' }, { name: 'Alex Sinclair', role: 'colors' }], work: 'Blackest Night #6 (DC, 2009)' },
+    'images/champion-images/costumes/the-flash(future).jpg':        { kind: 'official', source: 'Arena of Valor', owner: '\u00a9 Tencent Games / TiMi Studio', work: 'Flash \u201cOut of Time\u201d skin splash art' },
+    'images/champion-images/costumes/the-flash(modern).jpg':        { artists: [{ name: 'Francis Manapul' }, { name: 'Brian Buccellato', role: 'colors' }], work: 'The Flash (Vol. 4), New 52 (DC, 2011\u201313)' }, /* check */
+    'images/champion-images/costumes/the-flash(old-man).jpg':       { artist: 'Howard Porter', work: 'The Flash #70 (DC, 2019)' },
+    'images/champion-images/costumes/the-flash(red-death).jpg':     { artists: [{ name: 'Jason Fabok' }, { name: 'Dean White', role: 'colors' }], work: 'Batman: The Red Death #1 cover (DC, 2017)' }, /* check */
+    'images/champion-images/costumes/the-hulk(blue).jpg':           { artists: [{ name: 'Carlos Magno' }, { name: 'Al Vey', role: 'inks' }, { name: 'Guru-eFX', role: 'colors' }], work: 'Captain Universe: Incredible Hulk #1 (Marvel, 2006)' },
+    'images/champion-images/costumes/the-hulk(cinematic).jpg':      { kind: 'official', source: 'Marvel Studios', owner: '\u00a9 MARVEL', work: 'MCU promo art' },
+    'images/champion-images/costumes/the-hulk(gray).jpg':           { artist: 'Nic Klein', work: 'Hulk War: Infernal Rage #2 cover (Marvel)' }, /* check */
+    'images/champion-images/costumes/the-hulk(green-scar).jpg':     { artists: [{ name: 'John Romita Jr.' }, { name: 'Klaus Janson', role: 'inks' }], work: 'World War Hulk #1 (Marvel, 2007)' },
+    'images/champion-images/costumes/the-hulk(joe-fixit).jpg':      { artists: [{ name: 'Cully Hamner' }, { name: 'Jordie Bellaire', role: 'colors' }], work: 'Joe Fixit #1 cover (Marvel, 2023)' },
+    'images/champion-images/costumes/the-hulk(maestro).jpg':        { artists: [{ name: 'Javier Pina' }, { name: 'Jesus Aburtov', role: 'colors' }], work: 'Maestro: War and Pax #1 (Marvel, 2021)' }, /* check */
+    'images/champion-images/costumes/the-hulk(modern).jpg':         { artist: 'Kev Walker', work: 'The Incredible Hulk (Vol. 6) #26 (Marvel, 2025)' }, /* check */
+    'images/champion-images/costumes/the-hulk(world-breaker).jpg':  { artists: [{ name: 'Paul Pelletier' }, { name: 'Danny Miki', role: 'inks' }], work: 'Incredible Hulks #632 cover (Marvel, 2011)' }, /* check */
+    'images/champion-images/costumes/the-punisher(franken-castle).jpg': { artist: 'Dave Wilkins', url: 'https://www.deviantart.com/dave-wilkins', work: 'Punisher (Vol. 8) #11 cover (Marvel, 2010)' },
+    'images/champion-images/costumes/the-shape(modern).jpg':        { kind: 'screenshot', source: 'Halloween (2018)', owner: '\u00a9 Universal Pictures / Blumhouse', work: 'film still' },
+    'images/champion-images/costumes/the-shape(season-of-the-witch).jpg': { kind: 'screenshot', source: 'Halloween III: Season of the Witch', owner: '\u00a9 Universal Pictures, 1982', work: 'film still' },
+    'images/champion-images/costumes/the-wasp(classic).jpg':        { artists: [{ name: 'Jack Kirby' }, { name: 'Don Heck', role: 'inks' }], work: 'Tales to Astonish #44 cover (Marvel, 1963)' },
+    'images/champion-images/costumes/the-wasp(emh).jpg':            { kind: 'screenshot', source: 'The Avengers: Earth\u2019s Mightiest Heroes', owner: '\u00a9 Marvel Animation', work: 'animated series (2010)' },
+    'images/champion-images/costumes/the-wasp(uncanny).jpg':        { artist: 'Olivier Coipel', work: 'Uncanny Avengers (Vol. 1) #5 (Marvel, 2013)' }, /* check */
+    'images/champion-images/costumes/the-winter-soldier(captain-america).jpg': { artist: 'Alex Ross', work: 'Captain America (Vol. 5) #34 variant cover (Marvel, 2008)' }, /* check */
+    'images/champion-images/costumes/the-winter-soldier(cinematic).jpg': { kind: 'screenshot', source: 'Captain America: The Winter Soldier', owner: '\u00a9 Marvel Studios, 2014', work: 'film still' },
+    'images/champion-images/costumes/the-winter-soldier(retro).jpg': { artists: [{ name: 'Mark Bagley' }, { name: 'Andy Lanning', role: 'inks' }], work: 'Captain America and Bucky #620 variant cover (Marvel, 2011)' }, /* check */
+    'images/champion-images/costumes/the-winter-soldier(rivals).jpg': MARVEL_RIVALS,
+    'images/champion-images/costumes/thor(king).jpg':               { artist: 'Dan Brereton', work: 'Thor (Vol. 2) #60 cover (Marvel, 2003)' },
+    'images/champion-images/costumes/thor(power-cosmic).jpg':       { artists: [{ name: 'Nic Klein' }, { name: 'Matthew Wilson', role: 'colors' }], work: 'Thor (2020) #1 (Marvel)' },
+    'images/champion-images/costumes/thor(ultimate).jpg':           { artists: [{ name: 'Carlos Pacheco' }, { name: 'Dexter Vines', role: 'inks' }, { name: 'Frank D\'Armata & Edgar Delgado', role: 'colors' }], work: 'Ultimate Comics: Thor #1 cover (Marvel, 2010)' }, /* check */
+    'images/champion-images/costumes/thor(war-of-the-realms).jpg':  { artists: [{ name: 'Russell Dauterman' }, { name: 'Matthew Wilson', role: 'colors' }], work: 'War of the Realms #6 (Marvel, 2019)' },
+    'images/champion-images/costumes/vegeta(retro).jpg':            as(DB_ANIME, { kind: 'screenshot', work: 'Saiyan Saga' }),
+    'images/champion-images/costumes/vegeta(tattered).jpg':         { artist: 'Akira Toriyama', work: 'Dragon Ball ch. 239, \u201cThe Worn-Out Warriors\u201d (Full Color edition)' },
+    'images/champion-images/costumes/wolverine(casual).jpg':        { artist: 'Glen Angus', work: 'Marvel: Ultimate Alliance loading screen (Raven Software, 2006)' },
+    'images/champion-images/costumes/wolverine(classic).jpg':       { artists: [{ name: 'Adam Kubert' }, { name: 'Frank Martin', role: 'colors' }], work: 'Wolverine #2 cover (Marvel, 2020)' },
+    'images/champion-images/costumes/wonder-woman(retro).jpg':      { artist: 'Stanley \u201cArtgerm\u201d Lau', work: 'New History of the DC Universe #1 variant cover (DC, 2025)' },
+    'images/champion-images/costumes/wonder-woman(war).jpg':        { artist: 'Mattia De Iulis', url: 'https://x.com/MattiaIulis', work: 'Absolute Wonder Woman #17 variant cover (DC)' },
+
+    /* ---------- Summons ---------- */
+    'images/summon-images/boom-tube.jpg':            { kind: 'screenshot', source: 'Superman: The Animated Series', owner: '\u00a9 Warner Bros.', work: '\u201cApokolips\u2026 Now!\u201d' },
+    'images/summon-images/dark-rider.jpg':           { artist: 'raseinn', url: 'https://www.deviantart.com/raseinn' }, /* check */
+    'images/summon-images/frieza-force-soldier.jpg': as(DB_ANIME, { kind: 'screenshot', source: 'Dragon Ball Z: Resurrection \u2018F\u2019', work: 'film (2015)' }),
+    'images/summon-images/hover-pod.jpg':            as(DB_ANIME, { kind: 'screenshot', source: 'Dragon Ball Super', work: 'episode 131' }),
+    'images/summon-images/loki-clones.jpg':          { artists: [{ name: 'Doug Braithwaite' }, { name: 'Diego Rodriguez', role: 'colors' }], work: 'Marvel Comics #1000, \u201cThe Journey\u201d (Marvel, 2019)' },
+    'images/summon-images/nagini.jpg':               as(WIZARDING_WORLD, { work: 'Deathly Hallows \u2013 Part 2 promo render' }),
+    'images/summon-images/speedster-afterimage.jpg': { artists: [{ name: 'Carmine Infantino' }, { name: 'Joe Giella', role: 'inks' }], work: 'The Flash (Vol. 1), Silver Age (DC)' }, /* check */
+
+    /* ---------- Enemies ---------- */
+    'images/enemy-images/the-pirate.jpg':               BACKROOMS,
+    'images/enemy-images/the-pirate(alternate-art).jpg': BACKROOMS,
+
+    /* ---------- Unplayable characters ---------- */
+    'images/unplayable-characters-images/argus-filch.jpg':   { artist: 'Varun Nair', work: '\u201cArgus Filch \u2013 Harry Potter Character Design\u201d (Behance)' },
+    'images/unplayable-characters-images/madam-hooch.jpg':   { artist: 'WhiteElzora', url: 'https://www.deviantart.com/whiteelzora' },
+    'images/unplayable-characters-images/madam-malkin.jpg':  { kind: 'official', source: 'J.K. Rowling\u2019s official website', work: 'art by Lightmaker (2004\u201311)' },
+    'images/unplayable-characters-images/moaning-myrtle.jpg': { artist: 'Vladislav Pantic' },
+    'images/unplayable-characters-images/ronan.jpg':         { artist: 'Sara Contreras', aka: 'YunaXD', work: '\u201cShompalhue\u201d, Mitos y Leyendas card art (2018)' },
+
+    /* ---------- Battlefields ---------- */
+    'images/battlefields/ace-chemicals.jpg':      { artist: 'Gray Rogers', work: 'Batman: The Enemy Within concept art (Telltale)' },
+    'images/battlefields/brooklyn-rooftops.jpg':  { kind: 'photo', source: 'Waverly Terrace (503DTLA)', work: 'venue listing photo' }, /* check */
+    'images/battlefields/the-backrooms.jpg':      { kind: 'photo', source: 'the original Backrooms photo', work: 'Oshkosh, Wisconsin (2002); photographer reportedly Bill Magritz Sr.' }, /* check */
+
+    /* ---------- Archive banners ---------- */
+    'images/lore/banners/the-deathly-hallows.jpg': { artist: 'Kazu Kibuishi', work: 'Harry Potter and the Deathly Hallows cover (Scholastic, 2013)' },
+
+    /* ---------- Artifacts ---------- */
+    'images/artifact-images/arc-reactor.png':            { artist: 'u/Boysauce7777', url: 'https://www.reddit.com/user/Boysauce7777', work: '3D render' }, /* check */
+    'images/artifact-images/aunt-mays-wheat-cakes.png':  { kind: 'photo', source: 'America\u2019s Test Kitchen', work: 'Wheat Berry Pancakes' },
+    'images/artifact-images/avengers-id-card.png':       { kind: 'official', source: 'Marvel Mystic Mayhem', owner: '\u00a9 MARVEL / NetEase Games' },
+    'images/artifact-images/bat-signal.png':             { kind: 'official', source: 'VeVe', owner: '\u00a9 DC', work: 'DC Gallery \u201cBat-Signal\u201d digital collectible (2022)' },
+    'images/artifact-images/batarang.png':               FORTNITE_ITEM,
+    'images/artifact-images/binoculars.png':             { kind: 'photo', source: 'Bushnell', work: 'product photo' },
+    'images/artifact-images/burglars-calling-card.png':  as(FORTNITE_ITEM, { work: 'Calling Card back bling' }),
+    'images/artifact-images/captain-americas-shield.png': { kind: 'official', source: 'Captain America: The First Avenger', owner: '\u00a9 Marvel Studios, 2011', work: 'USO shield prop' },
+    'images/artifact-images/daily-bugle-front-page.png': { kind: 'official', source: 'Spider-Man (2002)', owner: '\u00a9 Columbia Pictures / Sony', work: 'prop newspaper' },
+    'images/artifact-images/fluffy-unicorn.png':         { kind: 'photo', source: 'Aurora World', work: 'product photo' },
+    'images/artifact-images/gauze.png':                  { kind: 'photo', source: 'DeRoyal / Medline', work: 'product photo' },
+    'images/artifact-images/kevlar-vest.png':            { kind: 'photo', source: 'RTS Tactical', work: 'product photo' },
+    'images/artifact-images/korins-senzu-pouch.png':     { artist: 'heIIsing', work: 'Roblox \u201cSenzu Beans\u201d accessory (from the Dragon Ball FighterZ model)' }, /* check */
+    'images/artifact-images/lock-pick-set.png':          { kind: 'photo', source: 'product photo', work: 'jackknife lock pick set' },
+    'images/artifact-images/medical-supplies.png':       { kind: 'photo', source: '5.11 Tactical', work: 'product photo' },
+    'images/artifact-images/mother-box.png':             { kind: 'photo', source: 'fan-made 3D-printed replica', work: 'Human Mother Box (Justice League)' }, /* check */
+    'images/artifact-images/photography-camera.png':     { kind: 'photo', source: 'Hasselblad', work: 'product photo' },
+    'images/artifact-images/police-badge.png':           { kind: 'photo', source: 'Smith & Warren', work: 'product photo' },
+    'images/artifact-images/prowlers-glove.png':         { artist: 'Givewave Studios', work: 'Prowler EVA foam prop' },
+    'images/artifact-images/radioactive-spider.png':     { artist: 'GMG616', url: 'https://www.deviantart.com/gmg616', work: 'render of Joey Vazquez\u2019s concept art (Your Friendly Neighborhood Spider-Man)' },
+    'images/artifact-images/reinforced-gloves.png':      { kind: 'photo', source: 'SPETTON / Spearfishing World', work: 'product photo' },
+    'images/artifact-images/reserve-ammo.png':           { kind: 'photo', source: 'Bear Creek Ballistics', work: 'product photo' },
+    'images/artifact-images/running-shoes.png':          { kind: 'photo', source: 'Allbirds', work: 'product photo' },
+    'images/artifact-images/saiyan-battle-armor.png':    { artist: 'jphelps23', url: 'https://www.deviantart.com/jphelps23' },
+    'images/artifact-images/scouter.png':                { artist: 'Mattias Hellberg', work: 'Dragon Ball Scouter 3D model (Thangs)' },
+    'images/artifact-images/signal-watch.png':           { kind: 'photo', source: 'Filippo Loreti x DC', work: 'product photo' },
+    'images/artifact-images/stormbreaker.png':           { kind: 'official', source: 'Marvel Snap', owner: '\u00a9 MARVEL / Second Dinner', work: 'card art' },
+    'images/artifact-images/sunglasses.png':             { kind: 'photo', source: 'BEX Sunglasses', work: 'product photo' },
+    'images/artifact-images/tesseract.png':              { kind: 'official', source: 'VeVe', owner: '\u00a9 MARVEL', work: '\u201cTesseract\u201d digital collectible (2022)' },
+    'images/artifact-images/turtle-shell.png':           { artist: 'BestBunny', work: 'Roblox \u201cMaster Roshi Turtle Shell\u201d accessory' }, /* check */
+    'images/artifact-images/utility-belt.png':           { artist: 'Brad A. Yoo', aka: 'ReznorsRage', url: 'https://sketchfab.com/BradYoo', work: 'Batbelt, Team Fortress 2 Workshop item' },
+    'images/artifact-images/wanted-poster.png':          { artist: 'Roman Sigaev', aka: 'zoom-zoom', work: 'stock image (iStock / Shutterstock)' }, /* check */
+    'images/artifact-images/watchtower-teleporter.png':  { artist: 'anarres', url: 'https://openclipart.org', work: '\u201cTeleporter\u201d (Openclipart, public domain)' }, /* check */
+
+    /* ---------- Items ---------- */
+    'images/item-images/chaos-emerald.jpg':      { artist: 'Banjo2015', url: 'https://www.deviantart.com/banjo2015' }, /* check */
+    'images/item-images/chemical-canister.png':  { kind: 'photo', source: 'Accutech Labels', work: 'blog graphic' },
+    'images/item-images/explosive-gel.png':      { artist: 'Shrikant Kokate', work: 'Batman Arkham Series \u2013 Explosive Gel Gun (ArtStation)' },
+    'images/item-images/firework.png':           { kind: 'official', source: 'Minecraft', owner: '\u00a9 Mojang Studios', work: 'firework rocket texture by Jasper \u201cJAPPA\u201d Boerstra' },
+    'images/item-images/medkit.png':             { kind: 'photo', source: 'Marsupial Gear', work: 'product photo' },
+    'images/item-images/senzu-bean.png':         { artist: 'Forever-DB', url: 'https://www.deviantart.com/forever-db', work: 'render of the Dokkan Battle Senzu Bean' }, /* check */
+    'images/item-images/smoke-grenade.png':      { kind: 'official', source: 'Rust', owner: '\u00a9 Facepunch Studios', work: 'smoke grenade icon' },
+
+    /* ---------- Obstacles ---------- */
+    'images/obstacles/backrooms-chair.png':       { kind: 'screenshot', source: 'The Backrooms (Found Footage)', work: 'short film by Kane Parsons (2022)' },
+    'images/obstacles/backrooms-door.png':        BACKROOMS,
+    'images/obstacles/backrooms-half-wall.jpg':   BACKROOMS,
+    'images/obstacles/backrooms-wall.jpg':        { kind: 'photo', source: 'the original Backrooms photo', work: 'wallpaper detail' },
+    'images/obstacles/chemical-drum.jpg':         { artist: 'Gray Rogers', work: 'Batman: The Enemy Within concept art (Telltale)' },
+    'images/obstacles/couches.jpg':               as(BACKROOMS, { kind: 'photo', work: 'behind-the-scenes set photo' }), /* check */
+    'images/obstacles/false-exterior.png':        BACKROOMS,
+    'images/obstacles/flood-control-console.jpg': { artist: 'Ronan Mahon', work: 'Batman: Arkham Knight, Ace Chemicals mixing chamber' },
+    'images/obstacles/hazmat-locker.jpg':         { artist: 'Paulo Rodrigues', work: 'Lethal Company reimagining concept art (ArtStation, 2024)' }, /* check */
+    'images/obstacles/inverted-stop-sign.png':    BACKROOMS,
+    'images/obstacles/ladder.jpg':                { kind: 'photo', source: 'Parker House Furniture', work: 'product photo' },
+    'images/obstacles/mixing-reactor.jpg':        { artist: 'Ronan Mahon', work: 'Batman: Arkham Knight, Ace Chemicals mixing chamber' },
+    'images/obstacles/pigeon-coop.jpg':           { kind: 'photo', source: 'The Martha Stewart Blog', work: 'Duke Riley\u2019s Loft #3, Brooklyn Navy Yard' },
+    'images/obstacles/pile-of-furniture.jpg':     BACKROOMS,
+    'images/obstacles/rotating-gantry.jpg':       { kind: 'screenshot', source: 'Batman: Arkham Knight', owner: '\u00a9 Warner Bros. Games / Rocksteady, 2015' },
+    'images/obstacles/storage-silo.jpg':          { artist: 'Ryan Rude', work: 'DC Universe Online, Ace Chemicals props' }, /* check */
+    'images/obstacles/the-great-vat.jpg':         { kind: 'screenshot', source: 'Gotham', owner: '\u00a9 Warner Bros. Television / FOX', work: 'S5E7 \u201cAce Chemicals\u201d (2019)' },
+    'images/obstacles/water-tower.jpg':           { kind: 'photo', source: 'Gary Heller', work: '\u201cNew York water tower 1\u201d' },
+
+    /* ---------- Site banners ---------- */
+    'images/artifacts.png':     { artist: 'George P\u00e9rez', work: 'The Infinity Gauntlet #1 cover (Marvel, 1991)' },
+    'images/battlefields.jpg':  { artist: 'Eric Gagnon', aka: 'Gryphart', work: 'Batcave concept art, Batman: Arkham Origins' },
+    'images/champions.jpg':     { artists: [{ name: 'George P\u00e9rez' }, { name: 'Tom Smith', role: 'colors' }], work: 'JLA/Avengers #1 wraparound cover (2003)' },
+    'images/enemies.jpg':       { artists: [{ name: 'Germ\u00e1n Peralta' }, { name: 'Jesus Aburtov', role: 'colors' }], work: 'Maestro #1 (Marvel, 2020)' }, /* check */
+    'images/gamemodes.jpg':     { artist: 'Toyotarou', work: 'Dragon Ball Super Vol. 15 cover' }, /* check */
+    'images/items.jpg':         { kind: 'screenshot', source: 'Resident Evil 4 (2023)', owner: '\u00a9 CAPCOM', work: 'attach\u00e9-case inventory' },
+    'images/links.jpg':         { artists: [JIMENEZ], work: 'DC/Marvel: Superman/Spider-Man #1 cover (2026)' },
+    'images/lore.jpg':          { artists: [{ name: 'David Marquez' }, { name: 'Justin Ponsor', role: 'colors' }], work: 'Miles Morales: Ultimate Spider-Man #12 (Marvel, 2015)' }, /* check */
+    'images/missions.jpg':      { artist: 'Alex Pascenko', work: '\u201cBatman vs The Joker\u201d fine art print (Sideshow, 2022)' },
+    'images/summons.jpg':       { artist: 'Paul Pelletier', work: 'Aquaman (Vol. 7) #15 (DC, 2012)' }, /* check */
+    'images/the-catechism.jpg': { kind: 'photo', source: 'Doctor Strange (Marvel Studios, 2016)', work: 'Sanctum Sanctorum set photo; production design by Charles Wood' },
+    'images/tierlist.jpg':      { artists: [{ name: 'Rafael Albuquerque' }, { name: 'Mike Norton' }, { name: 'Marcelo Maiolo', role: 'colors' }], work: 'Superman Unlimited #6 (DC, 2025)' }, /* check */
   };
 
   /* =====================================================================
