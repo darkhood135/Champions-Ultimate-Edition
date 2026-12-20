@@ -110,7 +110,7 @@ window.ARCHIVE_AMBIENCE = {
     { id: 'halloween',       title: 'Halloween',   color: '#e0661f', emblem: 'images/lore/logos/halloween.png',
       backdrop: 'images/backdrops/halloween.webp',       focus: '68% 40%', track: 'halloween' },
     { id: 'backrooms',       title: 'The Backrooms', color: '#facc15',
-      backdrop: 'images/battlefields/the-backrooms.jpg', focus: '50% 50%', track: 'battlefield-the-backrooms' }
+      backdrop: 'images/battlefields/the-backrooms.jpg', focus: '50% 50%', track: 'backrooms' }
   ],
 
   /* a Champion's own backdrop, keyed by sheet slug (shown on the sheet and on their Archive page).
@@ -141,6 +141,9 @@ window.ARCHIVE_AMBIENCE = {
       file: 'audio/universe-themes/multiversal.mp3', type: 'main', universe: 'multiversal' },
     { id: 'champion-the-summoner', title: 'The Gateway', original: 'PHY SSJ3 Vegeta (Mini) (Daima) Intro OST', work: 'Dragon Ball Z Dokkan Battle',
       file: 'audio/champion-themes/the-summoner.mp3', type: 'champion', universe: 'multiversal', icon: 'images/champion-images/the-summoner.jpg' },
+    { id: 'backrooms', title: 'The Backrooms', original: 'Furniture Lament',
+      by: 'Kane Parsons & Edo Van Breemen', work: 'Backrooms (Original Soundtrack)', year: 2026,
+      file: 'audio/universe-themes/backrooms.mp3', type: 'main', universe: 'backrooms' },
     { id: 'battlefield-the-backrooms', title: 'Forgotten Memory', original: 'Handprint',
       by: 'Kane Parsons & Edo Van Breemen', work: 'Backrooms', year: 2026,
       file: 'audio/universe-themes/battlefield-the-backrooms.mp3', type: 'battlefield', universe: 'backrooms', icon: 'images/battlefields/the-backrooms.jpg' },
@@ -222,10 +225,16 @@ window.ARCHIVE_AMBIENCE = {
       file: 'audio/champion-themes/goku.mp3', type: 'champion', universe: 'dragon-ball', champion: 'goku', icon: 'images/champion-images/goku.jpg' },
     { id: 'champion-goku-super-saiyan', title: 'The Incarnate Legend', original: 'TEQ LR Super Saiyan Goku Transformation OST', work: 'Dragon Ball Z Dokkan Battle',
       file: 'audio/champion-themes/goku(super-saiyan).mp3', type: 'champion', universe: 'dragon-ball', champion: 'goku', icon: 'images/champion-images/goku(super-saiyan).png' },
+    { id: 'champion-goku-kaioken', title: 'Surging Red', original: 'PHY LR Saiyan Saga Goku OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/goku(kaioken).mp3', type: 'champion', universe: 'dragon-ball', champion: 'goku', icon: 'images/champion-images/transformations/goku(kaioken).jpg' },
+    { id: 'champion-goku-super-saiyan-rage', title: 'Grief and Fury', original: 'AGL LR Super Saiyan Goku Active Skill OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/goku(super-saiyan,rage).mp3', type: 'champion', universe: 'dragon-ball', champion: 'goku', icon: 'images/champion-images/transformations/goku(super-saiyan,rage).jpg' },
     { id: 'champion-vegeta', title: 'Dust Beneath You', original: 'AGL Vegeta + Nappa Reversible Exchange OST', work: 'Dragon Ball Z Dokkan Battle',
       file: 'audio/champion-themes/vegeta.mp3', type: 'champion', universe: 'dragon-ball', champion: 'vegeta' },
-    { id: 'champion-frieza', title: 'Dead by My Hand', original: 'PHY LR Final Form Frieza Intro OST', work: 'Dragon Ball Z Dokkan Battle',
+    { id: 'champion-frieza', title: 'Emperor\u2019s Amusement', original: 'PHY LR Final Form Frieza Intro OST', work: 'Dragon Ball Z Dokkan Battle',
       file: 'audio/champion-themes/frieza.mp3', type: 'champion', universe: 'dragon-ball', champion: 'frieza' },
+    { id: 'champion-frieza-full-power', title: 'Dead by My Hand', original: 'PHY LR Final Form Frieza Active Skill OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/frieza(full-power).mp3', type: 'champion', universe: 'dragon-ball', champion: 'frieza', icon: 'images/champion-images/transformations/frieza(full-power).jpg' },
     { id: 'champion-krillin', title: 'Discs of Destruction', original: 'AGL LR Krillin & Gohan OST', work: 'Dragon Ball Z Dokkan Battle',
       file: 'audio/champion-themes/krillin.mp3', type: 'champion', universe: 'dragon-ball', champion: 'krillin' },
 
@@ -250,10 +259,14 @@ window.ARCHIVE_AMBIENCE = {
     { id: 'sonic-the-hedgehog', title: 'Sonic the Hedgehog', original: 'Sky Sanctuary: Act 2',
       by: 'Jun Senoue', work: 'Sonic Generations', year: 2011,
       file: 'audio/universe-themes/sonic-the-hedgehog.mp3', type: 'main', universe: 'sonic-the-hedgehog' },
-    { id: 'champion-sonic', title: 'Live and Learn', original: 'Live & Learn', by: 'Crush 40', work: 'Sonic Adventure 2', year: 2001,
+    { id: 'champion-sonic', title: 'Knight of The Wind', original: 'Knight of the Wind', by: 'Crush 40', work: 'Sonic and the Black Knight', year: 2009,
       file: 'audio/champion-themes/sonic.mp3', type: 'champion', universe: 'sonic-the-hedgehog', icon: 'images/champion-images/sonic.jpg' },
+    { id: 'champion-sonic-super', title: 'Open Your Heart', original: 'Open Your Heart', by: 'Crush 40', work: 'Sonic Adventure', year: 1998,
+      file: 'audio/champion-themes/sonic(super).mp3', type: 'champion', universe: 'sonic-the-hedgehog', icon: 'images/champion-images/transformations/sonic(super).jpg' },
     { id: 'champion-shadow', title: 'All of Me', original: 'I Am... All of Me', by: 'Crush 40', work: 'Shadow the Hedgehog', year: 2005,
       file: 'audio/champion-themes/shadow.mp3', type: 'champion', universe: 'sonic-the-hedgehog', icon: 'images/champion-images/shadow.jpg' },
+    { id: 'champion-shadow-super', title: 'Live and Learn', original: 'Live & Learn', by: 'Crush 40', work: 'Sonic Adventure 2', year: 2001,
+      file: 'audio/champion-themes/shadow(super).mp3', type: 'champion', universe: 'sonic-the-hedgehog', icon: 'images/champion-images/transformations/shadow(super).jpg' },
 
     /* ---------- Mouthwashing ---------- */
     { id: 'mouthwashing', title: 'Mouthwashing', original: 'Main Theme',
@@ -276,6 +289,8 @@ window.ARCHIVE_AMBIENCE = {
       file: 'audio/universe-themes/drunken-goddess-reflux.mp3', type: 'main', universe: 'drunken-goddess-reflux' },
     { id: 'champion-femme-soule', title: 'Die for Me', original: 'Vice', by: 'Aiobahn +81', work: 'Drunken Goddess Reflux', year: 2026,
       file: 'audio/champion-themes/femme-soule.mp3', type: 'champion', universe: 'drunken-goddess-reflux', champion: 'femme-soule', icon: 'images/champion-images/femme-soule.jpg' },
+    { id: 'champion-femme-soule-drunk', title: 'Hell for You', original: 'Black Mass', by: 'Aiobahn +81', work: 'Drunken Goddess Reflux', year: 2026,
+      file: 'audio/champion-themes/femme-soule(drunk).mp3', type: 'champion', universe: 'drunken-goddess-reflux', champion: 'femme-soule', icon: 'images/champion-images/transformations/femme-soule(drunk).jpg' },
     { id: 'battlefield-pandemonium', title: 'One More Round', original: 'Velvet Wake',
       by: 'Aiobahn +81', work: 'Drunken Goddess Reflux', year: 2026,
       file: 'audio/universe-themes/battlefield-pandemonium.mp3', type: 'battlefield', universe: 'drunken-goddess-reflux', location: 'pandemonium', icon: 'images/battlefields/pandemonium.jpg' },

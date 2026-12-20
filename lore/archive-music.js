@@ -100,7 +100,7 @@
   }
   /* a character page's Champion theme, for the form in the address bar
      (?form=, else the default form). The form's theme file (index
-     `forms[].theme.audio`; a transformation uses its Champion's) picks the
+     `forms[].theme.audio`; a transformation without its own uses its Champion's) picks the
      track; otherwise the first track with champion: <page id>. */
   function champTrack(ctx) {
     var e = ctx.entry;
@@ -110,7 +110,7 @@
     var forms = e.forms || [], key = null;
     try { key = new URL(location.href).searchParams.get('form'); } catch (x) {}
     var f = (key && forms.filter(function (x) { return x.key === key; })[0]) || forms[0];
-    if (f && f.kind === 'transformation') f = forms.filter(function (x) { return x.key === f.of; })[0] || f;
+    if (f && f.kind === 'transformation' && !f.theme) f = forms.filter(function (x) { return x.key === f.of; })[0] || f;
     var th = (f && f.theme) || e.theme, t = th && BYFILE[th.audio];
     return (t && mine.indexOf(t) >= 0) ? t : mine[0];
   }

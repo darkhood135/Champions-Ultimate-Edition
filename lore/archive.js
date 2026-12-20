@@ -1063,8 +1063,26 @@
       catch (e) { ev = document.createEvent('CustomEvent'); ev.initCustomEvent('archive:form', false, false, d); }
       document.dispatchEvent(ev);
     }
+    /* the music follows a form switch the reader makes: if the old form's theme is playing and the
+       new form has a different one, switch to it (Follow page on: the player re-reads ?form=), as on
+       the Champion sheets (js/champion-sheet.js themeFollowsForm) */
+    function formTrack(f) { var th = f && (f.theme || champOf(f).theme); return th ? themeTrack(th.audio) : null; }
+    function musicFollowsForm(prev, next) {
+      var M = window.ArchiveMusic, a = formTrack(prev), b = formTrack(next);
+      if (!M || !a || !b || a === b) return;
+      var st = M.state();
+      if (!st.on || st.track !== a.id) return;
+      if (st.follow) {
+        var ev;
+        try { ev = new CustomEvent('archive:ambience', { detail: { url: location.href } }); }
+        catch (e) { ev = document.createEvent('CustomEvent'); ev.initCustomEvent('archive:ambience', false, false, { url: location.href }); }
+        document.dispatchEvent(ev);
+      } else M.pick(b.id);
+    }
+    var shown = null;
     function set(key, push) {
-      var f = byKey[key] || forms[0], ch = champOf(f);
+      var f = byKey[key] || forms[0], ch = champOf(f), prev = shown;
+      shown = f;
       strip.querySelectorAll('button').forEach(function (b) {
         var on = b.getAttribute('data-form') === f.key;
         b.classList.toggle('active', on); b.setAttribute('aria-selected', on);
@@ -1098,6 +1116,7 @@
         if (f.key === forms[0].key) u.searchParams.delete('form'); else u.searchParams.set('form', f.key);
         history.replaceState(null, '', u.toString());
       }
+      if (push && prev && prev !== f) musicFollowsForm(prev, f);
     }
     strip.addEventListener('click', function (ev) {
       var b = ev.target.closest('button[data-form]');

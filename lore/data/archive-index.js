@@ -274,6 +274,7 @@ window.ARCHIVE_INDEX = {
           tier: 'Planetary · Saiyan Saga', power: { strength: 7, durability: 6, speed: 6, combat: 7, intellect: 4, power: 7, versatility: 4 } },
         { key: 'kaioken', name: 'Kaioken',               tab: 'Kaioken', kind: 'transformation', of: 'base', color: '#ef4444',
           image: 'images/champion-images/transformations/goku(kaioken).jpg', era: 'Saiyan & Frieza Sagas',
+          theme: { audio: 'audio/champion-themes/goku(kaioken).mp3' },
           tier: 'Planetary · multiplied', power: { strength: 7, durability: 6, speed: 7, combat: 7, intellect: 4, power: 7, versatility: 4 } },
         { key: 'ss',      name: 'Super Saiyan',          tab: 'SS',      kind: 'champion', role: 'Defender', champion: 'champions/goku(super-saiyan).html', built: true, color: '#facc15',
           image: 'images/champion-images/goku(super-saiyan).png', era: 'Frieza Saga',
@@ -281,6 +282,7 @@ window.ARCHIVE_INDEX = {
           tier: 'Planetary+ · Frieza Saga', power: { strength: 7, durability: 7, speed: 7, combat: 8, intellect: 4, power: 7, versatility: 4 } },
         { key: 'ss-rage', name: 'Super Saiyan (Rage)',   tab: 'SS Rage', kind: 'transformation', of: 'ss', color: '#f59e0b',
           image: 'images/champion-images/transformations/goku(super-saiyan,rage).jpg', era: 'Frieza Saga',
+          theme: { audio: 'audio/champion-themes/goku(super-saiyan,rage).mp3' },
           tier: 'Planetary+ · enraged', power: { strength: 7, durability: 7, speed: 7, combat: 8, intellect: 4, power: 7, versatility: 4 } },
         { key: 'ss2',     name: 'Super Saiyan 2',        tab: 'SS2',     kind: 'champion', role: 'Booster', champion: 'champions/goku(super-saiyan-2).html', built: false, color: '#fde047',
           image: 'images/champion-images/goku(super-saiyan-2).jpg', era: 'Majin Buu Saga',
@@ -614,6 +616,7 @@ window.ARCHIVE_INDEX = {
           tier: 'Superhuman \u00b7 fallen goddess', power: { strength: 3, durability: 3, speed: 2, combat: 2, intellect: 6, power: 3, versatility: 7 } },
         { key: 'drunk', name: 'Drunk',       tab: 'Drunk', kind: 'transformation', of: 'base', color: '#f43f5e',
           image: 'images/champion-images/transformations/femme-soule(drunk).jpg', era: 'Abandon All Despair',
+          theme: { audio: 'audio/champion-themes/femme-soule(drunk).mp3' },
           tier: 'Superhuman \u00b7 past her limit', power: { strength: 3, durability: 4, speed: 3, combat: 3, intellect: 4, power: 4, versatility: 7 } }
       ] },
     { id: 'darling', title: 'Darling', type: 'character', universe: 'drunken-goddess-reflux', release: 'v1.29.0', status: 'built', path: 'lore/wiki/darling.html', image: 'images/lore/wiki/darling.jpg', lifeStatus: 'unknown',
