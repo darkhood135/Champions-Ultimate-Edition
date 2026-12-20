@@ -124,6 +124,11 @@
   function pageTrack(ctx) {
     var e = ctx.entry;
     if (e && e.track && BYID[e.track]) return BYID[e.track];
+    /* a Memory plays its story's own track, if it has one (Event Stories: the home universe's theme) */
+    if (e && e.type === 'memory' && e.arc) {
+      var arc = (((window.ARCHIVE_INDEX || {}).pages) || []).filter(function (p) { return p.id === e.arc; })[0];
+      if (arc && arc.track && BYID[arc.track]) return BYID[arc.track];
+    }
     return champTrack(ctx) || placeTrack(ctx) || mainTrack(ctx);
   }
   /* tracks tied to the current page get a "Here" marker */

@@ -117,6 +117,7 @@ body[data-champion] .axa-bd-shade { background: linear-gradient(180deg, rgba(13,
 .cs-credit a { color: var(--muted); text-decoration: none; border-bottom: 1px dotted #4b5160; }
 .cs-credit a:hover { color: var(--text); }
 .cs-uncredited { color: #e58f6b; font-weight: 600; }
+.cs-credit .cr-unknown { font-style: italic; }
 
 /* ---------- theme box ---------- */
 .cs-theme { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; }

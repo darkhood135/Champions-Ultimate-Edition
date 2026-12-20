@@ -31,8 +31,7 @@ window.CHAMPIONS['goku'] = {
     'Supreme Power',
     'Parental Bond',
     'Transformation Boost',
-    'Fierce Combatant',
-    'Echo of the Past'
+    'Fierce Combatant'
   ],
   tags: [
     'Self-Reposition',
@@ -490,7 +489,7 @@ window.CHAMPIONS['goku'] = {
     {
       name: 'Rivalry to Last a Lifetime',
       partner: 'vegeta',
-      desc: 'Vegeta is the most dangerous thing Goku has ever faced — a Saiyan prince who slaughtered his friends without a second thought and pushed him past every limit he had, dragging out the Kaio-ken and the Spirit Bomb just to survive the day. And yet, bloodied and victorious with his enemy lying helpless before him, Goku let him live. Part of it was the goodness that never quite leaves him; part of it was the warrior in him, thrilling at the discovery of an opponent who could genuinely test his limits. Where any sane man would see a monster that needed putting down, Goku saw the fight of his life only just beginning — and a rival, however vicious, worth meeting again someday at his very best.',
+      desc: 'Vegeta was once the most dangerous thing Goku had ever faced — a Saiyan prince who slaughtered his friends without a second thought and pushed him past every limit he had, dragging out the Kaio-ken and the Spirit Bomb just to survive the day. And yet, bloodied and victorious with his enemy lying helpless before him, Goku let him live, partly out of the goodness that never quite leaves him and partly out of the warrior in him, thrilled to find an opponent who could genuinely test his limits. It may be the best decision he ever made. The monster he spared became his fiercest rival, then a comrade, then something close to a brother, and no one in all the worlds pushes Goku further or keeps him sharper. Whenever one of them reaches a new height, the other is never far behind. Goku wouldn\'t trade that for anything, and he knows, even if Vegeta will never say it, that the prince feels exactly the same.',
       abilities: [
         {
           name: 'Beam Clash',

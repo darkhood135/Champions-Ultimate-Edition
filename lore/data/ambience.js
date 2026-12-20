@@ -108,7 +108,9 @@ window.ARCHIVE_AMBIENCE = {
       backdrop: 'images/backdrops/drunken-goddess-reflux.webp', focus: '72% 38%', track: 'drunken-goddess-reflux' },
     /* library-only (not in ARCHIVE_INDEX yet) */
     { id: 'halloween',       title: 'Halloween',   color: '#e0661f', emblem: 'images/lore/logos/halloween.png',
-      backdrop: 'images/backdrops/halloween.webp',       focus: '68% 40%', track: 'halloween' }
+      backdrop: 'images/backdrops/halloween.webp',       focus: '68% 40%', track: 'halloween' },
+    { id: 'backrooms',       title: 'The Backrooms', color: '#facc15',
+      backdrop: 'images/battlefields/the-backrooms.jpg', focus: '50% 50%', track: 'battlefield-the-backrooms' }
   ],
 
   /* a Champion's own backdrop, keyed by sheet slug (shown on the sheet and on their Archive page).
@@ -141,7 +143,7 @@ window.ARCHIVE_AMBIENCE = {
       file: 'audio/champion-themes/the-summoner.mp3', type: 'champion', universe: 'multiversal', icon: 'images/champion-images/the-summoner.jpg' },
     { id: 'battlefield-the-backrooms', title: 'Forgotten Memory', original: 'Handprint',
       by: 'Kane Parsons & Edo Van Breemen', work: 'Backrooms', year: 2026,
-      file: 'audio/universe-themes/battlefield-the-backrooms.mp3', type: 'battlefield', universe: 'multiversal', icon: 'images/battlefields/the-backrooms.jpg' },
+      file: 'audio/universe-themes/battlefield-the-backrooms.mp3', type: 'battlefield', universe: 'backrooms', icon: 'images/battlefields/the-backrooms.jpg' },
 
     /* ---------- Marvel ---------- */
     { id: 'marvel', title: 'Marvel', original: 'The Avengers',

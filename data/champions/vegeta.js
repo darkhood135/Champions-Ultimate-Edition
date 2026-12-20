@@ -12,10 +12,10 @@ window.CHAMPIONS['vegeta'] = {
   portrait: 'images/champion-images/vegeta.jpg',
   theme: 'champion-vegeta',
   bio: {
-    tagline: 'The last prince of a merciless warrior race, Vegeta descends upon Earth as its would-be conqueror — a Saiyan of monstrous power who kneels to no one and believes, to his core, that the strong were born to rule the weak.',
+    tagline: 'The proud prince of a fallen warrior race, Vegeta came to Earth as its would-be conqueror and stayed as one of its fiercest defenders — a Saiyan who kneels to no one and has spent a lifetime chasing the one rival he refuses to let surpass him.',
     paragraphs: [
-      "Vegeta is what Goku might have become had he never lost the cruelty bred into his blood. Prince of the Saiyans, raised in a culture that measured worth in conquest and body counts, he carries his royal lineage like a birthright to the entire universe — and his pride is not one trait among many but the whole of him, the engine behind every act of savagery he commits without a flicker of remorse. He came to Earth chasing the Dragon Balls and the immortality that would make his dominion eternal, and he treats every life beneath his own as an obstacle or an amusement, cutting down even his fellow Saiyan the instant the man ceased to be useful to him. Mercy, to Vegeta, is a disease that infects the weak. Yet for all his monstrousness, what truly defines his time on Earth is the wound he never saw coming: humbled for the first time in his life by a low-born Saiyan he'd dismissed as trash and a rabble of lesser creatures, bloodied and forced to flee, his body will heal long before his pride does. He does not retreat broken. He retreats insulted — and swearing, with everything he has, that it will never happen twice.",
-      "The power backing that arrogance is, at this moment, greater than anything Earth's defenders have ever faced. Vegeta's strength, speed, and ferocity tower over every warrior sent against him, his mastery of ki loosing devastating blasts like the violet torrent of his Galick Gun — a beam that can answer even Goku's Kamehameha head-on. And when brute force isn't enough, he unveils the Saiyan race's most terrible weapon: hurling a sphere of light into the sky as a false moon, he swells into a Great Ape, a towering monster with his every ounce of power multiplied tenfold, laying waste to everything beneath him. He is defeated on Earth, but only barely, and only together — and as his pod streaks back into the stars, the most dangerous truth about the Saiyan Prince is that this humiliation is not the end of him. It is the beginning of an obsession that will make him stronger than anyone yet dares imagine."
+      "Vegeta is what Goku might have become had he never lost the cruelty bred into his blood, and the living proof that even that cruelty could be outgrown. Prince of the Saiyans, raised in a culture that measured worth in conquest and body counts and forged into a weapon by the tyrant who destroyed his people, he first came to Earth as a conqueror chasing the Dragon Balls, cutting down anyone in his path without a flicker of remorse. What he found there instead was the wound that would define him: humbled for the first time in his life by a low-class Saiyan he had dismissed as trash. Pride has always been the whole engine of him, and that pride became an obsession — with Kakarot, with surpassing him, with proving that the Prince of all Saiyans bows to no one. Somewhere along that road, almost without his noticing, Earth stopped being a prize and became a home. He has a wife who matches his temper blow for blow, a son he would die for and once did, and a place among the very defenders he once tried to kill. He will never call them friends, and he will sneer at anyone who suggests it, but when the world is on the line Vegeta is there: still arrogant, still abrasive, and a hero in everything but his own description of himself.",
+      "Behind that pride stands power earned the hard way. Vegeta's strength, speed and ferocity rank among the greatest of any Saiyan who has ever lived, driven by a training regimen every bit as relentless as his ego. His mastery of ki looses devastating blasts like the violet torrent of the Galick Gun, a beam that has met even Goku's Kamehameha head-on, and erupts from his body in explosive waves that leave nothing standing around him. And when brute force isn't enough, he can call on his race's oldest and most terrible weapon, the Great Ape: a towering monster with every ounce of his power multiplied tenfold. Yet what makes Vegeta truly dangerous was never one technique or one transformation. It is that he has never once accepted a ceiling. Every defeat only feeds the fire, and every rival who passes him finds the Saiyan Prince already clawing his way back ahead."
     ],
     quote: "We're going to wait for him to show his cowardly face...then we'll make him watch while we kill his son and all of his friends."
   },
@@ -23,14 +23,12 @@ window.CHAMPIONS['vegeta'] = {
   vitals: { maxEn: 120, maxSta: 8, regen: 2 },
   links: [
     'Dragon Ball Universe',
-    'Villain',
+    'Anti-Hero',
     'Saiyan',
+    'Z Fighters',
     'Supreme Power',
-    'Frieza Force',
-    'Galactic Invasion',
     'Elite Class',
-    'Prideful Personalities',
-    'Echo of the Past'
+    'Prideful Personalities'
   ],
   tags: [
     'Airborne',
@@ -49,7 +47,7 @@ window.CHAMPIONS['vegeta'] = {
   leader: {
     name: 'Prince of the Saiyan Race',
     effects: [
-      '"Galactic Invasion" or "Saiyan" allies gain **+12% ATK and MAG** in battle.',
+      '"Saiyan" or "Elite Class" allies gain **+12% ATK and MAG** in battle.',
       '"Saiyan" allies gain **+8% DEF** in battle.'
     ]
   },
@@ -234,7 +232,7 @@ window.CHAMPIONS['vegeta'] = {
     {
       name: 'Rivalry to Last a Lifetime',
       partner: 'goku',
-      desc: "To Vegeta, there is no insult in all the universe like Kakarot. A low-class Saiyan, born beneath him by every measure a prince is raised to respect, somehow clawed his way high enough to humble the royal bloodline itself — and that wound festers in Vegeta's pride like nothing ever has. He does not thank Goku for sparing his life; he despises him for it, for the pity buried in the mercy. From the moment his pod tears away from Earth, every waking hour bends toward a single purpose: to grow strong enough to wipe out that humiliation, and prove at last that the Prince of all Saiyans kneels to no one — least of all to Kakarot.",
+      desc: "To Vegeta, there is no insult in all the universe like Kakarot. A low-class Saiyan, born beneath him by every measure a prince is raised to respect, somehow clawed his way high enough to humble the royal bloodline itself, and kept climbing every time Vegeta caught up. The hatred that once drove him has worn down over the years into something he would never name aloud: a rivalry that has become the axis of his whole life, the one fight he will never stop training for. He has fought at Kakarot's side against gods and monsters, and once even admitted, through gritted teeth, that the clown was the better warrior. He has never stopped trying to prove himself wrong. Goku is the mountain Vegeta was born to climb, and the day he finally stands at the top, he fully intends to look down and make sure Kakarot sees it.",
       abilities: [
         {
           name: 'Beam Clash',
@@ -263,7 +261,7 @@ window.CHAMPIONS['vegeta'] = {
     {
       name: "The Tyrant's Leash",
       partner: 'frieza',
-      desc: "Every cruelty in Vegeta traces back to the creature who owns him. Frieza slaughtered his people, shattered his world, and forged the proud prince into a weapon for the empire that orphaned him — and Vegeta serves, because he has learned in blood what becomes of those who don't. Behind the sneer and the obedience burns a hatred without a bottom, and a single secret dream: to grow strong enough, one day, to look the tyrant in the eye and take back everything stolen from him. For now he swallows it, and smiles, and obeys — biding his time beneath a master he fears more than death and despises more than anything in all creation.",
+      desc: "Every cruelty Vegeta ever learned traces back to the creature who once owned him. Frieza slaughtered his people, shattered his world, and forged the orphaned prince into a weapon for the very empire that did it, and Vegeta served, because he learned in blood what became of those who didn't. He has long since grown strong enough to look the tyrant in the eye, and the hatred he swallowed for all those years has never cooled. But something of the boy who knelt still lingers beneath the pride: an old, deep fear that no amount of power has ever entirely burned away, and that Vegeta would sooner die than admit to. Standing beside Frieza, the leash he spent his whole youth straining against still pulls, just a little, at his throat.",
       abilities: [
         {
           name: 'Rage of a Lone Survivor',
@@ -293,7 +291,7 @@ window.CHAMPIONS['vegeta'] = {
     {
       name: 'Mercy for Another',
       partner: 'krillin',
-      desc: 'Vegeta owes his life to a weak little human, and he has never known quite what to do with that. Beaten and broken on Earth, at the mercy of a warrior he would have crushed without a second thought, he was spared — not killed but pitied, and left to crawl away by the very people he had wronged. To a prince who measures all things by strength, being handed his life by a lesser man is a humiliation that gnaws at him to this day. And yet, buried far beneath the pride, that mercy lodged somewhere he could not pry it loose — a small, inconvenient seed of proof that there might be another way to be, planted by the last person Vegeta would ever have expected to teach him anything.',
+      desc: 'Vegeta owes his life to a weak little human, and he has never known quite what to do with that. Beaten and broken on Earth, at the mercy of a warrior he would have crushed without a second thought, he was spared — not killed but pitied, and left to crawl away by the very people he had wronged. To a prince who measures all things by strength, being handed his life by a lesser man is a humiliation that gnaws at him to this day. And yet that mercy lodged somewhere he could not pry it loose. It was the first small, inconvenient proof that there might be another way to be, and everything Vegeta has since become grew from it, planted by the last person he would ever have expected to teach him anything.',
       abilities: [
         {
           name: 'Gradual Growth',

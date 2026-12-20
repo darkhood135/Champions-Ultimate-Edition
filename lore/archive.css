@@ -243,6 +243,8 @@ img { display: block; max-width: 100%; }
 .ax-ib-image img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; cursor: zoom-in; }
 .ax-ib-credit { padding: 0 12px 8px; margin-top: -3px; font-size: 11.5px; color: var(--dim); text-align: center; border-bottom: 1px solid var(--border-soft); }
 .ax-ib-credit .none { color: var(--faint); font-style: italic; }
+/* credit lines (data/image-credits.js): "Artist unknown" reads like "Artist uncredited" */
+.cr-none, .cr-unknown { color: var(--faint); font-style: italic; }
 .ax-ib-caption + .ax-ib-credit { margin-top: -8px; padding-top: 0; }
 .ax-ib-caption:has(+ .ax-ib-credit) { border-bottom: 0; }
 .ax-ib-caption { padding: 7px 12px; font-size: 12px; color: var(--dim); text-align: center; border-bottom: 1px solid var(--border-soft); font-style: italic; }
@@ -626,8 +628,13 @@ a.ax-uni:hover { text-decoration: none; border-color: var(--accent-line); }
 /* ---------------------------------------------------------------------
    Wiki components (Fandom-style): in-text images, footnotes, See also
    --------------------------------------------------------------------- */
-/* headings stop at floated images instead of running underneath them */
-.ax-article h2 { overflow: hidden; }
+/* Wrapping around images (Wikipedia-style). Text, headings and section dividers
+   flow beside a floated thumb instead of being pushed below it. h2 and lists are
+   their own formatting context, so an h2's divider line and a list's bullets stop
+   at the image's edge rather than running underneath it (h3 and the grids already
+   do this as flex/grid boxes). Nothing in an article clears floats any more:
+   don't add clearing divs; a float simply ends where its image ends. */
+.ax-article h2, .ax-article .ax-list, .ax-article ul:not([class]), .ax-article ol:not([class]) { display: flow-root; }
 
 /* in-text image ("thumb"): floats right by default */
 .ax-thumb {
@@ -640,16 +647,13 @@ a.ax-uni:hover { text-decoration: none; border-color: var(--accent-line); }
 .ax-thumb figcaption { padding: 8px 11px 9px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
 .ax-thumb figcaption .credit { display: block; margin-top: 3px; font-size: 11.5px; color: var(--dim); }
 .ax-thumb figcaption .credit.none { color: var(--faint); font-style: italic; }
-.ax-clear { clear: both; }
-/* spacer added by archive.js so an h2 never runs beside a thumb from the section above */
-.ax-float-gap { display: block; width: 100%; pointer-events: none; }
 
 /* catalogue entries: one boxed row per item (a card, a bottle), art on the left.
    <div class="ax-entries"><section class="ax-entry">
      <figure class="ax-entry-art"><img data-zoom …><div data-credit-for="…"></div></figure>
      <div class="ax-entry-body"><h4>Name</h4><div class="ax-entry-meta"><span>…</span></div><p>…</p></div>
    </section></div> */
-.ax-entries { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 14px; margin: 10px 0 20px; clear: both; }
+.ax-entries { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 14px; margin: 10px 0 20px; }
 .ax-entry {
   display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 16px; align-items: start;
   padding: 14px 16px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
@@ -704,4 +708,52 @@ sup.ax-ref a { color: var(--accent-bright); font-family: var(--sans); }
 
 @media (max-width: 820px) {
   .ax-thumb, .ax-thumb--left, .ax-thumb--wide { float: none; width: 100%; max-width: 420px; margin: 6px auto 18px; }
+}
+
+/* Bond Story label (archive-architecture.md §15): the sheets' fixed Bond Rank green, never palette-tinted */
+.ax-label--bond { width: auto; padding: 0 8px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: .4px; color: #86efac; background: rgba(13,14,17,0.85); border-color: rgba(134,239,172,0.4); box-shadow: inset 0 0 0 999px rgba(134,239,172,0.12); white-space: nowrap; }
+/* Memory chapters (stories with chapters) */
+.ax-mem-chapter + .ax-mem-chapter { margin-top: 4px; }
+.ax-mem-ch { display: flex; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: .4px; color: var(--muted); margin: 18px 0 8px; }
+.ax-mem-ch .n { font-size: 12px; font-weight: 500; color: var(--faint); }
+/* Memories library: two halves, jump links, filters */
+.ax-lib-bar { flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.ax-lib-bar label { display: inline-flex; align-items: center; cursor: pointer; }
+.ax-lib-jump { display: flex; gap: 8px; margin-right: auto; }
+.ax-lib-jump a { padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel); font-size: 13px; font-weight: 600; }
+.ax-lib-jump a:hover { text-decoration: none; border-color: var(--accent-line); }
+.ax-lib-half { scroll-margin-top: 80px; margin-top: 26px; }
+.ax-lib-halfhead { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-size: 30px; padding-bottom: 8px; border-bottom: 1px solid var(--border); margin: 0 0 6px; }
+.ax-lib-halfhead .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--entwined); }
+.ax-lib-uni .kind { font-family: var(--sans, inherit); font-size: 12px; font-weight: 600; color: var(--dim); letter-spacing: .3px; }
+.ax-lib-uni .n { margin-left: auto; font-family: var(--sans, inherit); font-size: 12px; font-weight: 500; color: var(--faint); }
+h3.ax-lib-uni, .ax-article h3.ax-lib-uni { font-family: var(--serif); font-size: 24px; font-weight: 600; color: var(--text); margin: 30px 0 4px; }
+.ax-article h3.ax-lib-uni::before { display: none; }
+h4.ax-mem-arc, .ax-article h4.ax-mem-arc { display: flex; align-items: baseline; gap: 8px; font-family: var(--sans); font-size: 16px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--text); margin: 18px 0 8px; }
+.ax-mem-ch, .ax-article h4.ax-mem-ch { font-family: var(--sans); font-size: 15px; font-weight: 700; letter-spacing: .2px; text-transform: none; color: var(--accent-bright, var(--text)); }
+h4.ax-mem-arc .n { font-size: 12px; font-weight: 600; color: var(--faint); }
+.bond-only .ax-mem-card:not(.is-bond) { display: none; }
+.written-only .ax-lib-group:not(:has(.ax-chip--written)),
+.bond-only .ax-lib-group:not(:has(.is-bond)),
+.written-only.bond-only .ax-lib-group:not(:has(.is-bond .ax-chip--written)),
+.written-only .ax-lib-set:not(:has(.ax-chip--written)),
+.bond-only .ax-lib-set:not(:has(.is-bond)),
+.written-only.bond-only .ax-lib-set:not(:has(.is-bond .ax-chip--written)) { display: none; }
+.ax-lib-none { display: none; }
+.bond-only .ax-lib-half:not(:has(.is-bond)), .written-only .ax-lib-half:not(:has(.ax-chip--written)) { display: none; }
+.written-only.bond-only .ax-lib-half:not(:has(.is-bond .ax-chip--written)) { display: none; }
+.written-only.bond-only:not(:has(.is-bond .ax-chip--written)) .ax-lib-none,
+.bond-only:not(:has(.is-bond)) .ax-lib-none { display: block; }
+/* Worlds Entwined timeline cards: colour bar (event = home universe, Act = Multiversal) */
+.ax-timeline .ax-arc { position: relative; padding-left: 18px; overflow: hidden; }
+.ax-timeline .ax-arc .bar { position: absolute; inset: 0 auto 0 0; width: 4px; }
+.ax-timeline .ax-arc .k { font-size: 10.5px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--dim); }
+.ax-timeline .ax-arc .t { font-size: 16px; }
+.ax-timeline .ax-arc .s .m { color: var(--faint); white-space: nowrap; }
+.ax-timeline .ax-arc .noicon { font-family: var(--serif); font-size: 18px; }
+/* Memory-link tooltips are invisible, not absent, so on narrow screens they widened the page sideways (2026-12-19): wrap them and clip the prose sideways only */
+.ax-page { overflow-x: clip; }  /* any width: a tooltip near the edge is cut at the page, not scrolled to */
+@media (max-width: 720px) {
+  .mem-link::after { white-space: normal; width: max-content; max-width: 70vw; }
+  .ax-article p:has(.mem-link), .ax-article li:has(.mem-link) { overflow-x: clip; }
 }

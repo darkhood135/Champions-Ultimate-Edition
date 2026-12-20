@@ -189,8 +189,9 @@
   }
   function h(tag, cls, html) { return '<' + tag + (cls ? ' class="' + cls + '"' : '') + '>' + (html || '') + '</' + tag + '>'; }
 
-  /* art credit, worded as in the Archive */
+  /* art credit: the shared formatter in data/image-credits.js, so it reads as in the Archive */
   function creditHTML(path) {
+    if (window.IMAGE_CREDIT) return window.IMAGE_CREDIT.html(path, { none: 'cs-uncredited' });
     var c = CREDITS[path];
     if (!c) return '<span class="cs-uncredited">Artist uncredited</span>';
     if (c.artist) return 'Art by ' + (c.url ? '<a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.artist) + '</a>' : esc(c.artist));

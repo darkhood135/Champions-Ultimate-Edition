@@ -22,13 +22,12 @@ window.CHAMPIONS['anya'] = {
   stats: { maxHp: 4500, atk: 80, mag: 230, heal: 420, def: 40, res: 20, acc: 100, crit: 150, critRate: 30, spd: 117, eva: 45, size: '1x1' },
   vitals: { maxEn: 120, maxSta: 8, regen: 1 },
   links: [
-    'Dark Multiverse',
+    'Mouthwashing Universe',
     'Hero',
     'Human',
     'Tulpar Crew',
     'Pure Heart',
     'Tactical Mind',
-    'Echo of the Past',
     'Inseparable Pair'
   ],
   tags: [
@@ -52,7 +51,7 @@ window.CHAMPIONS['anya'] = {
   leader: {
     name: 'Whispers from Another Life',
     effects: [
-      '"Echo of the Past" or "Inseparable Pair" allies gain **+10% MAX HP**.',
+      '"Road to Redemption" or "Inseparable Pair" allies gain **+10% MAX HP**.',
       '"Tulpar Crew" allies gain **+10% HEAL, DEF and RES**.'
     ]
   },

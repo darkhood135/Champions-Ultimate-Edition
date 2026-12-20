@@ -22,7 +22,7 @@ window.CHAMPIONS['curly'] = {
   stats: { maxHp: 10000, atk: 170, mag: 150, heal: 0, def: 140, res: 120, acc: 98, crit: 120, critRate: 80, spd: 106, eva: 35, size: '1x1' },
   vitals: { maxEn: 100, maxSta: 6, regen: 1 },
   links: [
-    'Dark Multiverse',
+    'Mouthwashing Universe',
     'Hero',
     'Human',
     'Tulpar Crew',

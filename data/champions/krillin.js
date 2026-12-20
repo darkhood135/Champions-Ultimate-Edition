@@ -317,7 +317,7 @@ window.CHAMPIONS['krillin'] = {
       name: 'Classic',
       img: 'images/champion-images/costumes/krillin(classic).jpg',
       effectName: 'The Old Days',
-      effect: '**+2% EVA**, can receive buffs granted to "Echo of the Past" allies (including Leader Abilities)',
+      effect: '**+2% EVA**, can receive buffs granted to "Saiyan" allies (including Leader Abilities)',
       rarity: 'legendary'
     }
   ],

@@ -158,9 +158,10 @@
   shell.keep.appendChild(bd);
   shell.keep.appendChild(credit);
 
-  /* "Art by X · Work"  /  "Source (owner) · note"  /  "Photo: X" */
+  /* one credit line from the shared formatter in data/image-credits.js (fallback below if it's missing) */
   function creditMarkup(c) {
-    if (!c) return '<span class="src">Uncredited</span>';
+    if (window.IMAGE_CREDIT) return window.IMAGE_CREDIT.html(c || null);
+    if (!c) return '<span class="src">Artist uncredited</span>';
     var a = c.url ? '<a href="' + esc(c.url) + '" target="_blank" rel="noopener">' : '<span class="src">';
     var z = c.url ? '</a>' : '</span>';
     if (c.artist) return 'Art by ' + a + esc(c.artist) + z + (c.work ? ' &middot; ' + esc(c.work) : '');

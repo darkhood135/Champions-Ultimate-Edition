@@ -130,7 +130,7 @@ Companion to `roster-index.md` (stats). Read a champion's entry here when a crit
 - ULT *Emergency Prevention* (Interrupt) — standby 1t; if ally ≤8p hit by Special/ULT, prevent it + 1,500% ATK + Constraint 3t (R8). [R] *Blazing Omen* — 10×10 domain: allies −15% dmg, enemies +15% dmg, 2t.
 
 ## Anya — Healer (glass; team-invuln)
-- Leader *Whispers from Another Life* — Echo of the Past/Inseparable Pair +10% MAX HP; Tulpar Crew +10% HEAL/DEF/RES.
+- Leader *Whispers from Another Life* — Road to Redemption/Inseparable Pair +10% MAX HP; Tulpar Crew +10% HEAL/DEF/RES.
 - Basic *Textbook Slam* — 50% ATK; −10EN; nearby ally Taunt 1t (R1).
 - S1 *Psychological Evaluation* — remove all inflictions from ally; +30EN/3STA (50EN, CD3, R3).
 - S2 *Emergency Medication* — ally Indestructible 2t (80EN, CD5, R1).
@@ -300,7 +300,7 @@ Companion to `roster-index.md` (stats). Read a champion's entry here when a crit
 - Synergies: Cap *Conviction and Compromise* (Dynamic *Unibeam Dispersal* 400% MAG ≤4p of Cap + Sting; +5% MAG, +6% dmg vs those who hit Cap). Thor *Thunder and Iron* (*Thundering Unibeam* 450% + Sting & Shock 3t; +5% EVA ≤2p of Thor, +3% EVA 2t when hit). Cyborg *Suit and Skin* (Dynamic *Super Plasma Unibeam* 450%+450%+250%; can receive Adaptive Measures buffs incl. Leader). Green Lantern *Flyboys* (*Thrilling Flight* 4t/+30EN; +6% ATK/MAG vs Blaster-hit targets, +3% SPD airborne). Spider-Man *A Trust Rebuilt* (*Homing Web Bombs* + 20 Web 2t). Wasp *Old Money, Old Friends* (3 Energy Barrier at ≤30% HP; Armor Repair CD −2 at ≤20%). Batman *Begrudging Respect* (+15% EVA vs grounding while airborne; can see & target Stealth). Loki *Father of the Avengers* (New Special *Mocking Sarcasm*: Loki's synergy-granted *Childish Outburst* CD −1, self +20EN; +1STA/5EN when damaging Asgardian/Gifted by the Gods enemies, +5% MAG vs Asgardian).
 
 ## Vegeta — Blaster (wide-area MAG; airborne; kill-refuel)
-- Leader *Prince of the Saiyan Race* — Galactic Invasion/Saiyan +12% ATK&MAG; Saiyan +8% DEF.
+- Leader *Prince of the Saiyan Race* — Saiyan/Elite Class +12% ATK&MAG; Saiyan +8% DEF.
 - Basic *Saiyan Fists* — 170% ATK (R1).
 - S1 *Ki Blast Barrage* — 350% MAG, 4-ahead 6-wide area (+2 range airborne), Sting 2t (60EN, CD1).
 - S2 *Saiyan Rage* — self Anger + Overflow 2t; push enemies ≤2p back 1 (30EN, CD3).

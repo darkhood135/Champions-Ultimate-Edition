@@ -82,7 +82,10 @@
     var entwined = '<div class="ax-menu-label">Portal</div>' + menuItem(byId['worlds-entwined']) +
       '<hr><div class="ax-menu-label">Events</div>' +
       IDX.pages.filter(function (p) { return p.type === 'event' && p.half === 'entwined'; }).map(function (p) { return menuItem(p); }).join('') +
-      '<hr><div class="ax-menu-label">Acts</div><span class="ax-menu-dead">Act I<span class="note">being written</span></span>';
+      '<hr><div class="ax-menu-label">Story</div>' +
+      entwinedStories().map(function (p) {
+        return exists(p) ? menuItem(p) : '<span class="ax-menu-dead">' + esc(p.title) + '<span class="note">being written</span></span>';
+      }).join('');
 
     var explore = menuItem(byId['power-rankings']) + menuItem(byId['categories']) + menuItem(byId['characters']) + menuItem(byId['memories']) +
       '<hr><a href="#" data-random>Random article</a>';
@@ -193,7 +196,7 @@
       if (el.classList.contains('mem-link')) {
         if (e) {
           el.setAttribute('href', href(e));
-          el.setAttribute('data-mem', (e.anchor ? uniTitle(e.anchor) + ' Memory: ' : 'Memory: ') + e.title);
+          el.setAttribute('data-mem', (e.anchor ? uniTitle(e.anchor) + ' ' : '') + (e.bond ? 'Bond Story: ' : 'Memory: ') + e.title);
         }
         return;
       }
@@ -286,6 +289,34 @@
      ------------------------------------------------------------------ */
   function memoriesOf(arc) { return IDX.pages.filter(function (p) { return p.type === 'memory' && p.arc === arc; }); }
   function memoriesBy(anchor) { return IDX.pages.filter(function (p) { return p.type === 'memory' && p.anchor === anchor; }); }
+  /* Worlds Entwined stories (Acts + Event Stories) on their one timeline (archive-architecture.md §15) */
+  function entwinedStories() {
+    return IDX.pages.filter(function (p) { return p.type === 'story' && p.half === 'entwined'; })
+      .sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+  }
+  /* every story, Worlds Apart arcs first (by order), then the Worlds Entwined timeline */
+  function storiesInOrder() {
+    return IDX.pages.filter(function (p) { return p.type === 'story'; }).sort(function (a, b) {
+      return ((a.half === 'entwined') - (b.half === 'entwined')) || (a.order || 0) - (b.order || 0);
+    });
+  }
+  function chapterOf(m) { var a = byId[m.arc]; return a && a.chapters && m.chapter ? a.chapters[m.chapter - 1] || '' : ''; }
+  function chapterHead(arc, i) {
+    var name = arc.chapters[i];
+    return /^epilogue/i.test(name) ? esc(name) : 'Chapter ' + (i + 1) + ' &middot; ' + esc(name);
+  }
+  /* a story's Memories as one grid, or one grid per chapter when the story has chapters */
+  function memGridHTML(arc, list, subFn) {
+    var all = memoriesOf(arc.id);
+    function card(m) { return memCard(m, all.indexOf(m) + 1, subFn(m)); }
+    if (!arc.chapters) return '<div class="ax-mem-grid">' + list.map(card).join('') + '</div>';
+    return arc.chapters.map(function (c, i) {
+      var inCh = list.filter(function (m) { return m.chapter === i + 1; });
+      if (!inCh.length) return '';
+      return '<div class="ax-lib-group ax-mem-chapter"><h4 class="ax-mem-ch" data-no-toc>' + chapterHead(arc, i) + '<span class="n">' + inCh.length + '</span></h4>' +
+        '<div class="ax-mem-grid">' + inCh.map(card).join('') + '</div></div>';
+    }).join('');
+  }
   /* Memories in which every id in a comma list appears, as anchor or in cast */
   function memoriesWith(ids) {
     ids = String(ids).split(',').map(function (x) { return x.trim(); }).filter(Boolean);
@@ -301,12 +332,13 @@
     var anchor = byId[m.anchor] || {};
     var art = m.banner ? ' style="background-image:url(\'' + ROOT + m.banner + '\')"' : '';
     var por = anchor.image ? '<img class="por" src="' + ROOT + anchor.image + '" alt="' + esc(anchor.title || '') + '" loading="lazy">' : '<span class="por por--glyph" aria-hidden="true">' + esc((anchor.title || '?').charAt(0)) + '</span>';
-    return '<a class="ax-mem-card" href="' + href(m) + '">' +
+    return '<a class="ax-mem-card' + (m.bond ? ' is-bond' : '') + '" href="' + href(m) + '">' +
       '<div class="art"' + art + '><span class="num">#' + num + '</span>' +
       '<span class="corner">' + (m.written && m.words ? '<span class="rt" title="' + m.words.toLocaleString('en-US') + ' words">~' + Math.max(1, Math.ceil(m.words / READ_WPM)) + ' min</span>' : '') +
       '<span class="status ax-chip ' + (m.written ? 'ax-chip--written">Written' : 'ax-chip--stub">Being written') + '</span></span>' +
       (m.mature ? '<span class="mature ax-chip ax-chip--mature" title="Contains an intimate scene (not explicit)">Mature</span>' : '') +
-      ((m.favorite || m.rework) ? '<span class="labels">' +
+      ((m.favorite || m.rework || m.bond) ? '<span class="labels">' +
+        (m.bond ? '<span class="ax-label ax-label--bond" title="Bond Story \u00b7 Bond Rank ' + m.bond + ' with The Summoner">Bond ' + m.bond + '</span>' : '') +
         (m.favorite ? '<span class="ax-label ax-label--fav" title="Author\u2019s favorite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg></span>' : '') +
         (m.rework ? '<span class="ax-label ax-label--rework" title="Rework planned: this Memory may be revised"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>' : '') +
         '</span>' : '') + '</div>' +
@@ -351,6 +383,12 @@
     /* all Memories of one story arc, in story order */
     document.querySelectorAll('[data-memories-arc]').forEach(function (box) {
       var list = memoriesOf(box.getAttribute('data-memories-arc'));
+      if (!list.length) { box.innerHTML = '<div class="ax-empty">No Memories yet.</div>'; return; }
+      var arcE = byId[box.getAttribute('data-memories-arc')];
+      if (arcE && arcE.chapters) {
+        box.innerHTML = memGridHTML(arcE, list, function (m) { return '<b>' + esc((byId[m.anchor] || {}).title || '') + '</b> &middot; ' + (m.bond ? 'Bond Story' : 'Memory'); });
+        return;
+      }
       box.classList.add('ax-mem-grid');
       box.innerHTML = list.map(function (m, i) {
         var anchor = byId[m.anchor] || {};
@@ -361,7 +399,7 @@
     document.querySelectorAll('[data-memories-anchor]').forEach(function (box) {
       var who = box.getAttribute('data-memories-anchor');
       var mine = memoriesBy(who);
-      var arcs = IDX.pages.filter(function (p) { return p.type === 'story'; }).sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+      var arcs = storiesInOrder();
       var html = '';
       arcs.forEach(function (arc) {
         var inArc = mine.filter(function (m) { return m.arc === arc.id; });
@@ -369,7 +407,7 @@
         var all = memoriesOf(arc.id);
         html += '<h3 class="ax-mem-arc">' + linkHTML(arc.id) + '<span class="n">' + inArc.length + '</span></h3>' +
           '<div class="ax-mem-grid">' + inArc.map(function (m) {
-            return memCard(m, all.indexOf(m) + 1, '<b>' + esc(arc.title) + '</b> &middot; ' + esc(arc.label || ''));
+            return memCard(m, all.indexOf(m) + 1, '<b>' + esc(arc.title) + '</b> &middot; ' + esc(chapterOf(m) || arc.label || ''));
           }).join('') + '</div>';
       });
       box.innerHTML = html || '<div class="ax-empty">No Memories yet.</div>';
@@ -379,7 +417,7 @@
        Count:                   <span data-count="with:harry-potter,dracaena-malfoy[:written]"></span> */
     document.querySelectorAll('[data-memories-with]').forEach(function (box) {
       var list = memoriesWith(box.getAttribute('data-memories-with'));
-      var arcs = IDX.pages.filter(function (p) { return p.type === 'story'; }).sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+      var arcs = storiesInOrder();
       var html = '';
       arcs.forEach(function (arc) {
         var inArc = list.filter(function (m) { return m.arc === arc.id; });
@@ -388,7 +426,7 @@
         html += '<h3 class="ax-mem-arc" data-no-toc>' + linkHTML(arc.id) + '<span class="n">' + inArc.length + '</span></h3>' +
           '<div class="ax-mem-grid">' + inArc.map(function (m) {
             var anchor = byId[m.anchor] || {};
-            return memCard(m, all.indexOf(m) + 1, '<b>' + esc(anchor.title || '') + '</b> &middot; ' + esc(arc.label || ''));
+            return memCard(m, all.indexOf(m) + 1, '<b>' + esc(anchor.title || '') + '</b> &middot; ' + esc(chapterOf(m) || arc.label || ''));
           }).join('') + '</div>';
       });
       box.innerHTML = html || '<div class="ax-empty">No Memories yet.</div>';
@@ -408,16 +446,40 @@
        <div data-char-cards="[universe]"></div>   built character cards
        <div data-char-list="[universe]"></div>    every character, built or planned, by universe
        <div data-arcs="[universe]"></div>         story arcs with icons + Memory counts
+       <div data-arc-universes></div>             one section per universe with Worlds Apart arcs, in universe order
        <div data-type-cards="<type>[:universe]">   built articles of any type, as cards
        <div data-type-list="<type>[:universe]">    every article of that type, built or planned
        <div data-universe-tiles></div>            one tile per universe
-       <div data-memory-library></div>            every Memory, by universe and arc
+       <div data-memory-library></div>            every Memory: Worlds Apart by universe and arc, then Worlds Entwined by story
+       <div data-entwined-timeline></div>         Worlds Entwined Acts and Event Stories, in timeline order
        <div data-cat-index></div> · <div data-cat="<rule>"> · <div data-cat-cards="<rule>">  categories (see CAT_DEFS)
      ------------------------------------------------------------------ */
+  /* Character order, everywhere characters are listed (2026-12-18): by universe, in the music
+     library's order (Worlds Entwined / multiversal first, then IDX.universes); within a universe,
+     Champions in roster order (data/roster.js, as on champions.html), then everyone else A to Z.
+     Pages that list characters load data/roster.js; without it Champions fall back to A to Z. */
+  function uniRank(p) {
+    if (!p.universe) return 0;
+    for (var i = 0; i < IDX.universes.length; i++) if (IDX.universes[i].id === p.universe) return i + 1;
+    return IDX.universes.length + 1;
+  }
+  var ROSTER_RANK = null, ROSTER_N = -1;
+  function rosterRank(p) {
+    var R = window.ROSTER || [];
+    if (ROSTER_N !== R.length) { ROSTER_RANK = {}; ROSTER_N = R.length; R.forEach(function (r, i) { ROSTER_RANK[r.slug] = i; }); }
+    var c = p.champion || (p.forms && (p.forms.filter(function (f) { return f.champion; })[0] || {}).champion);
+    if (!c) return 2e6;                                   /* not a Champion: after every Champion */
+    var slug = c.replace(/^.*\//, '').replace(/\.html$/, '');
+    return slug in ROSTER_RANK ? ROSTER_RANK[slug] : 1e6;
+  }
+  function charOrder(a, b) {
+    return (uniRank(a) - uniRank(b)) || (rosterRank(a) - rosterRank(b)) || a.title.localeCompare(b.title);
+  }
+  function isChar(p) { return p.type === 'character'; }
   function charsOf(uni, builtOnly) {
     return IDX.pages.filter(function (p) {
       return p.type === 'character' && (!uni || p.universe === uni) && (!builtOnly || exists(p));
-    });
+    }).sort(charOrder);
   }
   function arcsOf(uni) {
     return IDX.pages.filter(function (p) { return p.type === 'story' && p.half === 'apart' && (!uni || p.universe === uni); })
@@ -452,12 +514,16 @@
   }
   function catGroupsHTML(list, rule) {
     var inOrder = rule === 'type:story';
+    var ent = inOrder ? list.filter(function (p) { return p.half === 'entwined'; }) : [];
+    if (ent.length) list = list.filter(function (p) { return p.half !== 'entwined'; });
     var groups = IDX.universes.map(function (u) { return { u: u, items: list.filter(function (p) { return p.universe === u.id; }) }; });
     var loose = list.filter(function (p) { return !p.universe || !byId[p.universe] || byId[p.universe].type !== 'universe'; });
-    if (loose.length) groups.push({ u: { title: 'Across the worlds', color: 'var(--entwined)' }, items: loose });
+    if (loose.length) groups.unshift({ u: { title: 'Across the worlds', color: 'var(--entwined)', status: 'planned' }, items: loose });
+    if (ent.length) groups.unshift({ u: { id: 'worlds-entwined', title: 'Worlds Entwined', color: 'var(--entwined)', status: (byId['worlds-entwined'] || {}).status }, items: ent });
     return groups.filter(function (g) { return g.items.length; }).map(function (g) {
       var items = g.items.slice().sort(inOrder ? function (a, b) { return (a.order || 0) - (b.order || 0); }
-                                               : function (a, b) { return (exists(b) - exists(a)) || a.title.localeCompare(b.title); });
+                                     : g.items.every(isChar) ? charOrder
+                                     : function (a, b) { return (exists(b) - exists(a)) || a.title.localeCompare(b.title); });
       var w = items.filter(exists).length;
       var n = rule === 'upcoming' ? items.length + (items.length === 1 ? ' article' : ' articles') : w + ' / ' + items.length + ' written';
       return '<div class="ax-clist"><h3><span class="sw" style="background:' + g.u.color + '"></span>' + (g.u.id && exists(g.u) ? linkHTML(g.u.id) : esc(g.u.title)) +
@@ -481,7 +547,7 @@
       }).join('');
     }
     function clistHTML(list, u) {
-      list = list.slice().sort(function (a, b) { return (exists(b) - exists(a)) || a.title.localeCompare(b.title); });
+      list = list.slice().sort(list.every(isChar) ? charOrder : function (a, b) { return (exists(b) - exists(a)) || a.title.localeCompare(b.title); });
       if (!list.length) return '';
       return '<div class="ax-clist"><h3><span class="sw" style="background:' + u.color + '"></span>' + (exists(u) ? linkHTML(u.id) : esc(u.title)) +
         '<span class="n">' + list.filter(exists).length + ' / ' + list.length + ' written</span></h3>' +
@@ -493,7 +559,9 @@
     });
     document.querySelectorAll('[data-char-list]').forEach(function (box) {
       var only = box.getAttribute('data-char-list');
-      box.innerHTML = IDX.universes.filter(function (u) { return !only || u.id === only; })
+      var loose = only ? [] : IDX.pages.filter(function (p) { return isChar(p) && !p.universe; });
+      box.innerHTML = clistHTML(loose, { title: 'Across the worlds', color: 'var(--entwined)', status: 'planned' }) +
+        IDX.universes.filter(function (u) { return !only || u.id === only; })
         .map(function (u) { return clistHTML(charsOf(u.id), u); }).join('');
     });
     /* Any other article type: data-type-cards / data-type-list = "<type>[:universe]"
@@ -537,11 +605,20 @@
     });
     document.querySelectorAll('[data-cat-cards]').forEach(function (box) {
       box.classList.add('ax-cards');
-      box.innerHTML = cardsHTML(catPages(box.getAttribute('data-cat-cards')).filter(exists)) || '<div class="ax-empty">No articles written yet.</div>';
+      var cards = catPages(box.getAttribute('data-cat-cards')).filter(exists);
+      if (cards.every(isChar)) cards.sort(charOrder);
+      box.innerHTML = cardsHTML(cards) || '<div class="ax-empty">No articles written yet.</div>';
     });
     document.querySelectorAll('[data-cat]').forEach(function (box) {
       var rule = box.getAttribute('data-cat');
       box.innerHTML = catGroupsHTML(catPages(rule), rule) || '<div class="ax-empty">No pages in this category yet.</div>';
+    });
+    /* Worlds Apart: one section per universe that has arcs, in universe order (blurb + portal link) */
+    document.querySelectorAll('[data-arc-universes]').forEach(function (box) {
+      box.innerHTML = IDX.universes.filter(function (u) { return arcsOf(u.id).length; }).map(function (u) {
+        return '<section class="ax-hub-section"><h2>' + esc(u.title) + '</h2><p class="intro">' + (u.blurb ? esc(u.blurb) + ' ' : '') +
+          (exists(u) ? linkHTML(u.id, 'Open the portal \u2192') : '') + '</p><div data-arcs="' + esc(u.id) + '"></div></section>';
+      }).join('');
     });
     document.querySelectorAll('[data-arcs]').forEach(function (box) {
       var list = arcsOf(box.getAttribute('data-arcs'));
@@ -568,23 +645,51 @@
       }).join('');
     });
     document.querySelectorAll('[data-memory-library]').forEach(function (box) {
-      var html = '';
+      function sub(m) { return '<b>' + esc((byId[m.anchor] || {}).title || '') + '</b> &middot; ' + esc(chapterOf(m) || (byId[m.arc] || {}).label || ''); }
+      /* Worlds Apart: by universe, then arc */
+      var apart = '';
       IDX.universes.forEach(function (u) {
         var arcs = arcsOf(u.id).filter(function (a) { return memoriesOf(a.id).length; });
         if (!arcs.length) return;
-        html += '<h2 class="ax-lib-uni"><span class="sw" style="background:' + u.color + '"></span>' + (exists(u) ? linkHTML(u.id) : esc(u.title)) + '</h2>';
+        apart += '<div class="ax-lib-set"><h3 class="ax-lib-uni"><span class="sw" style="background:' + u.color + '"></span>' + (exists(u) ? linkHTML(u.id) : esc(u.title)) + '</h3>';
         arcs.forEach(function (a) {
           var list = memoriesOf(a.id);
-          html += '<h3 class="ax-mem-arc">' + linkHTML(a.id) + '<span class="n">' + list.length + '</span></h3><div class="ax-mem-grid">' +
-            list.map(function (m, i) {
-              var anchor = byId[m.anchor] || {};
-              return memCard(m, i + 1, '<b>' + esc(anchor.title || '') + '</b> &middot; ' + esc(a.label || ''));
-            }).join('') + '</div>';
+          apart += '<div class="ax-lib-group"><h4 class="ax-mem-arc">' + linkHTML(a.id) + '<span class="n">' + list.length + '</span></h4>' + memGridHTML(a, list, sub) + '</div>';
         });
+        apart += '</div>';
       });
-      box.innerHTML = '<div class="ax-lib-bar"><label><input type="checkbox"> Written Memories only</label></div>' + (html || '<div class="ax-empty">No Memories yet.</div>');
-      var cb = box.querySelector('input');
-      cb.addEventListener('change', function () { box.classList.toggle('written-only', cb.checked); });
+      /* Worlds Entwined: by story, Acts and Event Stories on one timeline */
+      var ent = '';
+      entwinedStories().filter(function (a) { return memoriesOf(a.id).length; }).forEach(function (a) {
+        var list = memoriesOf(a.id), u = byId[a.universe];
+        var kind = a.kind === 'event-story' ? 'Event Story' + (u ? ' &middot; ' + esc(u.title) : '') : esc(a.label || '');
+        ent += '<div class="ax-lib-set"><h3 class="ax-lib-uni"><span class="sw" style="background:' + (a.kind === 'event-story' && u ? u.color : 'var(--entwined)') + '"></span>' + linkHTML(a.id) +
+          '<span class="kind">' + kind + '</span><span class="n">' + list.length + '</span></h3>' + memGridHTML(a, list, sub) + '</div>';
+      });
+      box.innerHTML = '<div class="ax-lib-bar"><nav class="ax-lib-jump"><a href="#lib-apart">Worlds Apart</a><a href="#lib-entwined">Worlds Entwined</a></nav>' +
+        '<label><input type="checkbox" data-f="written-only"> Written only</label><label><input type="checkbox" data-f="bond-only"> Bond Stories only</label></div>' +
+        '<section class="ax-lib-half" id="lib-apart"><h2 class="ax-lib-halfhead">' + linkHTML('worlds-apart') + '</h2>' + (apart || '<div class="ax-empty">No Memories yet.</div>') + '</section>' +
+        '<section class="ax-lib-half" id="lib-entwined"><h2 class="ax-lib-halfhead"><span class="dot"></span>' + linkHTML('worlds-entwined') + '</h2>' + (ent || '<div class="ax-empty">No Memories yet.</div>') + '</section>' +
+        '<div class="ax-empty ax-lib-none">No Memories match these filters.</div>';
+      box.querySelectorAll('input[data-f]').forEach(function (cb) {
+        cb.addEventListener('change', function () { box.classList.toggle(cb.getAttribute('data-f'), cb.checked); });
+      });
+    });
+    /* Worlds Entwined timeline: Acts and Event Stories interleaved */
+    document.querySelectorAll('[data-entwined-timeline]').forEach(function (box) {
+      box.classList.add('ax-arcs', 'ax-timeline');
+      var only = box.getAttribute('data-entwined-timeline');
+      box.innerHTML = entwinedStories().filter(function (a) { return !only || a.universe === only; }).map(function (a) {
+        var u = byId[a.universe], isEv = a.kind === 'event-story';
+        var n = memoriesOf(a.id).length, w = memoriesOf(a.id).filter(function (m) { return m.written; }).length;
+        var bar = isEv && u ? u.color : 'var(--entwined)';
+        var chip = exists(a) ? '<span class="ax-chip ax-chip--written">Archive</span>' : '<span class="ax-chip ax-chip--stub">Being written</span>';
+        var inner = '<span class="bar" style="background:' + bar + '"></span>' +
+          (a.icon ? '<img src="' + ROOT + a.icon + '" alt="" loading="lazy">' : '<span class="noicon" style="color:' + bar + '">' + (isEv ? '&#10022;' : esc(String(a.title).replace(/^Act /, ''))) + '</span>') +
+          '<div class="main"><div class="k">' + (isEv ? 'Event Story' + (u ? ' &middot; ' + esc(u.title) : '') : esc(a.label || 'Act')) + '</div>' +
+          '<div class="t">' + esc(a.title) + '</div><div class="s">' + (a.blurb ? esc(a.blurb) : '') + (n ? (a.blurb ? ' ' : '') + '<span class="m">' + n + ' Memories (' + w + ' written)</span>' : '') + '</div></div>' + chip;
+        return exists(a) ? '<a class="ax-arc" href="' + href(a) + '">' + inner + '</a>' : '<div class="ax-arc is-planned">' + inner + '</div>';
+      }).join('') || '<div class="ax-empty">No stories yet.</div>';
     });
   }
 
@@ -595,8 +700,10 @@
   function initSeq() {
     var cur = byId[PAGE];
     if (!cur || cur.type !== 'story') return;
-    var arcs = IDX.pages.filter(function (p) { return p.type === 'story' && p.universe === cur.universe; })
-      .sort(function (a, b) { return a.order - b.order; });
+    var ent = cur.half === 'entwined';
+    var arcs = ent ? entwinedStories()
+      : IDX.pages.filter(function (p) { return p.type === 'story' && p.half !== 'entwined' && p.universe === cur.universe; })
+        .sort(function (a, b) { return a.order - b.order; });
     var i = arcs.indexOf(cur), prev = arcs[i - 1], next = arcs[i + 1];
     function cell(e) { return e ? linkHTML(e.id) : '<span class="none">&mdash;</span>'; }
     document.querySelectorAll('[data-seq-prev]').forEach(function (el) { el.innerHTML = cell(prev); });
@@ -605,7 +712,7 @@
       el.className = 'ax-seq';
       el.innerHTML =
         '<div class="prev"><div class="l">&larr; Preceded by</div>' + cell(prev) + '</div>' +
-        '<div class="mid">' + esc(uniTitle(cur.universe)) + '<br>' + (i + 1) + ' of ' + arcs.length + '</div>' +
+        '<div class="mid">' + esc(ent ? 'Worlds Entwined' : uniTitle(cur.universe)) + '<br>' + (i + 1) + ' of ' + arcs.length + '</div>' +
         '<div class="next"><div class="l">Followed by &rarr;</div>' + cell(next) + '</div>';
     });
   }
@@ -652,9 +759,7 @@
       img.addEventListener('click', function () {
         lb.querySelector('img').src = img.currentSrc || img.src;
         var cap = esc(img.getAttribute('data-caption') || img.alt || '');
-        var c = creditFor(img);
-        cap += c ? ' &middot; ' + creditLine(c)
-                 : ' &middot; <span style="opacity:.7">Artist uncredited</span>';
+        cap += ' &middot; ' + creditHTML(creditPath(img));
         lb.querySelector('.cap').innerHTML = cap;
         lb.classList.add('show');
       });
@@ -1145,27 +1250,21 @@
 
   /* ------------------------------------------------------------------
      Image credits (data/image-credits.js, keyed by path from site root)
-     Gallery figures and in-text images (<figure class="ax-thumb">) get an
-     "Art by" line automatically.
+     Every credit line comes from the one formatter there,
+     window.IMAGE_CREDIT.html(), so it reads the same on every page.
+     Gallery figures and in-text images (<figure class="ax-thumb">) get a
+     credit line automatically.
      ------------------------------------------------------------------ */
   var CREDITS = window.IMAGE_CREDITS || {};
-  function creditFor(img) {
+  function creditPath(img) {
     var src = img.getAttribute('src') || '';
     if (ROOT && src.indexOf(ROOT) === 0) src = src.slice(ROOT.length);
-    return CREDITS[src] || null;
+    return src;
   }
-  /* one line of credit markup: "Art by <artist>", "Official art: <source>" or, for a photograph, "Photo: <photo>" */
-  function creditLine(c) {
-    if (!c) return '';
-    /* no url (an artist with no known profile): plain text, no link */
-    var a = c.url ? '<a href="' + esc(c.url) + '" target="_blank" rel="noopener"' + (c.owner ? ' title="' + esc(c.owner) + '"' : '') + '>' : '<span>';
-    var z = c.url ? '</a>' : '</span>';
-    if (c.photo) return 'Photo: ' + a + esc(c.photo) + z;
-    return c.source ? 'Official art: ' + a + esc(c.source) + z : 'Art by ' + a + esc(c.artist) + z;
-  }
+  function creditFor(img) { return CREDITS[creditPath(img)] || null; }
   function creditHTML(path) {
-    var c = CREDITS[path];
-    return c ? creditLine(c) : '<span class="none">Artist uncredited</span>';
+    var IC = window.IMAGE_CREDIT;
+    return IC ? IC.html(path, { none: 'none' }) : '<span class="cr-none none">Artist uncredited</span>';
   }
   function initCredits() {
     /* explicit slots:  <div data-credit-for="images/…jpg"></div> */
@@ -1177,64 +1276,14 @@
       if (!img || !cap) return;
       var c = creditFor(img), line = document.createElement('span');
       line.className = 'credit' + (c ? '' : ' none');
-      line.innerHTML = c ? creditLine(c) : 'Artist uncredited';
+      line.innerHTML = creditHTML(creditPath(img));
       cap.appendChild(line);
     });
   }
 
-  /* ------------------------------------------------------------------
-     Keep sections apart: an in-text image (figure.ax-thumb) that hangs
-     past the end of its section would squeeze the next <h2> (and the
-     lists under it) in beside it. Before each h2, a spacer pushes the
-     heading down until every earlier floated thumb has ended (only for
-     thumbs that start beside the section's own text). The infobox is not
-     a thumb, so headings still run beside it. Re-runs
-     when images load, the window resizes, fonts load or a tab opens.
-     ------------------------------------------------------------------ */
-  function clearSectionFloats() {
-    document.querySelectorAll('.ax-float-gap').forEach(function (g) { g.parentNode.removeChild(g); });
-    document.querySelectorAll('.ax-article').forEach(function (art) {
-      if (!art.offsetParent) return;                       /* hidden tab */
-      var thumbs = [].slice.call(art.querySelectorAll('figure.ax-thumb')).filter(function (f) {
-        return f.offsetParent && getComputedStyle(f).cssFloat !== 'none';
-      });
-      if (!thumbs.length) return;
-      art.querySelectorAll('h2').forEach(function (h) {
-        var top = h.getBoundingClientRect().top, need = 0;
-        /* where the section's own text ends: a thumb that only starts below that
-           (pushed down by the infobox) would leave a blank gap, so it is skipped */
-        var prev = h.previousElementSibling;
-        while (prev && prev.classList.contains('ax-float-gap')) prev = prev.previousElementSibling;
-        var textEnd = prev ? prev.getBoundingClientRect().bottom : top;
-        thumbs.forEach(function (f) {
-          if (!(f.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
-          var r = f.getBoundingClientRect();
-          if (r.top >= textEnd) return;
-          var b = r.bottom + (parseFloat(getComputedStyle(f).marginBottom) || 0);
-          if (b - top > need) need = b - top;
-        });
-        if (need > 0.5) {
-          var g = document.createElement('div');
-          g.className = 'ax-float-gap';
-          g.setAttribute('aria-hidden', 'true');
-          g.style.height = Math.ceil(need) + 'px';
-          h.parentNode.insertBefore(g, h);
-        }
-      });
-    });
-  }
-  function initSectionFloats() {
-    var t = null;
-    function later() { clearTimeout(t); t = setTimeout(clearSectionFloats, 60); }
-    clearSectionFloats();
-    document.querySelectorAll('figure.ax-thumb img').forEach(function (img) {
-      if (!img.complete) img.addEventListener('load', later);
-    });
-    on(window, 'load', later);
-    on(window, 'resize', later);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
-    document.querySelectorAll('.ax-tab').forEach(function (b) { b.addEventListener('click', later); });
-  }
+  /* (Retired 2026-12-19: clearSectionFloats/initSectionFloats used to push each
+     h2 below any floated thumb above it. Headings and section dividers now wrap
+     around in-text images instead; see "Wrapping around images" in archive.css.) */
 
   /* hide images whose file is missing, keep layout tidy */
   function initImageFallbacks() {
@@ -1278,7 +1327,6 @@
   initForms();
   initLightbox();
   initImageFallbacks();
-  initSectionFloats();
   }
 
   window.ArchiveJS = { init: init, teardown: teardown };
