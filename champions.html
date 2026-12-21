@@ -12,67 +12,104 @@
 <body>
 <!--
   The roster is drawn by js/champions-roster.js from data/roster.js (order, names,
-  roles, portraits, finished) and data/champions/<slug>.js (links, tags) for every
-  finished Champion. To add a Champion: its data file, its sheet, and its roster.js
-  entry (finished: true, universe). No cards are written by hand here any more.
+  roles, portraits, universe, finished) and data/champions/<slug>.js (links, tags,
+  accent colour, forms) for every finished Champion. Shelves take their title and
+  colour from lore/data/archive-index.js and their emblem and backdrop from
+  lore/data/ambience.js. To add a Champion: its data file, its sheet, and its
+  roster.js entry (finished: true, universe). No cards are written by hand here.
   Plan: Project doc claude/champions-page-rework.md.
 -->
 
+<a class="skip-link" href="#roster">Skip to the roster</a>
+
 <header class="page-header">
   <div class="header-inner">
-    <a href="index.html" class="back-link">← Back to home</a>
-    <h1 class="page-title">Champions</h1>
-    <p class="page-subtitle">Every playable character in the roster.</p>
+    <nav class="crumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span class="crumb-sep" aria-hidden="true">/</span><span aria-current="page">Champions</span></nav>
+    <div class="title-row">
+      <h1 class="page-title">Champions</h1>
+      <p class="page-subtitle">Every playable character in the roster.</p>
+    </div>
   </div>
 </header>
 
-<div class="container">
-
-  <!-- TOOLBAR -->
-  <div class="toolbar">
+<!-- TOOLBAR (sticks to the top; on phones only its second row, search + Filters, sticks) -->
+<div class="toolbar" id="toolbar">
+  <div class="toolbar-inner">
     <div class="search-wrap">
-      <span class="search-icon" aria-hidden="true">🔍</span>
+      <svg class="search-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>
       <input type="search" id="search" class="search-input" placeholder="Search by name or real name…" autocomplete="off" aria-label="Search Champions by name or real name">
     </div>
-    <button type="button" class="toolbar-btn" id="filter-toggle" aria-expanded="false">
+    <button type="button" class="toolbar-btn filters-btn" id="filter-toggle" aria-expanded="false" aria-controls="filter-panel">
       Filters
-      <span class="count-pill" id="filter-count" style="display: none;">0</span>
+      <span class="count-pill" id="filter-count" hidden>0</span>
     </button>
-    <button type="button" class="toolbar-btn" id="clear-filters">Clear</button>
+    <div class="view-switch" role="group" aria-label="View">
+      <button type="button" id="view-universes" aria-pressed="true">Universes</button>
+      <button type="button" id="view-roster" aria-pressed="false">Roster<span class="lg"> order</span></button>
+    </div>
     <button type="button" class="toolbar-btn finished-toggle on" id="finished-toggle" aria-pressed="true" title="Show only Champions whose sheets are finished">
-      <span class="dot"></span>Finished only
+      <span class="dot" aria-hidden="true"></span>Finished<span class="lg"> only</span>
     </button>
+    <span class="toolbar-spacer"></span>
     <div class="count-badge">
-      <span class="num" id="count">0</span> / <span id="total">0</span> champions
+      <span class="num" id="count">0</span> / <span id="total">0</span><span class="lg"> champions</span>
     </div>
   </div>
-
-  <!-- DATA-FILE FAILURES (filled by the renderer) -->
-  <div class="load-notice" id="load-notice" role="alert" hidden></div>
-
-  <!-- ACTIVE FILTER CHIPS (filled by the renderer) -->
-  <div class="active-chips" id="active-chips"></div>
-
-  <!-- FILTER PANEL (filled by the renderer: roles at once, links and tags once the data files are in) -->
-  <div class="filter-panel" id="filter-panel"></div>
-
-  <!-- CHAMPION GRID (one card per data/roster.js entry, built once by the renderer) -->
-  <div class="champion-grid" id="champion-grid"></div>
-
-  <div class="no-results" id="no-results" style="display: none;">
-    <strong>No champions match those filters</strong>
-    Try removing one of the active filters or clearing them all.
-  </div>
-
-  <noscript>
-    <p class="noscript-note">The roster is drawn with JavaScript. Turn it on to see the Champions, or open a sheet from the <a href="links.html" style="color:#ff8585">Links</a> pages.</p>
-  </noscript>
-
 </div>
+
+<div class="roster-layout" id="roster-layout">
+
+  <!-- FILTER RAIL (1500px and wider), a drawer from the left below that, a bottom sheet on phones -->
+  <aside class="filter-rail" id="filter-panel" aria-labelledby="filters-title">
+    <div class="rail-head">
+      <h2 class="rail-title" id="filters-title">Filters</h2>
+      <button type="button" class="rail-clear" id="clear-filters">Clear all</button>
+      <button type="button" class="sheet-close" id="filter-close" aria-label="Close filters">×</button>
+    </div>
+    <input type="search" class="filter-find" id="filter-find" placeholder="Find a role, link or tag…" autocomplete="off" aria-label="Find a role, link or tag">
+    <p class="filter-find-none" id="filter-find-none" hidden>No roles, links or tags match.</p>
+    <div class="filter-groups" id="filter-groups"></div>
+  </aside>
+
+  <main class="roster-main" id="roster" tabindex="-1">
+    <h2 class="sr-only">Roster</h2>
+
+    <!-- DATA-FILE FAILURES (filled by the renderer) -->
+    <div class="load-notice" id="load-notice" role="alert" hidden></div>
+
+    <!-- ACTIVE FILTER CHIPS (filled by the renderer) -->
+    <div class="active-chips" id="active-chips"></div>
+
+    <!-- CARDS: one node per data/roster.js entry, built once. Universes view puts them on
+         shelves; Roster order view moves the same nodes into one flat grid. -->
+    <div class="roster-body" id="champion-grid">
+      <div class="shelves" id="shelves"></div>
+      <div class="flat-grid card-grid" id="flat-grid" hidden></div>
+    </div>
+
+    <div class="no-results" id="no-results" hidden>
+      <strong>No Champions match those filters</strong>
+      Try removing one of the active filters or clearing them all.
+      <button type="button" class="no-results-clear" id="clear-everything">Clear search and filters</button>
+    </div>
+
+    <noscript>
+      <p class="noscript-note">The roster is drawn with JavaScript. Turn it on to see the Champions, or open a sheet from the <a href="links.html">Links</a> pages.</p>
+    </noscript>
+  </main>
+
+  <!-- SPOTLIGHT COLUMN: Phase 3. Off for now (the layout keeps room for it behind one switch). -->
+  <aside class="spotlight-col" id="spotlight" aria-label="Champion spotlight" hidden></aside>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="sr-only" id="roster-status" role="status"></div>
 
 <script src="data/roster.js"></script>
 <script src="data/links.js"></script>
 <script src="data/tags.js"></script>
+<script src="lore/data/archive-index.js"></script>
+<script src="lore/data/ambience.js"></script>
 <script src="js/champions-roster.js"></script>
 
 </body>
