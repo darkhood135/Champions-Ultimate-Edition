@@ -406,8 +406,8 @@
     ((window.ARCHIVE_INDEX || {}).universes || []).forEach(function (u) { ids.push(u.id); });
     (DATA.universes || []).forEach(function (u) { if (ids.indexOf(u.id) < 0) ids.push(u.id); });
     return ids.filter(function (id) {
-      var inMap = (DATA.universes || []).some(function (x) { return x.id === id; });
-      return amb.universe(id) && (inMap || tracksOf(id).length);
+      // only universes with music: roster-only entries in ambience.js (title + colour, no tracks) stay out
+      return amb.universe(id) && tracksOf(id).length > 0;
     });
   }
   function emblem(u) {

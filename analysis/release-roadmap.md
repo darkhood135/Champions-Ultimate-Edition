@@ -1,6 +1,6 @@
 # Champions Ultimate Edition — Release Roadmap
 
-*Cumulative season-by-season plan for the in-fiction release timeline. Started 2026-10-29 · Lore wording updated 2026-11-02 · Sonic waves (Seasons 5–6) added 2026-11-15 · Year-one plan revised and year two planned 2026-11-15 (mixed seasons, Champions Fest) · Season 30 (Indie Horror) added 2026-12-12.*
+*Cumulative season-by-season plan for the in-fiction release timeline. Started 2026-10-29 · Lore wording updated 2026-11-02 · Sonic waves (Seasons 5–6) added 2026-11-15 · Year-one plan revised and year two planned 2026-11-15 (mixed seasons, Champions Fest) · Season 30 (Indie Horror) added 2026-12-12 · Super Mario removed from the roster 2026-12-20 (Season 25's Mario slots are TBD).*
 *Companion to `version-history-launch-plan.md`, which covers the launch itself and the patch-notes system. Lore terms follow `archive-architecture.md` (The Archive · Worlds Apart · Worlds Entwined).*
 
 Each Season gets an entry here once it has a plan. Seasons with no plan yet stay in the calendar as open slots. Anything wanted but not yet scheduled goes in the Backlog at the bottom.
@@ -64,7 +64,7 @@ Main Story Seasons (Act releases) aren't on the calendar yet; when one is schedu
 | **22** | **Jan 28, 2029** | **v1.21.0** | Standard | **Resident Evil** (planned) |
 | **23** | **Feb 28, 2029** | **v1.22.0** | Standard | **Mixed: Next Generation** (planned) |
 | **24** | **Mar 28, 2029** | **v1.23.0** | Standard | **Halo** (planned) |
-| **25** | **Apr 28, 2029** | **v1.24.0** | **Celebration (Anniversary)** | **2nd Anniversary: Super Mario + All-Stars** (planned) |
+| **25** | **Apr 28, 2029** | **v1.24.0** | **Celebration (Anniversary)** | **2nd Anniversary: All-Stars** (planned; 5 slots TBD after Super Mario was removed) |
 | **26** | **May 28, 2029** | **v1.25.0** | Standard | **Mixed: Villains** (planned) |
 | 27 | Jun 28, 2029 | v1.26.0 | Standard | Open |
 | 28 | Jul 28, 2029 | v1.27.0 | **Celebration (Champions Fest)** | Champions Fest 2029 (open) |
@@ -305,7 +305,7 @@ The run-up to the 1st Anniversary.
 - **Champions:** Harry Potter, Dracaena Malfoy and Lord Voldemort (all built), plus up to seven of Hermione Granger, Ron Weasley, Dumbledore, Severus Snape, Bellatrix Lestrange, Neville Longbottom and Luna Lovegood.
 - **Battlefields:** Hogwarts, Malfoy Manor, the Ministry Atrium.
 - Ships with the Wizarding World's Worlds Apart arcs.
-- If Act II isn't ready, Super Mario is the fallback anniversary headliner.
+- If Act II isn't ready, the fallback anniversary headliner is TBD (it was Super Mario, removed from the roster 2026-12-20).
 
 ---
 
@@ -480,7 +480,7 @@ The next arc after the Androids & Cell (Season 4).
 | 343 Guilty Spark | Breaker |
 
 - **Battlefield:** Installation 04.
-- Sits next to the 2nd Anniversary's Mario wave; the anniversary's five other picks keep that from being two pure crossover seasons in a row.
+- Was placed beside the 2nd Anniversary's Mario wave, which was removed 2026-12-20; recheck the spacing once that season's TBD slots are filled.
 
 ---
 
@@ -490,19 +490,19 @@ The next arc after the Androids & Cell (Season 4).
 
 | Champion | Role | Hook |
 |---|---|---|
-| Mario | Striker | Super Mario headliner |
-| Luigi | Breaker | Super Mario |
-| Princess Peach | Healer | Super Mario |
-| Bowser | Defender | Super Mario |
-| Yoshi | Booster | Super Mario |
+| *TBD* | — | Was the Super Mario headliner (Super Mario removed 2026-12-20) |
+| *TBD* | — | Was a Super Mario slot |
+| *TBD* | — | Was a Super Mario slot |
+| *TBD* | — | Was a Super Mario slot |
+| *TBD* | — | Was a Super Mario slot |
 | Goku (Super Saiyan 3) | Blaster | Follows the Majin Buu Saga (Season 21), where the form debuted |
 | Golden Frieza | Berserker | Frieza's comeback form from *Resurrection 'F'* |
 | Deathstroke | Plunderer | DC's top unreleased villain |
 | Ultron | Summoner | Marvel's top unreleased villain |
 | Magneto | Defender | The X-Men's defining villain |
 
-- The ten cover all nine roles.
-- **Battlefields:** Mushroom Kingdom + 2 TBD.
+- The five remaining picks are a Blaster, Berserker, Plunderer, Summoner and Defender. To cover all nine roles again, the TBD slots need a Striker, Breaker, Healer and Booster.
+- **Battlefields:** 3 TBD (Mushroom Kingdom went with Super Mario).
 
 ---
 

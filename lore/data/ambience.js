@@ -5,7 +5,8 @@
    universes – one entry per universe that has ambience. A universe with
                no entry (or no backdrop) shows the plain grey page.
      id        matches ARCHIVE_INDEX.universes ids, or a library-only id
-               (give it a title + color here, e.g. 'halloween'); 'multiversal' is the
+               (give it a title + color here, e.g. 'halloween'). The music library
+               lists a universe only once it has tracks; 'multiversal' is the
                Archive's own: Worlds Entwined, The Summoner, and pages
                with no universe (home, portals, categories, Memories
                library, Power rankings)
@@ -110,7 +111,18 @@ window.ARCHIVE_AMBIENCE = {
     { id: 'halloween',       title: 'Halloween',   color: '#e0661f', emblem: 'images/lore/logos/halloween.png',
       backdrop: 'images/backdrops/halloween.webp',       focus: '68% 40%', track: 'halloween' },
     { id: 'backrooms',       title: 'The Backrooms', color: '#facc15',
-      backdrop: 'images/battlefields/the-backrooms.jpg', focus: '50% 50%', track: 'backrooms' }
+      backdrop: 'images/battlefields/the-backrooms.jpg', focus: '50% 50%', track: 'backrooms' },
+    /* roster-only for now: title + colour for the champions.html shelves (no tracks yet) */
+    { id: 'overwatch',                    title: 'Overwatch',                     color: '#ffb347' },
+    { id: 'ace-attorney',                 title: 'Ace Attorney',                  color: '#7d95ff' },
+    { id: 'god-of-war',                   title: 'God of War',                    color: '#8fd3ff' },
+    { id: 'metroid',                      title: 'Metroid',                       color: '#5ee6a8' },
+    { id: 'invincible',                   title: 'Invincible',                    color: '#ffd51f' },
+    { id: 'doom',                         title: 'Doom',                          color: '#ff4422' },
+    { id: 'friday-the-13th',              title: 'Friday the 13th',               color: '#d9d2bf' },
+    { id: 'a-nightmare-on-elm-street',    title: 'A Nightmare on Elm Street',     color: '#e05a4a' },
+    { id: 'scream',                       title: 'Scream',                        color: '#b0b6c6' },
+    { id: 'the-texas-chain-saw-massacre', title: 'The Texas Chain Saw Massacre',  color: '#b8742e' }
   ],
 
   /* a Champion's own backdrop, keyed by sheet slug (shown on the sheet and on their Archive page).
