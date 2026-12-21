@@ -30,11 +30,14 @@
      full-width header (small shelves don't share rows).
    - The filter rail is a column at 1500px and wider, a drawer from the left below
      that, and a bottom sheet under 1000px. Drawer and sheet are modal dialogs.
-   - Phase 3: the spotlight (a column at 1000px and wider, a modal bottom sheet on phones),
-     the pin button on every finished card, and the Archive's shell (lore/archive-shell.js:
-     the backdrop layer and the music player). ARCHIVE_PAGE_ENTRY tells the shell what the
+   - A click (tap, Enter, Space) on a card selects that Champion: it shows in the spotlight, a
+     column at 1000px and wider, a modal bottom sheet on phones. "Open sheet" there goes to the
+     sheet. The card is still a link underneath, so Ctrl/middle-click opens the sheet in a new tab.
+   - Theme previews and the shelf theme buttons use the Archive's player (lore/archive-music.js).
+   - The Archive's shell gives the page the Archive's shell (lore/archive-shell.js:
+     its backdrop layer and the music player). ARCHIVE_PAGE_ENTRY tells the shell what the
      page shows; ArchiveAmbience.refresh() redraws it. See "SPOTLIGHT" below. State in the URL
-     also has pin=<slug> and form=<form id>.
+     also has pin=<slug> (the selected Champion) and form=<form id>.
    ===================================================================== */
 (function () {
   'use strict';
@@ -250,6 +253,8 @@
     });
   }, { rootMargin: '300px 0px' }) : null;
 
+  var PLAY_ICONS = '<svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>' +
+    '<svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
   function buildShelf(id) {
     var u = uni(id);
     var key = id.replace(/[^a-z0-9_-]/gi, '-');
@@ -285,6 +290,16 @@
     head.appendChild(title);
     var count = el('span', 'shelf-count');
     head.appendChild(count);
+    // Plays the universe's main theme in the player; shelves whose universe has no track have no button.
+    var ut = universeTrack(id), play = null;
+    if (ut) {
+      play = el('button', 'shelf-play');
+      play.type = 'button';
+      play.innerHTML = PLAY_ICONS;
+      play.appendChild(el('span', 'shelf-play-t', u.title + ' theme'));
+      play.addEventListener('click', function () { playTheme(ut); });
+      head.appendChild(play);
+    }
     var fold = el('button', 'shelf-fold');
     fold.type = 'button';
     fold.setAttribute('aria-label', u.title + ' shelf');
@@ -298,7 +313,7 @@
     grid.id = 'shelf-g-' + key;
     sec.appendChild(grid);
     shelvesEl.appendChild(sec);
-    shelves[id] = { id: id, u: u, section: sec, head: head, title: title, count: count, fold: fold, grid: grid, visible: 0 };
+    shelves[id] = { id: id, u: u, section: sec, head: head, title: title, count: count, fold: fold, grid: grid, visible: 0, play: play, track: ut };
     applyFolded(shelves[id]);
   }
   function applyFolded(s) {
@@ -339,7 +354,10 @@
     var card;
     if (e.finished) {
       card = el('a', 'champion-card');
-      card.setAttribute('href', 'champions/' + r.slug + '.html');
+      card.setAttribute('href', 'champions/' + r.slug + '.html');   // new tab / copy link; a plain click selects
+      card.setAttribute('role', 'button');
+      card.setAttribute('aria-pressed', 'false');
+      card.draggable = false;
     } else {
       card = el('div', 'champion-card is-placeholder');
     }
@@ -405,22 +423,10 @@
       stamp.setAttribute('aria-hidden', 'true');
       card.appendChild(stamp);
     }
-    // The grid item is a cell holding the card and, for finished Champions, its pin button
-    // (a sibling: a button can't sit inside a link). The pin is the next tab stop after the card.
+    // The grid item is a cell holding the card.
     var cell = el('div', 'card-cell');
     cell.dataset.slug = r.slug;
     cell.appendChild(card);
-    if (e.finished) {
-      var pin = el('button', 'pin-btn');
-      pin.type = 'button';
-      pin.setAttribute('aria-pressed', 'false');
-      pin.setAttribute('aria-label', 'Pin ' + r.name + ' in the spotlight');
-      pin.title = 'Pin in the spotlight';
-      pin.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle class="ring" cx="10" cy="10" r="8.25"/>' +
-        '<path class="stem" d="M10 8.9v5.4"/><circle class="dot" cx="10" cy="6" r="1.15"/></svg>';
-      cell.appendChild(pin);
-      e.pinBtn = pin;
-    }
     card.hidden = true;           // applyFilters decides (the card and its cell)
     cell.hidden = true;
     e.shown = false;
@@ -528,7 +534,11 @@
       s.section.hidden = s.visible === 0;
       var txt = plural(s.fin, 'Champion') + (s.ph ? ' \u00b7 ' + s.ph + ' coming' : '');
       if (s.fin === 0 && s.ph) txt = s.ph + ' coming';
-      if (s.count.textContent !== txt) s.count.textContent = txt;
+      if (s.count.textContent === txt) return;
+      s.count.textContent = '';
+      txt.split(/( Champions?)/).forEach(function (part) {          // phones hide the word, not the number
+        if (part) s.count.appendChild(/^ Champion/.test(part) ? el('span', 'cw', part) : document.createTextNode(part));
+      });
     });
   }
 
@@ -1085,23 +1095,22 @@
   });
 
   // ====================== SPOTLIGHT (Phase 3) ======================
-  // What it shows: hover (after HOVER_MS), keyboard focus on a card, or, when the filters hide the
-  // current one, the first visible Champion ('auto'). None of these while a Champion is pinned.
-  // Pin (a card's pin button, a placeholder click, or a form tab) holds a Champion: hover and focus
-  // stop changing the panel, the backdrop becomes that Champion's, focus moves into the panel.
-  // Unpin: Esc, the ×, the same pin button, or the filters hiding it. On phones the panel is a
-  // modal bottom sheet that opens on pin. The panel is not a live region.
-  var HOVER_MS = 180, FOLLOW_MS = 1500;
+  // What it shows: the selected Champion, else the first visible one ('auto'). A click, tap, Enter or
+  // Space on a card selects it (so does a form tab): the backdrop becomes that Champion's and focus
+  // moves into the panel, so the next Tab is Open sheet. Hover and focus change nothing. Selecting
+  // another card moves the selection; Esc, the × or the filters hiding it clear it. On phones the
+  // panel is a modal bottom sheet. The panel is not a live region. In the code the selected
+  // Champion is `pinned` (its name in the URL, ?pin=).
+  var FOLLOW_MS = 1500;
   var AMB = window.ARCHIVE_AMBIENCE || {};
   var AIX = window.ARCHIVE_INDEX || {};
   var MQ_TOUCH = window.matchMedia('(hover: none)');
   var bySlug = {};
   entries.forEach(function (e) { bySlug[e.slug] = e; });
-  var spot = { e: null, source: 'auto' };   // what the panel shows; source: auto | hover | focus | pin
-  var pinned = null;                         // the entry held in the spotlight
+  var spot = { e: null, source: 'auto' };   // what the panel shows; source: auto | pin
+  var pinned = null;                         // the selected entry
   var formIx = 0;                            // the form shown (index into the data file's forms)
   var mechOpen = null;                       // the Mechanics category listed under its button
-  var hoverTimer = 0, hoverCell = null;
   var sheetOpen = false, sheetOpener = null;
 
   function esc(s) {
@@ -1172,21 +1181,19 @@
     var loading = e.finished && e.status === 'loading';
     var h = [];
 
-    // 1. portrait, credit, Pinned chip and ×
+    // 1. portrait, credit and ×
     h.push('<div class="sp-art">');
     if (portrait) h.push('<img src="' + esc(portrait) + '" alt="' + esc(name) + '" decoding="async">');
     else h.push('<span class="sp-initials" aria-hidden="true">' + esc(initials(r.name)) + '</span>');
-    h.push('<span class="sp-pinned" aria-hidden="true">Pinned</span>');
-    h.push('<button type="button" class="sp-close" data-act="unpin" data-k="close" aria-label="Unpin ' + esc(r.name) + '">\u00d7</button>');
+    h.push('<button type="button" class="sp-close" data-act="unpin" data-k="close" aria-label="Close ' + esc(r.name) + '" title="Close (Esc)">\u00d7</button>');
     if (portrait) h.push('<p class="sp-credit">' + creditHTML(portrait) + '</p>');
     h.push('</div>');
     if (spot.source === 'auto' && !pinned) {
-      h.push('<p class="sp-hint">' + (MQ_TOUCH.matches ? 'Press <span class="sp-i" aria-hidden="true">i</span><span class="sr-only">the pin button</span> on a card to pin it here.'
-        : 'Hover a card, or press <span class="sp-i" aria-hidden="true">i</span><span class="sr-only">its pin button</span> to pin.') + '</p>');
+      h.push('<p class="sp-hint">' + (MQ_TOUCH.matches ? 'Tap' : 'Click') + ' a Champion to see them here.' + '</p>');
     }
     h.push('<div class="sp-body">');
 
-    // 2. form tabs (they pin)
+    // 2. form tabs (they select)
     if (fs) {
       h.push('<div class="sp-forms" role="group" aria-label="Forms">');
       fs.forEach(function (x, i) {
@@ -1229,7 +1236,7 @@
     else if (loading) h.push('<div class="sp-skel" aria-hidden="true"><i></i><i></i><i></i></div>');
 
     if (d) {
-      // 6. Theme box (Phase 4 adds ▶ Preview beside the button)
+      // 6. Theme box: Preview with its bar, then Play Champion theme (Keep playing during a preview)
       var t = themeOf(e, formIx);
       h.push('<section class="sp-theme' + (t ? '' : ' is-empty') + '" aria-label="Theme">' +
         '<div class="sp-eyebrow">Theme</div>' +
@@ -1237,9 +1244,12 @@
         (t && t.original ? '<div class="sp-theme-og">Original: \u201c' + esc(t.original) + '\u201d</div>' : '') +
         (t ? '<div class="sp-theme-by">' + esc([t.by, t.work].filter(Boolean).join(' \u00b7 ') + (t.year ? ' (' + t.year + ')' : '')) + '</div>'
            : '<div class="sp-theme-by">Not added yet</div>') +
-        (t ? '<button type="button" class="sp-theme-btn" data-act="theme" data-k="theme">' +
+        (t ? '<div class="sp-pv"><button type="button" class="sp-pv-btn" data-act="preview" data-k="preview">' +
                '<svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>' +
-               '<svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>' +
+               '<svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>' +
+               '<span class="sp-pv-act">Preview</span></button>' +
+               '<span class="sp-bar" aria-hidden="true"><i></i></span><span class="sp-time" aria-hidden="true"></span></div>' +
+             '<button type="button" class="sp-theme-btn" data-act="theme" data-k="theme">' + PLAY_ICONS +
                '<span class="sp-theme-act">Play Champion theme</span></button>' +
              '<div class="sp-theme-note"></div>' : '') +
         '</section>');
@@ -1282,33 +1292,102 @@
   }
 
   // The Theme box is a remote for the Archive's music player, like the sheet's: the theme plays there.
-  var themeQueued = false;
+  // Preview is a ~30 s taste in the player's third channel; it goes on when another Champion is
+  // selected or the phone sheet closes (the card's bars and the player's pill show it).
+  var PREVIEW_S = 30, queued = null, pvTimer = 0;
+  function player(fn) { if (window.ArchiveMusic) fn(window.ArchiveMusic); else queued = fn; }   // pressed before it loaded
+  function playTheme(id) {                   // on the sheet too: press again to pause
+    player(function (M) {
+      var st = M.state();
+      if (st.playing && st.track === id) M.pause(); else M.pick(id);
+    });
+  }
+  function previewing() { var M = window.ArchiveMusic; return (M && M.state().preview) || null; }
+  function tickPreview() {
+    var pv = previewing(), t = themeOf(spot.e, formIx), mine = !!(pv && t && pv.track === t.id);
+    var bar = spotlightEl.querySelector('.sp-bar i'), time = spotlightEl.querySelector('.sp-time');
+    if (bar) bar.style.transform = 'scaleX(' + (mine ? Math.min(1, pv.time / pv.seconds) : 0).toFixed(4) + ')';
+    var s = mine ? Math.floor(pv.time) : 0;
+    var txt = mine ? '0:' + (s < 10 ? '0' : '') + s : PREVIEW_S + ' seconds';
+    if (time && time.textContent !== txt) time.textContent = txt;
+    if (!pv) { clearInterval(pvTimer); pvTimer = 0; }
+    else if (!pvTimer) pvTimer = setInterval(tickPreview, 100);
+  }
+  // The equaliser bars on the card whose theme (any form's) is previewing.
+  var pvSlug = null, barsOn = null;
+  function markPreview() {
+    var pv = previewing(), hit = null;
+    if (pv) {
+      var plays = function (e) {
+        var n = (formsOf(e) || [1]).length;
+        for (var i = 0; i < n; i++) { var t = themeOf(e, i); if (t && t.id === pv.track) return true; }
+        return false;
+      };
+      hit = pvSlug && plays(bySlug[pvSlug]) ? bySlug[pvSlug] : entries.filter(plays)[0] || null;
+    }
+    if (hit === barsOn) return;
+    if (barsOn && barsOn.bars) { barsOn.bars.remove(); barsOn.bars = null; }
+    barsOn = hit;
+    if (hit) {
+      hit.bars = el('span', 'card-bars');
+      hit.bars.setAttribute('aria-hidden', 'true');
+      for (var k = 0; k < 4; k++) hit.bars.appendChild(el('i'));
+      hit.node.appendChild(hit.bars);
+    }
+  }
+  function markShelves(st) {
+    shelfOrder.forEach(function (id) {
+      var s = shelves[id];
+      if (!s.play) return;
+      var isCur = st && st.track === s.track, on = !!(isCur && st.playing), missing = !!(isCur && st.missing);
+      s.play.classList.toggle('is-playing', on);
+      s.play.disabled = missing;
+      s.play.setAttribute('aria-label', missing ? s.u.title + ' theme: audio file not found' : (on ? 'Pause ' : 'Play ') + s.u.title + ' theme');
+      s.play.title = missing ? 'Audio file not found' : (on ? 'Pause' : 'Plays in the music player (bottom right)');
+    });
+  }
   function renderTheme() {
     var btn = spotlightEl.querySelector('.sp-theme-btn');
     if (!btn) return;
     var t = themeOf(spot.e, formIx), M = window.ArchiveMusic, st = M && M.state ? M.state() : null;
     var isCur = !!(t && st && st.track === t.id), on = isCur && st.playing, missing = isCur && st.missing;
     var box = btn.closest('.sp-theme');
+    var pv = !!(t && st && st.preview && st.preview.track === t.id);
+    var lost = missing || !!(t && st && st.previewMissing === t.id);      // the player's copy, or the preview's
+    var act = pv ? 'Keep playing in the player' : on ? 'Pause' : 'Play Champion theme';
     box.classList.toggle('is-playing', !!on);
-    box.classList.toggle('is-missing', !!missing);
+    box.classList.toggle('is-previewing', pv);
+    box.classList.toggle('is-missing', lost);
     btn.disabled = !!missing;
-    btn.querySelector('.sp-theme-act').textContent = on ? 'Pause' : 'Play Champion theme';
-    btn.setAttribute('aria-label', on ? 'Pause ' + t.title : 'Play Champion theme: ' + t.title);
+    btn.querySelector('.sp-theme-act').textContent = act;
+    btn.setAttribute('aria-label', on ? 'Pause ' + t.title : act + ': ' + t.title);
+    var pb = box.querySelector('.sp-pv-btn');
+    pb.disabled = !!missing;                 // a preview that failed can be tried again
+    pb.querySelector('.sp-pv-act').textContent = pv ? 'Stop preview' : 'Preview';
+    pb.setAttribute('aria-label', (pv ? 'Stop preview: ' : 'Preview, ' + PREVIEW_S + ' seconds: ') + t.title);
+    tickPreview();
     btn.title = on ? '' : 'Plays in the music player (bottom right), and keeps playing on the sheet and in The Archive';
     var note = box.querySelector('.sp-theme-note');
-    if (note) note.textContent = missing ? 'Audio file not found' : (on ? 'Playing in the music player' : '');
+    if (note) note.textContent = lost ? 'Audio file not found' : (on ? 'Playing in the music player' : '');
   }
   function themeClick() {
-    var t = themeOf(spot.e, formIx), M = window.ArchiveMusic;
+    var t = themeOf(spot.e, formIx), pv = previewing();
     if (!t) return;
-    if (!M) { themeQueued = true; return; }
-    var st = M.state();
-    if (st.playing && st.track === t.id) M.pause();
-    else M.pick(t.id);                       // plays this theme (Follow page off), as on the sheet
+    if (pv && pv.track === t.id) { window.ArchiveMusic.pick(t.id, pv.at); return; }     // keep playing from here
+    playTheme(t.id);                         // plays this theme (Follow page off), as on the sheet
+  }
+  function previewClick() {
+    var t = themeOf(spot.e, formIx);
+    if (!t) return;
+    pvSlug = spot.e.slug;
+    player(function (M) { M.preview(t.id, { seconds: PREVIEW_S }); });
   }
   document.addEventListener('archive:music', function () {
-    if (themeQueued && window.ArchiveMusic) { themeQueued = false; themeClick(); }
+    if (queued && window.ArchiveMusic) { var fn = queued; queued = null; fn(window.ArchiveMusic); }
     renderTheme();
+    markPreview();
+    markShelves(window.ArchiveMusic ? window.ArchiveMusic.state() : null);
+    if (previewing()) tickPreview();
     measurePill();
   });
 
@@ -1318,11 +1397,7 @@
       var isSpot = spot.e === e, isPin = pinned === e;
       if (e.cell.classList.contains('is-spot') !== isSpot) e.cell.classList.toggle('is-spot', isSpot);
       if (e.cell.classList.contains('is-pin') !== isPin) e.cell.classList.toggle('is-pin', isPin);
-      if (e.pinBtn && e.pinBtn.getAttribute('aria-pressed') !== String(isPin)) {
-        e.pinBtn.setAttribute('aria-pressed', String(isPin));
-        e.pinBtn.setAttribute('aria-label', (isPin ? 'Unpin ' : 'Pin ') + e.r.name + (isPin ? ' from' : ' in') + ' the spotlight');
-        e.pinBtn.title = isPin ? 'Unpin' : 'Pin in the spotlight';
-      }
+      if (e.finished && e.node.getAttribute('aria-pressed') !== String(isPin)) e.node.setAttribute('aria-pressed', String(isPin));
     });
   }
 
@@ -1336,10 +1411,9 @@
     markCards();
   }
 
-  // ---------- pin / unpin ----------
+  // ---------- select / clear ----------
   function pin(e, opts) {
     opts = opts || {};
-    clearTimeout(hoverTimer); hoverCell = null;          // a hover still waiting would redraw the panel
     var same = spot.e === e;
     pinned = e;
     spot = { e: e, source: 'pin' };
@@ -1365,17 +1439,15 @@
     pinned = null;
     state.pin = null; state.form = null;
     if (sheetOpen) closeSheet();
-    spot = { e: e.shown ? e : null, source: 'focus' };
-    renderSpot();
+    spot = { e: null, source: 'auto' };
+    autoSpot();                              // back to the first visible Champion
     markCards();
     writeURL(true);
     refreshAmbience();
-    if (!spot.e) autoSpot();
     if (opts.noFocus && !focusWasIn) return;
-    var back = e.pinBtn && e.shown && !e.cell.closest('[hidden]') ? e.pinBtn : $('roster');
-    back.focus({ preventScroll: !e.pinBtn || !e.shown });
+    var there = e.finished && e.shown && !e.cell.closest('[hidden]');
+    (there ? e.node : $('roster')).focus({ preventScroll: !there });
   }
-  function togglePin(e, opener) { if (pinned === e) unpin(); else pin(e, { opener: opener }); }
 
   // ---------- the phone's bottom sheet (a modal dialog, like the filter sheet) ----------
   var INERT_FOR_SHEET = [document.querySelector('.skip-link'), document.querySelector('.page-header'), toolbar, $('roster'), filterPanel];
@@ -1493,34 +1565,24 @@
   }
 
   // ---------- events ----------
-  // Hover: only a mouse that rests on one card for HOVER_MS; leaving the card cancels it.
-  body.addEventListener('pointerover', function (ev) {
-    if (ev.pointerType && ev.pointerType !== 'mouse') return;
-    var cell = ev.target.closest ? ev.target.closest('.card-cell') : null;
-    if (cell === hoverCell) return;
-    hoverCell = cell;
-    clearTimeout(hoverTimer);
-    if (!cell || pinned) return;
-    var e = bySlug[cell.dataset.slug];
+  // A plain click (or Enter, or Space) on a card selects it. Ctrl, Shift, Cmd or middle-click is left to
+  // the browser: the card is a link, so the sheet opens in a new tab or window.
+  function pick(card) {
+    var e = bySlug[card.dataset.slug];
     if (!e) return;
-    hoverTimer = setTimeout(function () { if (!pinned && hoverCell === cell) setSpot(e, 'hover'); }, HOVER_MS);
-  });
-  body.addEventListener('pointerleave', function () { hoverCell = null; clearTimeout(hoverTimer); });
-  // Keyboard focus on a card (or its pin button) shows it at once.
-  body.addEventListener('focusin', function (ev) {
-    var cell = ev.target.closest ? ev.target.closest('.card-cell') : null;
-    if (!cell || pinned) return;
-    clearTimeout(hoverTimer);
-    var e = bySlug[cell.dataset.slug];
-    if (e) setSpot(e, 'focus');
-  });
-  // Pin buttons, and a click on a placeholder (which pins it).
+    if (pinned === e && MQ_WIDE.matches) { var nm = spotlightEl.querySelector('.sp-name'); if (nm) nm.focus({ preventScroll: true }); return; }
+    pin(e);
+  }
   body.addEventListener('click', function (ev) {
-    var t = ev.target;
-    var pb = t.closest ? t.closest('.pin-btn') : null;
-    if (pb) { var e = bySlug[pb.parentNode.dataset.slug]; if (e) togglePin(e, pb); return; }
-    var ph = t.closest ? t.closest('.champion-card.is-placeholder') : null;
-    if (ph) { var p = bySlug[ph.dataset.slug]; if (p) togglePin(p, null); }
+    var card = ev.target.closest ? ev.target.closest('.champion-card') : null;
+    if (!card || ev.button || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+    ev.preventDefault();
+    pick(card);
+  });
+  body.addEventListener('keydown', function (ev) {
+    if (ev.key !== ' ' || !ev.target.matches || !ev.target.matches('a.champion-card')) return;
+    ev.preventDefault();                     // Space would scroll the page
+    if (!ev.repeat) pick(ev.target);
   });
   spotlightEl.addEventListener('click', function (ev) {
     var b = ev.target.closest ? ev.target.closest('[data-act]') : null;
@@ -1528,6 +1590,7 @@
     var act = b.getAttribute('data-act');
     if (act === 'unpin') { unpin(); return; }
     if (act === 'theme') { themeClick(); return; }
+    if (act === 'preview') { previewClick(); return; }
     if (act === 'mech') {
       var c = b.getAttribute('data-cat');
       mechOpen = mechOpen === c ? null : c;
@@ -1568,7 +1631,7 @@
   // Champion shares, else Multiversal; it follows search at once. track is what Follow page plays:
   // the universe theme when the filter pills leave finished Champions of one universe, else
   // Multiversal; search never changes it, and a change waits FOLLOW_MS after the last filter click.
-  // champion is the pinned slug only, never the hovered one (Decision 8).
+  // champion is the selected slug only, never the first visible one the panel shows by default.
   var curPageUni = 'multiversal';
   function hasBackdrop(id) { return !!(UNI[id] && UNI[id].backdrop); }
   function pageUniverse() {
@@ -1663,6 +1726,7 @@
   var spotReady = false;
   function startSpotlight() {
     spotReady = true;
+    markShelves(null);
     renderSpot();
     applyFilters();               // runs afterFilter: restores ?pin=, picks the first visible, glue
   }
@@ -1709,7 +1773,7 @@
     setSpotlightColumn: setSpotlightColumn,
     spot: function () {
       return { slug: spot.e ? spot.e.slug : null, source: spot.source, pinned: pinned ? pinned.slug : null,
-               form: spot.e ? formId(spot.e, formIx) : null, sheet: sheetOpen, hoverWaiting: !!hoverCell && !pinned };
+               form: spot.e ? formId(spot.e, formIx) : null, sheet: sheetOpen };
     },
     ambience: function () { return { entry: window.ARCHIVE_PAGE_ENTRY('champions.html'), followWaiting: !!followTimer, pageUniverse: curPageUni }; }
   };

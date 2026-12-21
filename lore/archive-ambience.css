@@ -89,6 +89,10 @@ html.ax-bd body > .container { background: #0d0e11; border-radius: 4px; box-shad
 }
 .axm-pp:hover { background: #343944; }
 .axm-pill.is-playing .axm-pp { background: #f0f1f3; color: #0d0e11; }
+/* a preview (champions.html): ■ stops it */
+.axm-pill.is-preview { border-color: rgba(245,196,106,0.5); }
+.axm-pill.is-preview .axm-pp { background: #f0f1f3; color: #0d0e11; }
+.axm-pill .t b { color: #f5c46a; font-weight: 600; }
 .axm-open { flex: 1; min-width: 0; background: none; border: 0; cursor: pointer; padding: 2px 8px 2px 4px; border-radius: 10px; text-align: left; }
 .axm-open:hover { background: rgba(255,255,255,0.04); }
 .axm-state { display: block; font-size: 10.5px; color: #f5c46a; margin-top: 1px; }
@@ -210,4 +214,15 @@ html.ax-bd body > .container { background: #0d0e11; border-radius: 4px; box-shad
 @media (max-width: 520px) {
   .axm-pill { max-width: calc(100vw - 64px); }
   .axm-panel { right: 8px; width: calc(100vw - 16px); }
+}
+
+/* phones and any touch screen: 40px targets for the credit button, the pill and the library's own buttons */
+@media (max-width: 999px), (hover: none) {
+  .axa-credit-btn { width: 40px; height: 40px; }
+  .axa-credit.compact .axa-credit-text { bottom: 48px; }
+  .axm-pp { width: 40px; height: 40px; }
+  .axm-open { min-height: 40px; }
+  .axm-x, .axm-back { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; }
+  .axm-tabs button, .axm-chip, .axm-champ, .axm-peek-play { min-height: 40px; }
+  .axm-vol input { height: 40px; }
 }

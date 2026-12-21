@@ -22,13 +22,18 @@
 
    API: window.ArchiveMusic = {
      play()  pause()  open()  close()     on / off, library panel
-     pick(idOrFile)   play a track (turns music on, Follow page off)
+     pick(idOrFile, time?)   play a track (turns music on, Follow page off), from `time` seconds if given
+     preview(idOrFile, { seconds: 30 })   play a short preview (see "previews" below); the same track
+                      again ends it. endPreview() ends it and the music comes back
      track(idOrFile)  look a track up by id or file → track | null
      state()          { on, playing, pending, missing, follow, loop, vol,
-                        track, time, volume }
+                        track, time, volume, preview, previewMissing }
+                      preview: { track, time, seconds, at } | null. time runs from 0 to seconds; at is the
+                      position in the file. previewMissing: the id of the last preview, if its file wouldn't play
    }
-   Fires on document:  archive:music  detail { track, file, on, playing,
-                       pending, missing }  whenever any of those change.
+   Everything but preview / previewMissing always describes the player's own track ("main").
+   Fires on document:  archive:music  detail { track, file, on, playing, pending, missing, preview,
+                       previewMissing }  whenever any of those change (not for the preview's clock).
    ===================================================================== */
 (function () {
   'use strict';
@@ -160,6 +165,82 @@
   }
   function fadeOut(a, ms) { if (a.paused) return; ramp(a, 0, ms, function () { a.pause(); }); }
 
+  /* iPhones ignore audio.volume, so a preview's fades are hard cuts there */
+  var HARD = (function () { var a = new Audio(); a.volume = 0.5; return a.volume !== 0.5; })();
+
+  /* ---------- previews (champions.html; the table is in the Project doc claude/champions-page-rework.md) ----------
+     A third player. While pv is set, main is held: silent, paused at its position, playing = false, and
+     brought back when the preview ends if the music was on. On/off, Follow page and the saved position
+     never change because of a preview. A track may carry previewAt (seconds) in lore/data/ambience.js. */
+  var X = new Audio(), pv = null, pvMissing = null, PV_OUT = 1500;
+  X.preload = 'auto';
+  function pvTime() { return pv ? Math.max(0, Math.min(pv.seconds, (pv.seeking ? 0 : X.currentTime - pv.from) || 0)) : 0; }
+  function holdMain() {
+    var h = { resume: S.on && !!cur && !MISSING[cur.id], follow: false, ended: false };
+    playing = false; pending = false;
+    P.forEach(function (a) { fadeOut(a, HARD ? 0 : 300); });
+    savePos();
+    return h;
+  }
+  function preview(t, seconds) {
+    if (!t) return;
+    if (pv && pv.t === t) { endPreview(); return; }
+    var held = pv || holdMain();              /* another preview: main stays held */
+    var me = pv = { t: t, seconds: Math.max(3, +seconds || 30), from: Math.max(0, +t.previewAt || 0), seeking: false, fading: false,
+                    resume: held.resume, follow: held.follow, ended: held.ended };
+    pvMissing = null;
+    clearInterval(X._ramp); X._ramp = null;
+    X.pause();
+    me.seeking = me.from > 0;
+    X.src = asset(t.file);
+    X.volume = 0;
+    X.addEventListener('loadedmetadata', function once() {
+      X.removeEventListener('loadedmetadata', once);
+      if (pv !== me) return;
+      if (isFinite(X.duration)) {
+        if (me.from > X.duration - 3) me.from = 0;
+        me.seconds = Math.min(me.seconds, X.duration - me.from);     /* a short file: fade out before its end */
+      }
+      try { if (me.from) X.currentTime = me.from; } catch (e) { me.from = 0; }
+      me.seeking = false;
+    });
+    toast.classList.remove('show');
+    render();
+    var pr;
+    try { pr = X.play(); } catch (e) { pr = Promise.reject(e); }
+    Promise.resolve(pr).then(function () {
+      if (pv === me && !me.fading) ramp(X, S.vol, HARD ? 0 : 300);
+    }).catch(function (err) {
+      if (pv !== me) return;
+      if (!err || err.name !== 'NotAllowedError') pvMissing = t.id;
+      endPreview();
+    });
+  }
+  /* quiet: main is not brought back (something else is about to play, or the music was turned off) */
+  function endPreview(quiet) {
+    if (!pv) return;
+    var me = pv;
+    pv = null;
+    if (!X.paused) ramp(X, 0, HARD ? 0 : 300, function () { X.pause(); });
+    if (quiet !== true && S.on) {
+      var w = me.follow && S.follow ? pageTrack(CTX) : null;
+      if (w && (!cur || w.id !== cur.id)) start(w, { fade: true });     /* the page changed track meanwhile */
+      else if (me.resume && me.ended) start(nextTrack(), { restart: true });
+      else if (me.resume) resume();
+    }
+    render();
+  }
+  X.addEventListener('timeupdate', function () {
+    if (!pv || pv.seeking) return;
+    var left = pv.seconds - (X.currentTime - pv.from);
+    if (left <= 0.05) { X.pause(); endPreview(); return; }
+    if (left * 1000 <= PV_OUT && !pv.fading && !REDUCED) { pv.fading = true; ramp(X, 0, left * 1000); }
+  });
+  X.addEventListener('ended', function () { endPreview(); });
+  X.addEventListener('error', function () { if (pv) { pvMissing = pv.t.id; endPreview(); } });
+  document.addEventListener('archive:leave', function () { endPreview(); });
+  window.addEventListener('pageshow', function (ev) { if (ev.persisted) endPreview(); });
+
   function savePos() {
     if (!cur) return;
     try { sessionStorage.setItem('ax-music-pos', JSON.stringify({ id: cur.id, t: P[act].currentTime || 0 })); } catch (e) {}
@@ -173,6 +254,7 @@
     /* only fires in "Play universe" / "Shuffle all" (Repeat track loops the element) */
     a.addEventListener('ended', function () {
       if (a !== P[act] || !cur) return;
+      if (pv) { pv.ended = true; return; }      /* ran out while fading for a preview: the next one waits */
       start(nextTrack(), { restart: true });
     });
     a.addEventListener('error', function () {
@@ -219,12 +301,13 @@
     try { pr = a.play(); } catch (e) { pr = Promise.reject(e); }
     return Promise.resolve(pr).then(function () {
       if (a !== P[act]) return;
+      if (pv) { a.pause(); return; }            /* a late start never sounds under a preview */
       playing = true; pending = false;
       ramp(a, S.vol, fade ? 900 : 0);
       if (cur && lastAnnounced !== cur.id) { lastAnnounced = cur.id; announce(cur); }
       render();
     }).catch(function (err) {
-      if (a !== P[act]) return;
+      if (a !== P[act] || pv) return;
       playing = false;
       if (err && err.name === 'NotAllowedError') pending = true;   /* autoplay blocked: the next click starts it */
       render();
@@ -272,6 +355,7 @@
 
   /* On / off (remembered between visits) */
   function turnOn() {
+    endPreview(true);
     S.on = true; save();
     var t = pageTrack(CTX);
     if (cur && S.follow && t && t.id !== cur.id) { start(t, { fade: true }); return; }
@@ -279,13 +363,14 @@
     if (t) start(t, { fade: true });
     else { render(); openPanel(); }          /* nothing for this page: let the reader choose */
   }
-  function turnOff() { S.on = false; save(); pause(400); }
+  function turnOff() { endPreview(true); S.on = false; save(); pause(400); }
 
   /* Follow page: every page plays its own track (pageTrack). Already
      playing → carry on; otherwise fade to it. A universe with no tracks at
      all keeps whatever is playing. */
   function follow() {
     if (!S.on || !S.follow) return;
+    if (pv) { pv.follow = true; return; }       /* waits for the preview to end */
     var w = pageTrack(CTX);
     if (!w || (cur && cur.id === w.id)) return;
     start(w, { fade: true });
@@ -306,6 +391,7 @@
     follow: '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 8.5h4l1.5-4 2 8 1.5-4H14" stroke-linejoin="round" stroke-linecap="round"/></svg>',
     vol: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6h2.3L8 3.3v9.4L4.8 10H2.5z" fill="currentColor"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.2 3.8a6 6 0 0 1 0 8.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>',
     back: '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 3L5 8l5 5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    stop: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4h8v8H4z" fill="currentColor"/></svg>',
     x: '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/></svg>'
   };
 
@@ -361,8 +447,9 @@
   var lastSig = null;
   function emit() {
     var d = { track: cur ? cur.id : null, file: cur ? cur.file : null, on: S.on, playing: playing,
-      pending: pending, missing: !!(cur && MISSING[cur.id]) };
+      pending: pending, missing: !!(cur && MISSING[cur.id]), preview: pv ? pv.t.id : null, previewMissing: pvMissing };
     var sig = JSON.stringify(d);
+    d.preview = previewState();
     if (sig === lastSig) return;
     lastSig = sig;
     var ev;
@@ -370,9 +457,18 @@
     catch (e) { ev = document.createEvent('CustomEvent'); ev.initCustomEvent('archive:music', false, false, d); }
     document.dispatchEvent(ev);
   }
+  function previewState() { return pv ? { track: pv.t.id, time: pvTime(), seconds: pv.seconds, at: pv.from + pvTime() } : null; }
   function renderPillContent() {
     pill.classList.toggle('is-playing', playing);
-    pill.classList.toggle('is-bare', !cur);
+    pill.classList.toggle('is-preview', !!pv);
+    pill.classList.toggle('is-bare', !cur && !pv);
+    if (pv) {
+      ppBtn.innerHTML = IC.stop;
+      ppBtn.setAttribute('aria-label', 'Stop preview');
+      openBtn.innerHTML = creditBlock(pv.t).replace('<span class="t">', '<span class="t"><b>Previewing:</b> ');
+      openBtn.setAttribute('aria-label', 'Open music library. Previewing: ' + pv.t.title + ', original ' + pv.t.original + (pv.t.by ? ', by ' + pv.t.by : '') + ', from ' + pv.t.work);
+      return;
+    }
     ppBtn.innerHTML = playing ? IC.pause : (cur ? IC.play : IC.note);
     ppBtn.setAttribute('aria-label', playing ? 'Pause music' : 'Play music');
     if (!cur) {
@@ -386,12 +482,12 @@
   }
 
   function renderNow() {
-    var ch = champTrack(CTX), u = cur ? amb.universe(cur.universe) : null;
+    var ch = champTrack(CTX), now = pv ? pv.t : cur, u = now ? amb.universe(now.universe) : null;
     nowEl.innerHTML =
       '<div class="axm-now-main"' + (u && u.color ? ' style="--c:' + esc(u.color) + '"' : '') + '>' +
-        '<button type="button" class="axm-big" data-act="pp" aria-label="' + (playing ? 'Pause music' : 'Play music') + '">' + (playing ? IC.pause : IC.play) + '</button>' +
-        '<div class="axm-now-text"><span class="k">' + stateText() + '</span>' +
-        (cur ? creditBlock(cur) : '<span class="axm-cr"><span class="s">Press play for this page&rsquo;s music, or pick a track below.</span></span>') +
+        '<button type="button" class="axm-big" data-act="pp" aria-label="' + (pv ? 'Stop preview' : playing ? 'Pause music' : 'Play music') + '">' + (pv ? IC.stop : playing ? IC.pause : IC.play) + '</button>' +
+        '<div class="axm-now-text"><span class="k">' + (pv ? 'Previewing' : stateText()) + '</span>' +
+        (now ? creditBlock(now) : '<span class="axm-cr"><span class="s">Press play for this page&rsquo;s music, or pick a track below.</span></span>') +
       '</div></div>' +
       '<div class="axm-ctrls">' +
         '<button type="button" class="axm-chip' + (S.follow ? ' on' : '') + '" data-act="follow" aria-pressed="' + S.follow + '" title="Switch music to match each page: its own track, else its universe&rsquo;s theme">' + IC.follow + 'Follow page: ' + (S.follow ? 'On' : 'Off') + '</button>' +
@@ -518,7 +614,7 @@
   }
   function closePanel() { panel.hidden = true; SEL = null; openBtn.setAttribute('aria-expanded', 'false'); }
 
-  ppBtn.addEventListener('click', function () { if (playing) turnOff(); else turnOn(); });
+  ppBtn.addEventListener('click', function () { if (pv) endPreview(); else if (playing) turnOff(); else turnOn(); });
   openBtn.addEventListener('click', function () { if (panel.hidden) openPanel(); else closePanel(); });
   root.querySelector('.axm-x').addEventListener('click', closePanel);
   root.querySelector('.axm-tabs').addEventListener('click', function (ev) {
@@ -527,21 +623,26 @@
   });
 
   /* choosing a track yourself turns Follow page off */
-  function pick(t) {
+  function pick(t, time) {
     if (!t) return;
+    endPreview(true);
     S.follow = false; S.on = true; save();
-    if (cur && cur.id === t.id) { if (!playing) resume(); render(); return; }
-    start(t, { fade: true });
+    if (cur && cur.id === t.id) {
+      if (time != null) { try { P[act].currentTime = time; } catch (e) {} }
+      if (!playing) resume();
+      render(); return;
+    }
+    start(t, { fade: true, time: time });
   }
 
   panel.addEventListener('pointerdown', function (ev) { lastPointer = ev.pointerType || 'mouse'; });
   panel.addEventListener('click', function (ev) {
     var b = ev.target.closest('button'); if (!b) return;
     var a = b.getAttribute('data-act');
-    if (a === 'pp') { if (playing) turnOff(); else turnOn(); return; }
+    if (a === 'pp') { if (pv) endPreview(); else if (playing) turnOff(); else turnOn(); return; }
     if (a === 'follow') { S.follow = !S.follow; save(); render(); if (S.follow) follow(); return; }
     if (a === 'loop') { S.loop = LOOPS[(LOOPS.indexOf(S.loop) + 1) % LOOPS.length]; save(); P[act].loop = S.loop === 'one'; render(); return; }
-    if (a === 'champ') { var ch = champTrack(CTX); if (ch) { S.on = true; save(); start(ch, { fade: true }); } return; }
+    if (a === 'champ') { var ch = champTrack(CTX); if (ch) { endPreview(true); S.on = true; save(); start(ch, { fade: true }); } return; }
     if (a === 'back') { STEP = null; SEL = null; render(); return; }
     if (a === 'peekplay') { pick(BYID[b.getAttribute('data-track')]); return; }
     if (b.hasAttribute('data-uni')) { STEP = b.getAttribute('data-uni'); SEL = null; render(); return; }
@@ -565,6 +666,7 @@
   panel.addEventListener('input', function (ev) {
     if (ev.target.type !== 'range') return;
     S.vol = +ev.target.value;
+    if (pv && !pv.fading) { clearInterval(X._ramp); X._ramp = null; X.volume = S.vol; }
     var a = P[act]; if (!a._ramp && !a.paused) a.volume = S.vol;
     clearTimeout(panel._vt); panel._vt = setTimeout(save, 250);
   });
@@ -585,11 +687,14 @@
 
   window.ArchiveMusic = {
     play: turnOn, pause: turnOff, open: openPanel, close: closePanel,
-    pick: function (k) { pick(find(k)); },
+    pick: function (k, time) { pick(find(k), time); },
+    preview: function (k, o) { preview(find(k), o && o.seconds); },
+    endPreview: function () { endPreview(); },
     track: find,
     state: function () {
       return { on: S.on, playing: playing, pending: pending, missing: !!(cur && MISSING[cur.id]), follow: S.follow,
-        loop: S.loop, vol: S.vol, track: cur && cur.id, time: P[act].currentTime, volume: P[act].volume };
+        loop: S.loop, vol: S.vol, track: cur && cur.id, time: P[act].currentTime, volume: P[act].volume,
+        preview: previewState(), previewMissing: pvMissing };
     }
   };
 

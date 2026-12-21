@@ -15,7 +15,7 @@
   roles, portraits, universe, finished) and data/champions/<slug>.js (links, tags,
   accent colour, forms) for every finished Champion. Shelves take their title and
   colour from lore/data/archive-index.js and their emblem and backdrop from
-  lore/data/ambience.js. The spotlight's backdrop and the music player come from
+  lore/data/ambience.js. The spotlight's backdrop and the music player (and theme previews) come from
   the Archive's shell (lore/archive-shell.js). To add a Champion: its data file,
   its sheet, and its roster.js entry (finished: true, universe). No cards are
   written by hand here.
@@ -101,7 +101,7 @@
   </main>
 
   <!-- SPOTLIGHT (filled by the renderer): a column at 1000px and wider, a bottom sheet on phones.
-       Hover, focus or pin shows a Champion here; not a live region. -->
+       A click on a card shows that Champion here, with the link to their sheet; not a live region. -->
   <aside class="spotlight-col" id="spotlight" aria-label="Champion spotlight"></aside>
 </div>
 

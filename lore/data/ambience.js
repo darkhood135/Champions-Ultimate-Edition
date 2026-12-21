@@ -70,6 +70,9 @@
      arc       (type 'arc') the arc's index id
      location  (type 'battlefield') the location page's index id: it is
                that page's track (Follow page) and is marked "Here"
+     previewAt (optional) seconds into the file where the champions.html preview
+               starts, for themes with a long quiet intro (default 0:00).
+               Only previews use it; playing the track starts at 0:00
      pages     index ids of other pages this track belongs to ("Here")
 
    What a page plays with Follow page on (lore/archive-music.js):
@@ -311,11 +314,11 @@ window.ARCHIVE_AMBIENCE = {
     { id: 'champion-sonic', title: 'Knight of The Wind', original: 'Knight of the Wind', by: 'Crush 40', work: 'Sonic and the Black Knight', year: 2009,
       file: 'audio/champion-themes/sonic.mp3', type: 'champion', universe: 'sonic-the-hedgehog', icon: 'images/champion-images/sonic.jpg' },
     { id: 'champion-sonic-super', title: 'Open Your Heart', original: 'Open Your Heart', by: 'Crush 40', work: 'Sonic Adventure', year: 1998,
-      file: 'audio/champion-themes/sonic(super).mp3', type: 'champion', universe: 'sonic-the-hedgehog', icon: 'images/champion-images/transformations/sonic(super).jpg' },
+      file: 'audio/champion-themes/sonic(super).mp3', type: 'champion', previewAt: 18.5, universe: 'sonic-the-hedgehog', icon: 'images/champion-images/transformations/sonic(super).jpg' },
     { id: 'champion-shadow', title: 'All of Me', original: 'I Am... All of Me', by: 'Crush 40', work: 'Shadow the Hedgehog', year: 2005,
       file: 'audio/champion-themes/shadow.mp3', type: 'champion', universe: 'sonic-the-hedgehog', icon: 'images/champion-images/shadow.jpg' },
     { id: 'champion-shadow-super', title: 'Live and Learn', original: 'Live & Learn', by: 'Crush 40', work: 'Sonic Adventure 2', year: 2001,
-      file: 'audio/champion-themes/shadow(super).mp3', type: 'champion', universe: 'sonic-the-hedgehog', icon: 'images/champion-images/transformations/shadow(super).jpg' },
+      file: 'audio/champion-themes/shadow(super).mp3', type: 'champion', previewAt: 1, universe: 'sonic-the-hedgehog', icon: 'images/champion-images/transformations/shadow(super).jpg' },
 
     /* ---------- Mouthwashing ---------- */
     { id: 'mouthwashing', title: 'Mouthwashing', original: 'Main Theme',
@@ -324,7 +327,7 @@ window.ARCHIVE_AMBIENCE = {
     { id: 'champion-jimmy', title: 'Your Fault', original: 'INT LR SSJ Gohan & Goten Possessed (GT) Intro OST', work: 'Dragon Ball Z Dokkan Battle',
       file: 'audio/champion-themes/jimmy.mp3', type: 'champion', universe: 'mouthwashing', icon: 'images/champion-images/jimmy.jpg' },
     { id: 'champion-curly', title: 'Taking Responsibility', original: 'STR LR GT Goku & SSJ4 Vegeta Standby Skill OST', work: 'Dragon Ball Z Dokkan Battle',
-      file: 'audio/champion-themes/curly.mp3', type: 'champion', universe: 'mouthwashing', icon: 'images/champion-images/curly.jpg' },
+      file: 'audio/champion-themes/curly.mp3', type: 'champion', previewAt: 11, universe: 'mouthwashing', icon: 'images/champion-images/curly.jpg' },
     { id: 'champion-anya', title: 'Always There', original: 'PHY Kid Goku Active Skill OST', work: 'Dragon Ball Z Dokkan Battle',
       file: 'audio/champion-themes/anya.mp3', type: 'champion', universe: 'mouthwashing', icon: 'images/champion-images/anya.jpg' },
     { id: 'champion-daisuke', title: 'Ray of Sunshine', original: 'AGL LR Pilaf & Shu & Mai Intro OST', work: 'Dragon Ball Z Dokkan Battle',
@@ -337,7 +340,7 @@ window.ARCHIVE_AMBIENCE = {
       by: 'Aiobahn +81', work: 'Drunken Goddess Reflux', year: 2026,
       file: 'audio/universe-themes/drunken-goddess-reflux.mp3', type: 'main', universe: 'drunken-goddess-reflux' },
     { id: 'champion-femme-soule', title: 'Die for Me', original: 'Vice', by: 'Aiobahn +81', work: 'Drunken Goddess Reflux', year: 2026,
-      file: 'audio/champion-themes/femme-soule.mp3', type: 'champion', universe: 'drunken-goddess-reflux', champion: 'femme-soule', icon: 'images/champion-images/femme-soule.jpg' },
+      file: 'audio/champion-themes/femme-soule.mp3', type: 'champion', previewAt: 9.5, universe: 'drunken-goddess-reflux', champion: 'femme-soule', icon: 'images/champion-images/femme-soule.jpg' },
     { id: 'champion-femme-soule-drunk', title: 'Hell for You', original: 'Black Mass', by: 'Aiobahn +81', work: 'Drunken Goddess Reflux', year: 2026,
       file: 'audio/champion-themes/femme-soule(drunk).mp3', type: 'champion', universe: 'drunken-goddess-reflux', champion: 'femme-soule', icon: 'images/champion-images/transformations/femme-soule(drunk).jpg' },
     { id: 'battlefield-pandemonium', title: 'One More Round', original: 'Velvet Wake',
@@ -349,6 +352,6 @@ window.ARCHIVE_AMBIENCE = {
       by: 'John Carpenter', work: 'Halloween', year: 1978,
       file: 'audio/universe-themes/halloween.mp3', type: 'main', universe: 'halloween' },
     { id: 'champion-the-shape', title: 'Last Halloween', original: 'Halloween Ends (Main Title)', by: 'John Carpenter, Cody Carpenter & Daniel Davies', work: 'Halloween Ends', year: 2022,
-      file: 'audio/champion-themes/the-shape.mp3', type: 'champion', universe: 'halloween', icon: 'images/champion-images/the-shape.jpg' }
+      file: 'audio/champion-themes/the-shape.mp3', type: 'champion', previewAt: 17.5, universe: 'halloween', icon: 'images/champion-images/the-shape.jpg' }
   ]
 };
