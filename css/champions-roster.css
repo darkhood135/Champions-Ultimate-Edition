@@ -5,6 +5,8 @@
    Phase 2 (2026-12-20): layout — sticky toolbar, filter rail / drawer / sheet,
    universe shelves (each a full row, full-width header), Roster order view, richer cards,
    room for the Phase 3 spotlight column behind one switch.
+   Phase 3 (2026-12-20): the spotlight (column / phone bottom sheet), the pin button, the
+   Archive's backdrop layer behind the page (lore/archive-ambience.css).
    Widths: 1500+ rail | shelves (| spotlight 380) · 1280–1499 shelves (| 350) + drawer
            1000–1279 shelves (| 300) + drawer · under 1000 phone: 3 cards a row, bottom sheet.
    No `body > .container` wrapper: lore/archive-ambience.css paints that element solid
@@ -60,7 +62,8 @@ button { font-family: inherit; }
 .skip-link:focus { top: 12px; }
 
 /* ====================== HEADER ====================== */
-.page-header { position: relative; }
+/* Text never sits on the bare backdrop here: the header is a dark band, like the toolbar under it. */
+.page-header { position: relative; background: rgba(13, 14, 17, 0.86); }
 .header-inner { max-width: 1880px; margin: 0 auto; padding: 20px 32px 14px; }
 .crumb { font-size: 13px; color: var(--muted); }
 .crumb a { position: relative; color: var(--muted); text-decoration: none; display: inline-block; padding: 4px 0; }
@@ -372,13 +375,43 @@ button { font-family: inherit; }
   text-decoration: none; color: var(--text);
   transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
-a.champion-card:hover, a.champion-card:focus-visible {
+/* The grid item: the card plus, for finished Champions, its pin button (a sibling of the link). */
+.card-cell { --accent: #ff5b5b; position: relative; min-width: 0; }
+.card-cell:hover > a.champion-card, a.champion-card:focus-visible {
   transform: translateY(-3px);
   border-color: var(--accent);
   box-shadow: 0 0 0 1px var(--accent), 0 10px 26px rgba(0, 0, 0, 0.55),
     0 0 22px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 a.champion-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* the Champion in the spotlight keeps its accent ring; the pinned one has a heavier ring */
+.card-cell.is-spot > a.champion-card { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.card-cell.is-pin > .champion-card {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent), 0 0 26px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.card-cell.is-pin > .champion-card.is-placeholder { --accent: #b4b8c0; }
+
+/* Pin button (top left, every finished card): 30px to look at, 44px to hit (::after); dim until
+   the card is hovered or focused, full strength on touch screens; filled when pinned. */
+.pin-btn {
+  position: absolute; top: 8px; left: 8px; z-index: 4;
+  width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center; color: #f0f1f3;
+  background: rgba(8, 9, 12, 0.8); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  opacity: 0.5;
+  transition: opacity 0.15s ease, transform 0.15s ease, background 0.15s ease;
+}
+.pin-btn::after { content: ''; position: absolute; inset: -7px; border-radius: 50%; }
+.pin-btn svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.pin-btn svg .dot { fill: currentColor; stroke: none; }
+.card-cell:hover > .pin-btn, .card-cell:focus-within > .pin-btn, .pin-btn[aria-pressed="true"] { opacity: 1; }
+.card-cell:hover > .pin-btn { transform: translateY(-3px); }          /* moves with the card's lift */
+.pin-btn:hover { background: color-mix(in srgb, var(--accent) 35%, #08090c); }
+.pin-btn[aria-pressed="true"] { background: var(--accent); color: #0d0e11; }
+.pin-btn[aria-pressed="true"] svg { stroke-width: 2; }
+.pin-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: none) { .pin-btn { opacity: 1; } }
 
 .champion-image {
   position: absolute; inset: 0;
@@ -387,7 +420,7 @@ a.champion-card:focus-visible { outline: 2px solid var(--accent); outline-offset
   color: #6b707a; font-size: 26px; font-weight: 800; letter-spacing: 3px;
   transition: transform 0.25s ease;
 }
-a.champion-card:hover .champion-image { transform: scale(1.04); }
+.card-cell:hover > a.champion-card .champion-image { transform: scale(1.04); }
 .champion-image img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
 .champion-image .initials { user-select: none; }
 
@@ -422,10 +455,10 @@ a.champion-card:hover .champion-image { transform: scale(1.04); }
   border-radius: 999px; padding: 1px 7px;
 }
 
-/* Universe emblem: Roster order view only. */
+/* Universe emblem: Roster order view only, just below the pin button. */
 .card-uni {
   display: none;
-  position: absolute; top: 8px; left: 8px; z-index: 2;
+  position: absolute; top: 42px; left: 8px; z-index: 2;
   height: 20px; align-items: center;
 }
 .view-roster .card-uni { display: flex; }
@@ -474,7 +507,10 @@ a.champion-card:hover .champion-image { transform: scale(1.04); }
 }
 
 /* ====================== EMPTY / NOSCRIPT ====================== */
-.no-results { text-align: center; padding: 56px 20px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.no-results {
+  text-align: center; padding: 48px 20px; color: var(--muted); font-size: 14px; line-height: 1.5;
+  background: rgba(13, 14, 17, 0.9); border: 1px solid var(--border); border-radius: 14px;   /* on a surface over the backdrop */
+}
 .no-results strong { display: block; color: var(--text); font-size: 18px; font-weight: 600; margin-bottom: 6px; }
 .no-results-clear {
   display: block; margin: 16px auto 0;
@@ -485,15 +521,177 @@ a.champion-card:hover .champion-image { transform: scale(1.04); }
 .noscript-note { color: var(--muted); font-size: 14px; padding: 40px 0; text-align: center; }
 .noscript-note a { color: #ff8585; }
 
-/* ====================== SPOTLIGHT COLUMN (Phase 3; reserved behind a switch) ====================== */
+/* ====================== SPOTLIGHT ====================== */
+/* A column at 1000px and wider (sticks under the toolbar, stops above the music pill and is
+   shorter by the page header while it's on screen); a modal bottom sheet on phones. */
 .spotlight-col {
+  --ac: #ff5b5b;
   position: sticky;
   top: calc(var(--tb-h) + 14px);
   height: calc(100vh - var(--tb-h) - 28px - var(--pill-room) - var(--hdr-rest, 0px));
-  border: 1px dashed var(--border2);
+  overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  background: rgba(20, 22, 26, 0.95);
+  border: 1px solid color-mix(in srgb, var(--ac) 35%, var(--border));
   border-radius: 16px;
-  background: rgba(20, 22, 26, 0.5);
+  box-shadow: 0 0 40px color-mix(in srgb, var(--ac) 10%, transparent);
 }
+.sp-art {
+  position: relative; aspect-ratio: 5 / 4; max-height: 34vh; overflow: hidden;
+  border-radius: 15px 15px 0 0;
+  background: linear-gradient(160deg, var(--card2) 0%, var(--card) 100%);
+  display: grid; place-items: center;
+}
+.sp-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 18%; }
+.sp-initials { color: #6b707a; font-size: 44px; font-weight: 800; letter-spacing: 4px; }
+.sp-credit {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
+  padding: 14px 12px 6px; font-size: 10.5px; line-height: 1.35; color: #c5c8d0;
+  background: linear-gradient(180deg, transparent 0, rgba(8, 9, 12, 0.92) 12px);   /* solid under the text, over any art */
+}
+.sp-credit a { color: #e5e7eb; text-decoration: none; }
+.sp-credit a:hover { text-decoration: underline; }
+.sp-credit .cr-unknown { font-style: italic; }
+.sp-credit .sp-uncredited { color: #f0a07e; font-weight: 600; }     /* "Artist uncredited", orange as on the sheets */
+.sp-pinned {
+  display: none; position: absolute; top: 10px; left: 12px; z-index: 2;
+  font-size: 10.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+  padding: 4px 9px; border-radius: 999px;
+  background: rgba(8, 9, 12, 0.86); border: 1px solid var(--ac); color: color-mix(in srgb, var(--ac) 50%, #fff);
+}
+.sp-close {
+  display: none; position: absolute; top: 8px; right: 8px; z-index: 3;
+  width: 36px; height: 36px; border-radius: 50%; place-items: center; cursor: pointer;
+  border: 1px solid var(--border2); background: rgba(8, 9, 12, 0.82); color: #fff; font-size: 20px; line-height: 1;
+}
+.sp-close:hover { border-color: var(--ac); }
+.spotlight-col.is-pinned .sp-pinned { display: block; }
+.spotlight-col.is-pinned .sp-close { display: grid; }
+.sp-hint { margin: 10px 16px 0; font-size: 12px; color: var(--muted); }
+.sp-i {
+  display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%;
+  border: 1.4px solid currentColor; font-size: 10px; font-weight: 800; font-style: normal; vertical-align: -3px;
+}
+.sp-body { padding: 12px 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+
+.sp-forms { display: flex; flex-wrap: wrap; gap: 6px; }
+.sp-form {
+  --fa: var(--ac);
+  min-height: 30px; padding: 4px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--fa) 45%, var(--border)); background: var(--card2);
+  color: #d5d8de; font-size: 12.5px; font-weight: 600;
+}
+.sp-form:hover { color: #fff; }
+.sp-form[aria-pressed="true"] { background: color-mix(in srgb, var(--fa) 22%, #14161a); border-color: var(--fa); color: #fff; }
+
+.sp-name { font-size: 22px; font-weight: 800; line-height: 1.15; letter-spacing: -0.2px; }
+.sp-name .nm-sub { display: block; font-size: 14px; font-weight: 600; color: var(--muted); letter-spacing: 0; margin-top: 2px; }
+.sp-name:focus { outline: none; }
+.sp-name:focus-visible { outline: 2px solid var(--ac); outline-offset: 3px; border-radius: 4px; }
+.sp-real { font-size: 12.5px; color: var(--muted); margin-top: -6px; }
+.sp-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.sp-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: #101115; color: #c5c8d0;
+}
+.sp-role[data-role="Striker"]   { color: #ff8585; }
+.sp-role[data-role="Blaster"]   { color: #f0894a; }
+.sp-role[data-role="Defender"]  { color: #6bb4ff; }
+.sp-role[data-role="Healer"]    { color: #5fd189; }
+.sp-role[data-role="Booster"]   { color: #c084fc; }
+.sp-role[data-role="Breaker"]   { color: #ffd680; }
+.sp-role[data-role="Summoner"]  { color: #5fe0c8; }
+.sp-role[data-role="Berserker"] { color: #ff5757; }
+.sp-role[data-role="Plunderer"] { color: #ff7eb3; }
+.sp-uni { color: color-mix(in srgb, var(--uc) 70%, #fff); border-color: color-mix(in srgb, var(--uc) 40%, var(--border)); }
+.sp-uni img { height: 14px; width: auto; max-width: 34px; object-fit: contain; }
+.sp-uni-l {
+  width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--uc) 40%, #111); color: #fff; font-size: 10px;
+}
+.sp-release.is-upcoming { color: #fcd34d; border-color: #6b5a1e; }
+.sp-coming { border-style: dashed; color: #d5d8de; }
+
+.sp-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.sp-open, .sp-archive, .sp-noarchive {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 40px; padding: 0 10px; border-radius: 10px; white-space: nowrap;
+  font-size: 13px; font-weight: 700; text-decoration: none;
+}
+.sp-open { flex: 1 1 auto; background: color-mix(in srgb, var(--ac) 22%, #14161a); border: 1px solid var(--ac); color: #fff; }
+.sp-open:hover { background: color-mix(in srgb, var(--ac) 34%, #14161a); }
+.sp-archive { flex: 1 1 auto; background: var(--card2); border: 1px solid var(--border2); color: #d5d8de; }
+.sp-archive:hover { color: #fff; border-color: #5c626d; }
+.sp-noarchive { flex: 1 1 auto; border: 1px dashed var(--border2); color: var(--dim); font-weight: 600; font-size: 12px; }
+.sp-ph, .sp-error { font-size: 13px; color: var(--muted); }
+.sp-error { color: #fca5a5; }
+
+.sp-tagline {
+  font-size: 13px; line-height: 1.5; color: #c5c8d0;
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
+.sp-skel i { display: block; height: 10px; border-radius: 5px; background: #23262d; margin: 7px 0; }
+.sp-skel i:nth-child(2) { width: 86%; }
+.sp-skel i:nth-child(3) { width: 62%; }
+.sp-skel--box i { height: 56px; border-radius: 10px; }
+
+.sp-theme {
+  border: 1px solid color-mix(in srgb, var(--ac) 30%, var(--border)); border-radius: 12px;
+  padding: 10px 12px 12px; background: #101115;
+}
+.sp-eyebrow, .sp-h { font-size: 10.5px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--dim); }
+.sp-eyebrow { margin-bottom: 3px; }
+.sp-h { margin-bottom: 7px; }
+.sp-theme-title { font-size: 14px; font-weight: 700; }
+.sp-theme-og { font-size: 12px; font-style: italic; color: var(--muted); }
+.sp-theme-by { font-size: 11.5px; color: var(--dim); }
+.sp-theme.is-empty .sp-theme-by { font-style: italic; }
+.sp-theme-btn {
+  margin-top: 9px; display: inline-flex; align-items: center; gap: 7px;
+  min-height: 34px; padding: 0 15px 0 10px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--ac); background: color-mix(in srgb, var(--ac) 18%, #14161a);
+  color: #fff; font-size: 12.5px; font-weight: 600;
+}
+.sp-theme-btn:hover { background: color-mix(in srgb, var(--ac) 30%, #14161a); }
+.sp-theme-btn:disabled { opacity: 0.6; cursor: default; }
+.sp-theme-btn svg { width: 16px; height: 16px; fill: currentColor; }
+.sp-theme-btn .i-pause, .sp-theme.is-playing .sp-theme-btn .i-play { display: none; }
+.sp-theme.is-playing .sp-theme-btn .i-pause { display: block; }
+.sp-theme-note { font-size: 11.5px; color: var(--muted); margin-top: 5px; }
+.sp-theme-note:empty { display: none; }
+.sp-theme.is-missing .sp-theme-note { color: #fca5a5; }
+
+.sp-links { display: flex; flex-wrap: wrap; gap: 5px; }
+.sp-link {
+  display: inline-flex; align-items: center; min-height: 28px; padding: 3px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; text-decoration: none;
+  border: 1px solid color-mix(in srgb, var(--tc) 50%, transparent);
+  background: color-mix(in srgb, var(--tc) 10%, #101115);
+  color: color-mix(in srgb, var(--tc) 60%, #fff);
+}
+a.sp-link:hover { background: color-mix(in srgb, var(--tc) 22%, #101115); color: #fff; }
+.sp-mech { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.sp-mcat {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  min-height: 32px; padding: 4px 10px; border-radius: 8px; cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--tc) 40%, var(--border)); background: #101115;
+  color: color-mix(in srgb, var(--tc) 65%, #fff); font-size: 12px; font-weight: 600; text-align: left;
+}
+.sp-mcat b { color: #fff; font-weight: 700; }
+.sp-mcat[aria-expanded="true"] { background: color-mix(in srgb, var(--tc) 20%, #101115); border-color: var(--tc); }
+.sp-mcat:disabled { cursor: default; color: var(--dim); border-color: var(--border); }
+.sp-mcat:disabled b { color: var(--dim); }
+.sp-mlist { list-style: none; display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.sp-mlist li {
+  font-size: 11.5px; padding: 3px 9px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--tc) 45%, transparent); color: color-mix(in srgb, var(--tc) 55%, #fff);
+}
+.sp-empty { padding: 48px 24px; text-align: center; color: var(--muted); font-size: 13px; }
+.sp-empty-t { color: var(--text); font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+
+/* The backdrop credit button (lore/archive-ambience.css, fixed bottom left) shows while a backdrop
+   does: the rail stops above it. */
+html.ax-bd .filter-rail[data-mode="rail"] { max-height: calc(100vh - var(--tb-h) - 28px - var(--hdr-rest, 0px) - 38px); }
 
 /* ====================== WIDTHS ====================== */
 @media (min-width: 1500px) {
@@ -528,7 +726,25 @@ a.champion-card:hover .champion-image { transform: scale(1.04); }
 
   .roster-layout { padding: 12px 12px 96px; gap: 0; }
   .roster-layout.has-spotlight { grid-template-columns: minmax(0, 1fr); }
-  .spotlight-col { display: none !important; }
+  /* the spotlight is a modal bottom sheet, opened by a pin; Open sheet and the Archive link stick to its bottom */
+  .spotlight-col:not(.is-sheet) { display: none !important; }
+  .spotlight-col.is-sheet {
+    position: fixed; z-index: 60; left: 0; right: 0; bottom: 0; top: auto;
+    height: auto; max-height: 88vh;
+    border-radius: 18px 18px 0 0; background: var(--card); box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6);
+    transform: translateY(105%); transition: transform 0.22s ease;
+  }
+  .spotlight-col.is-sheet.open { transform: none; }
+  .spotlight-col.is-sheet .sp-art { border-radius: 17px 17px 0 0; }
+  .spotlight-col.is-sheet .sp-close { width: 44px; height: 44px; font-size: 22px; }
+  .spotlight-col.is-sheet .sp-actions {
+    order: 99; position: sticky; bottom: 0; z-index: 2;
+    margin: 0 -16px -18px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: var(--card); border-top: 1px solid var(--border);
+  }
+  .sp-open, .sp-archive, .sp-noarchive { min-height: 44px; }
+  .sp-form, .sp-mcat, .sp-theme-btn { min-height: 40px; }
+  .sp-link { min-height: 36px; }
 
   .shelf { margin-bottom: 20px; }
   .shelf-head { position: relative; top: auto; min-height: 50px; gap: 8px; padding: 4px 4px 4px 10px; }
@@ -541,7 +757,8 @@ a.champion-card:hover .champion-image { transform: scale(1.04); }
   .champion-name .nm-sub { font-size: 10px; }
   .role-badge { top: 6px; right: 5px; letter-spacing: 0.2px; padding: 2px 5px; }
   .form-chip { top: 28px; right: 5px; padding: 1px 5px; }
-  .card-uni { top: 6px; left: 5px; }
+  .pin-btn { top: 6px; left: 6px; }
+  .card-uni { top: 40px; left: 7px; }
   .card-uni img { max-width: 22px; height: 16px; }
   .coming-stamp { letter-spacing: 0.6px; padding: 2px 5px; }
 
@@ -551,12 +768,17 @@ a.champion-card:hover .champion-image { transform: scale(1.04); }
   .filter-find { min-height: 40px; font-size: 16px; }   /* 16px: iOS doesn't zoom the page on focus */
   .chip { min-height: 40px; }
   .no-results-clear, .load-notice button { min-height: 40px; }
+  /* the Archive's backdrop-credit button and music pill (lore/archive-ambience.css): 40px targets on this page's phones */
+  .axa-credit .axa-credit-btn { width: 40px; height: 40px; }
+  .axa-credit.compact .axa-credit-text { bottom: 48px; }
+  .axm-pill .axm-pp { width: 40px; height: 40px; }
+  .axm-pill .axm-open { min-height: 40px; }
 }
 
 /* ====================== REDUCED MOTION ====================== */
 @media (prefers-reduced-motion: reduce) {
   .champion-card, .champion-image, .filter-rail, .fold-chev svg, .shelf-fold svg,
-  .search-input, .toolbar-btn, .filter-pill { transition: none !important; }
-  a.champion-card:hover, a.champion-card:focus-visible { transform: none; }
-  a.champion-card:hover .champion-image { transform: none; }
+  .search-input, .toolbar-btn, .filter-pill, .pin-btn, .spotlight-col { transition: none !important; }
+  .card-cell:hover > a.champion-card, a.champion-card:focus-visible, .card-cell:hover > .pin-btn { transform: none; }
+  .card-cell:hover > a.champion-card .champion-image { transform: none; }
 }

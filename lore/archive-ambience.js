@@ -13,6 +13,7 @@
      context(url) → { universe, entry, backdrop: { src, focus, credit } | null }
      universe(id) → universe-map entry (merged with ARCHIVE_INDEX) | null
      creditHTML(credit) → one line of credit markup (image-credits entry)
+     refresh(form?) → redraw for this page after its ARCHIVE_PAGE_ENTRY changed (champions.html)
    }
    Then loads lore/archive-music.js (player + library).
    Fires on document:  archive:ambience  detail { url, universe, backdrop }
@@ -237,7 +238,15 @@
     document.dispatchEvent(ev);
   }
 
-  window.ArchiveAmbience = { context: context, universe: universe, creditHTML: creditMarkup };
+  /* refresh(form): a page that describes itself with ARCHIVE_PAGE_ENTRY (champions.html) calls this
+     after its entry changes. form is an 'archive:form' detail ({ champion, form, alt? }) or nothing
+     (no form picked); the backdrop is redrawn and 'archive:ambience' fires so the player follows. */
+  function refresh(form) {
+    formSel = null; takeForm(form);
+    if (ready) update(location.href);
+  }
+
+  window.ArchiveAmbience = { context: context, universe: universe, creditHTML: creditMarkup, refresh: refresh };
 
   /* a form picked on the page (js/champion-sheet.js tabs, lore/archive.js infobox): crossfade to its
      backdrop. Only the backdrop changes; the music follows the form on its own. */

@@ -15,8 +15,10 @@
   roles, portraits, universe, finished) and data/champions/<slug>.js (links, tags,
   accent colour, forms) for every finished Champion. Shelves take their title and
   colour from lore/data/archive-index.js and their emblem and backdrop from
-  lore/data/ambience.js. To add a Champion: its data file, its sheet, and its
-  roster.js entry (finished: true, universe). No cards are written by hand here.
+  lore/data/ambience.js. The spotlight's backdrop and the music player come from
+  the Archive's shell (lore/archive-shell.js). To add a Champion: its data file,
+  its sheet, and its roster.js entry (finished: true, universe). No cards are
+  written by hand here.
   Plan: Project doc claude/champions-page-rework.md.
 -->
 
@@ -98,19 +100,24 @@
     </noscript>
   </main>
 
-  <!-- SPOTLIGHT COLUMN: Phase 3. Off for now (the layout keeps room for it behind one switch). -->
-  <aside class="spotlight-col" id="spotlight" aria-label="Champion spotlight" hidden></aside>
+  <!-- SPOTLIGHT (filled by the renderer): a column at 1000px and wider, a bottom sheet on phones.
+       Hover, focus or pin shows a Champion here; not a live region. -->
+  <aside class="spotlight-col" id="spotlight" aria-label="Champion spotlight"></aside>
 </div>
 
 <div class="scrim" id="scrim" hidden></div>
 <div class="sr-only" id="roster-status" role="status"></div>
 
+<script src="data/image-credits.js"></script>
 <script src="data/roster.js"></script>
 <script src="data/links.js"></script>
 <script src="data/tags.js"></script>
 <script src="lore/data/archive-index.js"></script>
 <script src="lore/data/ambience.js"></script>
 <script src="js/champions-roster.js"></script>
+<!-- The Archive's shell: the backdrop layer and the music player (bottom right). After the renderer,
+     so ARCHIVE_PAGE_ENTRY exists when lore/archive-ambience.js first reads it. -->
+<script src="lore/archive-shell.js"></script>
 
 </body>
 </html>

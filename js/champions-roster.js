@@ -1,7 +1,7 @@
 /* =====================================================================
    champions.html renderer (Champions page rework)
    Plan: Project doc claude/champions-page-rework.md ("How the renderer draws",
-   "Design (target)"). Phase 1: generator at parity. Phase 2: layout.
+   "Design (target)"). Phase 1: generator at parity. Phase 2: layout. Phase 3: spotlight.
 
    Reads:  window.ROSTER (data/roster.js)  — order, name, role, portrait, universe, finished
            window.LINKS  (data/links.js)   — link categories
@@ -30,7 +30,11 @@
      full-width header (small shelves don't share rows).
    - The filter rail is a column at 1500px and wider, a drawer from the left below
      that, and a bottom sheet under 1000px. Drawer and sheet are modal dialogs.
-   - The spotlight column (Phase 3) is behind one switch, SPOTLIGHT_COLUMN, off here.
+   - Phase 3: the spotlight (a column at 1000px and wider, a modal bottom sheet on phones),
+     the pin button on every finished card, and the Archive's shell (lore/archive-shell.js:
+     the backdrop layer and the music player). ARCHIVE_PAGE_ENTRY tells the shell what the
+     page shows; ArchiveAmbience.refresh() redraws it. See "SPOTLIGHT" below. State in the URL
+     also has pin=<slug> and form=<form id>.
    ===================================================================== */
 (function () {
   'use strict';
@@ -46,7 +50,7 @@
   var VIEWS = ['universes', 'roster'];
   var DEFAULT_VIEW = 'universes';
   var UNPLACED = '_unplaced';
-  var SPOTLIGHT_COLUMN = false;                 // Phase 3 turns this on
+  var SPOTLIGHT_COLUMN = true;                  // the spotlight column (on since Phase 3; tests can switch it)
 
   var CARD_MIN = 148, GAP_WIDE = 14, PHONE_COLS = 3;
   var MQ_RAIL = window.matchMedia('(min-width: 1500px)');
@@ -130,7 +134,7 @@
   }
 
   // ---------- state ----------
-  var state = { q: '', role: new Set(), link: new Set(), tag: new Set(), fin: true, view: DEFAULT_VIEW };
+  var state = { q: '', role: new Set(), link: new Set(), tag: new Set(), fin: true, view: DEFAULT_VIEW, pin: null, form: null };
   // Remembered settings change only when their own control is pressed, so opening a shared
   // link (?view=roster, ?fin=0) doesn't overwrite what this browser remembers.
   var prefs = { fin: true, view: DEFAULT_VIEW, folded: {}, rail: {} };   // folded: shelf id -> true; rail: fold key -> open
@@ -159,7 +163,7 @@
     } catch (err) {}
   }
 
-  var STATE_KEYS = ['q', 'role', 'link', 'tag', 'fin', 'view'];
+  var STATE_KEYS = ['q', 'role', 'link', 'tag', 'fin', 'view', 'pin'];
   function applyParams(params) {
     if (params.has('q')) state.q = params.get('q');
     ['role', 'link', 'tag'].forEach(function (k) {
@@ -167,6 +171,7 @@
     });
     if (params.has('fin')) state.fin = params.get('fin') !== '0';
     if (params.has('view') && VIEWS.indexOf(params.get('view')) >= 0) state.view = params.get('view');
+    if (params.get('pin')) { state.pin = params.get('pin'); state.form = params.get('form') || null; }
   }
   function stateToQuery() {
     var p = new URLSearchParams();
@@ -174,6 +179,7 @@
     ['role', 'link', 'tag'].forEach(function (k) { state[k].forEach(function (v) { p.append(k, v); }); });
     if (state.view !== DEFAULT_VIEW) p.set('view', state.view);
     if (!state.fin) p.set('fin', '0');
+    if (state.pin) { p.set('pin', state.pin); if (state.form) p.set('form', state.form); }
     var s = p.toString();
     return s ? '?' + s : '';
   }
@@ -225,12 +231,22 @@
     try { abs = new URL(path, document.baseURI).href; } catch (err) { abs = path; }
     return 'url("' + abs.replace(/["\\]/g, '\\$&') + '")';
   }
+  // The strip is a small cut of the universe backdrop (images/backdrops/strips/<id>.webp, made by
+  // tools/roster/make_strips.py around the backdrop's focus); without one, the full backdrop.
+  function loadStrip(head) {
+    var full = head.dataset.backdrop;
+    if (!full) return;
+    var strip = 'images/backdrops/strips/' + head.dataset.universe + '.webp';
+    var img = new Image();
+    img.onload = function () { head.style.setProperty('--ufocus', '50% 50%'); head.style.setProperty('--ubd', cssURL(strip)); };
+    img.onerror = function () { head.style.setProperty('--ubd', cssURL(full)); };
+    img.src = strip;
+  }
   var stripObserver = ('IntersectionObserver' in window) ? new IntersectionObserver(function (list) {
     list.forEach(function (it) {
       if (!it.isIntersecting) return;
-      var head = it.target;
-      if (head.dataset.backdrop) head.style.setProperty('--ubd', cssURL(head.dataset.backdrop));
-      stripObserver.unobserve(head);
+      loadStrip(it.target);
+      stripObserver.unobserve(it.target);
     });
   }, { rootMargin: '300px 0px' }) : null;
 
@@ -244,12 +260,13 @@
 
     var head = el('div', 'shelf-head');
     head.style.setProperty('--uc', u.color);
+    head.dataset.universe = id;
     if (u.backdrop) {
       head.dataset.backdrop = u.backdrop;
       head.style.setProperty('--ufocus', u.focus);
       head.classList.add('has-strip');
       if (stripObserver) stripObserver.observe(head);
-      else head.style.setProperty('--ubd', cssURL(u.backdrop));
+      else loadStrip(head);
     }
     if (u.emblem) {
       var img = document.createElement('img');
@@ -388,12 +405,30 @@
       stamp.setAttribute('aria-hidden', 'true');
       card.appendChild(stamp);
     }
-    card.hidden = true;           // applyFilters decides
+    // The grid item is a cell holding the card and, for finished Champions, its pin button
+    // (a sibling: a button can't sit inside a link). The pin is the next tab stop after the card.
+    var cell = el('div', 'card-cell');
+    cell.dataset.slug = r.slug;
+    cell.appendChild(card);
+    if (e.finished) {
+      var pin = el('button', 'pin-btn');
+      pin.type = 'button';
+      pin.setAttribute('aria-pressed', 'false');
+      pin.setAttribute('aria-label', 'Pin ' + r.name + ' in the spotlight');
+      pin.title = 'Pin in the spotlight';
+      pin.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle class="ring" cx="10" cy="10" r="8.25"/>' +
+        '<path class="stem" d="M10 8.9v5.4"/><circle class="dot" cx="10" cy="6" r="1.15"/></svg>';
+      cell.appendChild(pin);
+      e.pinBtn = pin;
+    }
+    card.hidden = true;           // applyFilters decides (the card and its cell)
+    cell.hidden = true;
     e.shown = false;
     e.node = card;
+    e.cell = cell;
     if (e.status === 'ok') decorate(e);
     if (e.status === 'error') markError(e);
-    return card;
+    return cell;
   }
 
   function containerFor(e) {
@@ -415,9 +450,9 @@
     for (var i = entries.length - 1; i >= 0; i--) {
       var e = entries[i];
       var c = containerFor(e);
-      if (e.node) { nextIn.set(c, e.node); continue; }
+      if (e.cell) { nextIn.set(c, e.cell); continue; }
       c.insertBefore(buildCard(e), nextIn.get(c) || null);
-      nextIn.set(c, e.node);
+      nextIn.set(c, e.cell);
     }
   }
 
@@ -425,9 +460,9 @@
   function placeCards() {
     for (var i = 0; i < entries.length; i++) {
       var e = entries[i];
-      if (!e.node) continue;
+      if (!e.cell) continue;
       var c = containerFor(e);
-      c.appendChild(e.node);
+      c.appendChild(e.cell);
     }
   }
 
@@ -461,7 +496,7 @@
       var e = entries[i];
       if (!e.node) continue;
       var m = matches(e);
-      if (m !== e.shown) { e.node.hidden = !m; e.shown = m; }
+      if (m !== e.shown) { e.node.hidden = !m; e.cell.hidden = !m; e.shown = m; }
       if (m) {
         visible++;
         if (e.finished) shelves[e.uni].fin++; else shelves[e.uni].ph++;
@@ -483,6 +518,7 @@
     updatePillCounts();
     renderChips();
     layoutShelves();
+    afterFilter(waiting);
   }
 
   function updateShelves() {
@@ -517,7 +553,7 @@
   function decorate(e) {
     if (!e.node || !e.finished) return;
     var d = window.CHAMPIONS[e.slug] || {};
-    if (d.colors && d.colors.accent) e.node.style.setProperty('--accent', d.colors.accent);
+    if (d.colors && d.colors.accent) { e.node.style.setProperty('--accent', d.colors.accent); e.cell.style.setProperty('--accent', d.colors.accent); }
     if (e.forms > 0 && !e.formChip) {
       e.formChip = el('span', 'form-chip', '+' + plural(e.forms, 'form'));
       e.formChip.setAttribute('aria-hidden', 'true');
@@ -589,6 +625,7 @@
       renderNotice();
       console.error('[champions] ' + e.r.name + ' (data/champions/' + e.slug + '.js): ' + why);
     }
+    spotDataChanged(e);
     if (pending === 0 || was === 'error') {
       buildDataPills();
       applyFilters();
@@ -993,13 +1030,13 @@
   }, { passive: true });
 
   function setSpotlightColumn(on) {
-    var show = !!on;
-    layoutEl.classList.toggle('has-spotlight', show);
-    spotlightEl.hidden = !show;
+    SPOTLIGHT_COLUMN = !!on;
+    layoutEl.classList.toggle('has-spotlight', SPOTLIGHT_COLUMN);
+    syncSpotVisible();
     layoutShelves();
   }
 
-  function onResize() { setRailMode(); measureToolbar(); layoutShelves(); }
+  function onResize() { setRailMode(); spotModeChanged(); measureToolbar(); layoutShelves(); measurePill(); }
   window.addEventListener('resize', onResize);
   if ('ResizeObserver' in window) new ResizeObserver(function () { layoutShelves(); }).observe(body);
 
@@ -1011,7 +1048,7 @@
   viewBtns.roster.addEventListener('click', function () { setView('roster'); });
   filterToggle.addEventListener('click', function () { if (isDialogOpen()) closeFilters(); else openFilters(); });
   filterClose.addEventListener('click', function () { closeFilters(); });
-  scrim.addEventListener('click', function () { closeFilters(); });
+  scrim.addEventListener('click', function () { if (sheetOpen) unpin(); else closeFilters(); });
   clearBtn.addEventListener('click', function () {
     state.role.clear(); state.link.clear(); state.tag.clear();
     changed();
@@ -1047,6 +1084,589 @@
     } catch (err) {}
   });
 
+  // ====================== SPOTLIGHT (Phase 3) ======================
+  // What it shows: hover (after HOVER_MS), keyboard focus on a card, or, when the filters hide the
+  // current one, the first visible Champion ('auto'). None of these while a Champion is pinned.
+  // Pin (a card's pin button, a placeholder click, or a form tab) holds a Champion: hover and focus
+  // stop changing the panel, the backdrop becomes that Champion's, focus moves into the panel.
+  // Unpin: Esc, the ×, the same pin button, or the filters hiding it. On phones the panel is a
+  // modal bottom sheet that opens on pin. The panel is not a live region.
+  var HOVER_MS = 180, FOLLOW_MS = 1500;
+  var AMB = window.ARCHIVE_AMBIENCE || {};
+  var AIX = window.ARCHIVE_INDEX || {};
+  var MQ_TOUCH = window.matchMedia('(hover: none)');
+  var bySlug = {};
+  entries.forEach(function (e) { bySlug[e.slug] = e; });
+  var spot = { e: null, source: 'auto' };   // what the panel shows; source: auto | hover | focus | pin
+  var pinned = null;                         // the entry held in the spotlight
+  var formIx = 0;                            // the form shown (index into the data file's forms)
+  var mechOpen = null;                       // the Mechanics category listed under its button
+  var hoverTimer = 0, hoverCell = null;
+  var sheetOpen = false, sheetOpener = null;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function dataOf(e) { return (e && e.status === 'ok' && window.CHAMPIONS[e.slug]) || null; }
+  function formsOf(e) { var d = dataOf(e); return d && Array.isArray(d.forms) && d.forms.length > 1 ? d.forms : null; }
+  function formId(e, i) { var fs = formsOf(e); return fs && i > 0 && fs[i] ? fs[i].id : null; }
+  function trackById(id) { return id ? ((AMB.tracks || []).filter(function (t) { return t.id === id; })[0] || null) : null; }
+  // the theme for a form: its own when it has one, else the Champion's (as on the sheet); null = not added yet
+  function themeOf(e, i) {
+    var d = dataOf(e); if (!d) return null;
+    var f = formsOf(e) && formsOf(e)[i];
+    return (i > 0 && f && f.theme) ? trackById(f.theme) : trackById(d.theme);
+  }
+  function archivePageOf(e) {
+    return (AIX.pages || []).filter(function (p) {
+      return p.type === 'character' && p.champion === 'champions/' + e.slug + '.html' && p.status === 'built';
+    })[0] || null;
+  }
+  function releaseBadge(d) {
+    var r = (d && d.release) || {};
+    if (!r.version) return '';
+    var today = new Date().toISOString().slice(0, 10), txt, cls = 'sp-badge sp-release';
+    if (r.version === 'v1.0.0') txt = 'Launch \u00b7 v1.0.0';
+    else if (!r.date || r.date > today) { txt = 'Coming in ' + r.version; cls += ' is-upcoming'; }
+    else txt = 'Added in ' + r.version;
+    return '<span class="' + cls + '">' + esc(txt) + '</span>';
+  }
+  function nameHTML(name) {
+    var m = /^(.*?)\s*\((.+)\)\s*$/.exec(name || '');
+    return m ? '<span class="nm-main">' + esc(m[1]) + '</span> <span class="nm-sub">' + esc(m[2]) + '</span>'
+             : '<span class="nm-main">' + esc(name) + '</span>';
+  }
+  function creditHTML(path) {
+    if (!path) return '';
+    return window.IMAGE_CREDIT ? window.IMAGE_CREDIT.html(path, { none: 'sp-uncredited' })
+                               : '<span class="cr-none sp-uncredited">Artist uncredited</span>';
+  }
+  function tagCategories() {
+    var cats = [];
+    Object.keys(TAGS).forEach(function (t) { var c = TAGS[t].category || 'Other'; if (cats.indexOf(c) < 0) cats.push(c); });
+    return cats;
+  }
+  function linkColor(l) {
+    var lc = LINKS[l] && LINK_CATS.filter(function (c) { return c[0] === LINKS[l].category; })[0];
+    return lc ? lc[2] : FALLBACK_COLOR;
+  }
+
+  // ---------- the panel ----------
+  function renderSpot(keepFocus) {
+    var key = null;
+    if (keepFocus && spotlightEl.contains(document.activeElement)) key = document.activeElement.getAttribute('data-k');
+    var e = spot.e;
+    spotlightEl.classList.toggle('is-pinned', !!pinned);
+    if (!e) {
+      spotlightEl.innerHTML = '<div class="sp-empty"><p class="sp-empty-t">No Champion to show</p>' +
+        '<p>Nothing matches the search and filters.</p></div>';
+      return;
+    }
+    var r = e.r, d = dataOf(e), u = uni(e.uni), fs = formsOf(e);
+    if (!fs || formIx >= fs.length) formIx = 0;
+    var f = fs ? fs[formIx] : null;
+    var name = (f && formIx > 0 && f.name) || r.name;
+    var portrait = (f && formIx > 0 && f.portrait) || r.portrait || (d && d.portrait) || '';
+    var loading = e.finished && e.status === 'loading';
+    var h = [];
+
+    // 1. portrait, credit, Pinned chip and ×
+    h.push('<div class="sp-art">');
+    if (portrait) h.push('<img src="' + esc(portrait) + '" alt="' + esc(name) + '" decoding="async">');
+    else h.push('<span class="sp-initials" aria-hidden="true">' + esc(initials(r.name)) + '</span>');
+    h.push('<span class="sp-pinned" aria-hidden="true">Pinned</span>');
+    h.push('<button type="button" class="sp-close" data-act="unpin" data-k="close" aria-label="Unpin ' + esc(r.name) + '">\u00d7</button>');
+    if (portrait) h.push('<p class="sp-credit">' + creditHTML(portrait) + '</p>');
+    h.push('</div>');
+    if (spot.source === 'auto' && !pinned) {
+      h.push('<p class="sp-hint">' + (MQ_TOUCH.matches ? 'Press <span class="sp-i" aria-hidden="true">i</span><span class="sr-only">the pin button</span> on a card to pin it here.'
+        : 'Hover a card, or press <span class="sp-i" aria-hidden="true">i</span><span class="sr-only">its pin button</span> to pin.') + '</p>');
+    }
+    h.push('<div class="sp-body">');
+
+    // 2. form tabs (they pin)
+    if (fs) {
+      h.push('<div class="sp-forms" role="group" aria-label="Forms">');
+      fs.forEach(function (x, i) {
+        var label = i === 0 ? 'Base form' : (x.short || x.name);
+        var acc = (x.colors && x.colors.accent) || (d.colors && d.colors.accent) || '#ff5b5b';
+        h.push('<button type="button" class="sp-form" data-act="form" data-form="' + i + '" data-k="form-' + i + '" aria-pressed="' + (i === formIx) + '" style="--fa:' + esc(acc) + '">' + esc(label) + '</button>');
+      });
+      h.push('</div>');
+    }
+
+    // 3. name, real name, badges
+    h.push('<h2 class="sp-name" tabindex="-1" data-k="name">' + nameHTML(name) + '</h2>');
+    var real = (d && d.realName) || r.realName;
+    if (real) h.push('<p class="sp-real">' + esc(real) + '</p>');
+    h.push('<div class="sp-badges"><span class="sp-badge sp-role" data-role="' + esc(r.role || '') + '">' + esc(r.role || '') + '</span>');
+    if (e.uni !== UNPLACED) {
+      h.push('<span class="sp-badge sp-uni" style="--uc:' + esc(u.color) + '">' +
+        (u.emblem ? '<img src="' + esc(u.emblem) + '" alt="" decoding="async">' : '<span class="sp-uni-l" aria-hidden="true">' + esc(u.letter) + '</span>') +
+        esc(u.title) + '</span>');
+    }
+    if (d) h.push(releaseBadge(d));
+    if (!e.finished) h.push('<span class="sp-badge sp-coming">Coming later</span>');
+    h.push('</div>');
+
+    // 4. Open sheet / Archive (stuck to the bottom of the phone sheet)
+    if (e.finished) {
+      var ap = archivePageOf(e);
+      var fid = formId(e, formIx);
+      h.push('<div class="sp-actions">' +
+        '<a class="sp-open" data-k="open" href="champions/' + esc(e.slug) + '.html' + (fid ? '#form-' + esc(fid) : '') + '">Open sheet <span aria-hidden="true">\u2192</span></a>' +
+        (ap ? '<a class="sp-archive" data-k="archive" href="' + esc(ap.path) + '">Read in The Archive <span aria-hidden="true">\u2192</span></a>'
+            : '<span class="sp-noarchive">Archive page not written yet</span>') + '</div>');
+    } else {
+      h.push('<p class="sp-ph">This Champion\u2019s sheet hasn\u2019t been built yet.</p>');
+    }
+    if (e.status === 'error') h.push('<p class="sp-error">This Champion\u2019s data file didn\u2019t load.</p>');
+
+    // 5. tagline
+    if (d && d.bio && d.bio.tagline) h.push('<p class="sp-tagline">' + esc(d.bio.tagline) + '</p>');
+    else if (loading) h.push('<div class="sp-skel" aria-hidden="true"><i></i><i></i><i></i></div>');
+
+    if (d) {
+      // 6. Theme box (Phase 4 adds ▶ Preview beside the button)
+      var t = themeOf(e, formIx);
+      h.push('<section class="sp-theme' + (t ? '' : ' is-empty') + '" aria-label="Theme">' +
+        '<div class="sp-eyebrow">Theme</div>' +
+        '<div class="sp-theme-title">' + esc(t ? t.title : name + ' theme') + '</div>' +
+        (t && t.original ? '<div class="sp-theme-og">Original: \u201c' + esc(t.original) + '\u201d</div>' : '') +
+        (t ? '<div class="sp-theme-by">' + esc([t.by, t.work].filter(Boolean).join(' \u00b7 ') + (t.year ? ' (' + t.year + ')' : '')) + '</div>'
+           : '<div class="sp-theme-by">Not added yet</div>') +
+        (t ? '<button type="button" class="sp-theme-btn" data-act="theme" data-k="theme">' +
+               '<svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>' +
+               '<svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>' +
+               '<span class="sp-theme-act">Play Champion theme</span></button>' +
+             '<div class="sp-theme-note"></div>' : '') +
+        '</section>');
+
+      // 7. link pills
+      if (d.links && d.links.length) {
+        h.push('<div class="sp-sec"><h3 class="sp-h">Links</h3><div class="sp-links">');
+        d.links.forEach(function (l) {
+          var href = LINKS[l] && LINKS[l].href;
+          h.push(href ? '<a class="sp-link" href="' + esc(href) + '" style="--tc:' + esc(linkColor(l)) + '">' + esc(l) + '</a>'
+                      : '<span class="sp-link" style="--tc:' + FALLBACK_COLOR + '">' + esc(l) + '</span>');
+        });
+        h.push('</div></div>');
+      }
+
+      // 8. Mechanics: one button per tag category (with its count); pressing lists its tags
+      var tags = d.tags || [];
+      h.push('<div class="sp-sec"><h3 class="sp-h">Mechanics</h3><div class="sp-mech">');
+      tagCategories().forEach(function (c) {
+        var n = tags.filter(function (t) { return (TAGS[t] && TAGS[t].category) === c; }).length;
+        h.push('<button type="button" class="sp-mcat" data-act="mech" data-cat="' + esc(c) + '" data-k="mech-' + esc(c) + '"' +
+          ' aria-expanded="' + (mechOpen === c) + '" aria-controls="sp-mlist"' + (n ? '' : ' disabled') +
+          ' style="--tc:' + esc(TAG_CAT_COLORS[c] || FALLBACK_COLOR) + '"><span>' + esc(c) + '</span><b>' + n + '</b></button>');
+      });
+      h.push('</div><ul class="sp-mlist" id="sp-mlist"' + (mechOpen ? '' : ' hidden') + '>');
+      if (mechOpen) tags.filter(function (t) { return (TAGS[t] && TAGS[t].category) === mechOpen; })
+        .forEach(function (t) { h.push('<li style="--tc:' + esc(TAG_CAT_COLORS[mechOpen] || FALLBACK_COLOR) + '">' + esc(t) + '</li>'); });
+      h.push('</ul></div>');
+    } else if (loading) {
+      h.push('<div class="sp-skel sp-skel--box" aria-hidden="true"><i></i><i></i></div>');
+    }
+    h.push('</div>');
+
+    var acc0 = (f && formIx > 0 && f.colors && f.colors.accent) || (d && d.colors && d.colors.accent) || '#ff5b5b';
+    spotlightEl.style.setProperty('--ac', acc0);
+    spotlightEl.innerHTML = h.join('');
+    spotlightEl.scrollTop = 0;
+    renderTheme();
+    if (key) { var back = spotlightEl.querySelector('[data-k="' + key + '"]'); if (back) back.focus({ preventScroll: true }); }
+  }
+
+  // The Theme box is a remote for the Archive's music player, like the sheet's: the theme plays there.
+  var themeQueued = false;
+  function renderTheme() {
+    var btn = spotlightEl.querySelector('.sp-theme-btn');
+    if (!btn) return;
+    var t = themeOf(spot.e, formIx), M = window.ArchiveMusic, st = M && M.state ? M.state() : null;
+    var isCur = !!(t && st && st.track === t.id), on = isCur && st.playing, missing = isCur && st.missing;
+    var box = btn.closest('.sp-theme');
+    box.classList.toggle('is-playing', !!on);
+    box.classList.toggle('is-missing', !!missing);
+    btn.disabled = !!missing;
+    btn.querySelector('.sp-theme-act').textContent = on ? 'Pause' : 'Play Champion theme';
+    btn.setAttribute('aria-label', on ? 'Pause ' + t.title : 'Play Champion theme: ' + t.title);
+    btn.title = on ? '' : 'Plays in the music player (bottom right), and keeps playing on the sheet and in The Archive';
+    var note = box.querySelector('.sp-theme-note');
+    if (note) note.textContent = missing ? 'Audio file not found' : (on ? 'Playing in the music player' : '');
+  }
+  function themeClick() {
+    var t = themeOf(spot.e, formIx), M = window.ArchiveMusic;
+    if (!t) return;
+    if (!M) { themeQueued = true; return; }
+    var st = M.state();
+    if (st.playing && st.track === t.id) M.pause();
+    else M.pick(t.id);                       // plays this theme (Follow page off), as on the sheet
+  }
+  document.addEventListener('archive:music', function () {
+    if (themeQueued && window.ArchiveMusic) { themeQueued = false; themeClick(); }
+    renderTheme();
+    measurePill();
+  });
+
+  function markCards() {
+    entries.forEach(function (e) {
+      if (!e.cell) return;
+      var isSpot = spot.e === e, isPin = pinned === e;
+      if (e.cell.classList.contains('is-spot') !== isSpot) e.cell.classList.toggle('is-spot', isSpot);
+      if (e.cell.classList.contains('is-pin') !== isPin) e.cell.classList.toggle('is-pin', isPin);
+      if (e.pinBtn && e.pinBtn.getAttribute('aria-pressed') !== String(isPin)) {
+        e.pinBtn.setAttribute('aria-pressed', String(isPin));
+        e.pinBtn.setAttribute('aria-label', (isPin ? 'Unpin ' : 'Pin ') + e.r.name + (isPin ? ' from' : ' in') + ' the spotlight');
+        e.pinBtn.title = isPin ? 'Unpin' : 'Pin in the spotlight';
+      }
+    });
+  }
+
+  function setSpot(e, source) {
+    if (pinned) return;
+    if (spot.e === e && spot.source === source) return;
+    var same = spot.e === e;
+    spot = { e: e, source: source };
+    if (!same) { formIx = 0; mechOpen = null; }
+    renderSpot(same);
+    markCards();
+  }
+
+  // ---------- pin / unpin ----------
+  function pin(e, opts) {
+    opts = opts || {};
+    clearTimeout(hoverTimer); hoverCell = null;          // a hover still waiting would redraw the panel
+    var same = spot.e === e;
+    pinned = e;
+    spot = { e: e, source: 'pin' };
+    if (opts.form != null) formIx = opts.form; else if (!same) formIx = 0;
+    if (!same) mechOpen = null;
+    state.pin = e.slug;
+    state.form = formId(e, formIx);
+    renderSpot();
+    markCards();
+    if (!opts.quiet) writeURL(true);
+    refreshAmbience();
+    if (!MQ_WIDE.matches) openSheet(opts.opener, opts.restore);
+    else if (!opts.restore) {
+      var target = (opts.focusKey && spotlightEl.querySelector('[data-k="' + opts.focusKey + '"]')) || spotlightEl.querySelector('.sp-name');
+      if (target) target.focus({ preventScroll: true });
+    }
+  }
+  function unpin(opts) {
+    opts = opts || {};
+    if (!pinned) return;
+    var e = pinned;
+    var focusWasIn = spotlightEl.contains(document.activeElement);
+    pinned = null;
+    state.pin = null; state.form = null;
+    if (sheetOpen) closeSheet();
+    spot = { e: e.shown ? e : null, source: 'focus' };
+    renderSpot();
+    markCards();
+    writeURL(true);
+    refreshAmbience();
+    if (!spot.e) autoSpot();
+    if (opts.noFocus && !focusWasIn) return;
+    var back = e.pinBtn && e.shown && !e.cell.closest('[hidden]') ? e.pinBtn : $('roster');
+    back.focus({ preventScroll: !e.pinBtn || !e.shown });
+  }
+  function togglePin(e, opener) { if (pinned === e) unpin(); else pin(e, { opener: opener }); }
+
+  // ---------- the phone's bottom sheet (a modal dialog, like the filter sheet) ----------
+  var INERT_FOR_SHEET = [document.querySelector('.skip-link'), document.querySelector('.page-header'), toolbar, $('roster'), filterPanel];
+  function syncSpotVisible() { spotlightEl.hidden = MQ_WIDE.matches ? !SPOTLIGHT_COLUMN : !sheetOpen; }
+  function openSheet(opener, restore) {
+    sheetOpener = opener || null;
+    if (!sheetOpen) {
+      sheetOpen = true;
+      syncSpotVisible();
+      spotlightEl.setAttribute('role', 'dialog');
+      spotlightEl.setAttribute('aria-modal', 'true');
+      void spotlightEl.offsetWidth;          // so the slide-up transition runs
+      spotlightEl.classList.add('is-sheet', 'open');
+      scrim.hidden = false;
+      document.documentElement.classList.add('dialog-open');
+      INERT_FOR_SHEET.forEach(function (n) { if (n) n.inert = true; });
+    }
+    spotlightEl.setAttribute('aria-label', 'Champion spotlight: ' + (pinned ? pinned.r.name : ''));
+    var nm = spotlightEl.querySelector('.sp-name');
+    if (nm) nm.focus({ preventScroll: true });
+  }
+  function closeSheet() {
+    if (!sheetOpen) return;
+    sheetOpen = false;
+    spotlightEl.classList.remove('is-sheet', 'open');
+    spotlightEl.removeAttribute('role');
+    spotlightEl.removeAttribute('aria-modal');
+    spotlightEl.setAttribute('aria-label', 'Champion spotlight');
+    scrim.hidden = true;
+    document.documentElement.classList.remove('dialog-open');
+    INERT_FOR_SHEET.forEach(function (n) { if (n) n.inert = false; });
+    syncSpotVisible();
+  }
+  // Crossing into phone widths while pinned: unpin quietly. Out of them with the sheet open: the
+  // panel goes back to its column, still pinned.
+  var lastWide = MQ_WIDE.matches;
+  function spotModeChanged() {
+    var wide = MQ_WIDE.matches;
+    if (wide === lastWide) return;
+    lastWide = wide;
+    if (wide && sheetOpen) closeSheet();
+    else if (!wide && pinned) unpin({ noFocus: true });
+    syncSpotVisible();
+  }
+
+  // ---------- what the panel shows when nothing is pinned ----------
+  // The first visible Champion in view order (shelves in order, then roster order), finished first.
+  function firstVisible() {
+    var list = [];
+    if (state.view === 'roster') list = entries;
+    else shelfOrder.forEach(function (id) {
+      if (prefs.folded[id]) return;
+      entries.forEach(function (e) { if (e.uni === id) list.push(e); });
+    });
+    var ph = null;
+    for (var i = 0; i < list.length; i++) {
+      if (!list[i].shown) continue;
+      if (list[i].finished) return list[i];
+      if (!ph) ph = list[i];
+    }
+    return ph;
+  }
+  function autoSpot() {
+    if (pinned) return;
+    if (spot.e && spot.e.shown) return;
+    var f = firstVisible();
+    spot = { e: null, source: 'auto' };
+    setSpot(f, 'auto');
+    if (!f) renderSpot();
+  }
+  function afterFilter(waiting) {
+    if (!spotReady) return;
+    // While data files are still arriving, a link/tag filter can't be judged yet.
+    restorePin(waiting);
+    if (!waiting) {
+      if (pinned && !pinned.shown) unpin({ noFocus: true });
+      autoSpot();
+    }
+    curPageUni = pageUniverse();
+    scheduleFollow();
+    refreshAmbience();
+  }
+  // A data file arrived (or failed): redraw the panel if it shows that Champion; a form asked
+  // for in the URL (?pin=&form=) is picked once its data file is in.
+  var pendingForm = null;
+  function spotDataChanged(e) {
+    if (pendingForm && pinned === e && e.status === 'ok') {
+      var want = pendingForm;
+      pendingForm = null;
+      formIx = formIndex(e, want);
+      state.form = formId(e, formIx);
+      refreshAmbience();
+    }
+    if (spot.e === e) renderSpot(true);
+  }
+  function formIndex(e, id) {
+    var fs = formsOf(e), ix = 0;
+    if (fs && id) fs.forEach(function (x, i) { if (x.id === id) ix = i; });
+    return ix;
+  }
+  // ?pin=<slug>&form=<id> (Back from a sheet, a shared link): pinned without moving focus. While the
+  // link/tag filters wait on data files, it waits too, rather than being dropped as hidden.
+  var toRestore = state.pin ? { slug: state.pin, form: state.form } : null;
+  function restorePin(waiting) {
+    if (!toRestore) return;
+    var p = bySlug[toRestore.slug];
+    if (p && !p.shown && waiting) return;
+    var want = toRestore.form;
+    toRestore = null;
+    if (!p || !p.shown) { state.pin = null; state.form = null; writeURL(true); return; }
+    var fi = formIndex(p, want);
+    if (want && !fi && p.status === 'loading') pendingForm = want;
+    pin(p, { form: fi, restore: true, quiet: true });
+    if (pendingForm) state.form = want;     // keep it in the URL until the data file picks it
+  }
+
+  // ---------- events ----------
+  // Hover: only a mouse that rests on one card for HOVER_MS; leaving the card cancels it.
+  body.addEventListener('pointerover', function (ev) {
+    if (ev.pointerType && ev.pointerType !== 'mouse') return;
+    var cell = ev.target.closest ? ev.target.closest('.card-cell') : null;
+    if (cell === hoverCell) return;
+    hoverCell = cell;
+    clearTimeout(hoverTimer);
+    if (!cell || pinned) return;
+    var e = bySlug[cell.dataset.slug];
+    if (!e) return;
+    hoverTimer = setTimeout(function () { if (!pinned && hoverCell === cell) setSpot(e, 'hover'); }, HOVER_MS);
+  });
+  body.addEventListener('pointerleave', function () { hoverCell = null; clearTimeout(hoverTimer); });
+  // Keyboard focus on a card (or its pin button) shows it at once.
+  body.addEventListener('focusin', function (ev) {
+    var cell = ev.target.closest ? ev.target.closest('.card-cell') : null;
+    if (!cell || pinned) return;
+    clearTimeout(hoverTimer);
+    var e = bySlug[cell.dataset.slug];
+    if (e) setSpot(e, 'focus');
+  });
+  // Pin buttons, and a click on a placeholder (which pins it).
+  body.addEventListener('click', function (ev) {
+    var t = ev.target;
+    var pb = t.closest ? t.closest('.pin-btn') : null;
+    if (pb) { var e = bySlug[pb.parentNode.dataset.slug]; if (e) togglePin(e, pb); return; }
+    var ph = t.closest ? t.closest('.champion-card.is-placeholder') : null;
+    if (ph) { var p = bySlug[ph.dataset.slug]; if (p) togglePin(p, null); }
+  });
+  spotlightEl.addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('[data-act]') : null;
+    if (!b) return;
+    var act = b.getAttribute('data-act');
+    if (act === 'unpin') { unpin(); return; }
+    if (act === 'theme') { themeClick(); return; }
+    if (act === 'mech') {
+      var c = b.getAttribute('data-cat');
+      mechOpen = mechOpen === c ? null : c;
+      renderSpot(true);
+      return;
+    }
+    if (act === 'form') {
+      var i = +b.getAttribute('data-form');
+      var e = spot.e;
+      if (!e) return;
+      if (pinned !== e) { pin(e, { form: i, focusKey: 'form-' + i }); return; }
+      formIx = i;
+      state.form = formId(e, i);
+      renderSpot(true);
+      writeURL(true);
+      refreshAmbience();
+    }
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (!pinned || isDialogOpen()) return;
+    if (ev.key === 'Escape') {
+      var a = document.activeElement;
+      if (a && a.tagName === 'INPUT' && a.value) return;        // Esc clears the search box first
+      ev.preventDefault(); unpin(); return;
+    }
+    if (ev.key === 'Tab' && sheetOpen) {                         // keep focus inside the open sheet
+      var list = focusables(spotlightEl);
+      if (!list.length) return;
+      var first = list[0], last = list[list.length - 1];
+      if (ev.shiftKey && (document.activeElement === first || !spotlightEl.contains(document.activeElement))) { ev.preventDefault(); last.focus(); }
+      else if (!ev.shiftKey && (document.activeElement === last || !spotlightEl.contains(document.activeElement))) { ev.preventDefault(); first.focus(); }
+    }
+  });
+
+  // ---------- backdrop and music (lore/archive-shell.js: lore/archive-ambience.js + archive-music.js) ----------
+  // ARCHIVE_PAGE_ENTRY tells the Archive's layer what this page is. universe draws the backdrop:
+  // the pinned Champion's (their own backdrop wins, form-aware), else the one universe every visible
+  // Champion shares, else Multiversal; it follows search at once. track is what Follow page plays:
+  // the universe theme when the filter pills leave finished Champions of one universe, else
+  // Multiversal; search never changes it, and a change waits FOLLOW_MS after the last filter click.
+  // champion is the pinned slug only, never the hovered one (Decision 8).
+  var curPageUni = 'multiversal';
+  function hasBackdrop(id) { return !!(UNI[id] && UNI[id].backdrop); }
+  function pageUniverse() {
+    var one = null;
+    for (var i = 0; i < entries.length; i++) {
+      var e = entries[i];
+      if (!e.shown) continue;
+      if (e.uni === UNPLACED) return 'multiversal';
+      if (one === null) one = e.uni; else if (one !== e.uni) return 'multiversal';
+    }
+    return one || 'multiversal';
+  }
+  function backdropUniverse() {
+    if (pinned && pinned.uni !== UNPLACED && hasBackdrop(pinned.uni)) return pinned.uni;
+    return curPageUni;
+  }
+  function musicUniverse() {
+    var one = null;
+    for (var i = 0; i < entries.length; i++) {
+      var e = entries[i];
+      if (!e.finished) continue;
+      if (state.role.size && !state.role.has(e.r.role)) continue;
+      if (!passesLinksTags(e)) continue;
+      if (e.uni === UNPLACED) return 'multiversal';
+      if (one === null) one = e.uni; else if (one !== e.uni) return 'multiversal';
+    }
+    return one || 'multiversal';
+  }
+  function universeTrack(id) { return (UNI[id] && UNI[id].track) || null; }
+  function wantedTrack() { return universeTrack(musicUniverse()) || universeTrack('multiversal'); }
+  var trackNow = null, followTimer = 0, filtersTouched = false, lastPillSig = null;
+  function pillSig() { return ['role', 'link', 'tag'].map(function (k) { return Array.from(state[k]).sort().join('\u0001'); }).join('\u0002'); }
+  function scheduleFollow() {
+    var sig = pillSig();
+    var clicked = lastPillSig !== null && sig !== lastPillSig;
+    lastPillSig = sig;
+    if (clicked) filtersTouched = true;
+    var t = wantedTrack();
+    if (t === trackNow) { clearTimeout(followTimer); followTimer = 0; return; }
+    if (!filtersTouched) { trackNow = t; return; }        // the page's own state (URL, data arriving): no wait
+    if (clicked || !followTimer) {
+      clearTimeout(followTimer);
+      followTimer = setTimeout(function () {
+        followTimer = 0;
+        var w = wantedTrack();
+        if (w !== trackNow) { trackNow = w; refreshAmbience(); }
+      }, FOLLOW_MS);
+    }
+  }
+  var lastAmbKey = null;
+  function formDetail() {
+    return pinned && pinned.finished ? { champion: pinned.slug, form: formId(pinned, formIx), url: location.href } : null;
+  }
+  function refreshAmbience() {
+    var key = [backdropUniverse(), pinned ? pinned.slug : '', pinned ? formId(pinned, formIx) || '' : '', trackNow].join('|');
+    if (key === lastAmbKey) return;
+    lastAmbKey = key;
+    window.ARCHIVE_FORM = formDetail();                  // read by lore/archive-ambience.js when it loads
+    var A = window.ArchiveAmbience;
+    if (A && A.refresh) A.refresh(window.ARCHIVE_FORM);
+  }
+  window.ARCHIVE_PAGE_ENTRY = function (rel) {
+    if (rel !== 'champions.html') return null;
+    return { type: 'roster', id: 'champions', title: 'Champions', universe: backdropUniverse(), track: trackNow,
+             champion: pinned && pinned.finished ? pinned.slug : null };
+  };
+  // The roster isn't part of the Archive's seamless page swapping (its own listeners would keep
+  // running on the Archive page, and Back would lose the roster's scroll): Archive links load normally.
+  window.addEventListener('click', function (ev) {
+    var a = ev.target.closest ? ev.target.closest('a[href]') : null;
+    var S = window.ArchiveShell;
+    if (a && S && S.inScope && S.inScope(a.href)) a.setAttribute('data-no-swap', '');
+  }, true);
+
+  // The spotlight stops above the music pill (bottom right), however tall the pill is.
+  var pillRetry = 0;
+  function measurePill() {
+    var p = document.querySelector('.axm-pill');
+    if (!p || !p.getClientRects().length) return;
+    // Until lore/archive-ambience.css has loaded the pill isn't fixed yet (it sits at the end of the
+    // page): keep the CSS default and look again shortly.
+    if (getComputedStyle(p).position !== 'fixed') {
+      clearTimeout(pillRetry);
+      pillRetry = setTimeout(measurePill, 150);
+      return;
+    }
+    var top = p.getBoundingClientRect().top;
+    var room = Math.max(0, Math.round(window.innerHeight - top + 8 - 14));   // 8px clear of it
+    rootStyle.setProperty('--pill-room', room + 'px');
+  }
+
+  var spotReady = false;
+  function startSpotlight() {
+    spotReady = true;
+    renderSpot();
+    applyFilters();               // runs afterFilter: restores ?pin=, picks the first visible, glue
+  }
+
   // ---------- go ----------
   setRailMode();
   if (MQ_RAIL.addEventListener) {
@@ -1060,13 +1680,14 @@
   measureToolbar();
   loadData();
   applyFilters();
+  startSpotlight();
   writeURL(true);
   if (restoring) restoreScroll();
   if (pending === 0) { buildDataPills(); applyFilters(); onSettled(); }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureToolbar);
 
-  // Test hook. Read-only apart from setSpotlightColumn, which the Phase 2 renders use to
-  // check the reserved spotlight column before Phase 3 turns it on.
+  // Test hook. Read-only apart from setSpotlightColumn (the Phase 2 layout tests switch the
+  // spotlight column off and on).
   window.__ROSTER_PAGE__ = {
     state: function () {
       return { q: state.q, role: Array.from(state.role), link: Array.from(state.link), tag: Array.from(state.tag), fin: state.fin, view: state.view };
@@ -1085,6 +1706,11 @@
       });
     },
     layout: function () { return { cols: lastCols, rail: railMode, spotlight: layoutEl.classList.contains('has-spotlight') }; },
-    setSpotlightColumn: setSpotlightColumn
+    setSpotlightColumn: setSpotlightColumn,
+    spot: function () {
+      return { slug: spot.e ? spot.e.slug : null, source: spot.source, pinned: pinned ? pinned.slug : null,
+               form: spot.e ? formId(spot.e, formIx) : null, sheet: sheetOpen, hoverWaiting: !!hoverCell && !pinned };
+    },
+    ambience: function () { return { entry: window.ARCHIVE_PAGE_ENTRY('champions.html'), followWaiting: !!followTimer, pageUniverse: curPageUni }; }
   };
 })();
