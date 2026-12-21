@@ -3,7 +3,7 @@
    Plan: Project doc claude/champions-page-rework.md.
    Phase 1 (2026-12-20): moved out of the page; states for the generated page.
    Phase 2 (2026-12-20): layout — sticky toolbar, filter rail / drawer / sheet,
-   universe shelves (small ones packed), Roster order view, richer cards,
+   universe shelves (each a full row, full-width header), Roster order view, richer cards,
    room for the Phase 3 spotlight column behind one switch.
    Widths: 1500+ rail | shelves (| spotlight 380) · 1280–1499 shelves (| 350) + drawer
            1000–1279 shelves (| 300) + drawer · under 1000 phone: 3 cards a row, bottom sheet.
@@ -303,18 +303,10 @@ button { font-family: inherit; }
 .load-notice button:hover { background: var(--card2); color: #fff; }
 
 /* ====================== SHELVES ====================== */
-/* Shelves sit on the card grid's own columns (--cols, set by the renderer), so a shelf with
-   fewer cards than a row spans only its own cards (.is-packed, --span) and the next small
-   shelf sits beside it. Auto-placement never reorders. */
+/* Every shelf is a full row with a full-width header, however few cards it has (Tyler,
+   2026-12-20). --cols (set by the renderer) keeps the shelf grids and the flat grid in step. */
 .roster-body { --cols: 6; }
-.shelves {
-  display: grid;
-  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  column-gap: var(--gap);
-  align-items: start;
-}
-.shelf { grid-column: 1 / -1; min-width: 0; margin-bottom: 26px; }
-.shelf.is-packed { grid-column: span var(--span); }
+.shelf { min-width: 0; margin-bottom: 26px; }
 .shelf.is-folded { margin-bottom: 12px; }
 
 .card-grid {
@@ -322,7 +314,6 @@ button { font-family: inherit; }
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   gap: var(--gap);
 }
-.shelf.is-packed .shelf-grid { grid-template-columns: repeat(var(--span), minmax(0, 1fr)); }
 
 .shelf-head {
   --uc: #8b919c;
@@ -368,16 +359,6 @@ button { font-family: inherit; }
 .shelf-fold:focus-visible { outline: 2px solid color-mix(in srgb, var(--uc) 60%, #fff); outline-offset: 0; }
 .shelf-fold svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; transition: transform 0.15s ease; }
 .shelf-fold[aria-expanded="false"] svg { transform: rotate(-90deg); }
-
-/* Packed shelf: compact header (emblem, title, fold); the count moves to the title's tooltip
-   (and stays for screen readers). */
-.shelf.is-packed .shelf-head { gap: 9px; padding-left: 10px; }
-.shelf.is-packed .shelf-count {
-  position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden;
-  clip: rect(0 0 0 0); white-space: nowrap;
-}
-.shelf.is-packed .shelf-title { font-size: 15.5px; }
-.shelf.is-packed .shelf-emblem { max-width: 56px; }
 
 /* ====================== CARDS ====================== */
 .champion-card {

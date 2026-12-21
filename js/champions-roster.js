@@ -26,9 +26,8 @@
      it says something. Scroll is saved on pagehide and restored after the cards are
      drawn on Back, Forward or reload.
    - Shelves (Universes view): one per universe in order of first appearance in
-     roster.js, "Not placed in a universe yet" last. At 1000px and wider a shelf with
-     fewer cards than a row spans only its own cards (two columns at least) and the
-     next small shelf sits beside it; order never changes.
+     roster.js, "Not placed in a universe yet" last. Every shelf is a full row with a
+     full-width header (small shelves don't share rows).
    - The filter rail is a column at 1500px and wider, a drawer from the left below
      that, and a bottom sheet under 1000px. Drawer and sheet are modal dialogs.
    - The spotlight column (Phase 3) is behind one switch, SPOTLIGHT_COLUMN, off here.
@@ -494,32 +493,21 @@
       var txt = plural(s.fin, 'Champion') + (s.ph ? ' \u00b7 ' + s.ph + ' coming' : '');
       if (s.fin === 0 && s.ph) txt = s.ph + ' coming';
       if (s.count.textContent !== txt) s.count.textContent = txt;
-      s.title.title = s.u.title + ': ' + txt;
     });
   }
 
-  // Small shelves share a row: on the card grid's own columns, a shelf with fewer cards
-  // than a row spans only its own cards (two columns at least, so its header fits).
+  // Every shelf is a full row with a full-width header, however few cards it has (Tyler,
+  // 2026-12-20: shelf bars all the same size; small shelves no longer share a row).
+  // The renderer only sets the column count, so the shelf grids and the flat grid line up.
   var lastCols = 0;
   function layoutShelves() {
     var w = body.clientWidth;
     if (!w) return;
-    var wide = MQ_WIDE.matches;
-    var cols = wide ? Math.max(1, Math.floor((w + GAP_WIDE) / (CARD_MIN + GAP_WIDE))) : PHONE_COLS;
+    var cols = MQ_WIDE.matches ? Math.max(1, Math.floor((w + GAP_WIDE) / (CARD_MIN + GAP_WIDE))) : PHONE_COLS;
     if (cols !== lastCols) {
       body.style.setProperty('--cols', String(cols));
       lastCols = cols;
     }
-    shelfOrder.forEach(function (id) {
-      var s = shelves[id];
-      var span = Math.max(s.visible, 2);
-      var packed = wide && cols >= 4 && span < cols && s.visible > 0;
-      if (s.section.classList.contains('is-packed') !== packed) s.section.classList.toggle('is-packed', packed);
-      var want = packed ? String(span) : '';
-      if (s.section.style.getPropertyValue('--span') !== want) {
-        if (packed) s.section.style.setProperty('--span', want); else s.section.style.removeProperty('--span');
-      }
-    });
   }
 
   // ---------- data files ----------
@@ -1093,7 +1081,7 @@
     shelves: function () {
       return shelfOrder.map(function (id) {
         var s = shelves[id];
-        return { id: id, title: s.u.title, visible: s.visible, fin: s.fin, ph: s.ph, hidden: s.section.hidden, packed: s.section.classList.contains('is-packed'), folded: !!prefs.folded[id] };
+        return { id: id, title: s.u.title, visible: s.visible, fin: s.fin, ph: s.ph, hidden: s.section.hidden, folded: !!prefs.folded[id] };
       });
     },
     layout: function () { return { cols: lastCols, rail: railMode, spotlight: layoutEl.classList.contains('has-spotlight') }; },
