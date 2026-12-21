@@ -1,0 +1,444 @@
+/* =====================================================================
+   champions.html — roster page styles. Moved out of the page in Phase 1 of
+   the Champions page rework (Project doc claude/champions-page-rework.md).
+   ===================================================================== */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #0d0e11;
+  color: #f0f1f3;
+  min-height: 100vh;
+}
+
+/* ====================== HEADER ====================== */
+.page-header {
+  border-bottom: 1px solid #2c3038;
+  background: #0a0b0e;
+  padding: 28px 32px 32px;
+}
+
+.header-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.back-link {
+  color: #a3a8b3;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 18px;
+  display: inline-block;
+  transition: color 0.15s ease;
+}
+
+.back-link:hover { color: #ff5b5b; }
+
+.page-title {
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: #ff5b5b;
+  margin-bottom: 6px;
+}
+
+.page-subtitle {
+  font-size: 15px;
+  color: #a3a8b3;
+  font-style: italic;
+}
+
+/* ====================== CONTAINER ====================== */
+.container {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 28px 32px 60px;
+}
+
+/* ====================== TOOLBAR ====================== */
+.toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 240px;
+  max-width: 480px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #6b7280;
+  pointer-events: none;
+  font-size: 14px;
+}
+
+.search-input {
+  width: 100%;
+  background: #14161a;
+  border: 1px solid #2c3038;
+  border-radius: 999px;
+  padding: 10px 14px 10px 38px;
+  color: #f0f1f3;
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.search-input::placeholder { color: #6b7280; }
+.search-input:focus { outline: none; border-color: #ff5b5b; background: #1c1d22; }
+
+.toolbar-btn {
+  background: #14161a;
+  border: 1px solid #2c3038;
+  color: #c5c8d0;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.toolbar-btn:hover { color: #f0f1f3; border-color: #3c4047; }
+.toolbar-btn.active { color: #ff8585; border-color: #ff5b5b; background: rgba(255, 91, 91, 0.08); }
+
+/* Finished-only toggle — green when showing only Champions with a built sheet */
+.finished-toggle { margin-left: auto; }
+.finished-toggle + .count-badge { margin-left: 0; }
+.finished-toggle .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #4b5060; transition: background 0.15s ease;
+}
+.finished-toggle.on { color: #5fd189; border-color: #3fa86a; background: rgba(95, 209, 137, 0.10); }
+.finished-toggle.on:hover { color: #7fe0a3; border-color: #5fd189; }
+.finished-toggle.on .dot { background: #5fd189; }
+
+.toolbar-btn .count-pill {
+  background: #ff5b5b;
+  color: #2d0808;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+.count-badge {
+  margin-left: auto;
+  color: #a3a8b3;
+  font-size: 13px;
+  font-weight: 500;
+  background: #14161a;
+  border: 1px solid #2c3038;
+  padding: 9px 16px;
+  border-radius: 999px;
+}
+
+.count-badge .num { color: #f0f1f3; font-weight: 700; }
+
+/* ====================== ACTIVE CHIPS ====================== */
+.active-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-height: 24px;
+  margin-bottom: 18px;
+}
+
+.active-chips:empty { margin-bottom: 0; min-height: 0; }
+
+.chip {
+  background: rgba(255, 91, 91, 0.1);
+  border: 1px solid rgba(255, 91, 91, 0.4);
+  color: #ff8585;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px 4px 12px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.chip:hover { background: rgba(255, 91, 91, 0.18); }
+
+.chip .x { font-size: 14px; line-height: 1; opacity: 0.7; }
+
+/* ====================== FILTER PANEL ====================== */
+.filter-panel {
+  background: #14161a;
+  border: 1px solid #2c3038;
+  border-radius: 12px;
+  padding: 0 22px;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.2s ease, padding 0.2s ease, margin-bottom 0.2s ease;
+  margin-bottom: 0;
+}
+
+.filter-panel.open {
+  max-height: 2400px;   /* room for the split link groups, even at narrow widths */
+  padding: 18px 22px 20px;
+  margin-bottom: 22px;
+}
+
+.filter-group { margin-bottom: 18px; }
+.filter-group:last-child { margin-bottom: 0; }
+
+.filter-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #6b7280;
+  margin-bottom: 10px;
+}
+
+.filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.filter-pill {
+  background: #1c1d22;
+  border: 1px solid #2c3038;
+  color: #c5c8d0;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 11px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.filter-pill:hover { color: #f0f1f3; border-color: #3c4047; }
+.filter-pill.active {
+  background: rgba(255, 91, 91, 0.15);
+  border-color: #ff5b5b;
+  color: #ff8585;
+}
+
+/* Coloured filters: link and tag groups take their category colour (.fc on the group, --tc inline),
+   role pills their role colour (.fc on the pill). Active chips copy the colour of their pill. */
+.filter-group.fc .filter-label { color: var(--tc); }
+.filter-group.fc .filter-pill, .filter-pill.fc {
+  background: color-mix(in srgb, var(--tc) 7%, #1c1d22);
+  border-color: color-mix(in srgb, var(--tc) 26%, #2c3038);
+}
+.filter-group.fc .filter-pill:hover, .filter-pill.fc:hover { color: #f0f1f3; border-color: color-mix(in srgb, var(--tc) 60%, #2c3038); }
+.filter-group.fc .filter-pill.active, .filter-pill.fc.active {
+  background: color-mix(in srgb, var(--tc) 18%, transparent);
+  border-color: var(--tc);
+  color: color-mix(in srgb, var(--tc) 55%, #fff);
+}
+.chip.fc {
+  background: color-mix(in srgb, var(--tc) 12%, transparent);
+  border-color: color-mix(in srgb, var(--tc) 55%, transparent);
+  color: color-mix(in srgb, var(--tc) 55%, #fff);
+}
+.chip.fc:hover { background: color-mix(in srgb, var(--tc) 22%, transparent); }
+
+/* ====================== CHAMPION GRID ====================== */
+.champion-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 14px;
+}
+
+.champion-card {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 10px;
+  background: #14161a;
+  border: 1px solid #2c3038;
+  overflow: hidden;
+  text-decoration: none;
+  color: #f0f1f3;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  display: block;
+}
+
+.champion-card:hover {
+  transform: translateY(-3px);
+  border-color: #ff5b5b;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+}
+
+.champion-image {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center top;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(160deg, #1c1d22 0%, #14161a 100%);
+  color: #4f535c;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  transition: transform 0.25s ease;
+}
+
+.champion-card:hover .champion-image { transform: scale(1.04); }
+
+.champion-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.champion-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg,
+    transparent 35%,
+    rgba(13, 14, 17, 0.6) 70%,
+    rgba(13, 14, 17, 0.98) 100%);
+  pointer-events: none;
+}
+
+.role-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 4px 7px;
+  border-radius: 4px;
+  z-index: 2;
+}
+
+.role-badge[data-role="Striker"]    { color: #ff8585; }
+.role-badge[data-role="Blaster"]    { color: #f0894a; }
+.role-badge[data-role="Defender"]   { color: #6bb4ff; }
+.role-badge[data-role="Healer"]     { color: #5fd189; }
+.role-badge[data-role="Booster"]    { color: #c084fc; }
+.role-badge[data-role="Breaker"]    { color: #ffd680; }
+.role-badge[data-role="Summoner"]   { color: #5fe0c8; }
+.role-badge[data-role="Berserker"]  { color: #ff5757; }
+.role-badge[data-role="Plunderer"]  { color: #ff7eb3; }
+
+.champion-name {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 8px 10px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  z-index: 2;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 1);
+  letter-spacing: 0.2px;
+  line-height: 1.2;
+}
+
+/* No results message */
+.no-results {
+  text-align: center;
+  padding: 60px 20px;
+  color: #6b7280;
+  font-size: 14px;
+  grid-column: 1 / -1;
+}
+
+.no-results strong {
+  display: block;
+  color: #a3a8b3;
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+/* ====================== RESPONSIVE ====================== */
+@media (max-width: 600px) {
+  .page-header { padding: 22px 18px; }
+  .page-title { font-size: 28px; }
+  .container { padding: 22px 18px 40px; }
+  .toolbar { gap: 8px; }
+  .toolbar .search-wrap { min-width: 100%; }
+  .count-badge { margin-left: 0; }
+  .finished-toggle { margin-left: 0; }
+  .champion-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+}
+
+/* =====================================================================
+   PHASE 1 ADDITIONS (2026-12-20) — states the generated page needs.
+   Everything above is the look champions.html had before the rework.
+   ===================================================================== */
+
+/* Filtering sets the hidden attribute; .champion-card's display:block would beat the browser's own rule. */
+.champion-card[hidden] { display: none; }
+
+.champion-card:focus-visible { outline: 2px solid #ff5b5b; outline-offset: 2px; }
+
+/* Initials, shown when there is no portrait (or it failed to load). */
+.champion-image .initials { user-select: none; }
+
+/* Placeholders: not links, not tab stops. Shown only with Finished only off. */
+.champion-card.is-placeholder { border-style: dashed; cursor: default; }
+.champion-card.is-placeholder .champion-image { filter: grayscale(1) brightness(0.6); }
+.champion-card.is-placeholder .role-badge { opacity: 0.6; }
+.champion-card.is-placeholder .champion-name { color: #a3a8b3; }
+.champion-card.is-placeholder:hover { transform: none; border-color: #3c4047; box-shadow: none; }
+.champion-card.is-placeholder:hover .champion-image { transform: none; }
+
+/* A finished Champion whose data file failed or timed out: the card stays, marked. */
+.champion-card.is-error { border: 1px dashed #f87171; }
+.champion-card .data-flag {
+  position: absolute; top: 34px; right: 8px; z-index: 2;   /* under the role badge, so narrow cards don't collide */
+  background: rgba(60, 10, 10, 0.85); color: #fca5a5;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+  padding: 4px 6px; border-radius: 4px;
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Chips are buttons now (keyboard-reachable). */
+button.chip { font-family: inherit; }
+
+/* Filter groups that wait for the data files. */
+.filter-loading { color: #8b919c; font-size: 13px; font-style: italic; padding: 2px 0 4px; }
+
+/* Data-file failure notice. */
+.load-notice {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  background: rgba(248, 113, 113, 0.10); border: 1px solid rgba(248, 113, 113, 0.5);
+  color: #fecaca; font-size: 13px; line-height: 1.45;
+  padding: 10px 14px; border-radius: 10px; margin-bottom: 14px;
+}
+.load-notice[hidden] { display: none; }
+.load-notice strong { color: #fff; }
+.load-notice button {
+  margin-left: auto; background: #14161a; border: 1px solid #f87171; color: #fecaca;
+  font-family: inherit; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+}
+.load-notice button:hover { background: #1c1d22; color: #fff; }
+
+.noscript-note { color: #a3a8b3; font-size: 14px; padding: 40px 0; text-align: center; }
