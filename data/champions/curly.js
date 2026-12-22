@@ -62,7 +62,7 @@ window.CHAMPIONS['curly'] = {
   leader: {
     name: 'Captain of the Damned',
     effects: [
-      '"Tulpar Crew" allies gain **+12% MAX HP**, **+15% ATK and DEF**.'
+      '"Tulpar Crew" allies gain **+12% MAX HP** and **+15% ATK and DEF** in battle.'
     ]
   },
   colors: {
@@ -202,7 +202,7 @@ window.CHAMPIONS['curly'] = {
             name: 'The Next and Then Another',
             effects: [
               '**+5% DEF and RES** per turn passed from start of battle (up to 45%).',
-              '**+10%** MAX HP.'
+              '**+10% MAX HP**.'
             ]
           },
           {
@@ -331,7 +331,7 @@ window.CHAMPIONS['curly'] = {
           grant: 'New Passive',
           effects: [
             '**+7% ATK and MAG** to "Mechanical Physiology" allies.',
-            '**+4%** REGEN.'
+            '**+4% REGEN**.'
           ]
         }
       ]
@@ -344,21 +344,21 @@ window.CHAMPIONS['curly'] = {
       name: 'Tattered',
       img: 'images/champion-images/costumes/curly(tattered).jpg',
       effectName: 'Burning Flesh',
-      effect: '**+5%** MAX HP, **-3%** SPD',
+      effect: '**+5% MAX HP**, **-3% SPD**.',
       rarity: 'uncommon'
     },
     {
       name: 'Modern',
       img: 'images/champion-images/costumes/curly(modern).jpg',
       effectName: 'Restored But Broken',
-      effect: '**+10%** DEF and RES, **-30%** ATK',
+      effect: '**+10% DEF and RES**, **-30% ATK**.',
       rarity: 'rare'
     },
     {
       name: 'Original',
       img: 'images/champion-images/costumes/curly(original).jpg',
       effectName: 'Enabling Ignorance',
-      effect: 'All buffs affecting Anya will instead affect Jimmy',
+      effect: 'All buffs affecting Anya will instead affect Jimmy.',
       rarity: 'legendary'
     }
   ],

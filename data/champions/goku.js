@@ -568,14 +568,14 @@ window.CHAMPIONS['goku'] = {
       name: 'Tattered',
       img: 'images/champion-images/costumes/goku(tattered).jpg',
       effectName: 'Exhaustion',
-      effect: '**+8%** DEF and RES, **-7%** SPD',
+      effect: '**+8% DEF and RES**, **-7% SPD**.',
       rarity: 'uncommon'
     },
     {
       name: 'First Encounter',
       img: 'images/champion-images/costumes/goku(first-encounter).jpg',
       effectName: 'Unexpected Allies',
-      effect: '**+7% ATK and MAG** to Piccolo',
+      effect: '**+7% ATK and MAG** to Piccolo.',
       rarity: 'rare'
     }
   ],

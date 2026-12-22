@@ -51,8 +51,8 @@ window.CHAMPIONS['anya'] = {
   leader: {
     name: 'Whispers from Another Life',
     effects: [
-      '"Road to Redemption" or "Inseparable Pair" allies gain **+10% MAX HP**.',
-      '"Tulpar Crew" allies gain **+10% HEAL, DEF and RES**.'
+      '"Road to Redemption" or "Inseparable Pair" allies gain **+10% MAX HP** in battle.',
+      '"Tulpar Crew" allies gain **+10% HEAL, DEF and RES** in battle.'
     ]
   },
   colors: {
@@ -158,7 +158,7 @@ window.CHAMPIONS['anya'] = {
             cooldown: '4 turns',
             range: 'N/A',
             effects: [
-              'Restores **8 STA**',
+              'Restores **8 STA**.',
               '**+15% EVA** for **2 turns**.'
             ]
           }
@@ -167,7 +167,7 @@ window.CHAMPIONS['anya'] = {
           name: 'Purity Amidst a Vile Freighter',
           effects: [
             'Immune to "Vulnerable".',
-            '**+10% EVA** *while above 80% HP*',
+            '**+10% EVA** *while above 80% HP*.',
             'Receives **20% more healing**.',
             "Gains **5% ULT** *upon restoring an ally's HP*."
           ]
@@ -176,8 +176,8 @@ window.CHAMPIONS['anya'] = {
           {
             name: 'Do No Harm',
             effects: [
-              '**+7%** HEAL.',
-              '**-80%** ATK.',
+              '**+7% HEAL**.',
+              '**-80% ATK**.',
               'Immune to "Duel" and "Retribution".'
             ]
           },
@@ -340,28 +340,28 @@ window.CHAMPIONS['anya'] = {
       name: 'Another Life',
       img: 'images/champion-images/costumes/anya(another-life).jpg',
       effectName: 'Walking Corpse',
-      effect: '**+5%** EVA, **-50%** DEF and RES.',
+      effect: '**+5% EVA**, **-50% DEF and RES**.',
       rarity: 'uncommon'
     },
     {
       name: 'Modern',
       img: 'images/champion-images/costumes/anya(modern).jpg',
       effectName: 'A Dream Fulfilled',
-      effect: '**+5%** HEAL',
+      effect: '**+5% HEAL**.',
       rarity: 'rare'
     },
     {
       name: 'Student',
       img: 'images/champion-images/costumes/anya(student).jpg',
       effectName: 'Dedication to Learn',
-      effect: '**+1% EVA** for **1 turn** *whenever evading or receiving an attack*',
+      effect: '**+1% EVA** for **1 turn** *whenever evading or receiving an attack*.',
       rarity: 'epic'
     },
     {
       name: 'Formal',
       img: 'images/champion-images/costumes/anya(formal).jpg',
       effectName: 'Reluctant Celebration',
-      effect: '**+5% ATK and MAG** to "Tulpar Crew" allies',
+      effect: '**+5% ATK and MAG** to "Tulpar Crew" allies.',
       rarity: 'epic'
     }
   ],

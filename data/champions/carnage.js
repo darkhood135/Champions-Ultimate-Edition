@@ -187,11 +187,11 @@ window.CHAMPIONS['carnage'] = {
           {
             name: 'Hatred for Heroes',
             effects: [
-              '**+7% ATK** against "Hero" Champions.',
+              '**+7% ATK** against "Hero" enemies and allies.',
               'Immune to "Vulnerable".'
             ]
           },
-          { name: 'Swift Symbiote', effects: ['**+3%** SPD.', '**+10%** EVA.'] },
+          { name: 'Swift Symbiote', effects: ['**+3% SPD**.', '**+10% EVA**.'] },
           {
             name: 'Cult to Follow',
             effects: [
@@ -239,7 +239,7 @@ window.CHAMPIONS['carnage'] = {
           name: 'Kill the Spider',
           grant: 'New Passive',
           effects: [
-            '**+5% ATK** against "Web Warrior" Champions.',
+            '**+5% ATK** against "Web Warrior" enemies and allies.',
             '**+5% ATK** against Spider-Man.',
             'Reduces a random cooldown by **1 turn** *upon launching an attack at Spider-Man*.'
           ]
@@ -254,7 +254,7 @@ window.CHAMPIONS['carnage'] = {
       name: 'Superior',
       img: 'images/champion-images/costumes/carnage(superior).jpg',
       effectName: 'New and Better',
-      effect: '**+2%** SPD and ATK',
+      effect: '**+2% SPD and ATK**.',
       rarity: 'epic'
     }
   ],

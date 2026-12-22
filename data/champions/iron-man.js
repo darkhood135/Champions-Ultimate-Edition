@@ -210,9 +210,9 @@ window.CHAMPIONS['iron-man'] = {
           {
             name: 'Armor Modifications',
             effects: [
-              '**+20%** DEF and RES.',
-              '**-10%** MAG and EVA.',
-              '**-2%** SPD.'
+              '**+20% DEF and RES**.',
+              '**-10% MAG and EVA**.',
+              '**-2% SPD**.'
             ]
           }
         ],
@@ -270,7 +270,7 @@ window.CHAMPIONS['iron-man'] = {
           name: 'Complex History',
           grant: 'New Passive',
           effects: [
-            '**+5%** MAG.',
+            '**+5% MAG**.',
             'Deals **6% more damage** to enemies that have dealt damage to Captain America within the past 2 turns.'
           ]
         }
@@ -439,7 +439,7 @@ window.CHAMPIONS['iron-man'] = {
           name: 'Lingering Irony',
           grant: 'New Passive',
           effects: [
-            'Dealing damage to a "Asgardian" or "Gifted by the Gods" enemy restores **1 STA** and **5 EN**.',
+            'Dealing damage to an "Asgardian" or "Gifted by the Gods" enemy restores **1 STA** and **5 EN**.',
             '**+5% MAG** against "Asgardian" enemies.'
           ]
         }
@@ -453,42 +453,42 @@ window.CHAMPIONS['iron-man'] = {
       name: 'Classic (Model 4)',
       img: 'images/champion-images/costumes/iron-man(model-4).jpg',
       effectName: 'Retro Technology',
-      effect: '**+5%** MAG, **-3%** SPD',
+      effect: '**+5% MAG**, **-3% SPD**.',
       rarity: 'uncommon'
     },
     {
       name: 'Silver Centurion (Model 7)',
       img: 'images/champion-images/costumes/iron-man(model-7).jpg',
       effectName: 'Need for Revenge',
-      effect: '**+2% MAG** for **2 turns** *when receiving an attack*',
+      effect: '**+2% MAG** for **2 turns** *when receiving an attack*.',
       rarity: 'rare'
     },
     {
       name: 'Bleeding Edge (Model 37)',
       img: 'images/champion-images/costumes/iron-man(model-37).jpg',
       effectName: 'Implementation of Nano-Machines',
-      effect: '**+20% ATK and MAG** *when using Energy Slash*',
+      effect: '**+20% ATK and MAG** *when using Energy Slash*.',
       rarity: 'epic'
     },
     {
       name: 'Original Sin (Model 49)',
       img: 'images/champion-images/costumes/iron-man(model-49).jpg',
       effectName: 'Gamma Blades',
-      effect: '**+10% ATK and MAG** against Defender Champions',
+      effect: '**+10% ATK and MAG** against Defender Champions.',
       rarity: 'epic'
     },
     {
       name: 'Superior (Model 50)',
       img: 'images/champion-images/costumes/iron-man(model-50).jpg',
       effectName: 'Smart-Metal Coating',
-      effect: '**+7%** DEF and RES',
+      effect: '**+7% DEF and RES**.',
       rarity: 'legendary'
     },
     {
       name: 'Original (Model 1)',
       img: 'images/champion-images/costumes/iron-man(model-1).jpg',
       effectName: 'Built with Scraps',
-      effect: 'EN regen increased to **40% of MAX EN** per turn, **-30% DEF and RES**',
+      effect: 'EN regen increased to **40% of MAX EN** per turn, **-30% DEF and RES**.',
       rarity: 'legendary'
     }
   ],

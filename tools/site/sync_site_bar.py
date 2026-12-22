@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""
+sync_site_bar.py - stamps the site bar into the pages (2026-12-21)
+Plan: Project doc claude/link-pages-overhaul-plan.md.
+
+  python3 tools/site/sync_site_bar.py            report only; writes nothing
+  python3 tools/site/sync_site_bar.py --apply    write the changes
+  --root SITE                                    work on another copy of the site
+
+The list of sections is data/site-nav.js. Run this after changing it. Each page keeps the bar between
+two comment markers; everything outside them is left alone. PAGES below says which pages have it and
+which section each belongs to. The styles are in css/site.css.
+A page listed here without the markers, cut short or with Windows line endings stops the whole run.
+Exit code: 0 in step (or written), 1 changes waiting (report only), 2 problems.
+Needs Node, to read data/site-nav.js.
+"""
+import html, json, re, subprocess, sys
+from pathlib import Path
+
+PAGES = [("links/*.html", "links")]          # (pages, section id); later page types join here
+
+OPEN = "<!-- SITE BAR: written by tools/site/sync_site_bar.py from data/site-nav.js -->"
+CLOSE = "<!-- /SITE BAR -->"
+
+def read_nav(root):
+    js = "global.window={};require(require('path').resolve(process.argv[1],'data/site-nav.js'));process.stdout.write(JSON.stringify(window.SITE_NAV))"
+    run = subprocess.run(["node", "-e", js, str(root)], capture_output=True)
+    if run.returncode: sys.exit("Could not read data/site-nav.js:\n" + run.stderr.decode("utf-8", "replace"))
+    return json.loads(run.stdout.decode("utf-8"))
+
+def bar(nav, section, page):
+    """The bar for one page; page is its path from the site root."""
+    up = "../" * page.count("/")
+    def item(n):
+        current = ' aria-current="%s"' % ("page" if n["href"] == page else "true") if n["id"] == section else ""
+        # the Archive's shell must not swap an Archive page into this one
+        return '<a href="%s%s"%s%s>%s</a>' % (up, n["href"], current, " data-no-swap" if n["href"].startswith("lore") else "", html.escape(n["label"]))
+    items = [item(n) for n in nav]
+    return "\n".join([OPEN,
+        '<a class="skip-link" href="#main">Skip to the content</a>',
+        '<header class="site-bar"><div class="site-bar-in">',
+        '  <a class="site-brand" href="%sindex.html" aria-label="Champions Ultimate Edition, home"><b>CHAMPIONS</b><span>ULTIMATE EDITION</span></a>' % up,
+        '  <nav class="site-nav" aria-label="Site">', *["    " + i for i in items], "  </nav>",
+        '  <details class="site-menu"><summary>Menu</summary>', '    <nav aria-label="Site">', *["      " + i for i in items], "    </nav></details>",
+        "</div></header>", CLOSE])
+
+def main():
+    args = sys.argv[1:]
+    if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8")
+    root = Path(args[args.index("--root") + 1] if "--root" in args else Path(__file__).resolve().parents[2]).resolve()
+    nav, problems, changes, count = read_nav(root), [], [], 0
+    ids = {n["id"] for n in nav}
+    for n in nav:
+        if not (root / n["href"]).is_file(): problems.append("data/site-nav.js: %s doesn't exist" % n["href"])
+    for pattern, section in PAGES:
+        if section not in ids: problems.append('PAGES: no section "%s" in data/site-nav.js' % section)
+        for p in sorted(root.glob(pattern)):
+            page, raw = p.relative_to(root).as_posix(), p.read_bytes(); text = raw.decode("utf-8"); count += 1
+            if text.count("</html>") != 1 or not text.rstrip().endswith("</html>"): problems.append(page + ": doesn't end with one </html>"); continue
+            if "\r" in text: problems.append(page + ": has Windows line endings"); continue
+            if text.count(OPEN) != 1 or text.count(CLOSE) != 1: problems.append(page + ": no site bar markers"); continue
+            a, b = text.index(OPEN), text.index(CLOSE) + len(CLOSE)
+            new = (text[:a] + bar(nav, section, page) + text[b:]).encode("utf-8")
+            if new != raw: changes.append((page, p, raw, new))
+    print("sync_site_bar · %s\n%d pages · %d sections" % (root, count, len(nav)))
+    if problems:
+        print("PROBLEMS (nothing written):"); [print("  · " + p) for p in problems]; sys.exit(2)
+    if not changes: print("Every page has the current bar: 0 files changed."); return
+    if "--apply" not in args:
+        [print("  " + c[0]) for c in changes]; print("%d files would change. Run again with --apply to write them." % len(changes)); sys.exit(1)
+    for page, p, raw, new in changes:
+        if p.read_bytes() != raw: sys.exit(page + " changed while this was running. Stopped; run it again.")
+        p.write_bytes(new)
+        if p.read_bytes() != new: sys.exit(page + " did not write correctly. Restore it from git and run again.")
+    print("%d files written." % len(changes))
+
+if __name__ == "__main__":
+    main()

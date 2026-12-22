@@ -530,21 +530,21 @@ window.CHAMPIONS['frieza'] = {
       name: 'Third Form',
       img: 'images/champion-images/costumes/frieza(third-form).jpg',
       effectName: 'Spamming Blasts',
-      effect: '**+4%** MAG and RES',
+      effect: '**+4% MAG and RES**.',
       rarity: 'rare'
     },
     {
       name: 'Second Form',
       img: 'images/champion-images/costumes/frieza(second-form).jpg',
       effectName: 'Piercing Horns',
-      effect: '**+4%** ATK and DEF',
+      effect: '**+4% ATK and DEF**.',
       rarity: 'epic'
     },
     {
       name: 'First Form',
       img: 'images/champion-images/costumes/frieza(first-form).jpg',
       effectName: 'Masked Potential',
-      effect: '**+2%** SPD',
+      effect: '**+2% SPD**.',
       rarity: 'legendary'
     }
   ],

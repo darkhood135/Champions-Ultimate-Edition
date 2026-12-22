@@ -278,7 +278,7 @@ window.CHAMPIONS['dagger'] = {
       name: 'Rivals',
       img: 'images/champion-images/costumes/dagger(rivals).jpg',
       effectName: 'Us Against the World',
-      effect: '**+10% MAG** to Cloak',
+      effect: '**+10% MAG** to Cloak.',
       rarity: 'epic'
     }
   ],

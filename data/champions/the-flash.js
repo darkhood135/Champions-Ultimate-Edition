@@ -372,35 +372,35 @@ window.CHAMPIONS['the-flash'] = {
       name: 'Modern',
       img: 'images/champion-images/costumes/the-flash(modern).jpg',
       effectName: 'Untouchable',
-      effect: '**+3%** EVA',
+      effect: '**+3% EVA**.',
       rarity: 'uncommon'
     },
     {
       name: 'Old Man',
       img: 'images/champion-images/costumes/the-flash(old-man).jpg',
       effectName: 'Speed Unceasing',
-      effect: '**+4%** SPD',
+      effect: '**+4% SPD**.',
       rarity: 'rare'
     },
     {
       name: 'Blue Lantern',
       img: 'images/champion-images/costumes/the-flash(blue-lantern).jpg',
       effectName: 'Chosen Hope',
-      effect: '**+3% ATK**, can receive buffs granted to "Lantern Corps" allies (including Leader Abilities)',
+      effect: '**+3% ATK**, can receive buffs granted to "Lantern Corps" allies (including Leader Abilities).',
       rarity: 'epic'
     },
     {
       name: 'Future',
       img: 'images/champion-images/costumes/the-flash(future).jpg',
       effectName: 'Pure Energy',
-      effect: '**+260 MAG**, all abilities that deal/buff ATK damage instead deal/buff MAG damage',
+      effect: '**+260 MAG**, all abilities that deal/buff ATK damage instead deal/buff MAG damage.',
       rarity: 'legendary'
     },
     {
       name: 'Red Death',
       img: 'images/champion-images/costumes/the-flash(red-death).jpg',
       effectName: 'Buried Inside a Merged Mind',
-      effect: '**+3% REGEN**, **+10% SPD** *while below 80% HP*',
+      effect: '**+3% REGEN**, **+10% SPD** *while below 80% HP*.',
       rarity: 'mythic'
     }
   ],

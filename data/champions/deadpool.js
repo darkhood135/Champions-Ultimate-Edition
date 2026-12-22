@@ -185,7 +185,7 @@ window.CHAMPIONS['deadpool'] = {
           {
             name: 'You Should Probably Choose This One',
             effects: [
-              '**+10%** ATK.',
+              '**+10% ATK**.',
               'Gains "Overdrive" and "Indestructible" for **1 turn** after defeating an enemy.'
             ]
           },
@@ -327,7 +327,7 @@ window.CHAMPIONS['deadpool'] = {
       name: 'Damaged',
       img: 'images/champion-images/costumes/deadpool(damaged).jpg',
       effectName: 'Ouch!',
-      effect: '**+5%** REGEN',
+      effect: '**+5% REGEN**.',
       rarity: 'uncommon'
     }
   ],

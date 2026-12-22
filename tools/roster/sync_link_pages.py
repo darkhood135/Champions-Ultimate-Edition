@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 sync_link_pages.py - keeps the link pages (links/*.html) in step with the data (2026-12-21)
-Plan: Project doc claude/link-pages-plan.md. Replaces analysis/sync_link_order.py.
+Plans: Project docs claude/link-pages-plan.md and link-pages-overhaul-plan.md. Replaces analysis/sync_link_order.py.
 
   python3 tools/roster/sync_link_pages.py            report only; writes nothing
   python3 tools/roster/sync_link_pages.py --apply    write the changes
@@ -11,11 +11,13 @@ What it writes on each page
   - the Champion cards in the Members grid: who carries the link comes from `links` in
     data/champions/*.js; the order, name, role and portrait come from data/roster.js
   - the dashed "empty" box in place of the grid when nobody carries the link, and back
-  - the "See them on the roster" link in the Members heading, with its two CSS lines
-    (only on pages with members; its colour is the page title's)
+  - the "See them on the roster" link in the Members heading (only on pages with members)
+  - data-cat and data-universe on <body>: the category's colours (css/site.css), and the universe whose
+    backdrop and music the page gets (link_model.py works it out)
   - the order of the effect cards in Leaders / Supporting / Opposing (roster order)
 Everything else is hand-written and never touched: descriptions, the text of the effect
-cards, notes under the grid, Best Teams.
+cards, notes under the grid, Best Teams. The site bar belongs to tools/site/sync_site_bar.py, the
+styles to css/site.css and css/link-page.css.
 
 If anything looks wrong on any page (something other than plain cards in a Members grid,
 a link with no page, a page with no link, a file that seems cut short), it lists the
@@ -31,6 +33,8 @@ args = sys.argv[1:]
 APPLY = "--apply" in args
 ROOT = Path(args[args.index("--root") + 1]) if "--root" in args else Path(__file__).resolve().parents[2]
 ROOT = ROOT.resolve()
+sys.dont_write_bytecode = True
+import link_model
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")   # Windows consoles default to cp1252
 
@@ -55,6 +59,7 @@ DATA = json.loads(run.stdout.decode("utf-8"))
 ROSTER, LINKS, CARRIED = DATA["roster"], DATA["links"], DATA["carried"]
 INDEX = {r["slug"]: i for i, r in enumerate(ROSTER)}
 BY_NAME = {r["name"]: r["slug"] for r in ROSTER}
+PAGES = link_model.build(ROOT)["pages"]
 
 # ---------- the pieces it writes ----------
 def esc(s):
@@ -83,16 +88,10 @@ def empty(link):
 def roster_link(link):
     return '    <a href="../champions.html?link=%s" class="roster-link">See them on the roster &rarr;</a>\n' % quote(link, safe="")
 
-def roster_css(colour):
-    # floats up beside "Members"; the padding makes a 40px target without moving anything
-    return ('  .roster-link { float: right; margin: -33px 0 -20px; padding: 12px 0 12px 16px; font-size: 13px; line-height: 16px; '
-            'font-weight: 600; color: %s; text-decoration: none; }\n'
-            '  .roster-link:hover { text-decoration: underline; }\n' % colour)
-
 # ---------- finding them on a page ----------
-MEMBERS_HEAD = '    <div class="section-title">Members</div>\n'
+MEMBERS_HEAD = '    <h2 class="section-title">Members</h2>\n'
 LINK_LINE = re.compile(r'    <a href="[^"\n]*" class="roster-link">[^\n]*</a>\n')
-CSS_LINES = re.compile(r'\n(?:  \.roster-link[^\n]*\}\n)+')
+BODY = re.compile(r'<body data-page="link" data-cat="[^"]*" data-universe="[^"]*">\n')
 GRID = re.compile(r'    <div class="member-grid">\n(.*?)\n    </div>\n', re.S)
 EMPTY = re.compile(r'    <div class="empty">\n.*?\n    </div>\n', re.S)
 MEMBER_CARD = re.compile(
@@ -150,17 +149,17 @@ def sync(text, link, notes):
     if not added and not gone and had != want: notes.append("Members put in roster order")
     out = text[:start] + sec + text[end:]
 
-    # The roster link's CSS, after the section headings' own
-    title = re.search(r"\n  \.page-title \{[^}]*?\bcolor: (#[0-9a-fA-F]{3,8});", out)
-    anchor = re.search(r"\n  \.section-subtitle \{[^}]*\}\n", out)
-    if not title or not anchor:
-        raise Problem("no .page-title colour or .section-subtitle rule in the page's CSS")
-    out = CSS_LINES.sub("", out)
-    if members:
-        at = re.search(r"\n  \.section-subtitle \{[^}]*\}\n", out).end()
-        out = out[:at] + "\n" + roster_css(title.group(1)) + out[at:]
-    if LINK_LINE.findall(text) != LINK_LINE.findall(out) or CSS_LINES.findall(text) != CSS_LINES.findall(out):
+    if LINK_LINE.findall(text) != LINK_LINE.findall(out):
         notes.append("roster link " + ("written" if members else "removed"))
+
+    # Category and universe
+    bodies = BODY.findall(out)
+    if len(bodies) != 1:
+        raise Problem("no <body data-page=\"link\" data-cat=… data-universe=…> line")
+    body = '<body data-page="link" data-cat="%s" data-universe="%s">\n' % (PAGES[link]["category"], PAGES[link]["universe"])
+    if bodies[0] != body:
+        notes.append("%s, universe %s (%s)" % (PAGES[link]["category"], PAGES[link]["universe"], PAGES[link]["universe_from"]))
+        out = out.replace(bodies[0], body)
 
     # Effect cards: order only
     def reorder(m):

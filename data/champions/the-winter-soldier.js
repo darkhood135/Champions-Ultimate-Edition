@@ -219,9 +219,9 @@ window.CHAMPIONS['the-winter-soldier'] = {
           {
             name: 'Weapon of Hydra',
             effects: [
-              '**+10%** ATK.',
-              '**+5%** SPD.',
-              '**-15%** MAX HP.',
+              '**+10% ATK**.',
+              '**+5% SPD**.',
+              '**-15% MAX HP**.',
               'Can receive buffs granted to "Villain" allies (including Leader Abilities).'
             ]
           }
@@ -389,35 +389,35 @@ window.CHAMPIONS['the-winter-soldier'] = {
       name: 'Classic',
       img: 'images/champion-images/costumes/the-winter-soldier(classic).jpg',
       effectName: 'Cold Blooded Killer',
-      effect: '**+3%** ATK',
+      effect: '**+3% ATK**.',
       rarity: 'rare'
     },
     {
       name: 'Rivals',
       img: 'images/champion-images/costumes/the-winter-soldier(rivals).jpg',
       effectName: 'Again!',
-      effect: '**30%** chance for Vibranium Fist to extend into itself (*once per turn*)',
+      effect: '**30%** chance for Vibranium Fist to extend into itself (*once per turn*).',
       rarity: 'rare'
     },
     {
       name: 'Retro',
       img: 'images/champion-images/costumes/the-winter-soldier(retro).jpg',
       effectName: 'Sidekick',
-      effect: '**+2% ATK and MAG** to all allies',
+      effect: '**+2% ATK and MAG** to all allies.',
       rarity: 'epic'
     },
     {
       name: 'Cinematic',
       img: 'images/champion-images/costumes/the-winter-soldier(cinematic).jpg',
       effectName: 'Saved from the Sea',
-      effect: '**+2%** SPD',
+      effect: '**+2% SPD**.',
       rarity: 'legendary'
     },
     {
       name: 'Captain America',
       img: 'images/champion-images/costumes/the-winter-soldier(captain-america).jpg',
       effectName: 'Mantle of the Shield',
-      effect: 'Blocking negates 40% of ranged attack damage',
+      effect: 'Blocking negates 40% of ranged attack damage.',
       rarity: 'mythic'
     }
   ],

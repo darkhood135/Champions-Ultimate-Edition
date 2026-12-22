@@ -196,7 +196,7 @@ window.CHAMPIONS['sonic'] = {
           {
             name: 'Blue Guardian of Nature',
             effects: [
-              '**+10%** DEF and RES.',
+              '**+10% DEF and RES**.',
               '**50%** chance for allies (self excluded) within 3 panels to restore **10 EN** *whenever self receives or evades an attack* (*once per received ability*).'
             ]
           },
@@ -479,35 +479,35 @@ window.CHAMPIONS['sonic'] = {
       name: 'Entwined',
       img: 'images/champion-images/costumes/sonic(modern).jpg',
       effectName: 'A Bigger World to Explore',
-      effect: '**+2** MAX STA',
+      effect: '**+2 MAX STA**.',
       rarity: 'rare'
     },
     {
       name: 'Boom',
       img: 'images/champion-images/costumes/sonic(boom).jpg',
       effectName: 'Hilarious Antics',
-      effect: '**+3% ACC and SPD** to "Comedic Genius" allies',
+      effect: '**+3% ACC and SPD** to "Comedic Genius" allies.',
       rarity: 'rare'
     },
     {
       name: 'The Black Knight',
       img: 'images/champion-images/costumes/sonic(the-black-knight).jpg',
       effectName: 'Chosen One',
-      effect: 'Can receive buffs granted to "Figures of Prophecy" allies (including Leader Abilities)',
+      effect: 'Can receive buffs granted to "Figures of Prophecy" allies (including Leader Abilities).',
       rarity: 'epic'
     },
     {
       name: 'Cinematic',
       img: 'images/champion-images/costumes/sonic(cinematic).jpg',
       effectName: 'Best Buddies',
-      effect: '**+5% ATK and MAG** to "Human" allies',
+      effect: '**+5% ATK and MAG** to "Human" allies.',
       rarity: 'legendary'
     },
     {
       name: 'Werehog',
       img: 'images/champion-images/costumes/sonic(werehog).jpg',
       effectName: 'Stretching Limbs',
-      effect: '+1 range to all applicable abilities, can receive buffs granted to "Monster" allies (including Leader Abilities)',
+      effect: '+1 range to all applicable abilities, can receive buffs granted to "Monster" allies (including Leader Abilities).',
       rarity: 'mythic'
     }
   ],

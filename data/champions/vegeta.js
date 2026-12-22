@@ -311,14 +311,14 @@ window.CHAMPIONS['vegeta'] = {
       name: 'Tattered',
       img: 'images/champion-images/costumes/vegeta(tattered).jpg',
       effectName: 'Overwhelmed by Lessers',
-      effect: '**+6%** MAG, **-8%** DEF and RES',
+      effect: '**+6% MAG**, **-8% DEF and RES**.',
       rarity: 'uncommon'
     },
     {
       name: 'Retro',
       img: 'images/champion-images/costumes/vegeta(retro).jpg',
       effectName: 'Memories of Youth',
-      effect: '**+2%** REGEN and SPD',
+      effect: '**+2% REGEN and SPD**.',
       rarity: 'rare'
     }
   ],

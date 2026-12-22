@@ -205,8 +205,8 @@ window.CHAMPIONS['black-widow'] = {
           {
             name: 'Agile Acrobatics',
             effects: [
-              '**+10%** EVA.',
-              '**+5%** SPD.',
+              '**+10% EVA**.',
+              '**+5% SPD**.',
               'Restores **1 STA** *upon landing an attack on an enemy that has not yet acted this turn* (*once per ability*).'
             ]
           }
@@ -389,21 +389,21 @@ window.CHAMPIONS['black-widow'] = {
       name: 'Retro',
       img: 'images/champion-images/costumes/black-widow(retro).jpg',
       effectName: 'Brighter Than Intended',
-      effect: '**+5%** EVA, **-10%** DEF and RES',
+      effect: '**+5% EVA**, **-10% DEF and RES**.',
       rarity: 'rare'
     },
     {
       name: 'War Widow',
       img: 'images/champion-images/costumes/black-widow(war-widow).jpg',
       effectName: 'Courtesy of Stark',
-      effect: '**+5%** CRIT and CRIT RATE',
+      effect: '**+5% CRIT and CRIT RATE**.',
       rarity: 'legendary'
     },
     {
       name: 'Venomized',
       img: 'images/champion-images/costumes/black-widow(venomized).jpg',
       effectName: 'Power Unfelt',
-      effect: '**+4%** ATK',
+      effect: '**+4% ATK**.',
       rarity: 'legendary'
     }
   ],

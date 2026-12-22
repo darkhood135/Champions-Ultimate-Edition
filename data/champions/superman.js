@@ -53,7 +53,7 @@ window.CHAMPIONS['superman'] = {
   leader: {
     name: 'The Symbol of Hope',
     effects: [
-      '"Hero" allies gain **+10% MAX HP**.'
+      '"Hero" allies gain **+10% MAX HP** in battle.'
     ]
   },
   colors: {
@@ -366,21 +366,21 @@ window.CHAMPIONS['superman'] = {
       name: 'New 52',
       img: 'images/champion-images/costumes/superman(new-52).jpg',
       effectName: 'Super Armor',
-      effect: '**+5%** DEF',
+      effect: '**+5% DEF**.',
       rarity: 'uncommon'
     },
     {
       name: 'Black Suit',
       img: 'images/champion-images/costumes/superman(black-suit).jpg',
       effectName: 'Return of a Hero',
-      effect: '**+20% ATK and DEF** for **3 turns** *when resurrected*',
+      effect: '**+20% ATK and DEF** for **3 turns** *when resurrected*.',
       rarity: 'rare'
     },
     {
       name: 'Kingdom Come',
       img: 'images/champion-images/costumes/superman(kingdom-come).jpg',
       effectName: 'New Heroes for a New Era',
-      effect: '**+6% ATK, MAG, DEF and RES** to all "Hero" allies (self excluded)',
+      effect: '**+6% ATK, MAG, DEF and RES** to "Hero" allies (self excluded).',
       rarity: 'legendary'
     }
   ],

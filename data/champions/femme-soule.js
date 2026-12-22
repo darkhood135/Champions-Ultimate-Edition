@@ -135,7 +135,7 @@ window.CHAMPIONS['femme-soule'] = {
               'Inflicts "Duel" to self and the target for **2 turns** *if the target is not "Youth"*.',
               'Inflicts "Thirst for Alcohol" to the target for **2 turns** *if the target is not "Youth" and there is a Bar Counter present*.',
               'Self gains "Rule Reinforcement" for **2 turns** *if any infliction attempted on the target fails to land* ("Thirst for Alcohol" is not attempted without a Bar Counter; does not apply for "Youth" targets).',
-              '*If the target is "Youth"*, depletes their EN by 20 instead.'
+              '*If the target is a "Youth" enemy*, they lose **20 EN** instead.'
             ]
           },
           {
@@ -487,7 +487,7 @@ window.CHAMPIONS['femme-soule'] = {
           grant: 'New Passive',
           effects: [
             'The Summoner is inflicted with 1–2 stacks of "Intoxication" (equal chances) for **5 turns** *whenever self uses Hell\'s Liquor*.',
-            '**+7%** ATK, MAG, DEF and RES.'
+            '**+7% ATK, MAG, DEF and RES**.'
           ]
         }
       ]
@@ -557,7 +557,7 @@ window.CHAMPIONS['femme-soule'] = {
       name: 'Modern',
       img: 'images/champion-images/costumes/femme-soule(modern).jpg',
       effectName: 'Souls of Sin',
-      effect: '**10%** chance to gain one of the following status effects *once per turn *(equal chances, lasting **one turn**): "Acceleration", "Regeneration", "Focus".',
+      effect: '**10%** chance to gain one of the following status effects *once per turn* (equal chances, lasting **1 turn**): "Acceleration", "Regeneration", "Focus".',
       rarity: 'rare'
     },
     {

@@ -60,8 +60,8 @@ window.CHAMPIONS['the-hulk'] = {
   leader: {
     name: 'Man or Monster',
     effects: [
-      '"Second Nature" allies gain **+18% ATK**.',
-      '"Monster" allies gain **+10% MAX HP**.'
+      '"Second Nature" allies gain **+18% ATK** in battle.',
+      '"Monster" allies gain **+10% MAX HP** in battle.'
     ]
   },
   colors: {
@@ -195,14 +195,14 @@ window.CHAMPIONS['the-hulk'] = {
           {
             name: 'Green Heart of Empathy',
             effects: [
-              '**-12%** ATK and MAG.',
+              '**-12% ATK and MAG**.',
               'All attacks inflict "Retribution" for **1 turn** to their targets.'
             ]
           },
           {
             name: 'Strongest There Is',
             effects: [
-              '**+10%** CRIT RATE and **+10%** CRIT.',
+              '**+10% CRIT RATE** and **+10% CRIT**.',
               'All buffs on self have their duration extended by **2 turns** *upon defeating an enemy*.',
               'Restores **5% HP** (of MAX HP) and **20 EN** *upon defeating an enemy*.'
             ]
@@ -390,7 +390,7 @@ window.CHAMPIONS['the-hulk'] = {
           cost: '100% ULT',
           effects: [
             'Deals **1,150% ATK** damage to the target.',
-            'Deals an additional **250% ATK** damage to the target *if the target is "Supreme Power"*.',
+            'Deals an additional **250% ATK** damage to the target *if the target is a "Supreme Power" enemy*.',
             'Inflicts "Deep Bruise" for **2 turns** to the target.'
           ]
         },
@@ -413,56 +413,56 @@ window.CHAMPIONS['the-hulk'] = {
       name: 'Modern',
       img: 'images/champion-images/costumes/the-hulk(modern).jpg',
       effectName: 'Man in the Forest',
-      effect: '**+3%** DEF and RES',
+      effect: '**+3% DEF and RES**.',
       rarity: 'uncommon'
     },
     {
       name: 'Gray',
       img: 'images/champion-images/costumes/the-hulk(gray).jpg',
       effectName: 'Faded Colors',
-      effect: '**+7%** MAG',
+      effect: '**+7% MAG**.',
       rarity: 'uncommon'
     },
     {
       name: 'Joe Fixit',
       img: 'images/champion-images/costumes/the-hulk(joe-fixit).jpg',
       effectName: 'Subconscious Third Identity',
-      effect: '**+3%** MAX HP',
+      effect: '**+3% MAX HP**.',
       rarity: 'rare'
     },
     {
       name: 'Blue',
       img: 'images/champion-images/costumes/the-hulk(blue).jpg',
       effectName: 'Cosmic Power',
-      effect: 'Reduces damage received by **3%**',
+      effect: 'Reduces damage received by **3%**.',
       rarity: 'rare'
     },
     {
       name: 'Cinematic',
       img: 'images/champion-images/costumes/the-hulk(cinematic).jpg',
       effectName: 'Always Angry',
-      effect: '**+2% ATK and MAG** to "Avengers" allies',
+      effect: '**+2% ATK and MAG** to "Avengers" allies.',
       rarity: 'epic'
     },
     {
       name: 'World Breaker',
       img: 'images/champion-images/costumes/the-hulk(world-breaker).jpg',
       effectName: 'Shattering Strength',
-      effect: '**+5%** ATK',
+      effect: '**+5% ATK**.',
       rarity: 'legendary'
     },
     {
       name: 'Green Scar',
       img: 'images/champion-images/costumes/the-hulk(green-scar).jpg',
       effectName: 'Warbound',
-      effect: 'Can receive buffs granted to "Galactic Invasion" allies (including Leader Abilities)',
+      effect: 'Can receive buffs granted to "Galactic Invasion" allies (including Leader Abilities).',
       rarity: 'legendary'
     },
     {
       name: 'Maestro',
       img: 'images/champion-images/costumes/the-hulk(maestro).jpg',
       effectName: 'Conqueror of the World',
-      effect: 'Can receive buffs granted to "Villain" allies (including Leader Abilities)',
+      effect: 'Can receive buffs granted to "Villain" allies (including Leader Abilities).',
       rarity: 'mythic'
     }
   ],

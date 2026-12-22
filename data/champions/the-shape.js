@@ -190,7 +190,7 @@ window.CHAMPIONS['the-shape'] = {
           {
             name: 'The Night He Came Home',
             effects: [
-              '**+1** MAX STA.',
+              '**+1 MAX STA**.',
               'Restores **1 STA** *upon dealing damage* (*once per ability*).'
             ]
           },
@@ -351,21 +351,21 @@ window.CHAMPIONS['the-shape'] = {
       name: 'Tattered',
       img: 'images/champion-images/costumes/the-shape(tattered).jpg',
       effectName: 'Bleeding Eyes',
-      effect: '**+5%** ATK, **-2%** SPD and ACC',
+      effect: '**+5% ATK**, **-2% SPD and ACC**.',
       rarity: 'uncommon'
     },
     {
       name: 'Modern',
       img: 'images/champion-images/costumes/the-shape(modern).jpg',
       effectName: 'Mask Built for Murder',
-      effect: '**+5%** CRIT RATE',
+      effect: '**+5% CRIT RATE**.',
       rarity: 'epic'
     },
     {
       name: 'Season of the Witch',
       img: 'images/champion-images/costumes/the-shape(season-of-the-witch).jpg',
       effectName: 'Sins of Silver Shamrock',
-      effect: '**+6%** MAX HP and **+2%** ATK',
+      effect: '**+6% MAX HP** and **+2% ATK**.',
       rarity: 'mythic'
     }
   ],

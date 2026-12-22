@@ -60,8 +60,8 @@ window.CHAMPIONS['harry-potter'] = {
   leader: {
     name: 'Savior of The Wizarding World',
     effects: [
-      '"Gryffindor" or "Masters of Magic" allies gain **+18% MAG and RES**.',
-      '"Gryffindor" or "Road to Redemption" allies gain **+10% MAX HP**.'
+      '"Gryffindor" or "Masters of Magic" allies gain **+18% MAG and RES** in battle.',
+      '"Gryffindor" or "Road to Redemption" allies gain **+10% MAX HP** in battle.'
     ]
   },
   colors: {
@@ -290,14 +290,14 @@ window.CHAMPIONS['harry-potter'] = {
       name: 'Quidditch',
       img: 'images/champion-images/costumes/harry-potter(quidditch).jpg',
       effectName: 'Potter Rules',
-      effect: '**+3%** EVA.',
+      effect: '**+3% EVA**.',
       rarity: 'rare'
     },
     {
       name: 'Formal',
       img: 'images/champion-images/costumes/harry-potter(formal).jpg',
       effectName: 'Memories of The Yule Ball',
-      effect: '**+4%** MAG.',
+      effect: '**+4% MAG**.',
       rarity: 'legendary'
     }
   ],

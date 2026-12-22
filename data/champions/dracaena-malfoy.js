@@ -286,28 +286,28 @@ window.CHAMPIONS['dracaena-malfoy'] = {
       name: 'Gryffindor Scarf',
       img: 'images/champion-images/costumes/dracaena-malfoy(gryffindor-scarf).jpg',
       effectName: 'Secret Crush',
-      effect: '**+3% MAG** to Harry Potter',
+      effect: '**+3% MAG** to Harry Potter.',
       rarity: 'uncommon'
     },
     {
       name: 'Quidditch',
       img: 'images/champion-images/costumes/dracaena-malfoy(quidditch).jpg',
       effectName: 'Potter Sucks',
-      effect: '**+2%** SPD',
+      effect: '**+2% SPD**.',
       rarity: 'rare'
     },
     {
       name: 'Broken',
       img: 'images/champion-images/costumes/dracaena-malfoy(broken).jpg',
       effectName: 'Mournful Heart',
-      effect: '**+12%** MAG, **-10%** DEF, RES and EVA',
+      effect: '**+12% MAG**, **-10% DEF, RES and EVA**.',
       rarity: 'epic'
     },
     {
       name: 'Formal',
       img: 'images/champion-images/costumes/dracaena-malfoy(formal).jpg',
       effectName: 'Shocking Invitation',
-      effect: '**+5%** MAX HP',
+      effect: '**+5% MAX HP**.',
       rarity: 'legendary'
     }
   ],

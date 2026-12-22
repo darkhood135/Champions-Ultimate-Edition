@@ -25,7 +25,8 @@ Checks `data/roster.js` against the 40 data files, the sheets, the images, `LINK
   script/CSS/image references inside each sheet). Compared against directory listings, so it works on Windows too.
 - an entry has a `portrait` only if the image exists
 - every link has its page and every page its link; on each link page the Members, their order, names, roles and portraits,
-  the roster link and the order of the effect cards match the data (`sync_link_pages.py` below fixes these)
+  the roster link, the category and universe, and the order of the effect cards match the data (`sync_link_pages.py`
+  below fixes these), and the site bar matches `data/site-nav.js` (`tools/site/sync_site_bar.py` fixes that)
 - the data files' count and size, with a warning past 150 files or 3 MB (Decision 4: time for the slim index)
 - while champions.html is still hand-written: card order, name, realName, role, links and tags against roster.js and the data files
 
@@ -39,10 +40,24 @@ it fails only with `--strict`. **WARN** never fails. Once the Phase 0 data is wr
     python3 tools/roster/sync_link_pages.py --apply    # write
 
 Fills the Members grids in `links/*.html` from `links` in the data files and the order in `data/roster.js`, swaps a grid
-for the dashed empty box and back, writes the "See them on the roster" link, and keeps the effect cards in roster order.
+for the dashed empty box and back, writes the "See them on the roster" link and the page's
+category and universe (`data-cat`, `data-universe`), and keeps the effect cards in roster order.
 Never touches the text of the effect cards, notes under a grid, descriptions or Best Teams. If a page isn't what it
 expects (hand-written text inside a grid, a missing page, a file cut short), it lists the problems and writes nothing.
 Exit code: 0 in step or written, 1 changes waiting, 2 problems. Replaced `analysis/sync_link_order.py` (2026-12-21).
+
+## link_model.py (Python 3, Node)
+
+    python3 tools/roster/link_model.py                   # totals, and anything that needs a decision
+    python3 tools/roster/link_model.py --link Villain    # one page in full (or: --link all)
+    python3 tools/roster/link_model.py --json out.json   # everything
+
+Works out what belongs on every link page (members, honorary members, effect rows, backdrop universe, related links) from
+the data files and the summon sheets. It never writes. `sync_link_pages.py` takes each page's universe
+from it now. In Phase 2 of the link pages overhaul
+(Project doc `claude/link-pages-overhaul-plan.md`) `sync_link_pages.py` writes the pages from it. Lines the rules can't
+decide are answered in `link_effects_exceptions.json`, each with a reason; an entry whose line has changed is reported.
+Exit code: 0 all decided, 2 something needs a decision.
 
 (`apply_phase0.py` and `draft_universes.py`, the one-time Phase 0 scripts, stayed in
 `Claude outputs/champion-page-build/tools/roster/` as a record, with the old test results.)

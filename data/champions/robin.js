@@ -187,7 +187,7 @@ window.CHAMPIONS['robin'] = {
             name: 'Youthful and Swift Movements',
             effects: [
               '**+10% EVA** against melee attacks.',
-              '**+2** MAX STA.'
+              '**+2 MAX STA**.'
             ]
           },
           {
@@ -288,14 +288,14 @@ window.CHAMPIONS['robin'] = {
       name: 'Classic',
       img: 'images/champion-images/costumes/robin(classic).jpg',
       effectName: 'Deadly Defiance',
-      effect: '**+10%** ATK',
+      effect: '**+10% ATK**.',
       rarity: 'uncommon'
     },
     {
       name: 'League of Assassins',
       img: 'images/champion-images/costumes/robin(league_of_assassins).jpg',
       effectName: 'Strike to Kill',
-      effect: '**+8%** CRIT RATE',
+      effect: '**+8% CRIT RATE**.',
       rarity: 'epic'
     }
   ],

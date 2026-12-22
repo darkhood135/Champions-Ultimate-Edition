@@ -475,14 +475,14 @@ window.CHAMPIONS['shadow'] = {
       name: 'Entwined',
       img: 'images/champion-images/costumes/shadow(entwined).jpg',
       effectName: 'Agent of S.H.I.E.L.D.',
-      effect: '**+3% ATK and MAG** to "Firearm Expert" allies',
+      effect: '**+3% ATK and MAG** to "Firearm Expert" allies.',
       rarity: 'rare'
     },
     {
       name: 'Cinematic',
       img: 'images/champion-images/costumes/shadow(cinematic).jpg',
       effectName: 'Unexpected Survival',
-      effect: '**+5%** MAX HP',
+      effect: '**+5% MAX HP**.',
       rarity: 'legendary'
     }
   ],

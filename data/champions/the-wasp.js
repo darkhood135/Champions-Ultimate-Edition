@@ -49,7 +49,7 @@ window.CHAMPIONS['the-wasp'] = {
   leader: {
     name: 'Veteran Avenger',
     effects: [
-      '"Avengers" allies gain **+8% ATK and MAG**.'
+      '"Avengers" allies gain **+8% ATK and MAG** in battle.'
     ]
   },
   colors: {
@@ -272,7 +272,7 @@ window.CHAMPIONS['the-wasp'] = {
       name: 'Uncanny',
       img: 'images/champion-images/costumes/the-wasp(uncanny).jpg',
       effectName: 'Enhanced Sight',
-      effect: '**+4%** HEAL and MAG',
+      effect: '**+4% HEAL and MAG**.',
       rarity: 'uncommon'
     },
     {
@@ -286,7 +286,7 @@ window.CHAMPIONS['the-wasp'] = {
       name: "Earth's Mightiest Heroes",
       img: 'images/champion-images/costumes/the-wasp(emh).jpg',
       effectName: 'Forever Fight as One',
-      effect: '**+5% ATK and MAG** to "Avengers" allies',
+      effect: '**+5% ATK and MAG** to "Avengers" allies.',
       rarity: 'epic'
     }
   ],

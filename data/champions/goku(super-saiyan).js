@@ -219,7 +219,7 @@ window.CHAMPIONS['goku(super-saiyan)'] = {
             name: 'Focused on the Fight',
             effects: [
               'Immune to "Taunt".',
-              '**+10%** ATK and MAG.',
+              '**+10% ATK and MAG**.',
               'Fierce Swings extends into itself (*once per turn*).'
             ]
           }
@@ -420,7 +420,7 @@ window.CHAMPIONS['goku(super-saiyan)'] = {
             transforms: 'Focused on the Fight',
             effects: [
               'Immune to "Taunt".',
-              '**+10%** ATK and MAG.',
+              '**+10% ATK and MAG**.',
               '**+3% ATK and MAG** per enemy defeated (up to 15%).',
               'Fierce Swings extends into itself (*once per turn*).'
             ]
@@ -514,14 +514,14 @@ window.CHAMPIONS['goku(super-saiyan)'] = {
       name: 'Saiyan Armor',
       img: 'images/champion-images/costumes/goku(super-saiyan,saiyan-armor).jpg',
       effectName: 'Training in the Time Chamber',
-      effect: '**+6%** DEF and RES',
+      effect: '**+6% DEF and RES**.',
       rarity: 'rare'
     },
     {
       name: 'Daima',
       img: 'images/champion-images/costumes/goku(super-saiyan,daima).jpg',
       effectName: 'Returned Strength',
-      effect: '**+5% ATK and MAG** after 5 turns pass from start of battle',
+      effect: '**+5% ATK and MAG** after 5 turns pass from start of battle.',
       rarity: 'mythic'
     }
   ],

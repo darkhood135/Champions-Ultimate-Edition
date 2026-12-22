@@ -97,7 +97,7 @@ Every Champion, Battlefield and Artifact sheet ends with a changelog section. Ea
 
 ### Stack
 - **HTML5** — semantic elements, `<details>` / `<summary>` for progressive disclosure, `<data-*>` attributes for filtering.
-- **CSS3** — Grid + Flexbox layouts, `aspect-ratio`, `backdrop-filter`, custom properties for shared tokens. Champion sheets, the Champion roster and the Archive share stylesheets (`css/`, `lore/`); the other pages keep their styles in a single `<style>` block.
+- **CSS3** — Grid + Flexbox layouts, `aspect-ratio`, `backdrop-filter`, custom properties for shared tokens. Champion sheets, the Champion roster, the link pages and the Archive share stylesheets (`css/`, `lore/`; `css/site.css` is the start of one shared look); the other pages keep their styles in a single `<style>` block.
 - **Vanilla JS** — two data-driven renderers (`js/champion-sheet.js` for the sheets, `js/champions-roster.js` for the roster), the Archive's shell with its music player (`lore/`), and one small filter loop on each of the other roster pages. Zero dependencies.
 
 ### Why no framework
@@ -127,7 +127,7 @@ Champions Ultimate Edition/
 ├── lore/                     # The Archive: stories, wiki, Memories, music player
 ├── js/, css/                 # Shared renderers and stylesheets
 ├── audio/                    # Champion and universe themes
-├── tools/                    # Data checks and page tests (tools/roster/README.md)
+├── tools/                    # Data checks and page tests (tools/roster/README.md, tools/site/README.md)
 └── images/                   # Character art, stage art, item icons
 ```
 

@@ -282,11 +282,16 @@ const KNOWN = new Map();
 }
 
 /* 7. link pages (links/*.html): Members, their order and card details against the data; the roster link;
+      category, universe, stylesheets and scripts; the site bar;
       effect cards in roster order; no page without a link or link without a page. sync_link_pages.py fixes
       everything here but the last two. */
 {
   const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&#0?39;|&apos;|&rsquo;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-  const noPage = [], noLink = [], broken = [], members = [], details = [], rosterLink = [], effects = [];
+  const noPage = [], noLink = [], broken = [], members = [], details = [], rosterLink = [], effects = [], frame = [], bars = [];
+  // the site bar's sections, in order, as links from links/*.html
+  load('data/site-nav.js', true);
+  const navWant = (ctx.SITE_NAV || []).map((n) => '../' + n.href + '|' + n.label + '|' + (n.id === 'links' ? 'current' : '') + '|' + (/^lore/.test(n.href) ? 'no-swap' : '')).join('\n');
+  const hasBackdrop = new Set((AMB.universes || []).filter((u) => u.backdrop).map((u) => u.id));
   const pageOf = new Map();
   for (const name of Object.keys(LINKS)) {
     const href = LINKS[name].href, lk = lookup(href);
@@ -320,6 +325,17 @@ const KNOWN = new Map();
       const off = [c.name !== r.name && 'name', (c.role !== r.role || c.roleText !== r.role) && 'role', c.img !== (r.portrait || '') && 'portrait', c.img && c.alt !== r.name && 'alt text'].filter(Boolean);
       if (off.length) details.push(href + ': ' + c.slug + ' (' + off.join(', ') + ')');
     }
+    // the page's frame: category, universe (backdrop and music), stylesheets, the shell last, the site bar twice (wide, phone)
+    const homes = [...new Set(want.map((s) => CH[s].universe))];
+    const uni = LINKS[name].universe || (homes.length === 1 && hasBackdrop.has(homes[0]) ? homes[0] : 'multiversal');
+    const body = (/<body[^>]*>/.exec(html) || [''])[0], bodyWant = '<body data-page="link" data-cat="' + LINKS[name].category + '" data-universe="' + uni + '">';
+    if (body !== bodyWant) frame.push(href + ': ' + (body || 'no body tag') + ' · should be ' + bodyWant);
+    if (LINKS[name].universe && !hasBackdrop.has(LINKS[name].universe)) frame.push('data/links.js: ' + name + ' has universe "' + LINKS[name].universe + '", which has no backdrop in ambience.js');
+    ['css/site.css', 'css/link-page.css'].filter((f) => !html.includes('<link rel="stylesheet" href="../' + f + '">')).forEach((f) => frame.push(href + ': ' + f + ' is not loaded'));
+    if (!/<script src="\.\.\/js\/site-page\.js"><\/script>\s*<script src="\.\.\/lore\/archive-shell\.js"><\/script>\s*<\/body>/.test(html)) frame.push(href + ': js/site-page.js and then lore/archive-shell.js should be the last things in the body');
+    const navs = [...html.matchAll(/<nav[^>]*aria-label="Site">([\s\S]*?)<\/nav>/g)].map((m) => [...m[1].matchAll(/<a ([^>]*)>([^<]*)<\/a>/g)]
+      .map((a) => (/href="([^"]*)"/.exec(a[1]) || [])[1] + '|' + unesc(a[2]) + '|' + (/aria-current=/.test(a[1]) ? 'current' : '') + '|' + (/data-no-swap/.test(a[1]) ? 'no-swap' : '')).join('\n'));
+    if (navs.length !== 2 || navs.some((n) => n !== navWant)) bars.push(href);
     const rl = [...html.matchAll(/<a href="([^"]*)" class="roster-link">/g)].map((m) => m[1]);
     const goal = want.length ? '../champions.html?link=' + encodeURIComponent(name) : '';
     if (rl.join() !== goal) rosterLink.push(href + ': ' + (rl.length ? rl.join(', ') : 'no link') + (goal ? ' · should be ' + goal : ' · should have none'));
@@ -337,6 +353,8 @@ const KNOWN = new Map();
   check('ERROR', 'Link pages whose Members differ from the data (run tools/roster/sync_link_pages.py --apply)', members);
   check('ERROR', 'Member cards on link pages whose name, role or portrait is out of date (run sync_link_pages.py --apply)', details);
   check('ERROR', 'Link pages whose roster link is missing or wrong (run sync_link_pages.py --apply)', rosterLink);
+  check('ERROR', 'Link pages with the wrong category, universe, stylesheets or scripts (run sync_link_pages.py --apply)', frame);
+  check('ERROR', 'Link pages whose site bar differs from data/site-nav.js (run tools/site/sync_site_bar.py --apply)', bars);
   check('ERROR', 'Effect cards on link pages out of roster order (run sync_link_pages.py --apply)', effects);
 }
 

@@ -56,8 +56,8 @@ window.CHAMPIONS['wonder-woman'] = {
   leader: {
     name: 'The Mighty Amazon',
     effects: [
-      '"Fierce Combatant" or "Gifted by the Gods" allies gain **+15% ATK and DEF**.',
-      '"Amazon" allies gain **+10% MAX HP**.'
+      '"Fierce Combatant" or "Gifted by the Gods" allies gain **+15% ATK and DEF** in battle.',
+      '"Amazon" allies gain **+10% MAX HP** in battle.'
     ]
   },
   colors: {
@@ -402,7 +402,7 @@ window.CHAMPIONS['wonder-woman'] = {
       name: 'War',
       img: 'images/champion-images/costumes/wonder-woman(war).jpg',
       effectName: 'Bloodied Fists',
-      effect: '**+5%** ATK',
+      effect: '**+5% ATK**.',
       rarity: 'epic'
     },
     {

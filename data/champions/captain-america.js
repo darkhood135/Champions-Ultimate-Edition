@@ -186,7 +186,7 @@ window.CHAMPIONS['captain-america'] = {
         corePassive: {
           name: 'Patriotic Symbol of Freedom',
           effects: [
-            '"Hero" allies gain **+5% ATK and DEF**.',
+            '**+5% ATK and DEF** to "Hero" allies.',
             'Blocking negates 80% of ranged attack damage.',
             'Gains **3% ULT** each time an attack is received.'
           ]
@@ -203,7 +203,7 @@ window.CHAMPIONS['captain-america'] = {
             name: 'Vibranium Shield',
             effects: [
               'Reduces damage of incoming ranged attacks by 40% *while not blocking*, waiting, or affected by a movement- or action-restricting infliction.',
-              '**+5%** DEF and RES.'
+              '**+5% DEF and RES**.'
             ]
           },
           {
@@ -277,7 +277,7 @@ window.CHAMPIONS['captain-america'] = {
           name: 'Complex History',
           grant: 'New Passive',
           effects: [
-            '**+5%** ATK.',
+            '**+5% ATK**.',
             'Deals **6% more damage** to enemies that have dealt damage to Iron Man within the past 2 turns.'
           ]
         }
@@ -324,7 +324,7 @@ window.CHAMPIONS['captain-america'] = {
           name: 'Shared Conviction',
           grant: 'New Passive',
           effects: [
-            '**+5%** DEF and RES.',
+            '**+5% DEF and RES**.',
             'Reduces the cooldowns of Rally and Prepare to Engage by **1 turn** *if an ally is below 20% HP at the start of turn* (*once per 4 turns*).'
           ]
         }
@@ -433,28 +433,28 @@ window.CHAMPIONS['captain-america'] = {
       name: 'Original',
       img: 'images/champion-images/costumes/captain-america(original).jpg',
       effectName: 'Patriotic Punches',
-      effect: '**+5%** ATK',
+      effect: '**+5% ATK**.',
       rarity: 'uncommon'
     },
     {
       name: 'Nomad',
       img: 'images/champion-images/costumes/captain-america(nomad).jpg',
       effectName: 'A New Identity',
-      effect: '**+5%** SPD, **-7%** DEF and RES',
+      effect: '**+5% SPD**, **-7% DEF and RES**.',
       rarity: 'rare'
     },
     {
       name: 'Ultimate',
       img: 'images/champion-images/costumes/captain-america(ultimate).jpg',
       effectName: 'A for America',
-      effect: '**+12% ATK** against targets below **30% HP**',
+      effect: '**+12% ATK** against targets below **30% HP**.',
       rarity: 'epic'
     },
     {
       name: 'Traitor',
       img: 'images/champion-images/costumes/captain-america(traitor).jpg',
       effectName: 'Hail Hydra',
-      effect: 'All buffs affecting "Hero" allies will instead affect "Villain" allies',
+      effect: 'All buffs affecting "Hero" allies will instead affect "Villain" allies.',
       rarity: 'legendary'
     }
   ],

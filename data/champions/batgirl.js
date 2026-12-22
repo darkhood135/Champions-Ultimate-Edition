@@ -54,7 +54,7 @@ window.CHAMPIONS['batgirl'] = {
   leader: {
     name: 'Loyalty to the Symbol',
     effects: [
-      '"Bat-Family" allies gain +2% to passive ULT gain.'
+      '"Bat-Family" allies gain +2% to passive ULT gain in battle.'
     ]
   },
   colors: {
@@ -188,21 +188,21 @@ window.CHAMPIONS['batgirl'] = {
             name: 'Night Patrol',
             effects: [
               'STA regen increased to **60% of MAX STA** per turn.',
-              '"Bat-Family" allies STA regen increased to **50% of MAX STA** per turn (self excluded).'
+              'STA regen increased to **50% of MAX STA** per turn for "Bat-Family" allies (self excluded).'
             ]
           },
           {
             name: 'The Chance to Change',
             effects: [
               '**50%** chance for incoming inflictions to last for **1 turn** less (does not apply to 1-turn inflictions).',
-              '"Road to Redemption" allies gain **+7% DEF and RES**.'
+              '**+7% DEF and RES** to "Road to Redemption" allies.'
             ]
           },
           {
             name: 'Mark of Cain',
             effects: [
               '**+10% ATK** *while below 50% HP*.',
-              '**+30%** RES.',
+              '**+30% RES**.',
               '**+10% EVA** against ranged attacks.'
             ]
           }
@@ -313,7 +313,7 @@ window.CHAMPIONS['batgirl'] = {
       name: 'Orphan',
       img: 'images/champion-images/costumes/batgirl(orphan).jpg',
       effectName: 'Life on the Line',
-      effect: '**+7%** ATK, **-15%** EVA.',
+      effect: '**+7% ATK**, **-15% EVA**.',
       rarity: 'uncommon'
     }
   ],

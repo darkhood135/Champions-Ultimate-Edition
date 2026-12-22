@@ -174,28 +174,28 @@ window.CHAMPIONS['the-summoner'] = {
           {
             name: 'Path of Magic',
             effects: [
-              '**+20%** MAG.',
+              '**+20% MAG**.',
               'Blade of Light has 150% of the ATK damage dealt changed into MAG damage.'
             ]
           },
           {
             name: 'Path of Attack',
             effects: [
-              '**+20%** ATK.',
+              '**+20% ATK**.',
               'Searing Light has the initial damage burst (on the first target only) changed into ATK damage.'
             ]
           },
           {
             name: 'Path of Peace',
             effects: [
-              '**+20%** HEAL.',
+              '**+20% HEAL**.',
               'Sanctifying Light gains a **30%** chance to apply "Light" for **2 turns** to any ally restored.'
             ]
           },
           {
             name: 'Path of Protection',
             effects: [
-              '**+20%** DEF and RES.',
+              '**+20% DEF and RES**.',
               'Reduces damage received by an additional **5%** *while a summon is active* (must be summoned by self).'
             ]
           }

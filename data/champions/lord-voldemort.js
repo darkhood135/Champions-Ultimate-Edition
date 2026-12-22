@@ -362,21 +362,21 @@ window.CHAMPIONS['lord-voldemort'] = {
       name: 'Classic',
       img: 'images/champion-images/costumes/lord-voldemort(classic).jpg',
       effectName: 'Serpent Gaze',
-      effect: '**+2%** SPD',
+      effect: '**+2% SPD**.',
       rarity: 'uncommon'
     },
     {
       name: 'Cinematic',
       img: 'images/champion-images/costumes/lord-voldemort(cinematic).jpg',
       effectName: 'From This Day Forth',
-      effect: '**+5%** MAX HP',
+      effect: '**+5% MAX HP**.',
       rarity: 'legendary'
     },
     {
       name: 'Tom Riddle',
       img: 'images/champion-images/costumes/lord-voldemort(tom-riddle).jpg',
       effectName: 'Shocking Anagram',
-      effect: '**+2%** ATK and MAG',
+      effect: '**+2% ATK and MAG**.',
       rarity: 'mythic'
     }
   ],

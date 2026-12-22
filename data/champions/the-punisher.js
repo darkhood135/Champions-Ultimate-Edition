@@ -172,7 +172,7 @@ window.CHAMPIONS['the-punisher'] = {
           {
             name: 'Knife Tactics',
             effects: [
-              '**+30%** ATK.',
+              '**+30% ATK**.',
               'Slashing Blade inflicts "Bleed" for an additional **2 turns**.',
               '**+10% ATK and MAG** *when targeting an enemy inflicted with "Bleed"*.'
             ]
@@ -328,14 +328,14 @@ window.CHAMPIONS['the-punisher'] = {
       name: 'Classic',
       img: 'images/champion-images/costumes/the-punisher(classic).jpg',
       effectName: 'Modified Stock',
-      effect: '**+4%** MAG',
+      effect: '**+4% MAG**.',
       rarity: 'uncommon'
     },
     {
       name: 'Franken-Castle',
       img: 'images/champion-images/costumes/the-punisher(franken-castle).jpg',
       effectName: 'Undead',
-      effect: '**+4%** MAX HP and **+2%** REGEN',
+      effect: '**+4% MAX HP** and **+2% REGEN**.',
       rarity: 'legendary'
     }
   ],

@@ -197,7 +197,7 @@ window.CHAMPIONS['wolverine'] = {
           {
             name: 'Healing Factor',
             effects: [
-              '**+4%** REGEN.',
+              '**+4% REGEN**.',
               'Rapid Healing restores an additional **10% HP**.'
             ]
           },
@@ -213,7 +213,7 @@ window.CHAMPIONS['wolverine'] = {
             effects: [
               'No longer inflicts "Bleed" with any attacks.',
               'No longer gains "Bloodlust" with Claws Out (replaced with **+15% ATK** for **2 turns**).',
-              '**+10%** ATK.'
+              '**+10% ATK**.'
             ]
           }
         ],
@@ -343,14 +343,14 @@ window.CHAMPIONS['wolverine'] = {
       name: 'Classic',
       img: 'images/champion-images/costumes/wolverine(classic).jpg',
       effectName: 'Sharpened Senses',
-      effect: '**+5%** EVA and SPD',
+      effect: '**+5% EVA and SPD**.',
       rarity: 'rare'
     },
     {
       name: 'Casual',
       img: 'images/champion-images/costumes/wolverine(casual).jpg',
       effectName: 'Scars and Bruises',
-      effect: '**+70%** DEF and RES, **-14%** ATK, **-3%** SPD',
+      effect: '**+70% DEF and RES**, **-14% ATK**, **-3% SPD**.',
       rarity: 'epic'
     }
   ],

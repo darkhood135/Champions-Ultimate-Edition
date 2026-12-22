@@ -57,8 +57,8 @@ window.CHAMPIONS['thor'] = {
   leader: {
     name: "Asgard's Hope",
     effects: [
-      '"Worthy", "Control of Nature" or "Asgardian" allies gain **+15% MAG and RES**.',
-      '"Asgardian" allies gain **+10% MAX HP**.'
+      '"Worthy", "Control of Nature" or "Asgardian" allies gain **+15% MAG and RES** in battle.',
+      '"Asgardian" allies gain **+10% MAX HP** in battle.'
     ]
   },
   colors: {
@@ -241,7 +241,7 @@ window.CHAMPIONS['thor'] = {
             cost: '100% ULT',
             effects: [
               'After 1 turn, creates a 5x5 "Raging Thunderstorm" domain around self (using position after 1 turn as the center of the area) with a duration of **2 turns**.',
-              'Damages a random enemy in range for **800% MAG** *twice per turn *(at the end of the battle turn) *while the domain is active*.',
+              'Damages a random enemy in range for **800% MAG** *twice per turn* (at the end of the battle turn) *while the domain is active*.',
               'Inflicts 3 stacks of "Shock" for **3 turns** to any enemy damaged by this ability.'
             ]
           }
@@ -380,35 +380,35 @@ window.CHAMPIONS['thor'] = {
       name: 'Oracle',
       img: 'images/champion-images/costumes/thor(oracle).jpg',
       effectName: 'Mortal Memories',
-      effect: '**+5%** MAX HP',
+      effect: '**+5% MAX HP**.',
       rarity: 'uncommon'
     },
     {
       name: 'King',
       img: 'images/champion-images/costumes/thor(king).jpg',
       effectName: 'Successor to Odin',
-      effect: '**+5%** DEF and RES',
+      effect: '**+5% DEF and RES**.',
       rarity: 'rare'
     },
     {
       name: 'Ultimate',
       img: 'images/champion-images/costumes/thor(ultimate).jpg',
       effectName: 'Unsure Godhood',
-      effect: '**+8% ATK and MAG** for the rest of battle *upon going below 30% HP* (of MAX HP, *once only*)',
+      effect: '**+8% ATK and MAG** for the rest of battle *upon going below 30% HP* (of MAX HP, *once only*).',
       rarity: 'epic'
     },
     {
       name: 'War of the Realms',
       img: 'images/champion-images/costumes/thor(war-of-the-realms).jpg',
       effectName: 'Warbound',
-      effect: '**+20% ATK and MAG** *while inflicted with "Duel"*',
+      effect: '**+20% ATK and MAG** *while inflicted with "Duel"*.',
       rarity: 'legendary'
     },
     {
       name: 'Power Cosmic',
       img: 'images/champion-images/costumes/thor(power-cosmic).jpg',
       effectName: 'Herald of Thunder',
-      effect: '**+8% MAG**, can receive buffs granted to "Heralds of Galactus" allies (including Leader Abilities)',
+      effect: '**+8% MAG**, can receive buffs granted to "Heralds of Galactus" allies (including Leader Abilities).',
       rarity: 'mythic'
     }
   ],

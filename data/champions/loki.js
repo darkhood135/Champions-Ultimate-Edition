@@ -58,8 +58,8 @@ window.CHAMPIONS['loki'] = {
   leader: {
     name: "Asgard's Dread",
     effects: [
-      '"Reality Warper", "Gifted by the Gods" or "Road to Redemption" allies gain **+15% MAG and RES**.',
-      '"Rampant Deception" allies gain **+10% MAX HP**.'
+      '"Reality Warper", "Gifted by the Gods" or "Road to Redemption" allies gain **+15% MAG and RES** in battle.',
+      '"Rampant Deception" allies gain **+10% MAX HP** in battle.'
     ]
   },
   colors: {
@@ -341,21 +341,21 @@ window.CHAMPIONS['loki'] = {
       name: 'Classic',
       img: 'images/champion-images/costumes/loki(classic).jpg',
       effectName: 'Evil of a Past Life',
-      effect: '**+5%** CRIT RATE',
+      effect: '**+5% CRIT RATE**.',
       rarity: 'rare'
     },
     {
       name: 'President',
       img: 'images/champion-images/costumes/loki(president).jpg',
       effectName: 'Clean Ballot',
-      effect: '+5% to infliction chances (for self and summons)',
+      effect: '+5% to infliction chances (for self and summons).',
       rarity: 'epic'
     },
     {
       name: 'Lady Loki',
       img: 'images/champion-images/costumes/loki(lady-loki).jpg',
       effectName: 'Everchanging Form',
-      effect: '**+7% MAG** *while at least one summon is active* (must be summoned by self)',
+      effect: '**+7% MAG** *while at least one summon is active* (must be summoned by self).',
       rarity: 'mythic'
     }
   ],

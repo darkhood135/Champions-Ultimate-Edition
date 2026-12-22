@@ -434,7 +434,7 @@ window.CHAMPIONS['batman'] = {
       name: 'The Animated Series',
       img: 'images/champion-images/costumes/batman(the_animated_series).jpg',
       effectName: 'Legacy of the Batman',
-      effect: '**+10%** MAX HP and **+5%** ATK',
+      effect: '**+10% MAX HP** and **+5% ATK**.',
       rarity: 'mythic'
     }
   ],

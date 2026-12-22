@@ -166,7 +166,7 @@ window.CHAMPIONS['krillin'] = {
           {
             name: 'Fighting Despite Hesitations',
             effects: [
-              '**+10%** ATK and MAG.',
+              '**+10% ATK and MAG**.',
               '+5% to infliction chances for **1 turn** *when an enemy is within 5 panels at the start of the turn*.'
             ]
           },
@@ -296,28 +296,28 @@ window.CHAMPIONS['krillin'] = {
       name: 'Tattered',
       img: 'images/champion-images/costumes/krillin(tattered).jpg',
       effectName: 'No Backing Down Now',
-      effect: '**+5% ATK and MAG** *while below 70% HP*',
+      effect: '**+5% ATK and MAG** *while below 70% HP*.',
       rarity: 'uncommon'
     },
     {
       name: 'Police',
       img: 'images/champion-images/costumes/krillin(police).jpg',
       effectName: 'Calling for Backup',
-      effect: '**+5% ATK and MAG** to "Law Enforcement" allies (self excluded)',
+      effect: '**+5% ATK and MAG** to "Law Enforcement" allies (self excluded).',
       rarity: 'rare'
     },
     {
       name: 'Saiyan Armor',
       img: 'images/champion-images/costumes/krillin(saiyan-armor).jpg',
       effectName: 'Flexible Gear',
-      effect: '**+3%** SPD and DEF',
+      effect: '**+3% SPD and DEF**.',
       rarity: 'epic'
     },
     {
       name: 'Classic',
       img: 'images/champion-images/costumes/krillin(classic).jpg',
       effectName: 'The Old Days',
-      effect: '**+2% EVA**, can receive buffs granted to "Saiyan" allies (including Leader Abilities)',
+      effect: '**+2% EVA**, can receive buffs granted to "Saiyan" allies (including Leader Abilities).',
       rarity: 'legendary'
     }
   ],

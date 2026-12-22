@@ -145,7 +145,7 @@ window.CHAMPIONS['new-champion'] = {
   costumes: [
     { name: 'Classic', img: 'images/champion-images/new-champion.jpg', rarity: 'common', default: true },
     { name: 'Costume Name', img: 'images/champion-images/costumes/new-champion(costume).jpg', rarity: 'rare',
-      effectName: 'Effect Name', effect: '**+5% ATK and MAG**' }
+      effectName: 'Effect Name', effect: '**+5% ATK and MAG**.' }
     // rarity: common | uncommon | rare | epic | legendary | mythic
   ],
   // costumesNote: 'Shown instead of (or above) the costume row, e.g. The Summoner.',

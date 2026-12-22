@@ -252,7 +252,7 @@ window.CHAMPIONS['spider-man'] = {
           name: 'Spiders In Sync',
           grant: 'New Passive',
           effects: [
-            '**+10%** ATK and **+5%** EVA.',
+            '**+10% ATK** and **+5% EVA**.',
             '*When Spider-Man (Miles Morales) uses an ULTIMATUM*, gain **20% ULT** charge.'
           ]
         },
@@ -324,7 +324,7 @@ window.CHAMPIONS['spider-man'] = {
           name: 'Shared Conviction',
           grant: 'New Passive',
           effects: [
-            '**+7%** ATK and MAG.',
+            '**+7% ATK and MAG**.',
             "*If affected by Captain America's Support or ULTIMATUM abilities*, the effects last for 1 extra turn."
           ]
         },
@@ -463,7 +463,7 @@ window.CHAMPIONS['spider-man'] = {
           grant: 'New Passive',
           effects: [
             'Cannot evade attacks from Carnage.',
-            '**+80% DEF and RES** against "Servants of Knull" Champions.'
+            '**+80% DEF and RES** against "Servants of Knull" enemies and allies.'
           ]
         }
       ]
@@ -491,28 +491,28 @@ window.CHAMPIONS['spider-man'] = {
       name: 'Infiltration Suit',
       img: 'images/champion-images/costumes/spider-man(infiltration-suit).jpg',
       effectName: 'Shadow Step',
-      effect: '**+3%** SPD and EVA',
+      effect: '**+3% SPD and EVA**.',
       rarity: 'uncommon'
     },
     {
       name: 'Iron Spider',
       img: 'images/champion-images/costumes/spider-man(iron-spider).jpg',
       effectName: "Stark's Enhancements",
-      effect: '**+5%** CRIT and CRIT RATE',
+      effect: '**+5% CRIT and CRIT RATE**.',
       rarity: 'rare'
     },
     {
       name: 'Symbiote (Black Suit)',
       img: 'images/champion-images/costumes/spider-man(symbiote).jpg',
       effectName: 'Alien Awareness',
-      effect: '**+5%** MAG and EVA',
+      effect: '**+5% MAG and EVA**.',
       rarity: 'epic'
     },
     {
       name: 'Future Foundation',
       img: 'images/champion-images/costumes/spider-man(future-foundation).jpg',
       effectName: 'Fantastic Friend',
-      effect: '**+10% MAX HP and SPD** *while a "Fantastic Four" ally is present*',
+      effect: '**+10% MAX HP and SPD** *while a "Fantastic Four" ally is present*.',
       rarity: 'legendary'
     }
   ],

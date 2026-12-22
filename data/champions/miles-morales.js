@@ -52,7 +52,7 @@ window.CHAMPIONS['miles-morales'] = {
   leader: {
     name: 'Doing Things a Different Way',
     effects: [
-      '"Web Warrior" allies gain +8% to infliction chances.'
+      '"Web Warrior" allies gain +8% to infliction chances in battle.'
     ]
   },
   colors: {
@@ -206,7 +206,7 @@ window.CHAMPIONS['miles-morales'] = {
             name: "Peter's Suit Modifications",
             effects: [
               'Increases infliction chances by 5%.',
-              '**+2** MAX STA.'
+              '**+2 MAX STA**.'
             ]
           }
         ],
@@ -249,7 +249,7 @@ window.CHAMPIONS['miles-morales'] = {
           name: 'Spiders In Sync',
           grant: 'New Passive',
           effects: [
-            '**+10%** ATK and **+5%** EVA.',
+            '**+10% ATK** and **+5% EVA**.',
             '*When Spider-Man uses an ULTIMATUM*, gain **20% ULT** charge.'
           ]
         },
@@ -281,14 +281,14 @@ window.CHAMPIONS['miles-morales'] = {
       name: 'Modern',
       img: 'images/champion-images/costumes/miles-morales(modern).jpg',
       effectName: 'Proficiency',
-      effect: '**+5%** ATK and MAG',
+      effect: '**+5% ATK and MAG**.',
       rarity: 'uncommon'
     },
     {
       name: 'Into the Spider-Verse',
       img: 'images/champion-images/costumes/miles-morales(into-the-spider-verse).jpg',
       effectName: 'Leap of Faith',
-      effect: '**+10%** MAG and SPD, **-10%** ACC',
+      effect: '**+10% MAG and SPD**, **-10% ACC**.',
       rarity: 'mythic'
     }
   ],

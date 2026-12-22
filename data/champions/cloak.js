@@ -195,7 +195,7 @@ window.CHAMPIONS['cloak'] = {
           {
             name: 'Creeping Death',
             effects: [
-              '**+15%** MAG.',
+              '**+15% MAG**.',
               'Gains the ability to see and target enemies with "Stealth" or "Invisible".',
               'Gains "Stealth" for **1 turn** *whenever using a teleporting ability* (Cover Rescue and Dark Teleportation), *once per 2 turns*.'
             ]
@@ -255,7 +255,7 @@ window.CHAMPIONS['cloak'] = {
       name: 'Rivals',
       img: 'images/champion-images/costumes/cloak(rivals).jpg',
       effectName: 'Us Against the World',
-      effect: '**+10% HEAL** to Dagger',
+      effect: '**+10% HEAL** to Dagger.',
       rarity: 'epic'
     }
   ],

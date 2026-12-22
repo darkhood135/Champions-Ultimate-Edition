@@ -187,7 +187,7 @@ window.CHAMPIONS['green-lantern'] = {
           {
             name: 'Brazen Confidence',
             effects: [
-              '40% to gain "Confidence" for **1 turn** *upon damaging an enemy*.',
+              '**40%** chance to gain "Confidence" for **1 turn** *upon damaging an enemy*.',
               '**30%** chance for an ability to deal **20% more damage** at the cost of **7% of own HP** (of MAX HP, only triggers on damaging abilities, cannot kill self).'
             ]
           },
@@ -202,7 +202,7 @@ window.CHAMPIONS['green-lantern'] = {
             name: 'On-The-Fly Thinking',
             effects: [
               'All cooldowns are reduced by **1 turn**.',
-              '**-30%** ATK and MAG.'
+              '**-30% ATK and MAG**.'
             ]
           }
         ],
@@ -316,7 +316,7 @@ window.CHAMPIONS['green-lantern'] = {
       name: 'War',
       img: 'images/champion-images/costumes/green-lantern(war).jpg',
       effectName: 'Warbound',
-      effect: '**+2%** ATK and MAG',
+      effect: '**+2% ATK and MAG**.',
       rarity: 'rare'
     },
     {
@@ -330,7 +330,7 @@ window.CHAMPIONS['green-lantern'] = {
       name: 'Spectre',
       img: 'images/champion-images/costumes/green-lantern(spectre).jpg',
       effectName: 'Like a Ghost',
-      effect: '**+4%** SPD and EVA',
+      effect: '**+4% SPD and EVA**.',
       rarity: 'mythic'
     }
   ],

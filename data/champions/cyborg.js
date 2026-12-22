@@ -320,21 +320,21 @@ window.CHAMPIONS['cyborg'] = {
       name: 'Classic',
       img: 'images/champion-images/costumes/cyborg(classic).jpg',
       effectName: 'Youthful Days',
-      effect: '**+2%** SPD',
+      effect: '**+2% SPD**.',
       rarity: 'uncommon'
     },
     {
       name: 'Retro',
       img: 'images/champion-images/costumes/cyborg(retro).jpg',
       effectName: 'Golden Age',
-      effect: '**+5%** DEF and RES',
+      effect: '**+5% DEF and RES**.',
       rarity: 'rare'
     },
     {
       name: 'Teen Titans',
       img: 'images/champion-images/costumes/cyborg(teen-titans).jpg',
       effectName: 'Booyah!',
-      effect: '**+7%** MAX HP',
+      effect: '**+7% MAX HP**.',
       rarity: 'mythic'
     }
   ],

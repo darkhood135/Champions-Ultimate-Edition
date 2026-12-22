@@ -1,0 +1,168 @@
+/* =====================================================================
+   site.css — the look every page type shares (2026-12-21)
+   Plan: Project doc claude/link-pages-overhaul-plan.md, "Reuse across the site".
+   Tokens, category and role colours, site bar, Champion card, quiet states.
+   Used by the link pages first (with css/link-page.css); other page types
+   join in their own reworks. champions.html and the sheets still have
+   their own stylesheets.
+
+   Rules: text 4.5:1 or better, nothing under 10px, 40px targets under
+   1040px, text always on a solid surface (the Archive's backdrop layer
+   sits behind the page).
+   No background on html: the backdrop layer is z-index -1 and only shows
+   while body's background is the page's. No `body > .container` either:
+   lore/archive-ambience.css paints that element solid.
+   ===================================================================== */
+
+:root {
+  --bg: #0d0e11;
+  --bar: #0a0b0e;
+  --card: #14161a;
+  --card2: #1c1d20;
+  --border: #2c3038;
+  --text: #f0f1f3;
+  --soft: #c5c8d0;
+  --muted: #a3a8b3;
+  --dim: #8b919c;          /* the dimmest text allowed: 5.7:1 on --card */
+  --gold: #efb73f;         /* Leaders */
+  --green: #3fb16c;        /* Supporting */
+  --red: #d63a3a;          /* Opposing */
+  --links: #d8b4fe;        /* the current section in the site bar */
+  --cat: #c5c8d0;          /* a link category's bright colour: text */
+  --cat-deep: #8b919c;     /* and its deep one: borders, fills */
+}
+
+/* Link categories. Put data-cat on the page or on any one element (a pill, a chip). */
+[data-cat="morality"]   { --cat: #ff8585; --cat-deep: #e0524f; }
+[data-cat="team"]       { --cat: #6bb4ff; --cat-deep: #4a9cf0; }
+[data-cat="universe"]   { --cat: #c9a2ff; --cat-deep: #a66ef7; }
+[data-cat="species"]    { --cat: #6fd697; --cat-deep: #47bf77; }
+[data-cat="physiology"] { --cat: #f08fb0; --cat-deep: #e2608c; }
+[data-cat="mindset"]    { --cat: #ffd680; --cat-deep: #efb73f; }
+[data-cat="powertier"]  { --cat: #5fd0e6; --cat-deep: #22b4cf; }
+[data-cat="force"]      { --cat: #9ea0ff; --cat-deep: #7477f3; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+:focus-visible { outline: 2px solid var(--cat); outline-offset: 2px; }
+main:focus { outline: none; }               /* the skip link's target */
+
+/* ====================== SKIP LINK ====================== */
+.skip-link {
+  position: absolute; left: 12px; top: -60px; z-index: 100;
+  background: #fff; color: var(--bg); font-weight: 700; font-size: 14px;
+  padding: 10px 14px; border-radius: 8px; text-decoration: none;
+}
+.skip-link:focus { top: 8px; }
+
+/* ====================== SITE BAR ======================
+   Stamped into the pages by tools/site/sync_site_bar.py from data/site-nav.js. */
+.site-bar { position: relative; z-index: 30; background: var(--bar); border-bottom: 1px solid var(--border); }
+.site-bar-in {
+  max-width: var(--page-max, 1880px); margin: 0 auto; padding: 0 32px; min-height: 54px;
+  display: flex; align-items: center; gap: 24px;
+}
+.site-brand { flex-shrink: 0; display: flex; flex-direction: column; gap: 3px; padding: 8px 0; line-height: 1; text-decoration: none; color: var(--text); }
+.site-brand b { font-size: 15px; font-weight: 800; letter-spacing: 2.4px; }
+.site-brand span { font-size: 10px; font-weight: 700; letter-spacing: 1.75px; color: #4aa3ff; }
+.site-nav { display: flex; align-items: center; gap: 2px; }
+.site-nav a {
+  font-size: 13px; font-weight: 600; line-height: 20px; color: var(--muted); text-decoration: none; white-space: nowrap;
+  padding: 8px 11px; border-radius: 8px;
+}
+.site-nav a:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+.site-nav a[aria-current] { color: var(--links); background: rgba(192, 132, 252, 0.12); }
+.site-nav a:last-child { margin-left: 15px; }
+.site-nav a:last-child::before { content: ''; position: absolute; width: 1px; height: 18px; margin: 1px 0 0 -20px; background: var(--border); }
+
+/* the same list behind a Menu button; a <details>, so it works without JavaScript */
+.site-menu { display: none; margin-left: auto; }
+.site-menu summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px;
+  font-size: 13px; font-weight: 600; background: var(--card); border: 1px solid var(--border); border-radius: 9px;
+}
+.site-menu summary::-webkit-details-marker { display: none; }
+.site-menu summary::before {
+  content: ''; width: 14px; height: 2px; background: currentColor;
+  box-shadow: 0 -5px 0 currentColor, 0 5px 0 currentColor;
+}
+.site-menu[open] summary::before { box-shadow: none; }
+.site-menu nav {
+  position: absolute; left: 0; right: 0; top: 100%; display: flex; flex-direction: column; padding: 6px 14px 12px;
+  max-height: calc(100vh - 57px); overflow-y: auto;
+  background: var(--bar); border-bottom: 1px solid var(--border); box-shadow: 0 18px 30px rgba(0, 0, 0, 0.55);
+}
+.site-menu nav a {
+  display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px;
+  font-size: 15px; font-weight: 600; color: var(--soft); text-decoration: none;
+}
+.site-menu nav a:hover { background: rgba(255, 255, 255, 0.05); }
+.site-menu nav a[aria-current] { color: var(--links); background: rgba(192, 132, 252, 0.12); }
+.site-menu nav a:last-child { margin-top: 13px; }
+.site-menu nav a:last-child::before { content: ''; position: absolute; left: 26px; right: 26px; height: 1px; margin-top: -57px; background: var(--border); }
+
+@media (max-width: 1039px) {
+  .site-nav { display: none; }
+  .site-menu { display: block; }
+}
+@media (max-width: 600px) {
+  .site-bar-in { padding: 0 18px; min-height: 56px; }
+}
+
+/* ====================== CHAMPION CARD ====================== */
+.champion-card {
+  position: relative; display: block; aspect-ratio: 3 / 4; overflow: hidden;
+  border-radius: 10px; background: var(--card2); border: 1px solid var(--border);
+  text-decoration: none; color: var(--text);
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.champion-card:hover { transform: translateY(-3px); border-color: var(--cat-deep); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55); }
+.champion-image {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(160deg, #1c1d22 0%, #14161a 100%);
+  color: var(--dim); font-size: 28px; font-weight: 700; letter-spacing: 3px;
+}
+.champion-image img { width: 100%; height: 100%; object-fit: cover; }
+.champion-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent 35%, rgba(13, 14, 17, 0.6) 70%, rgba(13, 14, 17, 0.98) 100%);
+}
+.champion-name {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 8px 10px 12px;
+  font-size: 13px; font-weight: 700; text-align: center; text-shadow: 0 2px 6px rgba(0, 0, 0, 1);
+}
+.role-badge {
+  position: absolute; top: 8px; right: 8px; z-index: 2; padding: 4px 7px; border-radius: 4px;
+  background: rgba(8, 9, 11, 0.86);          /* dark enough for every role colour over the brightest portrait */
+  font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+}
+/* Role colours: universal, never changed per page */
+[data-role="Striker"]   { color: #ff8585; }
+[data-role="Blaster"]   { color: #f0894a; }
+[data-role="Defender"]  { color: #6bb4ff; }
+[data-role="Healer"]    { color: #5fd189; }
+[data-role="Booster"]   { color: #c084fc; }
+[data-role="Breaker"]   { color: #ffd680; }
+[data-role="Summoner"]  { color: #5fe0c8; }
+[data-role="Berserker"] { color: #ff5757; }
+[data-role="Plunderer"] { color: #ff7eb3; }
+
+/* ====================== QUIET STATE ====================== */
+.empty {
+  text-align: center; padding: 28px 20px; border-radius: 8px;
+  color: var(--dim); font-size: 13px; font-style: italic;
+  background: rgba(255, 255, 255, 0.02); border: 1px dashed var(--border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+  .champion-card:hover, .effect-card:hover { transform: none; }
+}

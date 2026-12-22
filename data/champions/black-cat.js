@@ -194,13 +194,13 @@ window.CHAMPIONS['black-cat'] = {
             effects: [
               '+10% to stealing chances.',
               '*When retrieving a random item from a container of any kind*, rolls again for a second item.',
-              '**+7%** EVA.'
+              '**+7% EVA**.'
             ]
           },
           {
             name: 'Sharpened Claws',
             effects: [
-              '**+8%** ATK.',
+              '**+8% ATK**.',
               '+10% to infliction chances (does not apply to stealing).'
             ]
           },
@@ -353,28 +353,28 @@ window.CHAMPIONS['black-cat'] = {
       name: 'Rivals',
       img: 'images/champion-images/costumes/black-cat(rivals).jpg',
       effectName: 'Crossed My Path',
-      effect: '**+3%** SPD and ATK',
+      effect: '**+3% SPD and ATK**.',
       rarity: 'uncommon'
     },
     {
       name: 'Spider',
       img: 'images/champion-images/costumes/black-cat(spider).jpg',
       effectName: 'Masked Maniacs',
-      effect: '**+10% CRIT RATE** *when within 2 panels of Spider-Man*',
+      effect: '**+10% CRIT RATE** *when within 2 panels of Spider-Man*.',
       rarity: 'rare'
     },
     {
       name: 'Luxury',
       img: 'images/champion-images/costumes/black-cat(luxury).jpg',
       effectName: 'Riches Galore',
-      effect: '+5% to stealing and infliction chances',
+      effect: '+5% to stealing and infliction chances.',
       rarity: 'epic'
     },
     {
       name: 'Swimsuit',
       img: 'images/champion-images/costumes/black-cat(swimsuit).jpg',
       effectName: 'Fun in the Sun',
-      effect: '**+5%** EVA and **+2%** SPD',
+      effect: '**+5% EVA** and **+2% SPD**.',
       rarity: 'legendary'
     }
   ],
