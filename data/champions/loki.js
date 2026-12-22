@@ -355,7 +355,7 @@ window.CHAMPIONS['loki'] = {
       name: 'Lady Loki',
       img: 'images/champion-images/costumes/loki(lady-loki).jpg',
       effectName: 'Everchanging Form',
-      effect: '**+7% MAG** *while at least one summon is active* (must be summoned by self) Mythic',
+      effect: '**+7% MAG** *while at least one summon is active* (must be summoned by self)',
       rarity: 'mythic'
     }
   ],

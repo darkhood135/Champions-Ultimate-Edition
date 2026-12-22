@@ -281,7 +281,66 @@ const KNOWN = new Map();
   }
 }
 
-/* 7. size budget for the data files (Decision 4) */
+/* 7. link pages (links/*.html): Members, their order and card details against the data; the roster link;
+      effect cards in roster order; no page without a link or link without a page. sync_link_pages.py fixes
+      everything here but the last two. */
+{
+  const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&#0?39;|&apos;|&rsquo;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const noPage = [], noLink = [], broken = [], members = [], details = [], rosterLink = [], effects = [];
+  const pageOf = new Map();
+  for (const name of Object.keys(LINKS)) {
+    const href = LINKS[name].href, lk = lookup(href);
+    if (pageOf.has(href)) noPage.push(name + ': shares ' + href + ' with ' + pageOf.get(href));
+    pageOf.set(href, name);
+    if (lk !== 'ok') noPage.push(name + ': ' + href + (lk === 'case' ? ' → on disk: ' + actualCase(href) : ''));
+  }
+  (entries(path.join(ROOT, 'links')) || []).filter((f) => f.endsWith('.html') && !pageOf.has('links/' + f)).forEach((f) => noLink.push('links/' + f));
+  const pos = new Map(ROSTER.map((r, i) => [r.slug, i]));
+  for (const [href, name] of pageOf) {
+    if (lookup(href) === 'missing') continue;
+    const html = fs.readFileSync(path.join(ROOT, actualCase(href)), 'utf8');
+    if ((html.match(/<\/html>/g) || []).length !== 1 || !/<\/html>\s*$/.test(html)) { broken.push(href + ': does not end with one </html>'); continue; }
+    const sections = html.split('<section>').slice(1).map((x) => x.split('</section>')[0]);
+    const mem = sections.find((x) => /class="section-title">Members</.test(x));
+    if (!mem) { broken.push(href + ': no Members section'); continue; }
+    const cards = mem.split('class="champion-card"').slice(1).map((x, i) => {
+      const before = mem.split('class="champion-card"')[i], get = (re, s) => { const m = re.exec(s); return m ? unesc(m[1]) : ''; };
+      return { slug: get(/champions\/([^"\/]+)\.html"\s*$/, before), img: get(/<img src="\.\.\/([^"]*)"/, x), alt: get(/ alt="([^"]*)"/, x),
+        role: get(/data-role="([^"]*)"/, x), roleText: get(/data-role="[^"]*">([^<]*)</, x), name: get(/class="champion-name">([^<]*)</, x) };
+    });
+    const want = ROSTER.filter((r) => CH[r.slug] && (CH[r.slug].links || []).includes(name)).map((r) => r.slug);
+    const have = cards.map((c) => c.slug);
+    if (have.join() !== want.join()) {
+      const missing = want.filter((s) => !have.includes(s)), extra = have.filter((s) => !want.includes(s));
+      members.push(href + ': ' + ([missing.length ? 'missing ' + missing.join(', ') : '', extra.length ? 'should not be there: ' + extra.join(', ') : ''].filter(Boolean).join('; ') || 'not in roster order'));
+    }
+    if (!want.length !== /class="empty"/.test(mem)) members.push(href + (want.length ? ': has members and an empty box' : ': no members, but no empty box'));
+    for (const c of cards) {
+      const r = bySlug[c.slug]; if (!r) continue;
+      const off = [c.name !== r.name && 'name', (c.role !== r.role || c.roleText !== r.role) && 'role', c.img !== (r.portrait || '') && 'portrait', c.img && c.alt !== r.name && 'alt text'].filter(Boolean);
+      if (off.length) details.push(href + ': ' + c.slug + ' (' + off.join(', ') + ')');
+    }
+    const rl = [...html.matchAll(/<a href="([^"]*)" class="roster-link">/g)].map((m) => m[1]);
+    const goal = want.length ? '../champions.html?link=' + encodeURIComponent(name) : '';
+    if (rl.join() !== goal) rosterLink.push(href + ': ' + (rl.length ? rl.join(', ') : 'no link') + (goal ? ' · should be ' + goal : ' · should have none'));
+    for (const x of sections) {
+      const eff = [...x.matchAll(/<a href="\.\.\/champions\/([^"]+)\.html" class="effect-card/g)].map((m) => m[1]);
+      const title = (/class="section-title">([^<]*)/.exec(x) || [])[1];
+      const strange = eff.filter((s) => !pos.has(s));
+      if (strange.length) effects.push(href + ' ' + title + ': not in roster.js: ' + strange.join(', '));
+      else if (eff.some((s, i) => i && pos.get(eff[i - 1]) > pos.get(s))) effects.push(href + ' ' + title + ': ' + eff.join(', '));
+    }
+  }
+  check('ERROR', 'Links in data/links.js with no page of their own', noPage);
+  check('ERROR', 'Link pages with no link in data/links.js', noLink);
+  check('ERROR', 'Link pages cut short or without a Members section', broken);
+  check('ERROR', 'Link pages whose Members differ from the data (run tools/roster/sync_link_pages.py --apply)', members);
+  check('ERROR', 'Member cards on link pages whose name, role or portrait is out of date (run sync_link_pages.py --apply)', details);
+  check('ERROR', 'Link pages whose roster link is missing or wrong (run sync_link_pages.py --apply)', rosterLink);
+  check('ERROR', 'Effect cards on link pages out of roster order (run sync_link_pages.py --apply)', effects);
+}
+
+/* 8. size budget for the data files (Decision 4) */
 let totalBytes = 0;
 for (const f of dataFiles) totalBytes += fs.statSync(path.join(ROOT, DATA_DIR, f)).size;
 const over = [];

@@ -408,7 +408,7 @@ window.CHAMPIONS['thor'] = {
       name: 'Power Cosmic',
       img: 'images/champion-images/costumes/thor(power-cosmic).jpg',
       effectName: 'Herald of Thunder',
-      effect: '**+8% MAG**, can receive buffs granted to "Heralds of Galactus" allies (including Leader Abilities) Mythic',
+      effect: '**+8% MAG**, can receive buffs granted to "Heralds of Galactus" allies (including Leader Abilities)',
       rarity: 'mythic'
     }
   ],

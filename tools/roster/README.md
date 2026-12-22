@@ -2,10 +2,12 @@
 
 How the page works: Project doc `claude/champions-page-rework.md`, top section. Moved here from `Claude outputs/` on
 2026-12-21 so they are versioned. Everything reads the site from two folders up (`tools/roster/` → site root), or from
-`--root <site>`. `check_roster.js` and the tests never write to the site; `make_strips.py` writes `images/backdrops/strips/`.
+`--root <site>`. `check_roster.js` and the tests never write to the site; `make_strips.py` writes `images/backdrops/strips/`,
+and `sync_link_pages.py --apply` writes `links/*.html`.
 Test results and renders go to `Claude outputs/` (git-ignored).
 
-**After adding or changing a Champion:** `node tools/roster/check_roster.js --strict`.
+**After adding or changing a Champion, or moving one in `data/roster.js`:** `python3 tools/roster/sync_link_pages.py --apply`,
+then `node tools/roster/check_roster.js --strict`.
 **After a new or changed universe backdrop:** `python3 tools/roster/make_strips.py`.
 
 ## check_roster.js (Node)
@@ -22,12 +24,25 @@ Checks `data/roster.js` against the 40 data files, the sheets, the images, `LINK
 - every file name matches its reference in exact case (portraits, form and costume images, data files, sheets, and the
   script/CSS/image references inside each sheet). Compared against directory listings, so it works on Windows too.
 - an entry has a `portrait` only if the image exists
+- every link has its page and every page its link; on each link page the Members, their order, names, roles and portraits,
+  the roster link and the order of the effect cards match the data (`sync_link_pages.py` below fixes these)
 - the data files' count and size, with a warning past 150 files or 3 MB (Decision 4: time for the slim index)
 - while champions.html is still hand-written: card order, name, realName, role, links and tags against roster.js and the data files
 
 Levels: **ERROR** fails the run (exit 1). **PENDING** is an approved data change not applied yet (universes, portraits);
 it fails only with `--strict`. **WARN** never fails. Once the Phase 0 data is written, run with `--strict`.
 
+
+## sync_link_pages.py (Python 3, Node)
+
+    python3 tools/roster/sync_link_pages.py            # report only
+    python3 tools/roster/sync_link_pages.py --apply    # write
+
+Fills the Members grids in `links/*.html` from `links` in the data files and the order in `data/roster.js`, swaps a grid
+for the dashed empty box and back, writes the "See them on the roster" link, and keeps the effect cards in roster order.
+Never touches the text of the effect cards, notes under a grid, descriptions or Best Teams. If a page isn't what it
+expects (hand-written text inside a grid, a missing page, a file cut short), it lists the problems and writes nothing.
+Exit code: 0 in step or written, 1 changes waiting, 2 problems. Replaced `analysis/sync_link_order.py` (2026-12-21).
 
 (`apply_phase0.py` and `draft_universes.py`, the one-time Phase 0 scripts, stayed in
 `Claude outputs/champion-page-build/tools/roster/` as a record, with the old test results.)
