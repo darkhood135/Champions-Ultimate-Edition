@@ -1,0 +1,138 @@
+# Roster tools (champions.html)
+
+How the page works: Project doc `claude/champions-page-rework.md`, top section. Moved here from `Claude outputs/` on
+2026-12-21 so they are versioned. Everything reads the site from two folders up (`tools/roster/` → site root), or from
+`--root <site>`. `check_roster.js` and the tests never write to the site; `make_strips.py` writes `images/backdrops/strips/`.
+Test results and renders go to `Claude outputs/` (git-ignored).
+
+**After adding or changing a Champion:** `node tools/roster/check_roster.js --strict`.
+**After a new or changed universe backdrop:** `python3 tools/roster/make_strips.py`.
+
+## check_roster.js (Node)
+
+    node tools/roster/check_roster.js [--list] [--strict] [--json out.json]
+
+Checks `data/roster.js` against the 40 data files, the sheets, the images, `LINKS` / `TAGS` and the universe lists
+(`ARCHIVE_INDEX.universes` + `ARCHIVE_AMBIENCE.universes`):
+
+- every `finished` entry has `data/champions/<slug>.js` and `champions/<slug>.html`, and no data file or sheet is left over
+- role, name, realName, universe and portrait agree between `roster.js` and the data files
+- every link and tag is in `data/links.js` / `data/tags.js`
+- every universe id is known, and every universe has a title and colour somewhere (a shelf header needs both)
+- every file name matches its reference in exact case (portraits, form and costume images, data files, sheets, and the
+  script/CSS/image references inside each sheet). Compared against directory listings, so it works on Windows too.
+- an entry has a `portrait` only if the image exists
+- the data files' count and size, with a warning past 150 files or 3 MB (Decision 4: time for the slim index)
+- while champions.html is still hand-written: card order, name, realName, role, links and tags against roster.js and the data files
+
+Levels: **ERROR** fails the run (exit 1). **PENDING** is an approved data change not applied yet (universes, portraits);
+it fails only with `--strict`. **WARN** never fails. Once the Phase 0 data is written, run with `--strict`.
+
+
+(`apply_phase0.py` and `draft_universes.py`, the one-time Phase 0 scripts, stayed in
+`Claude outputs/champion-page-build/tools/roster/` as a record, with the old test results.)
+
+# Phase 1 tests (generator at parity, 2026-12-20)
+
+Python 3 + Playwright (`pip install playwright` then `python -m playwright install chromium`). Each script serves the
+site with `../p4/range_server.py`, compares against `git show HEAD:champions.html` where it needs the old page (served
+in memory at `/champions-old.html`; nothing is written to the site), and writes `<name>-results.json` to
+`Claude outputs/champion-page-build/tools/roster/`.
+Options: `--root SITE`, `--old FILE` (instead of git), `--out DIR`, `--server range_server.py`. Exit 1 on any FAIL.
+
+    python parity.py     # 414 slugs and order; name/role/links/tags/portrait per card; every pill's count and
+                         # 60 pill combinations with Finished only on and off; searches; placeholders not links
+    python backnav.py    # Back from a sheet and reload keep search, filters, Finished only, panel and scroll;
+                         # http and file://, back-forward cache on and off; a shared URL alone restores the state
+    python failures.py   # batman.js blocked, goku.js empty, thor.js held past 8 s (then let through): notice, marked card
+    python churn.py      # all 414 shown, typing/pills/Finished create or destroy no card node; focus stays in search
+    python no404.py      # no failed requests (Finished only on), no portrait 404s (off); portrait request counts
+    python renders.py    # renders/ at 2000, 1100, 390px, old beside new, plus a pixel compare of the two
+
+HEAD is the generated page since `e2a8f05`, so parity.py and no404.py need `--old` pointing at the hand-written page:
+`--old _backups/champions-page-rework-20261220/phase1/champions.html`.
+
+Updated in Phase 2 (the layout changed on purpose; parity of counts and order still holds):
+parity.py reads cards in Roster order view and adds the shelf checks (shelves in order of first appearance, each in
+roster order); backnav.py also keeps the view, and drops "the panel stays open" (a modal drawer can't be open when a
+card is clicked); churn.py adds view switches (nodes move, never rebuilt) and checks placeholder order per shelf;
+failures.py, backnav.py and churn.py use the `pill()` / `close_filters()` helpers in phase1_common.py (open the drawer,
+unfold the category, click, close); renders.py now makes the Phase 2 render set.
+
+# Phase 2 tests (layout, 2026-12-20)
+
+Same setup and options as Phase 1. Renders go to `Claude outputs/champions-page-rework/phase2-renders/`.
+
+    python renders.py       # 2000 / 1500 / 1100 / 390px: top, spotlight column on, filters in use, Roster order,
+                            # Finished only off, scrolled; no overflow, no page errors
+    python layout.py        # widths and overflow at 11 widths; shelf order, one shelf per row, every bar the same width;
+                            # sticky toolbar / phone's one sticky row (<= 60px) / shelf headers; rail fits the window;
+                            # the reserved spotlight column: 380/350/300px, clear of the music pill, none on phones
+    python keyboard.py      # skip link; tab order (recorded); drawer and sheet: focus in, trapped 60 Tabs each way,
+                            # Esc / scrim / close return focus to Filters; fold and view switch by keyboard;
+                            # focused cards never under the sticky toolbar or a stuck shelf header
+    python a11y.py          # contrast against the real pixels behind the text (text hidden, screenshot, worst pixel);
+                            # no text under 10px; targets (28px desktop, 40px phones, pills 36px); states and names;
+                            # visible focus on every tab stop
+    python screenreader.py  # aria snapshots of the toolbar, a shelf and the filter sheet (screenreader-*.txt) + checks
+    python motion.py        # reduced motion: drawer/sheet in place at once, no card lift or zoom (with a control run)
+    python memory.py        # folds, view, Finished only and rail folds remembered; URL wins; shared links don't
+                            # overwrite; find box; every pill's number is what pressing it gives; zero pills dimmed
+
+The spotlight column was off on the live page in Phase 2 (tests switched it on with
+`__ROSTER_PAGE__.setSpotlightColumn(true)`); Phase 3 turns it on.
+
+# Phase 3 tests (shell, spotlight, pin, backdrop, 2026-12-20)
+
+Same setup and options. The Archive's shell is on the page now, so the backdrop layer and the music player are real.
+Shared helpers in `phase3_common.py`. `follow.py` and `panelfit.py` launch Chromium with autoplay allowed.
+
+    python spotlight.py   # empty state; hover after 180 ms (leaving cancels); focus at once; pin by mouse, keyboard
+                          # (card -> Tab -> pin -> Enter -> panel; Tab to Open sheet and the Theme button; Esc back) and
+                          # touch (iPad 1024x1366 / 1366x1024, pin at full strength); pin within 180 ms of a hover; hover
+                          # and focus while pinned; unpin by Esc / x / pin again / filters; placeholder click and form
+                          # tab pin; hover then a filter never shows the hovered backdrop; ?pin=&form= restore; Back from
+                          # a sheet keeps pin and scroll; phone bottom sheet (modal, trapped, Esc / scrim / x, Open sheet
+                          # stuck to its bottom); resizing while pinned; not a live region
+    python panelfit.py    # at 900px tall, 1000-2000px, page top and scrolled: never under the music pill or the toolbar;
+                          # the first five panel items fit without scrolling (7 Champions incl. longest names and taglines,
+                          # a form, a placeholder), and again with the music playing (taller pill)
+    python backdrop.py    # page backdrop follows what's visible at once (search too); pin / unpin; form backdrops for the
+                          # six transforming Champions (tabs and ?form=), dim and credit follow; crossfade, and none with
+                          # reduced motion; the credit button never covers the rail (1500-1920px); text on the real layer
+                          # (a11y.py's pixel method) over every universe backdrop, the empty message and all 46 pinned
+                          # backdrops; shelf strips loaded instead of full backdrops, with the fallback
+    python follow.py      # Follow page: Multiversal, the universe theme when pills leave one universe, 1.5 s after the
+                          # last filter click; search, pin and view never change it; player off plays nothing; Play
+                          # Champion theme (Follow off, then pause); music carries roster -> sheet -> Archive -> roster
+    python renders3.py    # Phase 3 renders (Claude outputs/champions-page-rework/phase3-renders/)
+
+Updated for Phase 3 (the page changed on purpose): `layout.py` expects the spotlight column on (column counts from the
+shelves' real width; the switch still tested) and measures the clearance against the music pill itself, not a fixed
+64px; `a11y.py` skips lines hidden by their own element's overflow (the spotlight tagline's 4-line clamp).
+
+## make_strips.py (Python 3 + Pillow, Node)
+
+    python3 tools/roster/make_strips.py [--check]
+
+Cuts `images/backdrops/strips/<universe>.webp` (1280px wide, the band around each backdrop's focus) and records what each
+was cut from in `strips.json` (path, md5, focus). Rerun after changing a universe backdrop or its focus; reruns leave
+up-to-date strips alone. `check_roster.js` warns when a strip is missing or stale; the page falls back to the full backdrop.
+
+# Phase 4 tests (previews, and click-to-select, 2026-12-21)
+
+Same setup and options. `player-baseline.json` was recorded on the player as it was before the preview API.
+
+    python player_baseline.py   # 49 steps of the player (sheet Theme box, pill, Follow page, pick, library, loop modes,
+                                # resume, Archive swap, missing file, blocked autoplay, the roster) against
+                                # player-baseline.json; --record rewrites it (only after a wanted change to the player)
+    python preview.py           # every row of the doc's preview state table; previewAt; the card bars; what a preview leaves
+                                # alone; the phone sheet; shelf buttons; a press before the player has loaded
+    python targets.py           # 40px targets for the credit button, the pill and the library on a phone and an iPad
+                                # (sheet, Archive, roster); mouse sizes unchanged
+    python renders4.py          # Phase 4 renders, mid-preview (Claude outputs/champions-page-rework/phase4-renders/)
+
+Updated for Phase 4 (the page changed on purpose): a click on a card selects the Champion instead of opening the sheet, and
+the pin button, hover and focus are gone. `spotlight.py` was rewritten for that; `backnav.py` goes to the sheet with Open
+sheet; `backdrop.py` and `follow.py` click the card; `screenreader.py` expects cards to read as buttons; `panelfit.py`
+also measures mid-preview (the Theme box keeps its height, nothing cut off).

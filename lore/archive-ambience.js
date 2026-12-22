@@ -201,7 +201,7 @@
 
   function setBackdrop(b) {
     var key = b ? b.src + '|' + b.focus : null;
-    if (key === curKey) { bd.style.setProperty('--axa-dim', b.dim || 0); showCredit(b); return; }
+    if (key === curKey) { bd.style.setProperty('--axa-dim', (b && b.dim) || 0); showCredit(b); return; }
     var token = ++req;
     if (!b) { clearBackdrop(); return; }
     var url = asset(b.src), img = new Image();

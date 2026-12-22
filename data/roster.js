@@ -1,12 +1,13 @@
 /* =====================================================================
-   CHAMPION ROSTER — every card on champions.html, in roster order
-   Read by js/champion-sheet.js (synergy partners, prev/next) and later by
-   champions.html itself. finished: the card has a built sheet.
-   Generated 2026-12-13 from champions.html. Order follows the roster-order rules.
+   CHAMPION ROSTER — every Champion, in roster order
+   Edited by hand. Read by js/champions-roster.js (champions.html is drawn from
+   it), js/champion-sheet.js (synergy partners, prev/next) and lore/archive.js.
+   A line's position is the roster order (it follows the roster-order rules).
+   finished: the Champion has a data file and a built sheet.
    universe: the shelf on champions.html (an id from lore/data/archive-index.js or
    lore/data/ambience.js); finished entries copy it from their data file.
    portrait: only where the image exists (placeholders without art show initials).
-   Check with Claude outputs/champion-page-build/tools/roster/check_roster.js.
+   Check with: node tools/roster/check_roster.js --strict
    ===================================================================== */
 window.ROSTER = [
   { slug: 'the-summoner', name: 'The Summoner', realName: 'Unknown', role: 'Summoner', universe: 'multiversal', portrait: 'images/champion-images/the-summoner.jpg', finished: true },

@@ -135,7 +135,7 @@ Covered in full by `version-history-launch-plan.md`: 42 Champions (Marvel, DC, D
 
 ### Champions (5 of 5)
 
-Roles for unbuilt Champions are their current placeholder roles on champions.html.
+Roles for unbuilt Champions are their current placeholder roles in `data/roster.js`.
 
 | Champion | Role | Status |
 |---|---|---|

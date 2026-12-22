@@ -87,7 +87,7 @@ Post-launch modes: Event Story (Season 2), The Dark Dimension (endgame), Clash (
 
 ## 4. Launch roster (draft; on hold until the Act I plot draft)
 
-**Bold** = sheet still needs building. Roles for unbuilt Champions are the placeholder roles from champions.html.
+**Bold** = sheet still needs building. Roles for unbuilt Champions are the placeholder roles from `data/roster.js`.
 
 | Role | Champions |
 |---|---|

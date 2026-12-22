@@ -10,7 +10,7 @@ Every character, item, ability, tag, stage, and rule is designed and written by 
 
 ## At a glance
 
-- **Scale.** ~17 playable Champions across Marvel, DC, Multiversal and Dark Multiverse universes. 15 documented Battlefields. 12 Artifacts across 6 rarities. 11 Enemies and 1 Summon (each with its own sheet template). A dozen+ Link sub-pages. A full canonical rulebook (the *Catechism*).
+- **Scale.** 40 finished playable Champions across nine universes (Marvel, DC, Dragon Ball, Sonic the Hedgehog, the Wizarding World and more), on a planned roster of 414. 17 Battlefields listed, 3 with full pages. 37 Artifacts across 6 rarities. 11 Summons, 9 Items and the first Enemy, each with its own sheet. 95 Link sub-pages. A full canonical rulebook (the *Catechism*).
 - **Zero dependencies.** Pure HTML5 + CSS3 + vanilla JavaScript. No build step, no bundler, no framework, no npm install. Open `index.html` and browse.
 - **Systematic design.** Every recurring surface has a template. Every entity type has a canonical filter taxonomy. Every Champion has a themed palette derived from a shared token base. Any change to a Link or Tag sweeps across all pages that reference it.
 - **Documented mechanics.** The Catechism defines every game-system term (Status Effects, Content Types, Modifiers, Ability slot rules, etc.) once, so every sheet inherits unambiguous meaning without duplicating explanation.
@@ -23,9 +23,9 @@ Every character, item, ability, tag, stage, and rule is designed and written by 
 | Surface | Role |
 |---|---|
 | **`index.html`** | Home. Card grid linking to every other surface. |
-| **`champions.html`** | Playable-character roster. Search + 8-category filter panel (Role, Link, Movement, Mitigation, Affliction, Empowerment, Offense, Utility). |
+| **`champions.html`** | Playable-character roster, drawn from the data files by `js/champions-roster.js`. Universe shelves or roster order, search, filters by role, link and mechanic tag, and a spotlight panel with theme previews. |
 | **`battlefields.html`** | Stage roster. Square-icon tiles. Filters: Game Mode, Universe, Hazards. |
-| **`artifacts.html`** | Equippable extra-passive modifiers. 12 across all 6 rarities. Rarity-colored borders, per-artifact effect blocks. |
+| **`artifacts.html`** | Equippable extra-passive modifiers. 37 across all 6 rarities. Rarity-colored borders, per-artifact effect blocks. |
 | **`enemies.html`** | Hostile NPCs. Same shell as Champions with streamlined, fight-focused filters. |
 | **`summons.html`** | Summoner-class allies. Sibling of Enemies, tuned for the ally side of the field. |
 | **`items.html`** | Battlefield pickups and consumables. |
@@ -64,10 +64,10 @@ CSS Grid throughout. The three anchor layouts:
 - **Ability cards.** Colored blocks with a name, category tag, meta line (Type · Target · Cost · Cooldown · Range), and a bulleted behavior list. Palette-swapped per Champion.
 - **Rarity ladder.** Common → Uncommon → Rare → Epic → Legendary → Mythic. One color token per tier, reused across costumes, artifacts and status effects.
 - **Collapsible bond cards.** Synergies and Transformations use native `<details>` + `<summary>` for progressive disclosure without JavaScript.
-- **Pill filters.** Each roster page implements a client-side filter panel with multi-select pills, active-chip rendering, and AND-across-categories matching. No hidden state — just `data-*` attributes and a small vanilla JS filter loop.
+- **Pill filters.** Each roster page has a client-side filter panel with multi-select pills, active-chip rendering, and AND-across-categories matching. On `champions.html` the pills and cards come from the data files, each pill shows how many Champions it would leave, and the filters live in the page address, so a filtered roster can be linked. The other roster pages use `data-*` attributes and a small vanilla JS filter loop.
 
 ### Cascade discipline
-Any structural change ripples through the surfaces it touches. Adding a new Champion means updating: the Champion's sheet, the roster card on `champions.html`, every `links/*.html` page the Champion belongs to, and the Best-Partners section on synergy-linked Champions' sheets. The project treats this as a hard invariant — a Champion isn't "added" until the cascade is finished.
+Any structural change ripples through the surfaces it touches. Adding a new Champion means adding their data file (`data/champions/<slug>.js`), their sheet stub and their line in `data/roster.js` (`champions.html` draws itself from those), then updating every `links/*.html` page the Champion belongs to and the synergies in partner Champions' data files. `node tools/roster/check_roster.js --strict` checks the result. The project treats this as a hard invariant — a Champion isn't "added" until the cascade is finished.
 
 ---
 
@@ -97,8 +97,8 @@ Every Champion, Battlefield and Artifact sheet ends with a changelog section. Ea
 
 ### Stack
 - **HTML5** — semantic elements, `<details>` / `<summary>` for progressive disclosure, `<data-*>` attributes for filtering.
-- **CSS3** — Grid + Flexbox layouts, `aspect-ratio`, `backdrop-filter`, custom properties for shared tokens, per-file scoped styles inside a single `<style>` block (each page is self-contained).
-- **Vanilla JS** — one small filter loop per roster page. Search input listener, pill toggles, active-chip rendering, count badge. Zero dependencies.
+- **CSS3** — Grid + Flexbox layouts, `aspect-ratio`, `backdrop-filter`, custom properties for shared tokens. Champion sheets, the Champion roster and the Archive share stylesheets (`css/`, `lore/`); the other pages keep their styles in a single `<style>` block.
+- **Vanilla JS** — two data-driven renderers (`js/champion-sheet.js` for the sheets, `js/champions-roster.js` for the roster), the Archive's shell with its music player (`lore/`), and one small filter loop on each of the other roster pages. Zero dependencies.
 
 ### Why no framework
 The project is deliberately buildless. Each HTML file opens directly in any browser without a dev server, without an install step, without a lockfile. This makes it trivial to host anywhere, easy to review file-by-file, and immune to dependency rot — the appropriate architecture for a fan documentation site that's meant to persist.
@@ -107,7 +107,7 @@ The project is deliberately buildless. Each HTML file opens directly in any brow
 ```
 Champions Ultimate Edition/
 ├── index.html                # Home card grid
-├── champions.html            # Roster
+├── champions.html            # Roster (drawn from data/ by js/champions-roster.js)
 ├── battlefields.html         # Stage roster
 ├── artifacts.html            # Artifact list
 ├── enemies.html              # Hostile NPC roster
@@ -124,6 +124,10 @@ Champions Ultimate Edition/
 ├── summons/                  # One file per summon
 ├── items/                    # One file per item
 ├── links/                    # One file per faction/tag
+├── lore/                     # The Archive: stories, wiki, Memories, music player
+├── js/, css/                 # Shared renderers and stylesheets
+├── audio/                    # Champion and universe themes
+├── tools/                    # Data checks and page tests (tools/roster/README.md)
 └── images/                   # Character art, stage art, item icons
 ```
 

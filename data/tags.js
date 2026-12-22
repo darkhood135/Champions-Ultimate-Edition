@@ -1,8 +1,8 @@
 /* =====================================================================
    MECHANIC TAGS — category and one-line definition for every tag
-   Order and categories copied from the champions.html filter. 'def' is
-   the one-line definition shown in tag tooltips (approved 2026-12-14).
-   Generated 2026-12-13 from champions.html. 
+   Edited by hand. The champions.html filter takes its tag pills, their order
+   and their categories from here. 'def' is the one-line definition shown in
+   tag tooltips (approved 2026-12-14).
    ===================================================================== */
 window.TAGS = {
   'Self-Reposition': { category: 'Movement', def: 'Moves itself to another panel with an ability, on top of normal movement (dashes, leaps, teleports).' },

@@ -5,7 +5,7 @@ Goal: run each Critique or Meta Analysis in a **fresh chat** that reads a few hu
 ## What a fresh chat should read (and nothing more)
 1. **Project memory** — loads automatically (standing design principles, role assignments, tag taxonomy, meta methodology, Leader/Link economy, summon-persistence rule). Free.
 2. **`analysis/roster-index.md`** — the whole roster's stats/roles for comparison. ~one screen.
-3. **The new champion's kit only** — read the sheet from offset ~985 (skip the ~950-line CSS/script block). For transforming champions, read both form blocks.
+3. **The new champion's kit only** — read `data/champions/<slug>.js` (the sheet `champions/<slug>.html` is only a stub drawn from it). For transforming champions, read both entries in `forms`.
 4. **`analysis/catechism-digest.md`** (once built) — status/mechanic one-liners. Until it exists, do a **targeted Grep** on `catechism.html` for the specific status names the kit uses (cheap). Never read the whole Catechism.
 5. **Role peers' kit entries** from `analysis/roster-kits.md` (once built) — only the 2-3 champions being compared. Until it exists, the stat line in roster-index covers most benchmarking; read a peer's kit region only if a deep ability comparison is needed.
 
@@ -13,8 +13,8 @@ Do NOT: re-read full sheets for CSS, re-read the Catechism end to end, or contin
 
 ## Kickoff prompt — paste at the start of a Critique chat
 > New Critique session for **Champions Ultimate Edition**. Don't load old chat history.
-> Read, in order: `analysis/roster-index.md`, then `champions/<name>.html` from offset ~985 (kit only), and grep `catechism.html` for any status the kit names. Use project memory for the design principles, role assignments, tag taxonomy, and Leader/Link economy.
-> I've added/changed **<Champion>** (role: <role>). Analyze every aspect of the kit: stats vs. role peers (from the index), damage/durability/economy math, coherence/wording, tag/Catechism gaps, and synergies. Then wait for my changes before writing any changelog. Standing permission to edit the sheet + changelog after I confirm.
+> Read, in order: `analysis/roster-index.md`, then `data/champions/<slug>.js`, and grep `catechism.html` for any status the kit names. Use project memory for the design principles, role assignments, tag taxonomy, and Leader/Link economy.
+> I've added/changed **<Champion>** (role: <role>). Analyze every aspect of the kit: stats vs. role peers (from the index), damage/durability/economy math, coherence/wording, tag/Catechism gaps, and synergies. Then wait for my changes before writing any changelog. Standing permission to edit the data file (kit + changelog) after I confirm.
 
 ## Kickoff prompt — paste at the start of a Meta Analysis chat
 > New Meta Analysis session for **Champions Ultimate Edition**. Don't load old chat history.
@@ -22,7 +22,7 @@ Do NOT: re-read full sheets for CSS, re-read the Catechism end to end, or contin
 
 ## Critique checklist (lessons from past passes)
 - **Leader Abilities are not tagged** (Harry precedent). A tag sourced only from the Leader is a bug.
-- **Card vs sheet sync:** check the `champions.html` card's `data-name`, `data-realname`, `data-links` and `data-tags` against the sheet. New champions have shipped with empty attributes.
+- **Roster data sync:** run `node tools/roster/check_roster.js --strict`. It checks `data/roster.js` against `data/champions/<slug>.js` (name, real name, role, universe, portrait) and that every link and tag exists. `champions.html` and the sheet are both drawn from those files, so there is no card to compare.
 - **Undefined terms:** grep the Catechism for every keyword the kit uses ("endurance", domain names, "guaranteed to land", etc.).
 - **Copy-paste drift from template sheets:** "Only applies to Base Form" on non-transformers, `.ability-meta` vs `.syn-ability-meta` in synergy cards, doubled punctuation.
 - **Uptime math:** for any duration/cooldown pair, compute uptime including every cooldown-reduction source. Check counterplay: can the enemy actually remove it?

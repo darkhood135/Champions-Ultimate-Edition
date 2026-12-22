@@ -1,0 +1,149 @@
+"""Phase 2 (layout): keyboard.
+
+- The skip link is the first tab stop, shows when focused, and moves focus to the roster;
+  the next Tab reaches the first shelf.
+- Tab order at 2000 / 1100 / 390px (recorded in the results) follows the screen: header,
+  toolbar, then the rail (1500+), then the shelves; nothing hidden takes focus.
+- Drawer (1100) and bottom sheet (390): Filters opens it with Enter, focus moves in, Tab and
+  Shift+Tab stay inside (60 presses each way), Esc closes it and focus returns to Filters; the
+  scrim and the close button close it too.
+- Shelf fold and the view switch work from the keyboard (Enter and Space) and say their state.
+- A focused card is never hidden under the sticky toolbar or a stuck shelf header.
+
+    python keyboard.py [--root SITE]
+"""
+from playwright.sync_api import sync_playwright
+import phase1_common as C
+
+DESCRIBE = """() => { const a = document.activeElement; if (!a || a === document.body) return 'body';
+  const name = (a.getAttribute('aria-label') || a.textContent || a.placeholder || '').trim().replace(/\\s+/g, ' ').slice(0, 40);
+  return a.tagName.toLowerCase() + (a.id ? '#' + a.id : '') + (name ? ' "' + name + '"' : ''); }"""
+VISIBLE = """() => { const a = document.activeElement; const r = a.getBoundingClientRect();
+  return r.width > 0 && r.height > 0 && !a.closest('[hidden]') && getComputedStyle(a).visibility !== 'hidden'; }"""
+IN_PANEL = "() => document.getElementById('filter-panel').contains(document.activeElement)"
+
+
+def main():
+    a = C.args()
+    R = C.Report('keyboard')
+    with C.Server(a) as S, sync_playwright() as p:
+        b = p.chromium.launch()
+
+        def page(w, h=900, q=''):
+            phone = w < 1000
+            ctx = b.new_context(viewport={'width': w, 'height': h}, is_mobile=phone, has_touch=phone)
+            pg = ctx.new_page(); pg.goto(S.base + 'champions.html' + q); C.settled(pg); pg.wait_for_timeout(300)
+            return ctx, pg
+
+        for w in (2000, 1100, 390):
+            ctx, pg = page(w)
+            pg.keyboard.press('Tab')
+            first = pg.evaluate(DESCRIBE)
+            skip = pg.evaluate("() => { const r = document.activeElement.getBoundingClientRect(); return { cls: document.activeElement.className, top: r.top, h: r.height }; }")
+            R.check(skip['cls'] == 'skip-link' and skip['top'] >= 0 and skip['h'] > 20,
+                    '%dpx: the first tab stop is the skip link, visible when focused' % w, first)
+            pg.keyboard.press('Enter'); pg.wait_for_timeout(150)
+            R.check(pg.evaluate('document.activeElement.id') == 'roster', '%dpx: the skip link moves focus to the roster' % w,
+                    pg.evaluate(DESCRIBE))
+            pg.keyboard.press('Tab')
+            nxt = pg.evaluate("() => !!document.activeElement.closest('.shelf')")
+            R.check(nxt, '%dpx: the next Tab after the skip link is on the first shelf' % w, pg.evaluate(DESCRIBE))
+
+            # Tab order from the top of the page
+            pg.goto(S.base + 'champions.html'); C.settled(pg); pg.wait_for_timeout(200)
+            stops, hidden = [], []
+            for i in range(70):
+                pg.keyboard.press('Tab')
+                d = pg.evaluate(DESCRIBE)
+                stops.append(d)
+                if not pg.evaluate(VISIBLE): hidden.append(d)
+                if 'champion-card' in (pg.evaluate('document.activeElement.className') or '') and len(stops) > 5: break
+            R.note('%dpx tab order: %s' % (w, ' → '.join(stops)))
+            R.check(not hidden, '%dpx: nothing hidden takes focus' % w, hidden)
+            before_card = len(stops) - 1
+            R.note('%dpx: %d tab stops before the first card (the skip link jumps them)' % (w, before_card))
+            want_rail = w >= 1500
+            rail_seen = any('Clear all' in s for s in stops)
+            R.check(rail_seen == want_rail, '%dpx: the rail is %s the tab order before the cards' % (w, 'in' if want_rail else 'not in'), rail_seen)
+            ctx.close()
+
+        # ---- drawer and sheet
+        for w, kind in ((1100, 'drawer'), (390, 'sheet')):
+            ctx, pg = page(w, 844 if w < 1000 else 900)
+            pg.focus('#filter-toggle'); pg.keyboard.press('Enter'); pg.wait_for_timeout(300)
+            R.check(pg.get_attribute('#filter-panel', 'role') == 'dialog' and pg.get_attribute('#filter-panel', 'aria-modal') == 'true',
+                    '%s: a modal dialog (role=dialog, aria-modal)' % kind)
+            R.check(pg.evaluate(IN_PANEL), '%s: focus moves in' % kind, pg.evaluate(DESCRIBE))
+            R.check(pg.get_attribute('#filter-toggle', 'aria-expanded') == 'true', '%s: Filters says expanded' % kind)
+            inert = pg.evaluate("() => ['.page-header', '#toolbar', '#roster'].every(s => document.querySelector(s).inert)")
+            R.check(inert, '%s: the page behind is inert' % kind)
+            out = []
+            for i in range(60):
+                pg.keyboard.press('Tab')
+                if not pg.evaluate(IN_PANEL): out.append(pg.evaluate(DESCRIBE))
+            for i in range(60):
+                pg.keyboard.press('Shift+Tab')
+                if not pg.evaluate(IN_PANEL): out.append(pg.evaluate(DESCRIBE))
+            R.check(not out, '%s: Tab and Shift+Tab stay inside (60 each way)' % kind, out[:4])
+            # A pill works from the keyboard inside it
+            pg.focus('.filter-pills[data-category="role"] .filter-pill[data-value="Healer"]'); pg.keyboard.press('Space')
+            R.check(pg.get_attribute('.filter-pill[data-value="Healer"]', 'aria-pressed') == 'true' and pg.text_content('#count') == '3',
+                    '%s: Space presses a pill (Healer → 3)' % kind, pg.text_content('#count'))
+            pg.keyboard.press('Escape'); pg.wait_for_timeout(250)
+            R.check(not pg.evaluate("document.getElementById('filter-panel').classList.contains('open')") and
+                    pg.evaluate('document.activeElement.id') == 'filter-toggle',
+                    '%s: Esc closes it and focus returns to Filters' % kind, pg.evaluate(DESCRIBE))
+            R.check(pg.get_attribute('#filter-toggle', 'aria-expanded') == 'false' and
+                    not pg.evaluate("() => document.getElementById('roster').inert"), '%s: page usable again' % kind)
+            pg.click('#filter-toggle'); pg.wait_for_timeout(250)
+            box = pg.evaluate("() => { const r = document.getElementById('filter-panel').getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom]; }")
+            # click the scrim outside the panel
+            x, y = (min(int(box[1]) + 20, w - 5), 300) if kind == 'drawer' else (w // 2, max(5, int(box[2]) - 20))
+            pg.mouse.click(x, y); pg.wait_for_timeout(250)
+            R.check(not pg.is_visible('#filter-panel') and pg.evaluate('document.activeElement.id') == 'filter-toggle',
+                    '%s: the scrim closes it, focus back on Filters' % kind)
+            pg.click('#filter-toggle'); pg.wait_for_timeout(250); pg.click('#filter-close'); pg.wait_for_timeout(250)
+            R.check(not pg.is_visible('#filter-panel') and pg.evaluate('document.activeElement.id') == 'filter-toggle',
+                    '%s: the close button closes it, focus back on Filters' % kind)
+            ctx.close()
+
+        # ---- fold and view switch by keyboard
+        ctx, pg = page(1100)
+        fold = '.shelf[data-universe="marvel"] .shelf-fold'
+        pg.focus(fold); pg.keyboard.press('Enter')
+        R.check(pg.get_attribute(fold, 'aria-expanded') == 'false' and not pg.is_visible('#shelf-g-marvel'),
+                'Enter folds the Marvel shelf (aria-expanded=false, cards hidden)')
+        pg.keyboard.press('Space')
+        R.check(pg.get_attribute(fold, 'aria-expanded') == 'true' and pg.is_visible('#shelf-g-marvel'), 'Space unfolds it')
+        pg.focus('#view-roster'); pg.keyboard.press('Enter')
+        R.check(pg.get_attribute('#view-roster', 'aria-pressed') == 'true' and pg.get_attribute('#view-universes', 'aria-pressed') == 'false'
+                and pg.is_visible('#flat-grid') and not pg.is_visible('#shelves'), 'Enter on Roster order switches the view and says so')
+        pg.focus('#view-universes'); pg.keyboard.press('Space')
+        R.check(pg.get_attribute('#view-universes', 'aria-pressed') == 'true', 'Space on Universes switches back')
+        pg.focus('#finished-toggle'); pg.keyboard.press('Enter')
+        R.check(pg.get_attribute('#finished-toggle', 'aria-pressed') == 'false' and pg.text_content('#count') == '414',
+                'Enter on Finished only shows all 414 and says so')
+        ctx.close()
+
+        # ---- focused cards are never hidden under sticky chrome
+        for w in (2000, 1100, 390):
+            ctx, pg = page(w, 800)
+            pg.focus('.shelf[data-universe="marvel"] .shelf-fold')
+            bad = []
+            for i in range(45):
+                pg.keyboard.press('Tab')
+                r = pg.evaluate("""() => { const a = document.activeElement; const r = a.getBoundingClientRect();
+                    const tb = document.getElementById('toolbar').getBoundingClientRect().bottom;
+                    let cover = tb; const head = a.closest('.shelf') && a.closest('.shelf').querySelector('.shelf-head');
+                    if (head && getComputedStyle(head).position === 'sticky') cover = Math.max(cover, head.getBoundingClientRect().bottom);
+                    return { card: a.classList.contains('champion-card'), top: r.top, bottom: r.bottom, cover: cover, ih: innerHeight,
+                             name: a.dataset.slug || a.className }; }""")
+                if r['card'] and (r['top'] < r['cover'] - 1 or r['bottom'] > r['ih'] + 4): bad.append((r['name'], round(r['top']), round(r['bottom']), round(r['cover'])))
+            R.check(not bad, '%dpx: every focused card is clear of the sticky toolbar and shelf header, and inside the window (45 Tabs; 4px allowed at the bottom for rounding and the 3px focus lift)' % w, bad[:5])
+            ctx.close()
+        b.close()
+    return R.save(a.out)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

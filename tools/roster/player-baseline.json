@@ -1,0 +1,1468 @@
+{
+ "sheet: new visitor, player off": {
+  "state": {
+   "on": false,
+   "playing": false,
+   "pending": false,
+   "missing": false,
+   "follow": true,
+   "loop": "one",
+   "vol": 0.2,
+   "track": null,
+   "volume": 1
+  },
+  "audible": [],
+  "pill": {
+   "title": "Music",
+   "state": null,
+   "button": "Play music"
+  },
+  "box": {
+   "cls": [],
+   "note": "",
+   "title": "Arrival of Salvation",
+   "button": "Play theme: Arrival of Salvation"
+  },
+  "saved": {
+   "on": false,
+   "vol": 0.2,
+   "follow": true,
+   "loop": "one"
+  }
+ },
+ "sheet: Theme box play": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": true,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-goku",
+   "volume": 0.2
+  },
+  "audible": [
+   "goku.mp3 @0.20 loop"
+  ],
+  "pill": {
+   "title": "Arrival of Salvation",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [
+    "is-playing"
+   ],
+   "note": "",
+   "title": "Arrival of Salvation",
+   "button": "Pause music"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": true,
+   "loop": "one"
+  }
+ },
+ "sheet: switch to Kaioken while playing": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": true,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-goku-kaioken",
+   "volume": 0.2
+  },
+  "audible": [
+   "goku(kaioken).mp3 @0.20 loop"
+  ],
+  "pill": {
+   "title": "Surging Red",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [
+    "is-playing"
+   ],
+   "note": "",
+   "title": "Surging Red",
+   "button": "Pause music"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": true,
+   "loop": "one"
+  }
+ },
+ "sheet: back to base form": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": true,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-goku",
+   "volume": 0.2
+  },
+  "audible": [
+   "goku.mp3 @0.20 loop"
+  ],
+  "pill": {
+   "title": "Arrival of Salvation",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [
+    "is-playing"
+   ],
+   "note": "",
+   "title": "Arrival of Salvation",
+   "button": "Pause music"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": true,
+   "loop": "one"
+  }
+ },
+ "sheet: Theme box pause": {
+  "state": {
+   "on": false,
+   "playing": false,
+   "pending": false,
+   "missing": false,
+   "follow": true,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-goku",
+   "volume": 0
+  },
+  "audible": [],
+  "pill": {
+   "title": "Arrival of Salvation",
+   "state": "Paused",
+   "button": "Play music"
+  },
+  "box": {
+   "cls": [],
+   "note": "",
+   "title": "Arrival of Salvation",
+   "button": "Play theme: Arrival of Salvation"
+  },
+  "saved": {
+   "on": false,
+   "vol": 0.2,
+   "follow": true,
+   "loop": "one"
+  },
+  "held": true
+ },
+ "sheet: pill play again": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": true,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-goku",
+   "volume": 0.2
+  },
+  "audible": [
+   "goku.mp3 @0.20 loop"
+  ],
+  "pill": {
+   "title": "Arrival of Salvation",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [
+    "is-playing"
+   ],
+   "note": "",
+   "title": "Arrival of Salvation",
+   "button": "Pause music"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": true,
+   "loop": "one"
+  },
+  "resumed": true
+ },
+ "sheet: pill pause": {
+  "state": {
+   "on": false,
+   "playing": false,
+   "pending": false,
+   "missing": false,
+   "follow": true,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-goku",
+   "volume": 0
+  },
+  "audible": [],
+  "pill": {
+   "title": "Arrival of Salvation",
+   "state": "Paused",
+   "button": "Play music"
+  },
+  "box": {
+   "cls": [],
+   "note": "",
+   "title": "Arrival of Salvation",
+   "button": "Play theme: Arrival of Salvation"
+  },
+  "saved": {
+   "on": false,
+   "vol": 0.2,
+   "follow": true,
+   "loop": "one"
+  }
+ },
+ "sheet: reload while off (nothing plays)": {
+  "state": {
+   "on": false,
+   "playing": false,
+   "pending": false,
+   "missing": false,
+   "follow": true,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-goku",
+   "volume": 0.2
+  },
+  "audible": [],
+  "pill": {
+   "title": "Arrival of Salvation",
+   "state": "Paused",
+   "button": "Play music"
+  },
+  "box": {
+   "cls": [],
+   "note": "",
+   "title": "Arrival of Salvation",
+   "button": "Play theme: Arrival of Salvation"
+  },
+  "saved": {
+   "on": false,
+   "vol": 0.2,
+   "follow": true,
+   "loop": "one"
+  },
+  "kept": true
+ },
+ "events: Theme box session after reload": [
+  {
+   "track": "champion-goku",
+   "file": "audio/champion-themes/goku.mp3",
+   "on": false,
+   "playing": false,
+   "pending": false,
+   "missing": false
+  }
+ ],
+ "follow on: Goku sheet": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": true,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-goku",
+   "volume": 0.2
+  },
+  "audible": [
+   "goku.mp3 @0.20 loop"
+  ],
+  "pill": {
+   "title": "Arrival of Salvation",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [
+    "is-playing"
+   ],
+   "note": "",
+   "title": "Arrival of Salvation",
+   "button": "Pause music"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": true,
+   "loop": "one"
+  }
+ },
+ "events: Follow page start": [
+  {
+   "track": "champion-goku",
+   "file": "audio/champion-themes/goku.mp3",
+   "on": true,
+   "playing": false,
+   "pending": false,
+   "missing": false
+  },
+  {
+   "track": "champion-goku",
+   "file": "audio/champion-themes/goku.mp3",
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false
+  }
+ ],
+ "follow on: Carnage sheet": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": true,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-carnage",
+   "volume": 0.2
+  },
+  "audible": [
+   "carnage.mp3 @0.20 loop"
+  ],
+  "pill": {
+   "title": "Fragrant Lunacy",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [
+    "is-playing"
+   ],
+   "note": "",
+   "title": "Fragrant Lunacy",
+   "button": "Pause music"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": true,
+   "loop": "one"
+  }
+ },
+ "follow on: Goku Archive page": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": true,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-goku",
+   "volume": 0.2
+  },
+  "audible": [
+   "goku.mp3 @0.20 loop"
+  ],
+  "pill": {
+   "title": "Arrival of Salvation",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [],
+   "note": null,
+   "title": null,
+   "button": "Pause music"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": true,
+   "loop": "one"
+  }
+ },
+ "follow on: roster": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": true,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "multiversal",
+   "volume": 0.2
+  },
+  "audible": [
+   "multiversal.mp3 @0.20 loop"
+  ],
+  "pill": {
+   "title": "Multiversal",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [],
+   "note": "",
+   "title": "The Gateway",
+   "button": "Play Champion theme: The Gateway"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": true,
+   "loop": "one"
+  }
+ },
+ "follow off: picked": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": false,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-goku",
+   "volume": 0.2
+  },
+  "audible": [
+   "goku.mp3 @0.20 loop"
+  ],
+  "pill": {
+   "title": "Arrival of Salvation",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [
+    "is-playing"
+   ],
+   "note": "",
+   "title": "Arrival of Salvation",
+   "button": "Pause music"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": false,
+   "loop": "one"
+  }
+ },
+ "follow off: another sheet carries on": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": false,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-goku",
+   "volume": 0.2
+  },
+  "audible": [
+   "goku.mp3 @0.20 loop"
+  ],
+  "pill": {
+   "title": "Arrival of Salvation",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [],
+   "note": "",
+   "title": "Fragrant Lunacy",
+   "button": "Play theme: Fragrant Lunacy"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": false,
+   "loop": "one"
+  },
+  "resumed": true
+ },
+ "follow off: Archive page load carries on": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": false,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-goku",
+   "volume": 0.2
+  },
+  "audible": [
+   "goku.mp3 @0.20 loop"
+  ],
+  "pill": {
+   "title": "Arrival of Salvation",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [],
+   "note": null,
+   "title": null,
+   "button": "Pause music"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": false,
+   "loop": "one"
+  },
+  "resumed": true
+ },
+ "follow off: Archive swap": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": false,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-goku",
+   "volume": 0.2
+  },
+  "audible": [
+   "goku.mp3 @0.20 loop"
+  ],
+  "pill": {
+   "title": "Arrival of Salvation",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [],
+   "note": null,
+   "title": null,
+   "button": "Play theme in the music player: Hope of the Multiverse"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": false,
+   "loop": "one"
+  },
+  "href": "../../lore/wiki/superman.html",
+  "same_document": true,
+  "went_on": true
+ },
+ "Follow page turned on in the library": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": true,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-superman",
+   "volume": 0.2
+  },
+  "audible": [
+   "superman.mp3 @0.20 loop"
+  ],
+  "pill": {
+   "title": "Hope of the Multiverse",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [],
+   "note": null,
+   "title": null,
+   "button": "Pause music"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": true,
+   "loop": "one"
+  }
+ },
+ "follow on: Archive page": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": true,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-goku",
+   "volume": 0.2
+  },
+  "audible": [
+   "goku.mp3 @0.20 loop"
+  ],
+  "pill": {
+   "title": "Arrival of Salvation",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [],
+   "note": null,
+   "title": null,
+   "button": "Pause music"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": true,
+   "loop": "one"
+  }
+ },
+ "follow on: swap to the Harry Potter page": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": true,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-harry-potter",
+   "volume": 0.2
+  },
+  "audible": [
+   "harry-potter.mp3 @0.20 loop"
+  ],
+  "pill": {
+   "title": "The Boy Who Lived",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [],
+   "note": null,
+   "title": null,
+   "button": "Pause music"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": true,
+   "loop": "one"
+  },
+  "same_document": true
+ },
+ "pick by id": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": false,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-thor",
+   "volume": 0.2
+  },
+  "audible": [
+   "thor.mp3 @0.20 loop"
+  ],
+  "pill": {
+   "title": "King of Asgard",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [],
+   "note": null,
+   "title": null,
+   "button": "Play theme in the music player: Arrival of Salvation"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": false,
+   "loop": "one"
+  }
+ },
+ "pick the same track again": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": false,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-thor",
+   "volume": 0.2
+  },
+  "audible": [
+   "thor.mp3 @0.20 loop"
+  ],
+  "pill": {
+   "title": "King of Asgard",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [],
+   "note": null,
+   "title": null,
+   "button": "Play theme in the music player: Arrival of Salvation"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": false,
+   "loop": "one"
+  },
+  "carried_on": true
+ },
+ "crossfade: both sounding part way": 2,
+ "pick by file (after the crossfade)": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": false,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-loki",
+   "volume": 0.2
+  },
+  "audible": [
+   "loki.mp3 @0.20 loop"
+  ],
+  "pill": {
+   "title": "Fountain of Lies",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [],
+   "note": null,
+   "title": null,
+   "button": "Play theme in the music player: Arrival of Salvation"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": false,
+   "loop": "one"
+  }
+ },
+ "pick an unknown track": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": false,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-loki",
+   "volume": 0.2
+  },
+  "audible": [
+   "loki.mp3 @0.20 loop"
+  ],
+  "pill": {
+   "title": "Fountain of Lies",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [],
+   "note": null,
+   "title": null,
+   "button": "Play theme in the music player: Arrival of Salvation"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": false,
+   "loop": "one"
+  }
+ },
+ "library: tile plays": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": false,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-iron-man",
+   "volume": 0.2
+  },
+  "audible": [
+   "iron-man.mp3 @0.20 loop"
+  ],
+  "pill": {
+   "title": "Maximum Pulse",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [],
+   "note": null,
+   "title": null,
+   "button": "Play theme in the music player: Arrival of Salvation"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": false,
+   "loop": "one"
+  }
+ },
+ "library: Play Champion theme": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": false,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-goku",
+   "volume": 0.2
+  },
+  "audible": [
+   "goku.mp3 @0.20 loop"
+  ],
+  "pill": {
+   "title": "Arrival of Salvation",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [],
+   "note": null,
+   "title": null,
+   "button": "Pause music"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": false,
+   "loop": "one"
+  }
+ },
+ "library: now playing text": "NOW PLAYING\nArrival of Salvation\nOriginal: “INT LR Goku Active Skill OST”\nDragon Ball Z Dokkan Battle",
+ "volume slider": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": false,
+   "loop": "one",
+   "vol": 0.35,
+   "track": "champion-goku",
+   "volume": 0.35
+  },
+  "audible": [
+   "goku.mp3 @0.35 loop"
+  ],
+  "pill": {
+   "title": "Arrival of Salvation",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [],
+   "note": null,
+   "title": null,
+   "button": "Pause music"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.35,
+   "follow": false,
+   "loop": "one"
+  }
+ },
+ "library: pause": {
+  "state": {
+   "on": false,
+   "playing": false,
+   "pending": false,
+   "missing": false,
+   "follow": false,
+   "loop": "one",
+   "vol": 0.35,
+   "track": "champion-goku",
+   "volume": 0
+  },
+  "audible": [],
+  "pill": {
+   "title": "Arrival of Salvation",
+   "state": "Paused",
+   "button": "Play music"
+  },
+  "box": {
+   "cls": [],
+   "note": null,
+   "title": null,
+   "button": "Play theme in the music player: Arrival of Salvation"
+  },
+  "saved": {
+   "on": false,
+   "vol": 0.35,
+   "follow": false,
+   "loop": "one"
+  }
+ },
+ "library: play": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": false,
+   "loop": "one",
+   "vol": 0.35,
+   "track": "champion-goku",
+   "volume": 0.35
+  },
+  "audible": [
+   "goku.mp3 @0.35 loop"
+  ],
+  "pill": {
+   "title": "Arrival of Salvation",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [],
+   "note": null,
+   "title": null,
+   "button": "Pause music"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.35,
+   "follow": false,
+   "loop": "one"
+  }
+ },
+ "loop: Repeat track": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": false,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-the-summoner",
+   "volume": 0.2
+  },
+  "audible": [
+   "the-summoner.mp3 @0.20 loop"
+  ],
+  "pill": {
+   "title": "The Gateway",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [],
+   "note": "",
+   "title": "Arrival of Salvation",
+   "button": "Play theme: Arrival of Salvation"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": false,
+   "loop": "one"
+  }
+ },
+ "loop: Repeat track, the end reached": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": false,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-the-summoner",
+   "volume": 0.2
+  },
+  "audible": [
+   "the-summoner.mp3 @0.20 loop"
+  ],
+  "pill": {
+   "title": "The Gateway",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [],
+   "note": "",
+   "title": "Arrival of Salvation",
+   "button": "Play theme: Arrival of Salvation"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": false,
+   "loop": "one"
+  },
+  "restarted": true
+ },
+ "loop: Play universe": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": false,
+   "loop": "all",
+   "vol": 0.2,
+   "track": "champion-krillin",
+   "volume": 0.2
+  },
+  "audible": [
+   "krillin.mp3 @0.20"
+  ],
+  "pill": {
+   "title": "Discs of Destruction",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [],
+   "note": "",
+   "title": "Arrival of Salvation",
+   "button": "Play theme: Arrival of Salvation"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": false,
+   "loop": "all"
+  }
+ },
+ "loop: Play universe, the end reached": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": false,
+   "loop": "all",
+   "vol": 0.2,
+   "track": "dragon-ball",
+   "volume": 0.2
+  },
+  "audible": [
+   "dragon-ball.mp3 @0.20"
+  ],
+  "pill": {
+   "title": "Dragon Ball",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [],
+   "note": "",
+   "title": "Arrival of Salvation",
+   "button": "Play theme: Arrival of Salvation"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": false,
+   "loop": "all"
+  }
+ },
+ "loop: Shuffle all": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": false,
+   "loop": "shuffle",
+   "vol": 0.2,
+   "track": "dragon-ball",
+   "volume": 0.2
+  },
+  "audible": [
+   "dragon-ball.mp3 @0.20"
+  ],
+  "pill": {
+   "title": "Dragon Ball",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [],
+   "note": "",
+   "title": "Arrival of Salvation",
+   "button": "Play theme: Arrival of Salvation"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": false,
+   "loop": "shuffle"
+  }
+ },
+ "loop: Shuffle all, the end reached": {
+  "another track": true,
+  "playing": true,
+  "loop": "shuffle",
+  "left the bag": true
+ },
+ "loop: cycles back to": "one",
+ "missing file: sheet": {
+  "state": {
+   "on": true,
+   "playing": false,
+   "pending": false,
+   "missing": true,
+   "follow": true,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-thor",
+   "volume": 0
+  },
+  "audible": [
+   "thor.mp3 @0.00 loop"
+  ],
+  "pill": {
+   "title": "King of Asgard",
+   "state": "Audio file not found",
+   "button": "Play music"
+  },
+  "box": {
+   "cls": [
+    "is-missing"
+   ],
+   "note": "Audio file not found",
+   "title": "King of Asgard",
+   "button": "Play theme: King of Asgard"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": true,
+   "loop": "one"
+  }
+ },
+ "missing file: another track still plays": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": false,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-loki",
+   "volume": 0.2
+  },
+  "audible": [
+   "loki.mp3 @0.20 loop"
+  ],
+  "pill": {
+   "title": "Fountain of Lies",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [],
+   "note": "",
+   "title": "King of Asgard",
+   "button": "Play theme: King of Asgard"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": false,
+   "loop": "one"
+  }
+ },
+ "roster: Goku pinned, player off": {
+  "state": {
+   "on": false,
+   "playing": false,
+   "pending": false,
+   "missing": false,
+   "follow": true,
+   "loop": "one",
+   "vol": 0.2,
+   "track": null,
+   "volume": 1
+  },
+  "audible": [],
+  "pill": {
+   "title": "Music",
+   "state": null,
+   "button": "Play music"
+  },
+  "box": {
+   "cls": [],
+   "note": "",
+   "title": "Arrival of Salvation",
+   "button": "Play Champion theme: Arrival of Salvation"
+  },
+  "saved": {
+   "on": false,
+   "vol": 0.2,
+   "follow": true,
+   "loop": "one"
+  }
+ },
+ "roster: Play Champion theme": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": false,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-goku",
+   "volume": 0.2
+  },
+  "audible": [
+   "goku.mp3 @0.20 loop"
+  ],
+  "pill": {
+   "title": "Arrival of Salvation",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [
+    "is-playing"
+   ],
+   "note": "Playing in the music player",
+   "title": "Arrival of Salvation",
+   "button": "Pause Arrival of Salvation"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": false,
+   "loop": "one"
+  }
+ },
+ "roster: Kaioken tab while Goku plays": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": false,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-goku",
+   "volume": 0.2
+  },
+  "audible": [
+   "goku.mp3 @0.20 loop"
+  ],
+  "pill": {
+   "title": "Arrival of Salvation",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [],
+   "note": "",
+   "title": "Surging Red",
+   "button": "Play Champion theme: Surging Red"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": false,
+   "loop": "one"
+  }
+ },
+ "roster: Play Champion theme (Kaioken)": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": false,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-goku-kaioken",
+   "volume": 0.2
+  },
+  "audible": [
+   "goku(kaioken).mp3 @0.20 loop"
+  ],
+  "pill": {
+   "title": "Surging Red",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [
+    "is-playing"
+   ],
+   "note": "Playing in the music player",
+   "title": "Surging Red",
+   "button": "Pause Surging Red"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": false,
+   "loop": "one"
+  }
+ },
+ "roster: pause": {
+  "state": {
+   "on": false,
+   "playing": false,
+   "pending": false,
+   "missing": false,
+   "follow": false,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-goku-kaioken",
+   "volume": 0
+  },
+  "audible": [],
+  "pill": {
+   "title": "Surging Red",
+   "state": "Paused",
+   "button": "Play music"
+  },
+  "box": {
+   "cls": [],
+   "note": "",
+   "title": "Surging Red",
+   "button": "Play Champion theme: Surging Red"
+  },
+  "saved": {
+   "on": false,
+   "vol": 0.2,
+   "follow": false,
+   "loop": "one"
+  }
+ },
+ "autoplay blocked: waiting for a click": {
+  "state": {
+   "on": true,
+   "playing": false,
+   "pending": true,
+   "missing": false,
+   "follow": true,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-goku",
+   "volume": 0
+  },
+  "audible": [],
+  "pill": {
+   "title": "Arrival of Salvation",
+   "state": "Click anywhere to resume",
+   "button": "Play music"
+  },
+  "box": {
+   "cls": [],
+   "note": "",
+   "title": "Arrival of Salvation",
+   "button": "Play theme: Arrival of Salvation"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": true,
+   "loop": "one"
+  }
+ },
+ "autoplay blocked: the first click starts it": {
+  "state": {
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false,
+   "follow": true,
+   "loop": "one",
+   "vol": 0.2,
+   "track": "champion-goku",
+   "volume": 0.2
+  },
+  "audible": [
+   "goku.mp3 @0.20 loop"
+  ],
+  "pill": {
+   "title": "Arrival of Salvation",
+   "state": null,
+   "button": "Pause music"
+  },
+  "box": {
+   "cls": [
+    "is-playing"
+   ],
+   "note": "",
+   "title": "Arrival of Salvation",
+   "button": "Pause music"
+  },
+  "saved": {
+   "on": true,
+   "vol": 0.2,
+   "follow": true,
+   "loop": "one"
+  }
+ },
+ "events: autoplay blocked": [
+  {
+   "track": "champion-goku",
+   "file": "audio/champion-themes/goku.mp3",
+   "on": true,
+   "playing": false,
+   "pending": false,
+   "missing": false
+  },
+  {
+   "track": "champion-goku",
+   "file": "audio/champion-themes/goku.mp3",
+   "on": true,
+   "playing": false,
+   "pending": true,
+   "missing": false
+  },
+  {
+   "track": "champion-goku",
+   "file": "audio/champion-themes/goku.mp3",
+   "on": true,
+   "playing": true,
+   "pending": false,
+   "missing": false
+  }
+ ]
+}

@@ -1,3 +1,5 @@
 # Local safety copies made during edit passes, not part of the project
 _backups/
 Claude outputs/
+# Python's cache from running tools/
+__pycache__/
