@@ -303,7 +303,7 @@
       if (a !== P[act]) return;
       if (pv) { a.pause(); return; }            /* a late start never sounds under a preview */
       playing = true; pending = false;
-      ramp(a, S.vol, fade ? 900 : 0);
+      ramp(a, S.vol, fade === true ? 900 : fade || 0);      /* true = the normal fade; a number = that many ms */
       if (cur && lastAnnounced !== cur.id) { lastAnnounced = cur.id; announce(cur); }
       render();
     }).catch(function (err) {
@@ -707,7 +707,8 @@
     if (S.follow && w) first = w;
     if (S.on && first) {
       if (first === sv) lastAnnounced = sv.id;      /* resuming: no "Now playing" notice */
-      start(first, { time: first === sv ? saved.t : 0, fade: true });
+      /* the same track carrying on after a page load comes back quickly, so the gap sounds short */
+      start(first, { time: first === sv ? saved.t : 0, fade: first === sv ? 200 : true });
     } else if (sv) {
       /* music is off: keep the last track ready (shown as Paused) */
       var a = P[act];
