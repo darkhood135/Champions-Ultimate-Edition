@@ -29,7 +29,7 @@ Every character, item, ability, tag, stage, and rule is designed and written by 
 | **`enemies.html`** | Hostile NPCs. Same shell as Champions with streamlined, fight-focused filters. |
 | **`summons.html`** | Summoner-class allies. Sibling of Enemies, tuned for the ally side of the field. |
 | **`items.html`** | Battlefield pickups and consumables. |
-| **`links.html`** | Faction, morality, mindset and power-tier tags — each with its own sub-page cataloguing members, Leaders, Supporters and Opposers. |
+| **`links.html`** | Faction, morality, mindset and power-tier tags — each with its own sub-page: who carries it, who else can receive its buffs, and the Champions whose effects help or oppose it. |
 | **`catechism.html`** | Canonical rules reference. The source of truth for every mechanic term used elsewhere. |
 | **`lore.html` / `missions.html` / `tier-lists.html` / `game-modes.html`** | Additional surfaces, some scaffolded, some fully authored. |
 
@@ -38,7 +38,7 @@ Every character, item, ability, tag, stage, and rule is designed and written by 
 - `battlefields/<slug>.html` — one file per stage. Hero bar, layout panel with tile counts, stage rules, mode rotation, tag pills, per-tile map grids with color legend, obstacle-behavior cards.
 - `enemies/<slug>.html` — same skeleton as a Champion, minus swap-in kit customization. Adds "Spawns · Maps" and "Spawns · Modes / Missions" panels.
 - `summons/<slug>.html` — same skeleton as an Enemy, minus the Spawns panels; adds a "Spawned By" portrait linking to the summoning Champion.
-- `links/<slug>.html` — one file per faction/tag. Lists Members, Leaders (Champions whose Leader Ability buffs the tag), Supporters (Champions with non-Leader effects that buff), Opposers, and best-team recommendations per mode.
+- `links/<slug>.html` — one file per link, written whole from the data files by `tools/roster/sync_link_pages.py`. An identity rail, a Lineup (Members, and Honorary Members who don't carry the link but can receive its buffs), then every effect that names the link, grouped by Champion: Leaders and Supporting Champions, and Opposing Champions.
 
 ### Templates
 - `data/champions/_template.js` — the empty Champion data file to copy. Every `champions/<slug>.html` is a stub drawn from `data/champions/<slug>.js` by `js/champion-sheet.js`; the authoring format is the Kit Spec (Claude project doc `claude/champion-kit-spec.md`). It replaced `character-sheet-template.html` (retired 2026-12-14).
@@ -57,6 +57,7 @@ Inter across everything, weight-driven hierarchy (400 body, 500–600 labels, 70
 ### Layout
 CSS Grid throughout. The three anchor layouts:
 - **Roster page** — sticky header, toolbar (search + filters + count badge), collapsible filter panel with pill-based multi-select, grid of tiles.
+- **Rail and content** — the link pages: a 400px identity rail that stays put, and the content beside it.
 - **Entity sheet** — 340px left column (stats, vitals, links, tags, related-entity panel) + `1fr` right column (kit cards). Hero bar on top, changelog on the bottom.
 - **Battlefield map** — 220px sticky legend on the left + `1fr` map area on the right with per-panel colored tiles; second-floor grids overlay a dimmed ghost of the first to show spatial relationships between floors.
 
@@ -67,7 +68,7 @@ CSS Grid throughout. The three anchor layouts:
 - **Pill filters.** Each roster page has a client-side filter panel with multi-select pills, active-chip rendering, and AND-across-categories matching. On `champions.html` the pills and cards come from the data files, each pill shows how many Champions it would leave, and the filters live in the page address, so a filtered roster can be linked. The other roster pages use `data-*` attributes and a small vanilla JS filter loop.
 
 ### Cascade discipline
-Any structural change ripples through the surfaces it touches. Adding a new Champion means adding their data file (`data/champions/<slug>.js`), their sheet stub and their line in `data/roster.js` (`champions.html` draws itself from those), then updating every `links/*.html` page the Champion belongs to and the synergies in partner Champions' data files. `node tools/roster/check_roster.js --strict` checks the result. The project treats this as a hard invariant — a Champion isn't "added" until the cascade is finished.
+Any structural change ripples through the surfaces it touches. Adding a new Champion means adding their data file (`data/champions/<slug>.js`), their sheet stub and their line in `data/roster.js` (`champions.html` draws itself from those), then the synergies in partner Champions' data files, then running `python3 tools/roster/sync_link_pages.py --apply`, which rewrites every link page they touch. `node tools/roster/check_roster.js --strict` checks the result. The project treats this as a hard invariant — a Champion isn't "added" until the cascade is finished.
 
 ---
 

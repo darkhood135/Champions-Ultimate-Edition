@@ -135,7 +135,7 @@ window.CHAMPIONS['femme-soule'] = {
               'Inflicts "Duel" to self and the target for **2 turns** *if the target is not "Youth"*.',
               'Inflicts "Thirst for Alcohol" to the target for **2 turns** *if the target is not "Youth" and there is a Bar Counter present*.',
               'Self gains "Rule Reinforcement" for **2 turns** *if any infliction attempted on the target fails to land* ("Thirst for Alcohol" is not attempted without a Bar Counter; does not apply for "Youth" targets).',
-              '*If the target is a "Youth" enemy*, they lose **20 EN** instead.'
+              '*If the target is a "Youth" enemy*, they lose **20 EN**.'
             ]
           },
           {
@@ -151,7 +151,7 @@ window.CHAMPIONS['femme-soule'] = {
               '*If the target isn\'t "Youth"*, they\'re inflicted with a random amount of "Intoxication" for **3 turns** (**10%** chance for 20 stacks, **30%** chance for 12 stacks, **60%** chance for 8 stacks).',
               '*If the target is adjacent to a Bar Counter*, each "Intoxication" infliction from this ability (on self, and on the target *if they aren\'t "Youth"*) gains 5 more stacks.',
               'Self gains "Rule Reinforcement" for **2 turns** *if the infliction on the target fails to land* (does not apply for "Youth" targets).',
-              '*If the target is a "Youth" enemy*, removes all of their buffs (status effect or otherwise) instead.'
+              '*If the target is a "Youth" enemy*, removes all of their buffs (status effect or otherwise).'
             ]
           },
           {

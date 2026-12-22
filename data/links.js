@@ -1,7 +1,8 @@
 /* =====================================================================
    LINKS — category and page for every link a Champion can carry
-   Categories and hrefs copied from links.html. 'desc' is the link page's
-   .page-desc (for tooltips), filled 2026-12-14 by tools/p3/gen_statuses_links.py.
+   Categories and hrefs copied from links.html. 'desc' is the one source for a
+   link's description: its page (written by tools/roster/sync_link_pages.py)
+   and the sheets' tooltips. *italics* work. After changing it, run that script.
    Generated 2026-12-13 from links.html. 
    'universe' (optional, a universe id from lore/data/ambience.js) sets the
    link page's backdrop and music. Without it the page uses the universe all

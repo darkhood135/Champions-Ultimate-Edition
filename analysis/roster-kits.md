@@ -154,7 +154,7 @@ Companion to `roster-index.md` (stats). Read a champion's entry here when a crit
 - Core *Defiant to a Deadly Bloodline* — +12% EVA vs Masters of Magic/Villain; +5% MAG to Hogwarts/Road-to-Redemption allies; +3% ULT per ability landed. (Endure was removed from here — the fix.)
 - P1 *Death Eater with a Conscience* — −50% MAG vs Hero; +20% MAG vs Villain; inflictions vs Villain +1t.
 - P2 *Familiar Injury* — endure a fatal blow (twice per battle; her only endure source); +20% HEAL&SPD to Healers 1t on enduring.
-- [R] *Bully Behavior* / [R] *House of Slytherin* (Prideful Personalities can receive Slytherin buffs; +2% SPD).
+- [R] *Bully Behavior* / [R] *House of Slytherin* (Prideful Personalities can receive Slytherin buffs incl. Leader, persists even when she is defeated; +2% SPD).
 - ULT *Expecto Patronum* — summon Patronus (Malfoy) 3t (R2). [R] *Empowerment of the Elder Wand* — inflictions +1t for 2t; +20% ATK/MAG to self & Harry 2t.
 - **Patronus (Malfoy) (Booster summon, MAG 400):** invulnerable; airborne; −30% ATK/MAG to enemies ≤5p; AoE Blindness; grant Light to ally; −1 Dracaena CDs/turn; persists until Dracaena defeated or 3t.
 
@@ -169,7 +169,7 @@ Companion to `roster-index.md` (stats). Read a champion's entry here when a crit
 - Core *The Boy Who Lived* — +20% MAG vs Voldemort; revives at 80% HP after 3 complete turns (once); +8% MAG to Masters of Magic allies; +3% ULT per ability landed.
 - P1 *Love and Protection* — Protego castable on allies ≤5p (Shield Charm only, no counters); +10% EVA vs ranged; +2% SPD near Dracaena/Ron/Hermione/Dumbledore/Hagrid.
 - P2 *Non-Lethal Methods* — 3% HP per ability landed on enemy; allies ≤10p Confidence 1t on inflicting Impediment Jinx or Stun.
-- [R] *Quidditch Master* (+12% EVA airborne; abilities while airborne +10EN/+1STA). [R] *House of Gryffindor* (Figures of Prophecy allies receive Gryffindor buffs incl. Leader; +2% SPD to them).
+- [R] *Quidditch Master* (+12% EVA airborne; abilities while airborne +10EN/+1STA). [R] *House of Gryffindor* (Figures of Prophecy allies receive Gryffindor buffs incl. Leader, persists even when he is defeated; +2% SPD to them).
 - ULT *Expecto Patronum* — summon Patronus (Potter) 3t (R2). [R] *Invisibility Cloak* — persistent Invisible 2t + 3 Pinpoint 2t.
 - **Patronus (Potter) (Booster summon, invulnerable):** AoE Sting 3t (R5) + Harry +20EN/3STA per use; ally Might+Technique 3t (10EN, CD1, R30); −30% ATK/MAG to enemies ≤5p; Vast Darkness units ≤3p can't deal damage; Harry immune to Vast Darkness damage while present; persists until Harry defeated or 3t.
 - Synergy (w/ Dracaena) *The Boy She Couldn't Hate* — Dynamic Special *Fate-Defying Expelliarmus* (50EN each, CD8: both adjacent, each 550% MAG, EN/STA wipe, CD+1); passive *The Warmth Beneath The Mask* (+10% MAG/+5% EVA ≤3p of her; Anger 3t + 30% DEF/RES/EVA 1t on her defeat). Other partners pending.

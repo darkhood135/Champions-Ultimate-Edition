@@ -206,7 +206,7 @@ window.CHAMPIONS['harry-potter'] = {
           {
             name: 'House of Gryffindor',
             effects: [
-              '"Figures of Prophecy" allies can receive buffs granted to "Gryffindor" allies (including Leader Abilities).',
+              '"Figures of Prophecy" allies can receive buffs granted to "Gryffindor" allies (including Leader Abilities, persists even when defeated).',
               '**+2% SPD** to "Figures of Prophecy" allies.'
             ]
           }

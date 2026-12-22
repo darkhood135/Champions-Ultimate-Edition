@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+<!-- Written by tools/roster/sync_link_pages.py from the data files. Edit the data and run it again; changes made here are lost. -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mutant — Champions Ultimate Edition</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/site.css">
 <link rel="stylesheet" href="../css/link-page.css">
 </head>
@@ -42,85 +43,68 @@
 </div></header>
 <!-- /SITE BAR -->
 
-<main id="main" tabindex="-1">
-
-<header class="page-header">
-  <div class="header-inner">
-    <a href="../links.html" class="back-link">&larr; Back to Links</a>
-    <span class="category-badge">Species</span>
-    <h1 class="page-title">Mutant</h1>
-    <p class="page-desc">Homo superior &mdash; born with the X-gene and the abilities it unlocks. Mutant Champions come in every shape, from healing factors to reality-bending force, united only by the accident of birth that set them apart. The link ties together the outcasts, the hunted, and the next step in human evolution.</p>
+<main id="main" tabindex="-1" class="link-page">
+  <div class="rail-col"><div class="rail">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol>
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../links.html">Links</a></li>
+      <li><a href="../links.html#species">Species</a></li>
+      <li aria-current="page">Mutant</li>
+    </ol></nav>
+    <div class="rail-id">
+      <span class="cat-chip"><i aria-hidden="true">S</i>Species</span>
+      <h1>Mutant</h1>
+      <p class="link-desc">Homo superior — born with the X-gene and the abilities it unlocks. Mutant Champions come in every shape, from healing factors to reality-bending force, united only by the accident of birth that set them apart. The link ties together the outcasts, the hunted, and the next step in human evolution.</p>
+    </div>
+    <ul class="counts">
+      <li><a href="#members"><span>Members</span><b>2</b></a></li>
+      <li><span class="zero"><span class="wide">Honorary members</span><span class="narrow" aria-hidden="true">Honorary</span><b>0</b></span></li>
+      <li><span class="zero"><span>Leaders</span><b>0</b></span></li>
+      <li><span class="zero"><span class="wide">Supporting Champions</span><span class="narrow" aria-hidden="true">Supporting</span><b>0</b></span></li>
+      <li><span class="zero"><span class="wide">Opposing Champions</span><span class="narrow" aria-hidden="true">Opposing</span><b>0</b></span></li>
+    </ul>
+    <p><a href="../champions.html?link=Mutant" class="roster-link btn">See them on the roster &rarr;</a></p>
+    <div class="more more--wide">
+      <h3 class="kicker">Often carried with</h3>
+      <ul class="link-pills">
+        <li><a href="../links/rapid-regeneration.html" class="link-pill" data-cat="physiology">Rapid Regeneration</a></li>
+        <li><a href="../links/x-men.html" class="link-pill" data-cat="team">X-Men</a></li>
+        <li><a href="../links/lab-experiment.html" class="link-pill" data-cat="physiology">Lab Experiment</a></li>
+        <li><a href="../links/eyes-beyond.html" class="link-pill" data-cat="mindset">Eyes Beyond</a></li>
+        <li><a href="../links/demon-in-a-bottle.html" class="link-pill" data-cat="mindset">Demon in a Bottle</a></li>
+        <li><a href="../links/anti-hero.html" class="link-pill" data-cat="morality">Anti-Hero</a></li>
+      </ul>
+      <nav class="prev-next" aria-label="Species links">
+        <a href="../links/symbiote.html" rel="prev"><span aria-hidden="true">&larr;</span>&nbsp;Symbiote</a>
+        <a href="../links/unknown-species.html" rel="next">Unknown Species&nbsp;<span aria-hidden="true">&rarr;</span></a>
+      </nav>
+    </div>
+  </div></div>
+  <div class="link-main">
+    <section class="panel" id="members" aria-labelledby="h-lineup">
+      <div class="panel-head"><h2 id="h-lineup">Lineup</h2><p>2 members · roster order</p></div>
+      <ul class="members">
+        <li><a href="../champions/wolverine.html" class="champion-card" style="--accent:#d97706"><span class="champion-image"><img src="../images/champion-images/wolverine.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Striker">Striker</span><span class="champion-name">Wolverine</span></a></li>
+        <li><a href="../champions/deadpool.html" class="champion-card" style="--accent:#ef4444"><span class="champion-image"><img src="../images/champion-images/deadpool.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Berserker">Berserker</span><span class="champion-name">Deadpool</span></a></li>
+      </ul>
+    </section>
+    <p class="quiet">No Leader Ability, supporting effect or opposing effect names this link yet.</p>
   </div>
-</header>
-
-<div class="link-main">
-
-  <!-- MEMBERS -->
-  <section>
-    <h2 class="section-title">Members</h2>
-    <a href="../champions.html?link=Mutant" class="roster-link">See them on the roster &rarr;</a>
-    <p class="section-subtitle">Champions whose Links include &quot;Mutant&quot;.</p>
-    <div class="member-grid">
-
-      <a href="../champions/wolverine.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/wolverine.jpg" alt="Wolverine">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Striker">Striker</div>
-        <div class="champion-name">Wolverine</div>
-      </a>
-
-      <a href="../champions/deadpool.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/deadpool.jpg" alt="Deadpool">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Berserker">Berserker</div>
-        <div class="champion-name">Deadpool</div>
-      </a>
-
+    <div class="more more--narrow">
+      <h3 class="kicker">Often carried with</h3>
+      <ul class="link-pills">
+        <li><a href="../links/rapid-regeneration.html" class="link-pill" data-cat="physiology">Rapid Regeneration</a></li>
+        <li><a href="../links/x-men.html" class="link-pill" data-cat="team">X-Men</a></li>
+        <li><a href="../links/lab-experiment.html" class="link-pill" data-cat="physiology">Lab Experiment</a></li>
+        <li><a href="../links/eyes-beyond.html" class="link-pill" data-cat="mindset">Eyes Beyond</a></li>
+        <li><a href="../links/demon-in-a-bottle.html" class="link-pill" data-cat="mindset">Demon in a Bottle</a></li>
+        <li><a href="../links/anti-hero.html" class="link-pill" data-cat="morality">Anti-Hero</a></li>
+      </ul>
+      <nav class="prev-next" aria-label="Species links">
+        <a href="../links/symbiote.html" rel="prev"><span aria-hidden="true">&larr;</span>&nbsp;Symbiote</a>
+        <a href="../links/unknown-species.html" rel="next">Unknown Species&nbsp;<span aria-hidden="true">&rarr;</span></a>
+      </nav>
     </div>
-  </section>
-
-  <!-- LEADERS -->
-  <section>
-    <h2 class="section-title">Leaders</h2>
-    <p class="section-subtitle">Champions whose Leader Ability provides benefits to Mutant allies.</p>
-    <div class="empty">
-      No Champion&rsquo;s Leader Ability currently buffs Mutant allies.
-    </div>
-  </section>
-
-  <!-- SUPPORTERS -->
-  <section>
-    <h2 class="section-title">Supporting Champions</h2>
-    <p class="section-subtitle">Champions whose passives, ULTIMATUMs, specials or costume effects explicitly buff Mutant allies (excluding Leader Abilities).</p>
-    <div class="empty">
-      No Champions yet have non-Leader effects that buff Mutant allies.
-    </div>
-  </section>
-
-  <!-- OPPOSERS -->
-  <section>
-    <h2 class="section-title">Opposing Champions</h2>
-    <p class="section-subtitle">Champions whose abilities explicitly deal extra damage to, or apply harsher effects against, Mutant members.</p>
-    <div class="empty">
-      No Champions yet have effects that explicitly counter Mutant members.
-    </div>
-  </section>
-
-  <!-- BEST TEAMS -->
-  <section>
-    <h2 class="section-title">Best Teams Per Mode</h2>
-    <p class="section-subtitle">Recommended six-Champion compositions for each game mode.</p>
-    <div class="empty">
-      Only 2 Mutant Champions are currently designed. More members are needed before full six-Champion team compositions can be recommended.
-    </div>
-  </section>
-
-</div>
-
 </main>
 
 <!-- The backdrop and the music player: js/site-page.js says which universe, the Archive's shell (last) does the rest. -->

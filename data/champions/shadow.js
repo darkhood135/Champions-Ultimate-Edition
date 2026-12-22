@@ -407,7 +407,7 @@ window.CHAMPIONS['shadow'] = {
             transforms: 'G.U.N. Agent',
             effects: [
               '**+7% CRIT RATE, ATK and MAG** to "Team Dark" or "Firearm Expert" allies.',
-              '**+10% damage** reduction to "Hedgehog" allies (self excluded).'
+              '**+10% damage reduction** to "Hedgehog" allies (self excluded).'
             ]
           }
         ],

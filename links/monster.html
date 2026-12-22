@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+<!-- Written by tools/roster/sync_link_pages.py from the data files. Edit the data and run it again; changes made here are lost. -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Monster — Champions Ultimate Edition</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/site.css">
 <link rel="stylesheet" href="../css/link-page.css">
 </head>
@@ -42,94 +43,93 @@
 </div></header>
 <!-- /SITE BAR -->
 
-<main id="main" tabindex="-1">
-
-<header class="page-header">
-  <div class="header-inner">
-    <a href="../links.html" class="back-link">&larr; Back to Links</a>
-    <span class="category-badge">Species</span>
-    <h1 class="page-title">Monster</h1>
-    <p class="page-desc">The Species link for those remade into something beyond human &mdash; beings whose bodies were reshaped by radiation, curses, experiments or forces no one fully understands. Monster Champions are feared on sight and hunted for what they are rather than what they have done, towering threats who rarely chose to become what they are. Some embrace the beast. Others spend their whole lives trying to cage it.</p>
+<main id="main" tabindex="-1" class="link-page">
+  <div class="rail-col"><div class="rail">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol>
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../links.html">Links</a></li>
+      <li><a href="../links.html#species">Species</a></li>
+      <li aria-current="page">Monster</li>
+    </ol></nav>
+    <div class="rail-id">
+      <span class="cat-chip"><i aria-hidden="true">S</i>Species</span>
+      <h1>Monster</h1>
+      <p class="link-desc">The Species link for those remade into something beyond human — beings whose bodies were reshaped by radiation, curses, experiments or forces no one fully understands. Monster Champions are feared on sight and hunted for what they are rather than what they have done, towering threats who rarely chose to become what they are. Some embrace the beast. Others spend their whole lives trying to cage it.</p>
+    </div>
+    <ul class="counts">
+      <li><a href="#members"><span>Members</span><b>1</b></a></li>
+      <li><a href="#honorary"><span class="wide">Honorary members</span><span class="narrow" aria-hidden="true">Honorary</span><b>1</b></a></li>
+      <li><a href="#leaders"><span>Leaders</span><b>1</b></a></li>
+      <li><span class="zero"><span class="wide">Supporting Champions</span><span class="narrow" aria-hidden="true">Supporting</span><b>0</b></span></li>
+      <li><span class="zero"><span class="wide">Opposing Champions</span><span class="narrow" aria-hidden="true">Opposing</span><b>0</b></span></li>
+    </ul>
+    <p><a href="../champions.html?link=Monster" class="roster-link btn">See them on the roster &rarr;</a></p>
+    <div class="more more--wide">
+      <h3 class="kicker">Often carried with</h3>
+      <ul class="link-pills">
+        <li><a href="../links/defenders.html" class="link-pill" data-cat="team">Defenders</a></li>
+        <li><a href="../links/second-nature.html" class="link-pill" data-cat="mindset">Second Nature</a></li>
+        <li><a href="../links/incredible-intelligence.html" class="link-pill" data-cat="mindset">Incredible Intelligence</a></li>
+        <li><a href="../links/avengers.html" class="link-pill" data-cat="team">Avengers</a></li>
+        <li><a href="../links/lab-experiment.html" class="link-pill" data-cat="physiology">Lab Experiment</a></li>
+        <li><a href="../links/supreme-power.html" class="link-pill" data-cat="powertier">Supreme Power</a></li>
+      </ul>
+      <nav class="prev-next" aria-label="Species links">
+        <a href="../links/kryptonian.html" rel="prev"><span aria-hidden="true">&larr;</span>&nbsp;Kryptonian</a>
+        <a href="../links/saiyan.html" rel="next">Saiyan&nbsp;<span aria-hidden="true">&rarr;</span></a>
+      </nav>
+    </div>
+  </div></div>
+  <div class="link-main">
+    <section class="panel" id="members" aria-labelledby="h-lineup">
+      <div class="panel-head"><h2 id="h-lineup">Lineup</h2><p>1 member · 1 honorary</p></div>
+      <ul class="members">
+        <li><a href="../champions/the-hulk.html" class="champion-card" style="--accent:#4ade80"><span class="champion-image"><img src="../images/champion-images/the-hulk.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Defender">Defender</span><span class="champion-name">The Hulk</span></a></li>
+      </ul>
+      <div class="honorary" id="honorary">
+        <div class="honorary-head"><h3 class="hon-tag">Honorary</h3><p>Not carriers. They can receive buffs granted to “Monster” allies, Leader Abilities included.</p></div>
+        <ul class="hons">
+        <li class="hon">
+          <span class="hon-face"><img src="../images/champion-images/costumes/sonic(werehog).jpg" alt=""></span>
+          <div class="hon-body">
+            <a href="../champions/sonic.html" class="who">Sonic</a>
+            <p class="from"><span class="src src--costume">Costume · Werehog</span> <span class="ability">Stretching Limbs</span></p>
+            <p class="needs">With the Werehog costume effect</p>
+          </div>
+        </li>
+        </ul>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="h-allies">
+      <div class="panel-head"><h2 id="h-allies">For “Monster” allies</h2><p>Buffs they receive, or that their presence sets off</p></div>
+      <h3 class="group group--leaders" id="leaders">Leaders <span>1</span></h3>
+      <ul class="rows">
+        <li class="row">
+          <div class="row-who"><span class="face"><img src="../images/champion-images/the-hulk.jpg" alt="" loading="lazy"></span><div><a href="../champions/the-hulk.html" class="who">The Hulk</a><span class="role" data-role="Defender">Defender</span></div></div>
+          <div class="row-effects">
+            <div class="effect"><p class="from"><span class="src src--leader">Leader</span> <span class="ability">Man or Monster</span></p>
+              <p class="fx">&quot;<span class="ln" data-cat="species">Monster</span>&quot; allies gain <b>+10% MAX HP</b> in battle.</p>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </section>
   </div>
-</header>
-
-<div class="link-main">
-
-  <!-- MEMBERS -->
-  <section>
-    <h2 class="section-title">Members</h2>
-    <a href="../champions.html?link=Monster" class="roster-link">See them on the roster &rarr;</a>
-    <p class="section-subtitle">Champions whose Links include &quot;Monster&quot;.</p>
-    <div class="member-grid">
-      <a href="../champions/the-hulk.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/the-hulk.jpg" alt="The Hulk">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Defender">Defender</div>
-        <div class="champion-name">The Hulk</div>
-      </a>
+    <div class="more more--narrow">
+      <h3 class="kicker">Often carried with</h3>
+      <ul class="link-pills">
+        <li><a href="../links/defenders.html" class="link-pill" data-cat="team">Defenders</a></li>
+        <li><a href="../links/second-nature.html" class="link-pill" data-cat="mindset">Second Nature</a></li>
+        <li><a href="../links/incredible-intelligence.html" class="link-pill" data-cat="mindset">Incredible Intelligence</a></li>
+        <li><a href="../links/avengers.html" class="link-pill" data-cat="team">Avengers</a></li>
+        <li><a href="../links/lab-experiment.html" class="link-pill" data-cat="physiology">Lab Experiment</a></li>
+        <li><a href="../links/supreme-power.html" class="link-pill" data-cat="powertier">Supreme Power</a></li>
+      </ul>
+      <nav class="prev-next" aria-label="Species links">
+        <a href="../links/kryptonian.html" rel="prev"><span aria-hidden="true">&larr;</span>&nbsp;Kryptonian</a>
+        <a href="../links/saiyan.html" rel="next">Saiyan&nbsp;<span aria-hidden="true">&rarr;</span></a>
+      </nav>
     </div>
-  </section>
-
-  <!-- LEADERS -->
-  <section>
-    <h2 class="section-title">Leaders</h2>
-    <p class="section-subtitle">Champions whose Leader Ability provides benefits to Monster allies.</p>
-    <div class="effect-grid">
-      <a href="../champions/the-hulk.html" class="effect-card effect-card--leader">
-        <div class="effect-portrait">
-          <img src="../images/champion-images/the-hulk.jpg" alt="The Hulk">
-        </div>
-        <div class="effect-body">
-          <div class="effect-name">The Hulk</div>
-          <div class="effect-source">Leader &middot; Man or Monster</div>
-          <div class="effect-text">&quot;Monster&quot; allies gain +10% MAX HP.</div>
-        </div>
-      </a>
-    </div>
-  </section>
-
-  <!-- SUPPORTERS -->
-  <section>
-    <h2 class="section-title">Supporting Champions</h2>
-    <p class="section-subtitle">Champions whose passives, ULTIMATUMs, specials or costume effects explicitly buff Monster allies (excluding Leader Abilities).</p>
-    <div class="effect-grid">
-
-      <a href="../champions/sonic.html" class="effect-card effect-card--supporter">
-        <div class="effect-portrait">
-          <img src="../images/champion-images/sonic.jpg" alt="Sonic">
-        </div>
-        <div class="effect-body">
-          <div class="effect-name">Sonic</div>
-          <div class="effect-source">Costume &middot; Werehog &middot; &quot;Stretching Limbs&quot;</div>
-          <div class="effect-text">+1 range to all applicable abilities, can receive buffs granted to &quot;Monster&quot; allies (including Leader Abilities).</div>
-        </div>
-      </a>
-
-    </div>
-  </section>
-
-  <!-- OPPOSERS -->
-  <section>
-    <h2 class="section-title">Opposing Champions</h2>
-    <p class="section-subtitle">Champions whose abilities explicitly deal extra damage to, or apply harsher effects against, Monster members.</p>
-    <div class="empty">
-      No Champions yet have effects that explicitly counter Monster members.
-    </div>
-  </section>
-
-  <!-- BEST TEAMS -->
-  <section>
-    <h2 class="section-title">Best Teams Per Mode</h2>
-    <p class="section-subtitle">Recommended six-Champion compositions for each game mode.</p>
-    <div class="empty">
-      Only 1 Monster Champion is currently designed. More members are needed before full six-Champion team compositions can be recommended.
-    </div>
-  </section>
-
-</div>
-
 </main>
 
 <!-- The backdrop and the music player: js/site-page.js says which universe, the Archive's shell (last) does the rest. -->

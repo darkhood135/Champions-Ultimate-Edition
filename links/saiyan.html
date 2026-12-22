@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+<!-- Written by tools/roster/sync_link_pages.py from the data files. Edit the data and run it again; changes made here are lost. -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Saiyan — Champions Ultimate Edition</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/site.css">
 <link rel="stylesheet" href="../css/link-page.css">
 </head>
@@ -42,160 +43,135 @@
 </div></header>
 <!-- /SITE BAR -->
 
-<main id="main" tabindex="-1">
-
-<header class="page-header">
-  <div class="header-inner">
-    <a href="../links.html" class="back-link">&larr; Back to Links</a>
-    <span class="category-badge">Species</span>
-    <h1 class="page-title">Saiyan</h1>
-    <p class="page-desc">The Species link for the Saiyans &mdash; a warrior race born for battle, whose bodies grow stronger every time they survive a near-fatal fight. Saiyan Champions pair immense raw power with a physiology built around transformation and escalation, turning punishment taken into fuel for the next, higher form.</p>
+<main id="main" tabindex="-1" class="link-page">
+  <div class="rail-col"><div class="rail">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol>
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../links.html">Links</a></li>
+      <li><a href="../links.html#species">Species</a></li>
+      <li aria-current="page">Saiyan</li>
+    </ol></nav>
+    <div class="rail-id">
+      <span class="cat-chip"><i aria-hidden="true">S</i>Species</span>
+      <h1>Saiyan</h1>
+      <p class="link-desc">The Species link for the Saiyans — a warrior race born for battle, whose bodies grow stronger every time they survive a near-fatal fight. Saiyan Champions pair immense raw power with a physiology built around transformation and escalation, turning punishment taken into fuel for the next, higher form.</p>
+    </div>
+    <ul class="counts">
+      <li><a href="#members"><span>Members</span><b>3</b></a></li>
+      <li><a href="#honorary"><span class="wide">Honorary members</span><span class="narrow" aria-hidden="true">Honorary</span><b>1</b></a></li>
+      <li><a href="#leaders"><span>Leaders</span><b>1</b></a></li>
+      <li><a href="#supporting"><span class="wide">Supporting Champions</span><span class="narrow" aria-hidden="true">Supporting</span><b>1</b></a></li>
+      <li><a href="#opposing"><span class="wide">Opposing Champions</span><span class="narrow" aria-hidden="true">Opposing</span><b>2</b></a></li>
+    </ul>
+    <p><a href="../champions.html?link=Saiyan" class="roster-link btn">See them on the roster &rarr;</a></p>
+    <div class="more more--wide">
+      <h3 class="kicker">Often carried with</h3>
+      <ul class="link-pills">
+        <li><a href="../links/z-fighters.html" class="link-pill" data-cat="team">Z Fighters</a></li>
+        <li><a href="../links/dragon-ball-universe.html" class="link-pill" data-cat="universe">Dragon Ball Universe</a></li>
+        <li><a href="../links/fierce-combatant.html" class="link-pill" data-cat="mindset">Fierce Combatant</a></li>
+        <li><a href="../links/transformation-boost.html" class="link-pill" data-cat="physiology">Transformation Boost</a></li>
+        <li><a href="../links/supreme-power.html" class="link-pill" data-cat="powertier">Supreme Power</a></li>
+        <li><a href="../links/parental-bond.html" class="link-pill" data-cat="mindset">Parental Bond</a></li>
+      </ul>
+      <nav class="prev-next" aria-label="Species links">
+        <a href="../links/monster.html" rel="prev"><span aria-hidden="true">&larr;</span>&nbsp;Monster</a>
+        <a href="../links/symbiote.html" rel="next">Symbiote&nbsp;<span aria-hidden="true">&rarr;</span></a>
+      </nav>
+    </div>
+  </div></div>
+  <div class="link-main">
+    <section class="panel" id="members" aria-labelledby="h-lineup">
+      <div class="panel-head"><h2 id="h-lineup">Lineup</h2><p>3 members · 1 honorary · roster order</p></div>
+      <ul class="members">
+        <li><a href="../champions/goku.html" class="champion-card" style="--accent:#f97316"><span class="champion-image"><img src="../images/champion-images/goku.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Berserker">Berserker</span><span class="champion-name">Goku</span></a></li>
+        <li><a href="../champions/goku(super-saiyan).html" class="champion-card" style="--accent:#facc15"><span class="champion-image"><img src="../images/champion-images/goku(super-saiyan).png" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Defender">Defender</span><span class="champion-name">Goku (Super Saiyan)</span></a></li>
+        <li><a href="../champions/vegeta.html" class="champion-card" style="--accent:#9333ea"><span class="champion-image"><img src="../images/champion-images/vegeta.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Blaster">Blaster</span><span class="champion-name">Vegeta</span></a></li>
+      </ul>
+      <div class="honorary" id="honorary">
+        <div class="honorary-head"><h3 class="hon-tag">Honorary</h3><p>Not carriers. They can receive buffs granted to “Saiyan” allies, Leader Abilities included.</p></div>
+        <ul class="hons">
+        <li class="hon">
+          <span class="hon-face"><img src="../images/champion-images/costumes/krillin(classic).jpg" alt=""></span>
+          <div class="hon-body">
+            <a href="../champions/krillin.html" class="who">Krillin</a>
+            <p class="from"><span class="src src--costume">Costume · Classic</span> <span class="ability">The Old Days</span></p>
+            <p class="needs">With the Classic costume effect</p>
+          </div>
+        </li>
+        </ul>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="h-allies">
+      <div class="panel-head"><h2 id="h-allies">For “Saiyan” allies</h2><p>Buffs they receive, or that their presence sets off</p></div>
+      <h3 class="group group--leaders" id="leaders">Leaders <span>1</span></h3>
+      <ul class="rows">
+        <li class="row">
+          <div class="row-who"><span class="face"><img src="../images/champion-images/vegeta.jpg" alt="" loading="lazy"></span><div><a href="../champions/vegeta.html" class="who">Vegeta</a><span class="role" data-role="Blaster">Blaster</span></div></div>
+          <div class="row-effects">
+            <div class="effect"><p class="from"><span class="src src--leader">Leader</span> <span class="ability">Prince of the Saiyan Race</span></p>
+              <p class="fx">&quot;<span class="ln" data-cat="species">Saiyan</span>&quot; or &quot;<span class="ln" data-cat="mindset">Elite Class</span>&quot; allies gain <b>+12% ATK and MAG</b> in battle.</p>
+              <p class="fx">&quot;<span class="ln" data-cat="species">Saiyan</span>&quot; allies gain <b>+8% DEF</b> in battle.</p>
+            </div>
+          </div>
+        </li>
+      </ul>
+      <h3 class="group group--supporting" id="supporting">Supporting Champions <span>1</span></h3>
+      <ul class="rows">
+        <li class="row">
+          <div class="row-who"><span class="face"><img src="../images/champion-images/krillin.jpg" alt="" loading="lazy"></span><div><a href="../champions/krillin.html" class="who">Krillin</a><span class="role" data-role="Breaker">Breaker</span></div></div>
+          <div class="row-effects">
+            <div class="effect"><p class="from"><span class="src src--synergy">Synergy · w/ Goku (Super Saiyan)</span> <span class="ability">Amazement at the Incarnate Super Saiyan</span></p>
+              <p class="fx"><b>+3% MAG</b> per &quot;<span class="ln" data-cat="species">Saiyan</span>&quot; or &quot;<span class="ln" data-cat="team">Z Fighters</span>&quot; ally on the battlefield.</p>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </section>
+    <section class="panel" aria-labelledby="h-enemies">
+      <div class="panel-head"><h2 id="h-enemies">Against “Saiyan” enemies</h2><p>4 effects from 2 Champions</p></div>
+      <h3 class="group group--opposing" id="opposing">Opposing Champions <span>2</span></h3>
+      <ul class="rows">
+        <li class="row">
+          <div class="row-who"><span class="face"><img src="../images/champion-images/goku.jpg" alt="" loading="lazy"></span><div><a href="../champions/goku.html" class="who">Goku</a><span class="role" data-role="Berserker">Berserker</span></div></div>
+          <div class="row-effects">
+            <div class="effect"><p class="from"><span class="src">Core Passive</span> <span class="ability">Defender of Earth Against Saiyan Invaders</span></p>
+              <p class="fx"><b>+10% ATK and MAG</b> against &quot;<span class="ln" data-cat="species">Saiyan</span>&quot; or &quot;<span class="ln" data-cat="morality">Villain</span>&quot; enemies.</p>
+            </div>
+            <div class="effect"><p class="from"><span class="src">Core Passive · Kaioken form</span> <span class="ability">King Kai's Training</span></p>
+              <p class="fx"><b>+10% ATK and MAG</b> against &quot;<span class="ln" data-cat="species">Saiyan</span>&quot; or &quot;<span class="ln" data-cat="morality">Villain</span>&quot; enemies.</p>
+            </div>
+            <div class="effect"><p class="from"><span class="src src--synergy">Synergy · w/ Vegeta</span> <span class="ability">Mercy in the Face of Evil</span></p>
+              <p class="fx">Restores <b>5 STA</b> and <b>30 EN</b> <em>upon defeating any &quot;<span class="ln" data-cat="species">Saiyan</span>&quot; enemy</em>.</p>
+            </div>
+          </div>
+        </li>
+        <li class="row">
+          <div class="row-who"><span class="face"><img src="../images/champion-images/frieza.jpg" alt="" loading="lazy"></span><div><a href="../champions/frieza.html" class="who">Frieza</a><span class="role" data-role="Summoner">Summoner</span></div></div>
+          <div class="row-effects">
+            <div class="effect"><p class="from"><span class="src src--synergy">Synergy · w/ Goku (Super Saiyan)</span> <span class="ability">Hatred for the Saiyan Race</span></p>
+              <p class="fx"><b>+5% ATK and MAG</b> against &quot;<span class="ln" data-cat="species">Saiyan</span>&quot; enemies and allies.</p>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </section>
   </div>
-</header>
-
-<div class="link-main">
-
-  <!-- MEMBERS -->
-  <section>
-    <h2 class="section-title">Members</h2>
-    <a href="../champions.html?link=Saiyan" class="roster-link">See them on the roster &rarr;</a>
-    <p class="section-subtitle">Champions whose Links include &quot;Saiyan&quot;.</p>
-    <div class="member-grid">
-
-      <a href="../champions/goku.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/goku.jpg" alt="Goku">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Berserker">Berserker</div>
-        <div class="champion-name">Goku</div>
-      </a>
-
-      <a href="../champions/goku(super-saiyan).html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/goku(super-saiyan).png" alt="Goku (Super Saiyan)">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Defender">Defender</div>
-        <div class="champion-name">Goku (Super Saiyan)</div>
-      </a>
-
-      <a href="../champions/vegeta.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/vegeta.jpg" alt="Vegeta">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Blaster">Blaster</div>
-        <div class="champion-name">Vegeta</div>
-      </a>
-
+    <div class="more more--narrow">
+      <h3 class="kicker">Often carried with</h3>
+      <ul class="link-pills">
+        <li><a href="../links/z-fighters.html" class="link-pill" data-cat="team">Z Fighters</a></li>
+        <li><a href="../links/dragon-ball-universe.html" class="link-pill" data-cat="universe">Dragon Ball Universe</a></li>
+        <li><a href="../links/fierce-combatant.html" class="link-pill" data-cat="mindset">Fierce Combatant</a></li>
+        <li><a href="../links/transformation-boost.html" class="link-pill" data-cat="physiology">Transformation Boost</a></li>
+        <li><a href="../links/supreme-power.html" class="link-pill" data-cat="powertier">Supreme Power</a></li>
+        <li><a href="../links/parental-bond.html" class="link-pill" data-cat="mindset">Parental Bond</a></li>
+      </ul>
+      <nav class="prev-next" aria-label="Species links">
+        <a href="../links/monster.html" rel="prev"><span aria-hidden="true">&larr;</span>&nbsp;Monster</a>
+        <a href="../links/symbiote.html" rel="next">Symbiote&nbsp;<span aria-hidden="true">&rarr;</span></a>
+      </nav>
     </div>
-  </section>
-
-  <!-- LEADERS -->
-  <section>
-    <h2 class="section-title">Leaders</h2>
-    <p class="section-subtitle">Champions whose Leader Ability provides benefits to Saiyan allies.</p>
-    <div class="effect-grid">
-
-      <a href="../champions/vegeta.html" class="effect-card effect-card--leader">
-        <div class="effect-portrait">
-          <img src="../images/champion-images/vegeta.jpg" alt="Vegeta">
-        </div>
-        <div class="effect-body">
-          <div class="effect-name">Vegeta</div>
-          <div class="effect-source">Leader &middot; Prince of the Saiyan Race</div>
-          <div class="effect-text">&quot;Saiyan&quot; or &quot;Elite Class&quot; allies gain +12% ATK and MAG in battle. &quot;Saiyan&quot; allies gain +8% DEF in battle.</div>
-        </div>
-      </a>
-
-    </div>
-  </section>
-
-  <!-- SUPPORTERS -->
-  <section>
-    <h2 class="section-title">Supporting Champions</h2>
-    <p class="section-subtitle">Champions whose passives, ULTIMATUMs, specials or costume effects explicitly buff Saiyan allies (excluding Leader Abilities).</p>
-    <div class="effect-grid">
-
-      <a href="../champions/krillin.html" class="effect-card effect-card--supporter">
-        <div class="effect-portrait">
-          <img src="../images/champion-images/krillin.jpg" alt="Krillin">
-        </div>
-        <div class="effect-body">
-          <div class="effect-name">Krillin</div>
-          <div class="effect-source">Amazement at the Incarnate Super Saiyan &middot; Synergy (w/ Goku (Super Saiyan))</div>
-          <div class="effect-text">+3% MAG per &quot;Saiyan&quot; or &quot;Z Fighters&quot; ally on the battlefield.</div>
-        </div>
-      </a>
-
-    </div>
-  </section>
-
-  <!-- OPPOSERS -->
-  <section>
-    <h2 class="section-title">Opposing Champions</h2>
-    <p class="section-subtitle">Champions whose abilities explicitly deal extra damage to, or apply harsher effects against, Saiyan members.</p>
-    <div class="effect-grid">
-
-      <a href="../champions/goku.html" class="effect-card effect-card--opposer">
-        <div class="effect-portrait">
-          <img src="../images/champion-images/goku.jpg" alt="Goku">
-        </div>
-        <div class="effect-body">
-          <div class="effect-name">Goku</div>
-          <div class="effect-source">Defender of Earth Against Saiyan Invaders &middot; Core Passive</div>
-          <div class="effect-text">+10% ATK and MAG against "Saiyan" or "Villain" enemies.</div>
-        </div>
-      </a>
-      
-      <a href="../champions/goku.html" class="effect-card effect-card--opposer">
-        <div class="effect-portrait">
-          <img src="../images/champion-images/goku.jpg" alt="Goku">
-        </div>
-        <div class="effect-body">
-          <div class="effect-name">Goku</div>
-          <div class="effect-source">Core Passive &middot; King Kai&rsquo;s Training</div>
-          <div class="effect-text">+10% ATK and MAG against &quot;Saiyan&quot; or &quot;Villain&quot; enemies.</div>
-        </div>
-      </a>
-
-      <a href="../champions/goku.html" class="effect-card effect-card--opposer">
-        <div class="effect-portrait">
-          <img src="../images/champion-images/goku.jpg" alt="Goku">
-        </div>
-        <div class="effect-body">
-          <div class="effect-name">Goku</div>
-          <div class="effect-source">Mercy in the Face of Evil &middot; Synergy (w/ Vegeta)</div>
-          <div class="effect-text">Restores 5 STA and 30 EN upon defeating any &quot;Saiyan&quot; enemy.</div>
-        </div>
-      </a>
-
-      <a href="../champions/frieza.html" class="effect-card effect-card--opposer">
-        <div class="effect-portrait">
-          <img src="../images/champion-images/frieza.jpg" alt="Frieza">
-        </div>
-        <div class="effect-body">
-          <div class="effect-name">Frieza</div>
-          <div class="effect-source">Hatred for the Saiyan Race &middot; Synergy (w/ Goku (Super Saiyan))</div>
-          <div class="effect-text">+5% ATK and MAG against &quot;Saiyan&quot; enemies and allies.</div>
-        </div>
-      </a>
-
-    </div>
-  </section>
-
-  <!-- BEST TEAMS -->
-  <section>
-    <h2 class="section-title">Best Teams Per Mode</h2>
-    <p class="section-subtitle">Recommended six-Champion compositions for each game mode.</p>
-    <div class="empty">
-      Only 3 Saiyan Champions are currently designed. More members are needed before full six-Champion team compositions can be recommended.
-    </div>
-  </section>
-
-</div>
-
 </main>
 
 <!-- The backdrop and the music player: js/site-page.js says which universe, the Archive's shell (last) does the rest. -->

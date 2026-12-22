@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+<!-- Written by tools/roster/sync_link_pages.py from the data files. Edit the data and run it again; changes made here are lost. -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Human — Champions Ultimate Edition</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/site.css">
 <link rel="stylesheet" href="../css/link-page.css">
 </head>
@@ -42,335 +43,123 @@
 </div></header>
 <!-- /SITE BAR -->
 
-<main id="main" tabindex="-1">
-
-<header class="page-header">
-  <div class="header-inner">
-    <a href="../links.html" class="back-link">← Back to Links</a>
-    <span class="category-badge">Species</span>
-    <h1 class="page-title">Human</h1>
-    <p class="page-desc">Champions with no alien physiology, no magical heritage, no inherent superpower — just training, willpower, gear and the choice to step onto a battlefield that should be far above their weight class. Human Champions tend to lean on intelligence, preparation, mobility and infliction-driven kits to keep pace with metas, gods and monsters. The Human link is broad and crosses most universes; what unites its members is the discipline that takes the place of innate power.</p>
+<main id="main" tabindex="-1" class="link-page">
+  <div class="rail-col"><div class="rail">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol>
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../links.html">Links</a></li>
+      <li><a href="../links.html#species">Species</a></li>
+      <li aria-current="page">Human</li>
+    </ol></nav>
+    <div class="rail-id">
+      <span class="cat-chip"><i aria-hidden="true">S</i>Species</span>
+      <h1>Human</h1>
+      <p class="link-desc">Champions with no alien physiology, no magical heritage, no inherent superpower — just training, willpower, gear and the choice to step onto a battlefield that should be far above their weight class. Human Champions tend to lean on intelligence, preparation, mobility and infliction-driven kits to keep pace with metas, gods and monsters. The Human link is broad and crosses most universes; what unites its members is the discipline that takes the place of innate power.</p>
+    </div>
+    <ul class="counts">
+      <li><a href="#members"><span>Members</span><b>25</b></a></li>
+      <li><span class="zero"><span class="wide">Honorary members</span><span class="narrow" aria-hidden="true">Honorary</span><b>0</b></span></li>
+      <li><a href="#leaders"><span>Leaders</span><b>2</b></a></li>
+      <li><a href="#supporting"><span class="wide">Supporting Champions</span><span class="narrow" aria-hidden="true">Supporting</span><b>1</b></a></li>
+      <li><span class="zero"><span class="wide">Opposing Champions</span><span class="narrow" aria-hidden="true">Opposing</span><b>0</b></span></li>
+    </ul>
+    <p><a href="../champions.html?link=Human" class="roster-link btn">See them on the roster &rarr;</a></p>
+    <div class="more more--wide">
+      <h3 class="kicker">Often carried with</h3>
+      <ul class="link-pills">
+        <li><a href="../links/hero.html" class="link-pill" data-cat="morality">Hero</a></li>
+        <li><a href="../links/tactical-mind.html" class="link-pill" data-cat="mindset">Tactical Mind</a></li>
+        <li><a href="../links/marvel-universe.html" class="link-pill" data-cat="universe">Marvel Universe</a></li>
+        <li><a href="../links/street-level.html" class="link-pill" data-cat="powertier">Street Level</a></li>
+        <li><a href="../links/road-to-redemption.html" class="link-pill" data-cat="mindset">Road to Redemption</a></li>
+        <li><a href="../links/heir-to-the-mantle.html" class="link-pill" data-cat="mindset">Heir to the Mantle</a></li>
+      </ul>
+      <nav class="prev-next" aria-label="Species links">
+        <a href="../links/hedgehog.html" rel="prev"><span aria-hidden="true">&larr;</span>&nbsp;Hedgehog</a>
+        <a href="../links/kryptonian.html" rel="next">Kryptonian&nbsp;<span aria-hidden="true">&rarr;</span></a>
+      </nav>
+    </div>
+  </div></div>
+  <div class="link-main">
+    <section class="panel" id="members" aria-labelledby="h-lineup">
+      <div class="panel-head"><h2 id="h-lineup">Lineup</h2><p>25 members · roster order</p></div>
+      <ul class="members">
+        <li><a href="../champions/spider-man.html" class="champion-card" style="--accent:#ff5b5b"><span class="champion-image"><img src="../images/champion-images/spider-man.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Striker">Striker</span><span class="champion-name">Spider-Man</span></a></li>
+        <li><a href="../champions/miles-morales.html" class="champion-card" style="--accent:#c44dff"><span class="champion-image"><img src="../images/champion-images/miles-morales.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Breaker">Breaker</span><span class="champion-name">Spider-Man (Miles Morales)</span></a></li>
+        <li><a href="../champions/batman.html" class="champion-card" style="--accent:#fbbf24"><span class="champion-image"><img src="../images/champion-images/batman.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Breaker">Breaker</span><span class="champion-name">Batman</span></a></li>
+        <li><a href="../champions/iron-man.html" class="champion-card" style="--accent:#fbbf24"><span class="champion-image"><img src="../images/champion-images/iron-man.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Blaster">Blaster</span><span class="champion-name">Iron Man</span></a></li>
+        <li><a href="../champions/captain-america.html" class="champion-card" style="--accent:#60a5fa"><span class="champion-image"><img src="../images/champion-images/captain-america.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Defender">Defender</span><span class="champion-name">Captain America</span></a></li>
+        <li><a href="../champions/the-hulk.html" class="champion-card" style="--accent:#4ade80"><span class="champion-image"><img src="../images/champion-images/the-hulk.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Defender">Defender</span><span class="champion-name">The Hulk</span></a></li>
+        <li><a href="../champions/black-widow.html" class="champion-card" style="--accent:#e8373f"><span class="champion-image"><img src="../images/champion-images/black-widow.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Striker">Striker</span><span class="champion-name">Black Widow</span></a></li>
+        <li><a href="../champions/carnage.html" class="champion-card" style="--accent:#dc2626"><span class="champion-image"><img src="../images/champion-images/carnage.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Plunderer">Plunderer</span><span class="champion-name">Carnage</span></a></li>
+        <li><a href="../champions/the-flash.html" class="champion-card" style="--accent:#e8341c"><span class="champion-image"><img src="../images/champion-images/the-flash.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Striker">Striker</span><span class="champion-name">The Flash</span></a></li>
+        <li><a href="../champions/green-lantern.html" class="champion-card" style="--accent:#10b981"><span class="champion-image"><img src="../images/champion-images/green-lantern.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Blaster">Blaster</span><span class="champion-name">Green Lantern</span></a></li>
+        <li><a href="../champions/cyborg.html" class="champion-card" style="--accent:#22d3ee"><span class="champion-image"><img src="../images/champion-images/cyborg.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Booster">Booster</span><span class="champion-name">Cyborg</span></a></li>
+        <li><a href="../champions/harry-potter.html" class="champion-card" style="--accent:#e5484d"><span class="champion-image"><img src="../images/champion-images/harry-potter.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Striker">Striker</span><span class="champion-name">Harry Potter</span></a></li>
+        <li><a href="../champions/dracaena-malfoy.html" class="champion-card" style="--accent:#10b981"><span class="champion-image"><img src="../images/champion-images/dracaena-malfoy.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Breaker">Breaker</span><span class="champion-name">Dracaena Malfoy</span></a></li>
+        <li><a href="../champions/lord-voldemort.html" class="champion-card" style="--accent:#22c55e"><span class="champion-image"><img src="../images/champion-images/lord-voldemort.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Berserker">Berserker</span><span class="champion-name">Lord Voldemort</span></a></li>
+        <li><a href="../champions/the-wasp.html" class="champion-card" style="--accent:#eab308"><span class="champion-image"><img src="../images/champion-images/the-wasp.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Healer">Healer</span><span class="champion-name">The Wasp</span></a></li>
+        <li><a href="../champions/the-winter-soldier.html" class="champion-card" style="--accent:#e5484d"><span class="champion-image"><img src="../images/champion-images/the-winter-soldier.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Blaster">Blaster</span><span class="champion-name">The Winter Soldier</span></a></li>
+        <li><a href="../champions/robin.html" class="champion-card" style="--accent:#dc2626"><span class="champion-image"><img src="../images/champion-images/robin.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Booster">Booster</span><span class="champion-name">Robin</span></a></li>
+        <li><a href="../champions/batgirl.html" class="champion-card" style="--accent:#fbbf24"><span class="champion-image"><img src="../images/champion-images/batgirl.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Striker">Striker</span><span class="champion-name">Batgirl</span></a></li>
+        <li><a href="../champions/krillin.html" class="champion-card" style="--accent:#f97316"><span class="champion-image"><img src="../images/champion-images/krillin.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Breaker">Breaker</span><span class="champion-name">Krillin</span></a></li>
+        <li><a href="../champions/the-punisher.html" class="champion-card" style="--accent:#e8e4da"><span class="champion-image"><img src="../images/champion-images/the-punisher.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Striker">Striker</span><span class="champion-name">The Punisher</span></a></li>
+        <li><a href="../champions/black-cat.html" class="champion-card" style="--accent:#34c793"><span class="champion-image"><img src="../images/champion-images/black-cat.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Plunderer">Plunderer</span><span class="champion-name">Black Cat</span></a></li>
+        <li><a href="../champions/curly.html" class="champion-card" style="--accent:#14b8a6"><span class="champion-image"><img src="../images/champion-images/curly.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Defender">Defender</span><span class="champion-name">Curly</span></a></li>
+        <li><a href="../champions/anya.html" class="champion-card" style="--accent:#fb7185"><span class="champion-image"><img src="../images/champion-images/anya.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Healer">Healer</span><span class="champion-name">Anya</span></a></li>
+        <li><a href="../champions/cloak.html" class="champion-card" style="--accent:#8b5cf6"><span class="champion-image"><img src="../images/champion-images/cloak.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Breaker">Breaker</span><span class="champion-name">Cloak</span></a></li>
+        <li><a href="../champions/dagger.html" class="champion-card" style="--accent:#f59e0b"><span class="champion-image"><img src="../images/champion-images/dagger.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Healer">Healer</span><span class="champion-name">Dagger</span></a></li>
+      </ul>
+    </section>
+    <section class="panel" aria-labelledby="h-allies">
+      <div class="panel-head"><h2 id="h-allies">For “Human” allies</h2><p>Buffs they receive, or that their presence sets off</p></div>
+      <h3 class="group group--leaders" id="leaders">Leaders <span>2</span></h3>
+      <ul class="rows">
+        <li class="row">
+          <div class="row-who"><span class="face"><img src="../images/champion-images/goku.jpg" alt="" loading="lazy"></span><div><a href="../champions/goku.html" class="who">Goku</a><span class="role" data-role="Berserker">Berserker</span></div></div>
+          <div class="row-effects">
+            <div class="effect"><p class="from"><span class="src src--leader">Leader</span> <span class="ability">Saiyan Raised on Earth</span></p>
+              <p class="fx">&quot;<span class="ln" data-cat="mindset">Pure Heart</span>&quot; or &quot;<span class="ln" data-cat="species">Human</span>&quot; allies gain <b>+10% ATK</b> and <b>+8% MAX HP</b> in battle.</p>
+            </div>
+          </div>
+        </li>
+        <li class="row">
+          <div class="row-who"><span class="face"><img src="../images/champion-images/krillin.jpg" alt="" loading="lazy"></span><div><a href="../champions/krillin.html" class="who">Krillin</a><span class="role" data-role="Breaker">Breaker</span></div></div>
+          <div class="row-effects">
+            <div class="effect"><p class="from"><span class="src src--leader">Leader</span> <span class="ability">Breaking Past the Limits</span></p>
+              <p class="fx">&quot;<span class="ln" data-cat="species">Human</span>&quot; allies gain <b>+8% ATK and MAG</b> in battle.</p>
+            </div>
+          </div>
+        </li>
+      </ul>
+      <h3 class="group group--supporting" id="supporting">Supporting Champions <span>1</span></h3>
+      <ul class="rows">
+        <li class="row">
+          <div class="row-who"><span class="face"><img src="../images/champion-images/sonic.jpg" alt="" loading="lazy"></span><div><a href="../champions/sonic.html" class="who">Sonic</a><span class="role" data-role="Striker">Striker</span></div></div>
+          <div class="row-effects">
+            <div class="effect"><p class="from"><span class="src src--costume">Costume · Cinematic</span> <span class="ability">Best Buddies</span></p>
+              <p class="fx"><b>+5% ATK and MAG</b> to &quot;<span class="ln" data-cat="species">Human</span>&quot; allies.</p>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </section>
   </div>
-</header>
-
-<div class="link-main">
-
-  <!-- =============================================
-       MEMBERS — Champions who have this link
-       ============================================= -->
-  <section>
-    <h2 class="section-title">Members</h2>
-    <a href="../champions.html?link=Human" class="roster-link">See them on the roster &rarr;</a>
-    <p class="section-subtitle">Champions whose Links include "Human".</p>
-    <div class="member-grid">
-
-      <a href="../champions/spider-man.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/spider-man.jpg" alt="Spider-Man">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Striker">Striker</div>
-        <div class="champion-name">Spider-Man</div>
-      </a>
-
-      <a href="../champions/miles-morales.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/miles-morales.jpg" alt="Spider-Man (Miles Morales)">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Breaker">Breaker</div>
-        <div class="champion-name">Spider-Man (Miles Morales)</div>
-      </a>
-
-      <a href="../champions/batman.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/batman.jpg" alt="Batman">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Breaker">Breaker</div>
-        <div class="champion-name">Batman</div>
-      </a>
-
-      <a href="../champions/iron-man.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/iron-man.jpg" alt="Iron Man">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Blaster">Blaster</div>
-        <div class="champion-name">Iron Man</div>
-      </a>
-
-      <a href="../champions/captain-america.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/captain-america.jpg" alt="Captain America">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Defender">Defender</div>
-        <div class="champion-name">Captain America</div>
-      </a>
-
-      <a href="../champions/the-hulk.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/the-hulk.jpg" alt="The Hulk">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Defender">Defender</div>
-        <div class="champion-name">The Hulk</div>
-      </a>
-
-      <a href="../champions/black-widow.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/black-widow.jpg" alt="Black Widow">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Striker">Striker</div>
-        <div class="champion-name">Black Widow</div>
-      </a>
-
-      <a href="../champions/carnage.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/carnage.jpg" alt="Carnage">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Plunderer">Plunderer</div>
-        <div class="champion-name">Carnage</div>
-      </a>
-
-      <a href="../champions/the-flash.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/the-flash.jpg" alt="The Flash">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Striker">Striker</div>
-        <div class="champion-name">The Flash</div>
-      </a>
-
-      <a href="../champions/green-lantern.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/green-lantern.jpg" alt="Green Lantern">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Blaster">Blaster</div>
-        <div class="champion-name">Green Lantern</div>
-      </a>
-
-      <a href="../champions/cyborg.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/cyborg.jpg" alt="Cyborg">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Booster">Booster</div>
-        <div class="champion-name">Cyborg</div>
-      </a>
-
-      <a href="../champions/harry-potter.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/harry-potter.jpg" alt="Harry Potter">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Striker">Striker</div>
-        <div class="champion-name">Harry Potter</div>
-      </a>
-
-      <a href="../champions/dracaena-malfoy.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/dracaena-malfoy.jpg" alt="Dracaena Malfoy">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Breaker">Breaker</div>
-        <div class="champion-name">Dracaena Malfoy</div>
-      </a>
-
-      <a href="../champions/lord-voldemort.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/lord-voldemort.jpg" alt="Lord Voldemort">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Berserker">Berserker</div>
-        <div class="champion-name">Lord Voldemort</div>
-      </a>
-
-      <a href="../champions/the-wasp.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/the-wasp.jpg" alt="The Wasp">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Healer">Healer</div>
-        <div class="champion-name">The Wasp</div>
-      </a>
-
-      <a href="../champions/the-winter-soldier.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/the-winter-soldier.jpg" alt="The Winter Soldier">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Blaster">Blaster</div>
-        <div class="champion-name">The Winter Soldier</div>
-      </a>
-
-      <a href="../champions/robin.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/robin.jpg" alt="Robin">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Booster">Booster</div>
-        <div class="champion-name">Robin</div>
-      </a>
-
-      <a href="../champions/batgirl.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/batgirl.jpg" alt="Batgirl">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Striker">Striker</div>
-        <div class="champion-name">Batgirl</div>
-      </a>
-
-      <a href="../champions/krillin.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/krillin.jpg" alt="Krillin">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Breaker">Breaker</div>
-        <div class="champion-name">Krillin</div>
-      </a>
-
-      <a href="../champions/the-punisher.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/the-punisher.jpg" alt="The Punisher">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Striker">Striker</div>
-        <div class="champion-name">The Punisher</div>
-      </a>
-
-      <a href="../champions/black-cat.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/black-cat.jpg" alt="Black Cat">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Plunderer">Plunderer</div>
-        <div class="champion-name">Black Cat</div>
-      </a>
-
-      <a href="../champions/curly.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/curly.jpg" alt="Curly">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Defender">Defender</div>
-        <div class="champion-name">Curly</div>
-      </a>
-
-      <a href="../champions/anya.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/anya.jpg" alt="Anya">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Healer">Healer</div>
-        <div class="champion-name">Anya</div>
-      </a>
-
-      <a href="../champions/cloak.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/cloak.jpg" alt="Cloak">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Breaker">Breaker</div>
-        <div class="champion-name">Cloak</div>
-      </a>
-
-      <a href="../champions/dagger.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/dagger.jpg" alt="Dagger">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Healer">Healer</div>
-        <div class="champion-name">Dagger</div>
-      </a>
-
+    <div class="more more--narrow">
+      <h3 class="kicker">Often carried with</h3>
+      <ul class="link-pills">
+        <li><a href="../links/hero.html" class="link-pill" data-cat="morality">Hero</a></li>
+        <li><a href="../links/tactical-mind.html" class="link-pill" data-cat="mindset">Tactical Mind</a></li>
+        <li><a href="../links/marvel-universe.html" class="link-pill" data-cat="universe">Marvel Universe</a></li>
+        <li><a href="../links/street-level.html" class="link-pill" data-cat="powertier">Street Level</a></li>
+        <li><a href="../links/road-to-redemption.html" class="link-pill" data-cat="mindset">Road to Redemption</a></li>
+        <li><a href="../links/heir-to-the-mantle.html" class="link-pill" data-cat="mindset">Heir to the Mantle</a></li>
+      </ul>
+      <nav class="prev-next" aria-label="Species links">
+        <a href="../links/hedgehog.html" rel="prev"><span aria-hidden="true">&larr;</span>&nbsp;Hedgehog</a>
+        <a href="../links/kryptonian.html" rel="next">Kryptonian&nbsp;<span aria-hidden="true">&rarr;</span></a>
+      </nav>
     </div>
-  </section>
-
-  <!-- =============================================
-       LEADERS
-       ============================================= -->
-  <section>
-    <h2 class="section-title">Leaders</h2>
-    <p class="section-subtitle">Champions whose Leader Ability provides benefits to Human allies.</p>
-    <div class="effect-grid">
-
-      <a href="../champions/goku.html" class="effect-card effect-card--leader">
-        <div class="effect-portrait">
-          <img src="../images/champion-images/goku.jpg" alt="Goku">
-        </div>
-        <div class="effect-body">
-          <div class="effect-name">Goku</div>
-          <div class="effect-source">Leader &middot; Saiyan Raised on Earth</div>
-          <div class="effect-text">&quot;Pure Heart&quot; or &quot;Human&quot; allies gain +10% ATK and +8% MAX HP in battle.</div>
-        </div>
-      </a>
-
-      <a href="../champions/krillin.html" class="effect-card effect-card--leader">
-        <div class="effect-portrait">
-          <img src="../images/champion-images/krillin.jpg" alt="Krillin">
-        </div>
-        <div class="effect-body">
-          <div class="effect-name">Krillin</div>
-          <div class="effect-source">Leader &middot; Breaking Past the Limits</div>
-          <div class="effect-text">&quot;Human&quot; allies gain +8% ATK and MAG in battle.</div>
-        </div>
-      </a>
-
-    </div>
-  </section>
-
-  <!-- =============================================
-       SUPPORTERS
-       ============================================= -->
-  <section>
-    <h2 class="section-title">Supporting Champions</h2>
-    <p class="section-subtitle">Champions whose passives, ULTIMATUMs, specials or costume effects explicitly buff Human allies (excluding Leader Abilities).</p>
-    <div class="effect-grid">
-
-      <a href="../champions/sonic.html" class="effect-card effect-card--supporter">
-        <div class="effect-portrait">
-          <img src="../images/champion-images/sonic.jpg" alt="Sonic">
-        </div>
-        <div class="effect-body">
-          <div class="effect-name">Sonic</div>
-          <div class="effect-source">Costume &middot; Cinematic &middot; &quot;Best Buddies&quot;</div>
-          <div class="effect-text">+5% ATK and MAG to &quot;Human&quot; allies.</div>
-        </div>
-      </a>
-
-    </div>
-  </section>
-
-  <!-- =============================================
-       OPPOSERS
-       ============================================= -->
-  <section>
-    <h2 class="section-title">Opposing Champions</h2>
-    <p class="section-subtitle">Champions whose abilities explicitly deal extra damage to, or apply harsher effects against, Human members.</p>
-    <div class="empty">
-      No Champions yet have effects that explicitly counter Humans.
-    </div>
-  </section>
-
-  <!-- =============================================
-       BEST TEAMS
-       ============================================= -->
-  <section>
-    <h2 class="section-title">Best Teams Per Mode</h2>
-    <p class="section-subtitle">Recommended six-Champion compositions for each game mode.</p>
-    <div class="empty">
-      Recommended Human team compositions haven&rsquo;t been finalized yet.
-    </div>
-  </section>
-
-</div>
-
 </main>
 
 <!-- The backdrop and the music player: js/site-page.js says which universe, the Archive's shell (last) does the rest. -->

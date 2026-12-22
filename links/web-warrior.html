@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+<!-- Written by tools/roster/sync_link_pages.py from the data files. Edit the data and run it again; changes made here are lost. -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Web Warrior — Champions Ultimate Edition</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/site.css">
 <link rel="stylesheet" href="../css/link-page.css">
 </head>
@@ -42,129 +43,103 @@
 </div></header>
 <!-- /SITE BAR -->
 
-<main id="main" tabindex="-1">
-
-<header class="page-header">
-  <div class="header-inner">
-    <a href="../links.html" class="back-link">← Back to Links</a>
-    <span class="category-badge">Team</span>
-    <h1 class="page-title">Web Warrior</h1>
-    <p class="page-desc">Champions whose primary arsenal revolves around webbing — fluid-shooting, wall-crawling, swinging through the air, and binding enemies in tactical traps. Most Web Warriors share a thematic lineage to Spider-Man, whether by mantle, mutation or multiversal coincidence, and their kits tend to lean on mobility, ranged disruption and a quick-counter playstyle that punishes overcommitment.</p>
+<main id="main" tabindex="-1" class="link-page">
+  <div class="rail-col"><div class="rail">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol>
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../links.html">Links</a></li>
+      <li><a href="../links.html#team">Team</a></li>
+      <li aria-current="page">Web Warrior</li>
+    </ol></nav>
+    <div class="rail-id">
+      <span class="cat-chip"><i aria-hidden="true">T</i>Team</span>
+      <h1>Web Warrior</h1>
+      <p class="link-desc">Champions whose primary arsenal revolves around webbing — fluid-shooting, wall-crawling, swinging through the air, and binding enemies in tactical traps. Most Web Warriors share a thematic lineage to Spider-Man, whether by mantle, mutation or multiversal coincidence, and their kits tend to lean on mobility, ranged disruption and a quick-counter playstyle that punishes overcommitment.</p>
+    </div>
+    <ul class="counts">
+      <li><a href="#members"><span>Members</span><b>2</b></a></li>
+      <li><span class="zero"><span class="wide">Honorary members</span><span class="narrow" aria-hidden="true">Honorary</span><b>0</b></span></li>
+      <li><a href="#leaders"><span>Leaders</span><b>2</b></a></li>
+      <li><span class="zero"><span class="wide">Supporting Champions</span><span class="narrow" aria-hidden="true">Supporting</span><b>0</b></span></li>
+      <li><a href="#opposing"><span class="wide">Opposing Champions</span><span class="narrow" aria-hidden="true">Opposing</span><b>1</b></a></li>
+    </ul>
+    <p><a href="../champions.html?link=Web%20Warrior" class="roster-link btn">See them on the roster &rarr;</a></p>
+    <div class="more more--wide">
+      <h3 class="kicker">Often carried with</h3>
+      <ul class="link-pills">
+        <li><a href="../links/heroes-of-new-york.html" class="link-pill" data-cat="team">Heroes of New York</a></li>
+        <li><a href="../links/comedic-genius.html" class="link-pill" data-cat="mindset">Comedic Genius</a></li>
+        <li><a href="../links/youth.html" class="link-pill" data-cat="physiology">Youth</a></li>
+        <li><a href="../links/new-avengers.html" class="link-pill" data-cat="team">New Avengers</a></li>
+        <li><a href="../links/heir-to-the-mantle.html" class="link-pill" data-cat="mindset">Heir to the Mantle</a></li>
+        <li><a href="../links/marvel-universe.html" class="link-pill" data-cat="universe">Marvel Universe</a></li>
+      </ul>
+      <nav class="prev-next" aria-label="Team links">
+        <a href="../links/tulpar-crew.html" rel="prev"><span aria-hidden="true">&larr;</span>&nbsp;Tulpar Crew</a>
+        <a href="../links/x-men.html" rel="next">X-Men&nbsp;<span aria-hidden="true">&rarr;</span></a>
+      </nav>
+    </div>
+  </div></div>
+  <div class="link-main">
+    <section class="panel" id="members" aria-labelledby="h-lineup">
+      <div class="panel-head"><h2 id="h-lineup">Lineup</h2><p>2 members · roster order</p></div>
+      <ul class="members">
+        <li><a href="../champions/spider-man.html" class="champion-card" style="--accent:#ff5b5b"><span class="champion-image"><img src="../images/champion-images/spider-man.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Striker">Striker</span><span class="champion-name">Spider-Man</span></a></li>
+        <li><a href="../champions/miles-morales.html" class="champion-card" style="--accent:#c44dff"><span class="champion-image"><img src="../images/champion-images/miles-morales.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Breaker">Breaker</span><span class="champion-name">Spider-Man (Miles Morales)</span></a></li>
+      </ul>
+    </section>
+    <section class="panel" aria-labelledby="h-allies">
+      <div class="panel-head"><h2 id="h-allies">For “Web Warrior” allies</h2><p>Buffs they receive, or that their presence sets off</p></div>
+      <h3 class="group group--leaders" id="leaders">Leaders <span>2</span></h3>
+      <ul class="rows">
+        <li class="row">
+          <div class="row-who"><span class="face"><img src="../images/champion-images/spider-man.jpg" alt="" loading="lazy"></span><div><a href="../champions/spider-man.html" class="who">Spider-Man</a><span class="role" data-role="Striker">Striker</span></div></div>
+          <div class="row-effects">
+            <div class="effect"><p class="from"><span class="src src--leader">Leader</span> <span class="ability">Heart of the Friendly Neighborhood</span></p>
+              <p class="fx">&quot;<span class="ln" data-cat="team">Web Warrior</span>&quot; allies gain <b>+15% ATK</b> and <b>+10% EVA</b> in battle.</p>
+            </div>
+          </div>
+        </li>
+        <li class="row">
+          <div class="row-who"><span class="face"><img src="../images/champion-images/miles-morales.jpg" alt="" loading="lazy"></span><div><a href="../champions/miles-morales.html" class="who">Spider-Man (Miles Morales)</a><span class="role" data-role="Breaker">Breaker</span></div></div>
+          <div class="row-effects">
+            <div class="effect"><p class="from"><span class="src src--leader">Leader</span> <span class="ability">Doing Things a Different Way</span></p>
+              <p class="fx">&quot;<span class="ln" data-cat="team">Web Warrior</span>&quot; allies gain +8% to infliction chances in battle.</p>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </section>
+    <section class="panel" aria-labelledby="h-enemies">
+      <div class="panel-head"><h2 id="h-enemies">Against “Web Warrior” enemies</h2><p>1 effect from 1 Champion</p></div>
+      <h3 class="group group--opposing" id="opposing">Opposing Champions <span>1</span></h3>
+      <ul class="rows">
+        <li class="row">
+          <div class="row-who"><span class="face"><img src="../images/champion-images/carnage.jpg" alt="" loading="lazy"></span><div><a href="../champions/carnage.html" class="who">Carnage</a><span class="role" data-role="Plunderer">Plunderer</span></div></div>
+          <div class="row-effects">
+            <div class="effect"><p class="from"><span class="src src--synergy">Synergy · w/ Spider-Man</span> <span class="ability">Kill the Spider</span></p>
+              <p class="fx"><b>+5% ATK</b> against &quot;<span class="ln" data-cat="team">Web Warrior</span>&quot; enemies and allies.</p>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </section>
   </div>
-</header>
-
-<div class="link-main">
-
-  <!-- =============================================
-       MEMBERS — Champions who have this link
-       ============================================= -->
-  <section>
-    <h2 class="section-title">Members</h2>
-    <a href="../champions.html?link=Web%20Warrior" class="roster-link">See them on the roster &rarr;</a>
-    <p class="section-subtitle">Champions whose Links include "Web Warrior".</p>
-    <div class="member-grid">
-
-      <a href="../champions/spider-man.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/spider-man.jpg" alt="Spider-Man">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Striker">Striker</div>
-        <div class="champion-name">Spider-Man</div>
-      </a>
-
-      <a href="../champions/miles-morales.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/miles-morales.jpg" alt="Spider-Man (Miles Morales)">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Breaker">Breaker</div>
-        <div class="champion-name">Spider-Man (Miles Morales)</div>
-      </a>
-
+    <div class="more more--narrow">
+      <h3 class="kicker">Often carried with</h3>
+      <ul class="link-pills">
+        <li><a href="../links/heroes-of-new-york.html" class="link-pill" data-cat="team">Heroes of New York</a></li>
+        <li><a href="../links/comedic-genius.html" class="link-pill" data-cat="mindset">Comedic Genius</a></li>
+        <li><a href="../links/youth.html" class="link-pill" data-cat="physiology">Youth</a></li>
+        <li><a href="../links/new-avengers.html" class="link-pill" data-cat="team">New Avengers</a></li>
+        <li><a href="../links/heir-to-the-mantle.html" class="link-pill" data-cat="mindset">Heir to the Mantle</a></li>
+        <li><a href="../links/marvel-universe.html" class="link-pill" data-cat="universe">Marvel Universe</a></li>
+      </ul>
+      <nav class="prev-next" aria-label="Team links">
+        <a href="../links/tulpar-crew.html" rel="prev"><span aria-hidden="true">&larr;</span>&nbsp;Tulpar Crew</a>
+        <a href="../links/x-men.html" rel="next">X-Men&nbsp;<span aria-hidden="true">&rarr;</span></a>
+      </nav>
     </div>
-  </section>
-
-  <!-- =============================================
-       LEADERS — Champions whose Leader Ability buffs this link
-       ============================================= -->
-  <section>
-    <h2 class="section-title">Leaders</h2>
-    <p class="section-subtitle">Champions whose Leader Ability provides benefits to Web Warrior allies.</p>
-    <div class="effect-grid">
-
-      <a href="../champions/spider-man.html" class="effect-card effect-card--leader">
-        <div class="effect-portrait">
-          <img src="../images/champion-images/spider-man.jpg" alt="Spider-Man">
-        </div>
-        <div class="effect-body">
-          <div class="effect-name">Spider-Man</div>
-          <div class="effect-source">Leader · Heart of the Friendly Neighborhood</div>
-          <div class="effect-text">Web Warrior allies gain +15% ATK and +10% EVA in battle.</div>
-        </div>
-      </a>
-
-      <a href="../champions/miles-morales.html" class="effect-card effect-card--leader">
-        <div class="effect-portrait">
-          <img src="../images/champion-images/miles-morales.jpg" alt="Spider-Man (Miles Morales)">
-        </div>
-        <div class="effect-body">
-          <div class="effect-name">Spider-Man (Miles Morales)</div>
-          <div class="effect-source">Leader · Doing Things a Different Way</div>
-          <div class="effect-text">Web Warrior allies gain +8% to infliction chances.</div>
-        </div>
-      </a>
-
-    </div>
-  </section>
-
-  <!-- =============================================
-       SUPPORTERS — Explicit buffs to this link's allies
-       (Outside of Leader Abilities)
-       ============================================= -->
-  <section>
-    <h2 class="section-title">Supporting Champions</h2>
-    <p class="section-subtitle">Champions whose passives, ULTIMATUMs or specials explicitly buff Web Warrior allies (excluding Leader Abilities).</p>
-    <div class="empty">
-      No Champions yet explicitly support Web Warrior allies through non-Leader effects.
-    </div>
-  </section>
-
-  <!-- =============================================
-       OPPOSERS — Explicit anti-link effects
-       ============================================= -->
-  <section>
-    <h2 class="section-title">Opposing Champions</h2>
-    <p class="section-subtitle">Champions whose abilities explicitly deal extra damage to, or apply harsher effects against, Web Warrior members.</p>
-    <div class="effect-grid">
-
-      <a href="../champions/carnage.html" class="effect-card effect-card--opposer">
-        <div class="effect-portrait">
-          <img src="../images/champion-images/carnage.jpg" alt="Carnage">
-        </div>
-        <div class="effect-body">
-          <div class="effect-name">Carnage</div>
-          <div class="effect-source">Kill the Spider &middot; Synergy (w/ Spider-Man)</div>
-          <div class="effect-text">+5% ATK against &quot;Web Warrior&quot; Champions.</div>
-        </div>
-      </a>
-
-    </div>
-  </section>
-
-  <!-- =============================================
-       BEST TEAMS — Recommended compositions per mode
-       ============================================= -->
-  <section>
-    <h2 class="section-title">Best Teams Per Mode</h2>
-    <p class="section-subtitle">Recommended six-Champion compositions for each game mode.</p>
-    <div class="empty">
-      Only two Web Warriors are currently designed. More members are needed before full team compositions can be recommended.
-    </div>
-  </section>
-
-</div>
-
 </main>
 
 <!-- The backdrop and the music player: js/site-page.js says which universe, the Archive's shell (last) does the rest. -->

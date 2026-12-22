@@ -1,231 +1,211 @@
 #!/usr/bin/env python3
 """
-sync_link_pages.py - keeps the link pages (links/*.html) in step with the data (2026-12-21)
-Plans: Project docs claude/link-pages-plan.md and link-pages-overhaul-plan.md. Replaces analysis/sync_link_order.py.
+sync_link_pages.py - writes the link pages (links/*.html) from the data (2026-12-21)
+Plan: Project doc claude/link-pages-overhaul-plan.md (Direction B).
 
-  python3 tools/roster/sync_link_pages.py            report only; writes nothing
-  python3 tools/roster/sync_link_pages.py --apply    write the changes
-  --root SITE                                        work on another copy of the site
+  python3 tools/roster/sync_link_pages.py                    report only; writes nothing
+  python3 tools/roster/sync_link_pages.py --apply            write the changes
+  python3 tools/roster/sync_link_pages.py --only Villain,Hero   just these links (reports the others as skipped)
+  --root SITE                                                work on another copy of the site
 
-What it writes on each page
-  - the Champion cards in the Members grid: who carries the link comes from `links` in
-    data/champions/*.js; the order, name, role and portrait come from data/roster.js
-  - the dashed "empty" box in place of the grid when nobody carries the link, and back
-  - the "See them on the roster" link in the Members heading (only on pages with members)
-  - data-cat and data-universe on <body>: the category's colours (css/site.css), and the universe whose
-    backdrop and music the page gets (link_model.py works it out)
-  - the order of the effect cards in Leaders / Supporting / Opposing (roster order)
-Everything else is hand-written and never touched: descriptions, the text of the effect
-cards, notes under the grid, Best Teams. The site bar belongs to tools/site/sync_site_bar.py, the
-styles to css/site.css and css/link-page.css.
+The whole page is written here; nothing on a link page is written by hand. To change one, change the data:
+  title, category, description       data/links.js (*italics* in a description become <em>)
+  members, their order              `links` in data/champions/*.js, the order of data/roster.js
+  honorary members, effect rows     the effect lines in the data files and the summon sheets, word for word
+  "Often carried with", previous / next, counts, backdrop universe   worked out from the above
+link_model.py decides what goes where; this file only draws it. The site bar comes from data/site-nav.js
+through tools/site/sync_site_bar.py; the styles are css/site.css and css/link-page.css.
+A link in data/links.js without a page gets one.
 
-If anything looks wrong on any page (something other than plain cards in a Members grid,
-a link with no page, a page with no link, a file that seems cut short), it lists the
-problems and writes nothing at all.
+If link_model.py has a line it can't place, a page has no link, two links share a page, or a file on disk
+is cut short, it lists the problems and writes nothing at all.
 Exit code: 0 in step (or written), 1 changes waiting (report only), 2 problems.
 Needs Node, to read the data files.
 """
-import html, json, re, subprocess, sys
+import html, re, sys
 from pathlib import Path
 from urllib.parse import quote
 
-args = sys.argv[1:]
-APPLY = "--apply" in args
-ROOT = Path(args[args.index("--root") + 1]) if "--root" in args else Path(__file__).resolve().parents[2]
-ROOT = ROOT.resolve()
+HERE = Path(__file__).resolve().parent
 sys.dont_write_bytecode = True
-import link_model
-if hasattr(sys.stdout, "reconfigure"):
-    sys.stdout.reconfigure(encoding="utf-8")   # Windows consoles default to cp1252
+sys.path[:0] = [str(HERE), str(HERE.parent / "site")]
+import link_model, sync_site_bar
 
-# ---------- the data ----------
-READ_DATA = r"""
-const fs = require('fs'), path = require('path'), vm = require('vm');
-const root = process.argv[process.argv.length - 1];
-const ctx = {}; ctx.window = ctx; vm.createContext(ctx);
-const load = (f) => vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
-load('data/roster.js'); load('data/links.js');
-fs.readdirSync(path.join(root, 'data/champions')).filter((f) => f.endsWith('.js') && !f.startsWith('_'))
-  .forEach((f) => load('data/champions/' + f));
-const carried = {};
-Object.keys(ctx.CHAMPIONS || {}).forEach((s) => { carried[s] = ctx.CHAMPIONS[s].links || []; });
-const links = Object.keys(ctx.LINKS).map((n) => ({ name: n, href: ctx.LINKS[n].href }));
-process.stdout.write(JSON.stringify({ roster: ctx.ROSTER, links, carried }));
-"""
-run = subprocess.run(["node", "-", str(ROOT)], input=READ_DATA.encode("utf-8"), capture_output=True)
-if run.returncode:
-    sys.exit("Could not read the data files:\n" + run.stderr.decode("utf-8", "replace"))
-DATA = json.loads(run.stdout.decode("utf-8"))
-ROSTER, LINKS, CARRIED = DATA["roster"], DATA["links"], DATA["carried"]
-INDEX = {r["slug"]: i for i, r in enumerate(ROSTER)}
-BY_NAME = {r["name"]: r["slug"] for r in ROSTER}
-PAGES = link_model.build(ROOT)["pages"]
+CATEGORY = {"morality": "Morality", "team": "Team", "universe": "Universe", "species": "Species",
+            "physiology": "Physiology", "mindset": "Mindset", "powertier": "Power Tier", "force": "Force"}
+FONTS = "https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700&amp;display=swap"
 
-# ---------- the pieces it writes ----------
-def esc(s):
-    return html.escape(s, quote=False).replace('"', "&quot;")
+def esc(s): return html.escape(s, quote=True).replace("&#x27;", "'")
+def count(n, one, many=None): return "%d %s" % (n, one if n == 1 else many or one + "s")
+def emphasis(t):
+    """**bold** and *italics*, in text that is already escaped."""
+    return re.sub(r"\*(.+?)\*", r"<em>\1</em>", re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t))
 
-def initials(name):
-    return "".join(w[0] for w in re.findall(r"\w+", name))[:2].upper()
+class Writer:
+    def __init__(self, model, nav):
+        self.pages, self.roster, self.nav = model["pages"], model["roster"], nav
 
-def card(r):
-    pic = ('\n          <img src="../%s" alt="%s">\n        ' % (r["portrait"], esc(r["name"]))
-           if r.get("portrait") else esc(initials(r["name"])))
-    return (
-        '      <a href="../champions/%s.html" class="champion-card">\n'
-        '        <div class="champion-image">%s</div>\n'
-        '        <div class="champion-overlay"></div>\n'
-        '        <div class="role-badge" data-role="%s">%s</div>\n'
-        '        <div class="champion-name">%s</div>\n'
-        '      </a>' % (r["slug"], pic, r["role"], r["role"], esc(r["name"])))
+    # ---------- small pieces ----------
+    def line(self, text):
+        """An effect line as the data has it, with link names in their category's colour."""
+        def name(m):
+            p = self.pages.get(html.unescape(m.group(1)))
+            return '&quot;<span class="ln" data-cat="%s">%s</span>&quot;' % (p["category"], m.group(1)) if p else m.group(0)
+        return re.sub(r"&quot;(.+?)&quot;", name, emphasis(esc(text)))
+    def link(self, name): return "../" + self.pages[name]["href"]
+    def source(self, where, ability, kit=""):
+        kind = {"leader": " src--leader", "synergy": " src--synergy", "costume": " src--costume"}.get(where["kind"], "")
+        label = (kit if where["kind"] == "kit" else "") + link_model.chip(where)
+        return '<span class="src%s">%s</span> <span class="ability">%s</span>' % (kind, esc(label), esc(ability))
+    def pic(self, src, lazy=True):
+        return '<img src="../%s" alt=""%s>' % (esc(src), ' loading="lazy"' if lazy else "")
+    def role(self, slug, cls):
+        r = self.roster[slug]["role"]; return '<span class="%s" data-role="%s">%s</span>' % (cls, r, r)
 
-def grid(members):
-    return '    <div class="member-grid">\n\n%s\n\n    </div>\n' % "\n\n".join(card(r) for r in members)
+    # ---------- the rail ----------
+    def honorary_count(self, p):
+        """'2', '1 link' (a whole link's carriers, through one Champion), or both."""
+        n, g = len(p["honorary"]), len(p["groups"])
+        return " + ".join([str(n)] * bool(n or not g) + [count(g, "link")] * bool(g))
+    def rail(self, p):
+        cat = CATEGORY[p["category"]]
+        rows = [("members", "Members", "Members", str(len(p["members"]))), ("honorary", "Honorary members", "Honorary", self.honorary_count(p)),
+                ("leaders", "Leaders", "Leaders", str(len(p["leaders"]))), ("supporting", "Supporting Champions", "Supporting", str(len(p["supporting"]))),
+                ("opposing", "Opposing Champions", "Opposing", str(len(p["opposing"])))]
+        out = ['  <div class="rail-col"><div class="rail">',
+               '    <nav class="crumbs" aria-label="Breadcrumb"><ol>',
+               '      <li><a href="../index.html">Home</a></li>', '      <li><a href="../links.html">Links</a></li>',
+               '      <li><a href="../links.html#%s">%s</a></li>' % (p["category"], cat), '      <li aria-current="page">%s</li>' % esc(p["name"]), '    </ol></nav>',
+               '    <div class="rail-id">', '      <span class="cat-chip"><i aria-hidden="true">%s</i>%s</span>' % (cat[0], cat),
+               '      <h1>%s</h1>' % esc(p["name"]), '      <p class="link-desc">%s</p>' % emphasis(esc(p["desc"])), '    </div>',
+               '    <ul class="counts">']
+        for sec, wide, narrow, n in rows:
+            inner = '<span class="wide">%s</span><span class="narrow" aria-hidden="true">%s</span><b>%s</b>' % (wide, narrow, n)
+            if wide == narrow: inner = '<span>%s</span><b>%s</b>' % (wide, n)
+            out.append('      <li>%s</li>' % ('<span class="zero">%s</span>' % inner if n == "0" else '<a href="#%s">%s</a>' % (sec, inner)))
+        out.append('    </ul>')
+        if p["members"]:
+            out.append('    <p><a href="../champions.html?link=%s" class="roster-link btn">See them on the roster &rarr;</a></p>' % quote(p["name"], safe=""))
+        return out + self.more(p, "wide") + ['  </div></div>']
+    def more(self, p, where):
+        """Related links and previous / next: in the rail on wide screens, after the effects on phones."""
+        out = ['    <div class="more more--%s">' % where]
+        if p["related"]:
+            out += ['      <h3 class="kicker">Often carried with</h3>', '      <ul class="link-pills">'] + [
+                    '        <li><a href="%s" class="link-pill" data-cat="%s">%s</a></li>' % (self.link(n), self.pages[n]["category"], esc(n)) for n in p["related"]] + ['      </ul>']
+        return out + ['      <nav class="prev-next" aria-label="%s links">' % CATEGORY[p["category"]],
+            '        <a href="%s" rel="prev"><span aria-hidden="true">&larr;</span>&nbsp;%s</a>' % (self.link(p["prev"]), esc(p["prev"])),
+            '        <a href="%s" rel="next">%s&nbsp;<span aria-hidden="true">&rarr;</span></a>' % (self.link(p["next"]), esc(p["next"])), '      </nav>', '    </div>']
 
-def empty(link):
-    return ('    <div class="empty">\n      No Champions currently carry the &quot;%s&quot; link.\n    </div>\n' % esc(link))
+    # ---------- the lineup ----------
+    def member(self, slug):
+        r = self.roster[slug]
+        pic = self.pic(r["portrait"], False) if r.get("portrait") else esc("".join(w[0] for w in re.findall(r"\w+", r["name"]))[:2].upper())
+        return '        <li><a href="../champions/%s.html" class="champion-card" style="--accent:%s"><span class="champion-image">%s</span><span class="champion-overlay"></span>%s<span class="champion-name">%s</span></a></li>' % (
+            slug, r["accent"], pic, self.role(slug, "role-badge"), esc(r["name"]))
+    def needs(self, s):
+        """What it takes to be an honorary member through this source."""
+        w = s["where"]
+        if w["kind"] == "costume": return "With %s costume effect" % (w["via"] if w["via"].startswith("The ") else "the " + w["via"])
+        if w["kind"] == "synergy": return "With %s on the team%s" % (w["via"], "" if w.get("playable", True) else " (not playable yet)")
+        if w["slot"] == "Core Passive": return "Always active"
+        return "With %s slotted" % s["ability"]
+    def honorary(self, h):
+        r = self.roster[h["slug"]]
+        art = next((s["where"]["img"] for s in h["sources"] if s["where"].get("img")), None) if len(h["sources"]) == 1 else None
+        out = ['        <li class="hon">', '          <span class="hon-face">%s</span>' % self.pic(art or r["portrait"], False),
+               '          <div class="hon-body">', '            <a href="../champions/%s.html" class="who">%s</a>' % (h["slug"], esc(r["name"]))]
+        for s in h["sources"]:
+            out += ['            <p class="from">%s</p>' % self.source(s["where"], s["ability"], "Kit · "), '            <p class="needs">%s</p>' % esc(self.needs(s))]
+        return out + ['          </div>', '        </li>']
+    def group(self, g):
+        """'"Y" allies can receive buffs granted to "X" allies': one entry for link Y, not one per carrier."""
+        r = self.roster[g["slug"]]
+        return ['        <li class="hon hon--link">', '          <span class="hon-face">%s</span>' % self.pic(r["portrait"], False), '          <div class="hon-body">',
+                '            <a href="%s" class="who" data-cat="%s">“%s” allies</a>' % (self.link(g["link"]), self.pages[g["link"]]["category"], esc(g["link"])),
+                '            <p class="from">%s</p>' % self.source(g["where"], g["ability"], "Kit · "),
+                '            <p class="needs">With %s on the team and %s slotted%s. Carriers of the link only.</p>' % (esc(r["name"]), esc(g["ability"]), ", even when defeated" if g["persists"] else ""), '          </div>', '        </li>']
+    def lineup(self, p):
+        name, sub = esc(p["name"]), [count(len(p["members"]), "member")]
+        if p["honorary"]: sub.append("%d honorary" % len(p["honorary"]))
+        if p["groups"]: sub.append(count(len(p["groups"]), "honorary link"))
+        if len(p["members"]) > 1 or len(p["honorary"]) > 1: sub.append("roster order")
+        out = ['    <section class="panel" id="members" aria-labelledby="h-lineup">', '      <div class="panel-head"><h2 id="h-lineup">Lineup</h2><p>%s</p></div>' % " · ".join(sub)]
+        if p["members"]: out += ['      <ul class="members">'] + [self.member(s) for s in p["members"]] + ['      </ul>']
+        else: out.append('      <p class="none">No Champion carries this link yet.</p>')
+        if p["honorary"] or p["groups"]:
+            out += ['      <div class="honorary" id="honorary">', '        <div class="honorary-head"><h3 class="hon-tag">Honorary</h3><p>Not carriers. They can receive buffs granted to “%s” allies, Leader Abilities included.</p></div>' % name,
+                    '        <ul class="hons">'] + [x for h in p["honorary"] for x in self.honorary(h)] + [x for g in p["groups"] for x in self.group(g)] + ['        </ul>', '      </div>']
+        return out + ['    </section>']
 
-def roster_link(link):
-    return '    <a href="../champions.html?link=%s" class="roster-link">See them on the roster &rarr;</a>\n' % quote(link, safe="")
+    # ---------- the effect rows ----------
+    def rows(self, sec, title, rows):
+        out = ['      <h3 class="group group--%s" id="%s">%s <span>%d</span></h3>' % (sec, sec, title, len(rows)), '      <ul class="rows">']
+        for r in rows:
+            c = self.roster[r["slug"]]
+            out += ['        <li class="row">', '          <div class="row-who"><span class="face">%s</span><div><a href="../champions/%s.html" class="who">%s</a>%s</div></div>' % (
+                        self.pic(c["portrait"]), r["slug"], esc(c["name"]), self.role(r["slug"], "role")), '          <div class="row-effects">']
+            for e in r["effects"]:
+                out += ['            <div class="effect"><p class="from">%s</p>' % self.source(e["where"], e["ability"])] + ['              <p class="fx">%s</p>' % self.line(l) for l in e["lines"]] + ['            </div>']
+            out += ['          </div>', '        </li>']
+        return out + ['      </ul>']
+    def effects(self, p):
+        name, out = esc(p["name"]), []
+        if p["leaders"] or p["supporting"]:
+            out += ['    <section class="panel" aria-labelledby="h-allies">', '      <div class="panel-head"><h2 id="h-allies">For “%s” allies</h2><p>Buffs they receive, or that their presence sets off</p></div>' % name]
+            if p["leaders"]: out += self.rows("leaders", "Leaders", p["leaders"])
+            if p["supporting"]: out += self.rows("supporting", "Supporting Champions", p["supporting"])
+            out.append('    </section>')
+        if p["opposing"]:
+            n = sum(len(r["effects"]) for r in p["opposing"])
+            out += ['    <section class="panel" aria-labelledby="h-enemies">', '      <div class="panel-head"><h2 id="h-enemies">Against “%s” enemies</h2><p>%s from %s</p></div>' % (name, count(n, "effect"), count(len(p["opposing"]), "Champion"))]
+            out += self.rows("opposing", "Opposing Champions", p["opposing"]) + ['    </section>']
+        return out or ['    <p class="quiet">No Leader Ability, supporting effect or opposing effect names this link yet.</p>']
 
-# ---------- finding them on a page ----------
-MEMBERS_HEAD = '    <h2 class="section-title">Members</h2>\n'
-LINK_LINE = re.compile(r'    <a href="[^"\n]*" class="roster-link">[^\n]*</a>\n')
-BODY = re.compile(r'<body data-page="link" data-cat="[^"]*" data-universe="[^"]*">\n')
-GRID = re.compile(r'    <div class="member-grid">\n(.*?)\n    </div>\n', re.S)
-EMPTY = re.compile(r'    <div class="empty">\n.*?\n    </div>\n', re.S)
-MEMBER_CARD = re.compile(
-    r'<a href="\.\./champions/([^"]+)\.html" class="champion-card">\s*'
-    r'<div class="champion-image">\s*(?:<img src="[^"]*" alt="[^"]*">|[^<]*)\s*</div>\s*'
-    r'<div class="champion-overlay"></div>\s*'
-    r'<div class="role-badge" data-role="[^"]*">[^<]*</div>\s*'
-    r'<div class="champion-name">[^<]*</div>\s*</a>')
-EFFECT_GRID = re.compile(r'(    <div class="effect-grid">\n)(.*?)(\n    </div>\n)', re.S)
-EFFECT_CARD = re.compile(r'<a href="\.\./(champions|summons)/([^"]+)\.html" class="effect-card[^"]*">.*?</a>', re.S)
+    # ---------- the page ----------
+    def page(self, p):
+        return "\n".join(['<!DOCTYPE html>', '<html lang="en">', '<!-- Written by tools/roster/sync_link_pages.py from the data files. Edit the data and run it again; changes made here are lost. -->',
+            '<head>', '<meta charset="UTF-8">', '<meta name="viewport" content="width=device-width, initial-scale=1.0">', '<title>%s — Champions Ultimate Edition</title>' % esc(p["name"]),
+            '<link rel="preconnect" href="https://fonts.googleapis.com">', '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>', '<link href="%s" rel="stylesheet">' % FONTS,
+            '<link rel="stylesheet" href="../css/site.css">', '<link rel="stylesheet" href="../css/link-page.css">', '</head>',
+            '<body data-page="link" data-cat="%s" data-universe="%s">' % (p["category"], p["universe"]), '',
+            sync_site_bar.bar(self.nav, "links", p["href"]), '', '<main id="main" tabindex="-1" class="link-page">'] + self.rail(p) +
+            ['  <div class="link-main">'] + self.lineup(p) + self.effects(p) + ['  </div>'] + self.more(p, "narrow") + ['</main>', '',
+            '<!-- The backdrop and the music player: js/site-page.js says which universe, the Archive\'s shell (last) does the rest. -->',
+            '<script src="../js/site-page.js"></script>', '<script src="../lore/archive-shell.js"></script>', '', '</body>', '</html>', ''])
 
-class Problem(Exception):
-    pass
+def main():
+    args = sys.argv[1:]
+    if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8")   # Windows consoles default to cp1252
+    opt = lambda n: args[args.index(n) + 1] if n in args else None
+    root = Path(opt("--root") or HERE.parents[1]).resolve()
+    model = link_model.build(root); pages, problems, changes, seen = model["pages"], list(model["problems"]), [], {}
+    only = [x.strip() for x in opt("--only").split(",")] if opt("--only") else None
+    if only: problems += ["--only: no link called " + n for n in only if n not in pages]
+    w = Writer(model, sync_site_bar.read_nav(root))
+    for p in pages.values():
+        if p["href"] in seen: problems.append('data/links.js: "%s" and "%s" share %s' % (seen[p["href"]], p["name"], p["href"]))
+        seen[p["href"]] = p["name"]
+        if p["category"] not in CATEGORY: problems.append('data/links.js: "%s" has category "%s", which this script has no title for' % (p["name"], p["category"])); continue
+        path = root / p["href"]; raw = path.read_bytes() if path.is_file() else None
+        if raw is not None and (raw.count(b"</html>") != 1 or not raw.rstrip().endswith(b"</html>")):
+            problems.append(p["href"] + ": doesn't end with one </html>: cut short, or badly merged. Restore it from git first."); continue
+        new = w.page(p).encode("utf-8")
+        if raw == new or (only and p["name"] not in only): continue
+        old = set(raw.decode("utf-8").split("\n")) if raw else set(); now = set(new.decode("utf-8").split("\n"))
+        changes.append((p["href"], path, raw, new, "new page" if raw is None else "%d lines in, %d out" % (len(now - old), len(old - now))))
+    problems += ["links/%s: no link in data/links.js points here" % f.name for f in sorted((root / "links").glob("*.html")) if "links/" + f.name not in seen]
+    print("sync_link_pages · %s\n%d link pages · %d Member cards from the data\n" % (root, len(pages), sum(len(p["members"]) for p in pages.values())))
+    if problems:
+        print("PROBLEMS (nothing written):"); [print("  · " + x) for x in problems]; sys.exit(2)
+    for c in changes: print("  %s: %s" % (c[0], c[4]))
+    if not changes: print("Every page is in step with the data: 0 files changed."); sys.exit(0)
+    if "--apply" not in args: print("\n%d files would change. Run again with --apply to write them." % len(changes)); sys.exit(1)
+    for href, path, raw, new, _ in changes:
+        if (path.read_bytes() if path.is_file() else None) != raw: sys.exit(href + " changed while this was running. Stopped; run it again.")
+        path.write_bytes(new)
+        if path.read_bytes() != new: sys.exit(href + " did not write correctly. Restore it from git and run again.")
+    print("\n%d files written." % len(changes))
 
-def sync(text, link, notes):
-    """The page as the data says it should be."""
-    if text.count("</html>") != 1 or not text.rstrip().endswith("</html>"):
-        raise Problem("doesn't end with one </html>: cut short, or badly merged")
-    if "\r" in text:
-        raise Problem("has Windows line endings; the link pages are LF")
-    if text.count(MEMBERS_HEAD) != 1:
-        raise Problem("no Members heading in the usual form")
-    members = [r for r in ROSTER if link in CARRIED.get(r["slug"], ())]
-
-    # The Members section
-    start = text.index(MEMBERS_HEAD)
-    end = text.index("  </section>\n", start)
-    sec = LINK_LINE.sub("", text[start:end])
-    if "roster-link" in sec:
-        raise Problem("the roster link isn't in its usual form")
-    grids, empties = list(GRID.finditer(sec)), list(EMPTY.finditer(sec))
-    if len(grids) + len(empties) != 1:
-        raise Problem("Members should hold one grid or one empty box; found %d and %d" % (len(grids), len(empties)))
-    if grids:
-        g = grids[0]
-        left = MEMBER_CARD.sub("", g.group(1)).strip()
-        if left:
-            raise Problem("something other than plain cards in the Members grid: " + repr(left[:90]))
-        had = MEMBER_CARD.findall(g.group(1))
-        cards_now = [m.group(0) for m in MEMBER_CARD.finditer(g.group(1))]
-    else:
-        g, had, cards_now = empties[0], [], []
-    want = [r["slug"] for r in members]
-    if members:
-        # Only when a card is wrong: uneven blank lines between right cards aren't worth a diff
-        if cards_now != [card(r).strip() for r in members]:
-            if had == want: notes.append("card details updated (name, role or portrait)")
-            sec = sec[:g.start()] + grid(members) + sec[g.end():]
-        sec = sec.replace(MEMBERS_HEAD, MEMBERS_HEAD + roster_link(link), 1)
-    elif grids:
-        sec = sec[:g.start()] + empty(link) + sec[g.end():]
-    added, gone = [s for s in want if s not in had], [s for s in had if s not in want]
-    if added: notes.append("added " + ", ".join(added))
-    if gone: notes.append("removed " + ", ".join(gone))
-    if not added and not gone and had != want: notes.append("Members put in roster order")
-    out = text[:start] + sec + text[end:]
-
-    if LINK_LINE.findall(text) != LINK_LINE.findall(out):
-        notes.append("roster link " + ("written" if members else "removed"))
-
-    # Category and universe
-    bodies = BODY.findall(out)
-    if len(bodies) != 1:
-        raise Problem("no <body data-page=\"link\" data-cat=… data-universe=…> line")
-    body = '<body data-page="link" data-cat="%s" data-universe="%s">\n' % (PAGES[link]["category"], PAGES[link]["universe"])
-    if bodies[0] != body:
-        notes.append("%s, universe %s (%s)" % (PAGES[link]["category"], PAGES[link]["universe"], PAGES[link]["universe_from"]))
-        out = out.replace(bodies[0], body)
-
-    # Effect cards: order only
-    def reorder(m):
-        cards = list(EFFECT_CARD.finditer(m.group(2)))
-        seps, at = [], 0
-        for c in cards:
-            seps.append(m.group(2)[at:c.start()]); at = c.end()
-        seps.append(m.group(2)[at:])
-        if any(s.strip() for s in seps):
-            raise Problem("something other than cards in an effect grid: " + repr("".join(seps).strip()[:90]))
-        unknown = [c.group(2) for c in cards if c.group(1) == "champions" and c.group(2) not in INDEX]
-        if unknown:
-            raise Problem("effect cards for Champions not in data/roster.js: " + ", ".join(unknown))
-        # A card that opens a summon's page (Bar Counter on Youth) sorts by the Champion it names.
-        keys = []
-        for c in cards:
-            who = c.group(2)
-            if c.group(1) == "summons":
-                named = re.search(r'class="effect-name">([^<]*)<', c.group(0))
-                who = BY_NAME.get(html.unescape(named.group(1)) if named else "")
-                if who is None: raise Problem("the effect card for summons/%s names no Champion in data/roster.js" % c.group(2))
-            keys.append(INDEX[who])
-        order = sorted(range(len(cards)), key=lambda i: keys[i])      # stable: one Champion's cards keep their order
-        if order == list(range(len(cards))): return m.group(0)
-        sec_name = re.findall(r'class="section-title">([^<]*)', m.string[:m.start()])[-1]
-        notes.append(sec_name + " put in roster order")
-        return m.group(1) + "".join(s + cards[i].group(0) for s, i in zip(seps, order)) + seps[-1] + m.group(3)
-    out = EFFECT_GRID.sub(reorder, out)
-    return out
-
-# ---------- run ----------
-problems, changes = [], []
-known = {l["name"] for l in LINKS}
-for slug, links in CARRIED.items():
-    if slug not in INDEX: problems.append("data/champions/%s.js: not in data/roster.js" % slug)
-    problems += ['data/champions/%s.js: "%s" is not in data/links.js' % (slug, l) for l in links if l not in known]
-hrefs = {}
-for l in LINKS:
-    if l["href"] in hrefs: problems.append('data/links.js: "%s" and "%s" share %s' % (hrefs[l["href"]], l["name"], l["href"]))
-    hrefs[l["href"]] = l["name"]
-for p in sorted((ROOT / "links").glob("*.html")):
-    if "links/" + p.name not in hrefs: problems.append("links/%s: no link in data/links.js points here" % p.name)
-for href, name in hrefs.items():
-    path = ROOT / href
-    if not path.is_file():
-        problems.append('%s: the page for "%s" doesn\'t exist; make it first (copy a page of the same category)' % (href, name)); continue
-    raw = path.read_bytes()
-    notes = []
-    try:
-        new = sync(raw.decode("utf-8"), name, notes).encode("utf-8")
-    except Problem as e:
-        problems.append("%s: %s" % (href, e)); continue
-    if new != raw: changes.append((href, path, raw, new, notes))
-
-print("sync_link_pages · %s\n%d link pages · %d Member cards from the data\n" % (ROOT, len(hrefs), sum(len(set(v)) for v in CARRIED.values())))
-if problems:
-    print("PROBLEMS (nothing written):")
-    for p in problems: print("  · " + p)
-    sys.exit(2)
-for href, _, _, _, notes in changes: print("  %s: %s" % (href, "; ".join(notes)))
-if not changes:
-    print("Every page is in step with the data: 0 files changed."); sys.exit(0)
-if not APPLY:
-    print("\n%d files would change. Run again with --apply to write them." % len(changes)); sys.exit(1)
-for href, path, raw, new, _ in changes:
-    if path.read_bytes() != raw: sys.exit(href + " changed while this was running. Stopped; run it again.")
-    path.write_bytes(new)
-    if path.read_bytes() != new: sys.exit(href + " did not write correctly. Restore it from git and run again.")
-print("\n%d files written." % len(changes))
+if __name__ == "__main__":
+    main()

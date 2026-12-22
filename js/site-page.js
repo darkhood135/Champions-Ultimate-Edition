@@ -22,6 +22,20 @@
     window.ARCHIVE_PAGE_ENTRY = function () { return { type: page, universe: universe }; };
   }
 
+  /* a rail taller than the window (css/link-page.css) can be stuck with its first links above the screen: when the
+     keyboard goes back to one of them, go to the top of the page, where they are. Only for the keyboard: a press on a
+     count focuses it too, and then the page is on its way to that section */
+  var rail = document.querySelector('.rail');
+  if (rail) rail.addEventListener('focusin', function (ev) {
+    var el = ev.target;
+    if (getComputedStyle(rail.parentNode).position !== 'sticky' || !el.matches(':focus-visible')) return;
+    requestAnimationFrame(function () {
+      if (document.activeElement !== el || el.getBoundingClientRect().top >= 0) return;
+      window.scrollTo(0, 0);
+      el.scrollIntoView({ block: 'nearest' });
+    });
+  });
+
   /* the site bar's phone menu opens and closes on its own (<details>); this adds Esc and a press outside */
   var menu = document.querySelector('.site-menu');
   if (!menu) return;

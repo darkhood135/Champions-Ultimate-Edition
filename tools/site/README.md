@@ -14,12 +14,13 @@ change that, run this. Exit code: 0 in step or written, 1 changes waiting, 2 pro
 
 ## test_link_pages.py (Python 3 + Playwright)
 
-    python test_link_pages.py [--root SITE] [--old DIR] [--fonts DIR] [--only layout,music]
+    python test_link_pages.py [--root SITE] [--fonts DIR] [--only layout,music]
 
-All 95 link pages in a browser: the same content as before Phase 1 (`--old _backups/link-pages-overhaul-20261221/phase0/links`),
-the same words without JavaScript, layout at 2000 / 1100 / 390 / 320px, missing files and page errors, backdrops, contrast on
-the real backdrop layer, keyboard, the phone menu, 40px targets, and the music from page to page. Setup as in
-`tools/roster/README.md`; the browser can't be installed on Tyler's machine's shell, so it runs on a copy in Claude's workspace.
+All the link pages in a browser: every link leads somewhere, the same words without JavaScript, layout from 2000 to 320px, the
+rail on short windows, missing files and page errors, backdrops, contrast on the real backdrop layer, keyboard, the phone menu,
+40px targets, and the music from page to page. Whether the pages say what the data says is `tools/roster/check_roster.js`'s
+job. Setup as in `tools/roster/README.md`; the browser can't be installed on Tyler's machine's shell, so it runs on a copy in
+Claude's workspace.
 
 ## What a page needs to join
 

@@ -116,7 +116,7 @@ window.CHAMPIONS['dracaena-malfoy'] = {
             range: '6',
             effects: [
               'Inflicts "Cruciatus Curse" for **1 turn** to the target.',
-              'The infliction lasts 3 extra turns *if the target is a "Villain" enemy*.'
+              '"Cruciatus Curse" lasts 3 extra turns *if the target is a "Villain" enemy*.'
             ]
           },
           {
@@ -203,7 +203,7 @@ window.CHAMPIONS['dracaena-malfoy'] = {
           {
             name: 'House of Slytherin',
             effects: [
-              '"Prideful Personalities" allies can receive buffs granted to "Slytherin" allies (including Leader Abilities).',
+              '"Prideful Personalities" allies can receive buffs granted to "Slytherin" allies (including Leader Abilities, persists even when defeated).',
               '**+2% SPD** to "Prideful Personalities" allies.'
             ]
           }

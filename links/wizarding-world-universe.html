@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+<!-- Written by tools/roster/sync_link_pages.py from the data files. Edit the data and run it again; changes made here are lost. -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Wizarding World Universe — Champions Ultimate Edition</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/site.css">
 <link rel="stylesheet" href="../css/link-page.css">
 </head>
@@ -42,94 +43,69 @@
 </div></header>
 <!-- /SITE BAR -->
 
-<main id="main" tabindex="-1">
-
-<header class="page-header">
-  <div class="header-inner">
-    <a href="../links.html" class="back-link">&larr; Back to Links</a>
-    <span class="category-badge">Universe</span>
-    <h1 class="page-title">Wizarding World Universe</h1>
-    <p class="page-desc">The Universe link for Champions hailing from the Harry Potter franchise &mdash; the witches, wizards, and magical folk of a world hidden alongside our own. Wizarding World Universe gathers those shaped by Hogwarts, spellcraft, and the long shadow of its wars, binding the inhabitants of the wizarding world under one banner.</p>
+<main id="main" tabindex="-1" class="link-page">
+  <div class="rail-col"><div class="rail">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol>
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../links.html">Links</a></li>
+      <li><a href="../links.html#universe">Universe</a></li>
+      <li aria-current="page">Wizarding World Universe</li>
+    </ol></nav>
+    <div class="rail-id">
+      <span class="cat-chip"><i aria-hidden="true">U</i>Universe</span>
+      <h1>Wizarding World Universe</h1>
+      <p class="link-desc">The Universe link for Champions hailing from the Harry Potter franchise — the witches, wizards, and magical folk of a world hidden alongside our own. Wizarding World Universe gathers those shaped by Hogwarts, spellcraft, and the long shadow of its wars, binding the inhabitants of the wizarding world under one banner.</p>
+    </div>
+    <ul class="counts">
+      <li><a href="#members"><span>Members</span><b>3</b></a></li>
+      <li><span class="zero"><span class="wide">Honorary members</span><span class="narrow" aria-hidden="true">Honorary</span><b>0</b></span></li>
+      <li><span class="zero"><span>Leaders</span><b>0</b></span></li>
+      <li><span class="zero"><span class="wide">Supporting Champions</span><span class="narrow" aria-hidden="true">Supporting</span><b>0</b></span></li>
+      <li><span class="zero"><span class="wide">Opposing Champions</span><span class="narrow" aria-hidden="true">Opposing</span><b>0</b></span></li>
+    </ul>
+    <p><a href="../champions.html?link=Wizarding%20World%20Universe" class="roster-link btn">See them on the roster &rarr;</a></p>
+    <div class="more more--wide">
+      <h3 class="kicker">Often carried with</h3>
+      <ul class="link-pills">
+        <li><a href="../links/hogwarts-attendee.html" class="link-pill" data-cat="team">Hogwarts Attendee</a></li>
+        <li><a href="../links/masters-of-magic.html" class="link-pill" data-cat="mindset">Masters of Magic</a></li>
+        <li><a href="../links/slytherin.html" class="link-pill" data-cat="team">Slytherin</a></li>
+        <li><a href="../links/figures-of-prophecy.html" class="link-pill" data-cat="mindset">Figures of Prophecy</a></li>
+        <li><a href="../links/prideful-personalities.html" class="link-pill" data-cat="mindset">Prideful Personalities</a></li>
+        <li><a href="../links/gryffindor.html" class="link-pill" data-cat="team">Gryffindor</a></li>
+      </ul>
+      <nav class="prev-next" aria-label="Universe links">
+        <a href="../links/sonic-universe.html" rel="prev"><span aria-hidden="true">&larr;</span>&nbsp;Sonic Universe</a>
+        <a href="../links/backrooms-universe.html" rel="next">Backrooms Universe&nbsp;<span aria-hidden="true">&rarr;</span></a>
+      </nav>
+    </div>
+  </div></div>
+  <div class="link-main">
+    <section class="panel" id="members" aria-labelledby="h-lineup">
+      <div class="panel-head"><h2 id="h-lineup">Lineup</h2><p>3 members · roster order</p></div>
+      <ul class="members">
+        <li><a href="../champions/harry-potter.html" class="champion-card" style="--accent:#e5484d"><span class="champion-image"><img src="../images/champion-images/harry-potter.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Striker">Striker</span><span class="champion-name">Harry Potter</span></a></li>
+        <li><a href="../champions/dracaena-malfoy.html" class="champion-card" style="--accent:#10b981"><span class="champion-image"><img src="../images/champion-images/dracaena-malfoy.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Breaker">Breaker</span><span class="champion-name">Dracaena Malfoy</span></a></li>
+        <li><a href="../champions/lord-voldemort.html" class="champion-card" style="--accent:#22c55e"><span class="champion-image"><img src="../images/champion-images/lord-voldemort.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Berserker">Berserker</span><span class="champion-name">Lord Voldemort</span></a></li>
+      </ul>
+    </section>
+    <p class="quiet">No Leader Ability, supporting effect or opposing effect names this link yet.</p>
   </div>
-</header>
-
-<div class="link-main">
-
-  <!-- MEMBERS -->
-  <section>
-    <h2 class="section-title">Members</h2>
-    <a href="../champions.html?link=Wizarding%20World%20Universe" class="roster-link">See them on the roster &rarr;</a>
-    <p class="section-subtitle">Champions whose Links include &quot;Wizarding World Universe&quot;.</p>
-    <div class="member-grid">
-
-      <a href="../champions/harry-potter.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/harry-potter.jpg" alt="Harry Potter">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Striker">Striker</div>
-        <div class="champion-name">Harry Potter</div>
-      </a>
-
-      <a href="../champions/dracaena-malfoy.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/dracaena-malfoy.jpg" alt="Dracaena Malfoy">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Breaker">Breaker</div>
-        <div class="champion-name">Dracaena Malfoy</div>
-      </a>
-
-      <a href="../champions/lord-voldemort.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/lord-voldemort.jpg" alt="Lord Voldemort">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Berserker">Berserker</div>
-        <div class="champion-name">Lord Voldemort</div>
-      </a>
-
+    <div class="more more--narrow">
+      <h3 class="kicker">Often carried with</h3>
+      <ul class="link-pills">
+        <li><a href="../links/hogwarts-attendee.html" class="link-pill" data-cat="team">Hogwarts Attendee</a></li>
+        <li><a href="../links/masters-of-magic.html" class="link-pill" data-cat="mindset">Masters of Magic</a></li>
+        <li><a href="../links/slytherin.html" class="link-pill" data-cat="team">Slytherin</a></li>
+        <li><a href="../links/figures-of-prophecy.html" class="link-pill" data-cat="mindset">Figures of Prophecy</a></li>
+        <li><a href="../links/prideful-personalities.html" class="link-pill" data-cat="mindset">Prideful Personalities</a></li>
+        <li><a href="../links/gryffindor.html" class="link-pill" data-cat="team">Gryffindor</a></li>
+      </ul>
+      <nav class="prev-next" aria-label="Universe links">
+        <a href="../links/sonic-universe.html" rel="prev"><span aria-hidden="true">&larr;</span>&nbsp;Sonic Universe</a>
+        <a href="../links/backrooms-universe.html" rel="next">Backrooms Universe&nbsp;<span aria-hidden="true">&rarr;</span></a>
+      </nav>
     </div>
-  </section>
-
-  <!-- LEADERS -->
-  <section>
-    <h2 class="section-title">Leaders</h2>
-    <p class="section-subtitle">Champions whose Leader Ability provides benefits to Wizarding World Universe allies.</p>
-    <div class="empty">
-      No Champion&rsquo;s Leader Ability currently buffs Wizarding World Universe allies.
-    </div>
-  </section>
-
-  <!-- SUPPORTERS -->
-  <section>
-    <h2 class="section-title">Supporting Champions</h2>
-    <p class="section-subtitle">Champions whose passives, ULTIMATUMs, specials or costume effects explicitly buff Wizarding World Universe allies (excluding Leader Abilities).</p>
-    <div class="empty">
-      No Champions yet have non-Leader effects that buff Wizarding World Universe allies.
-    </div>
-  </section>
-
-  <!-- OPPOSERS -->
-  <section>
-    <h2 class="section-title">Opposing Champions</h2>
-    <p class="section-subtitle">Champions whose abilities explicitly deal extra damage to, or apply harsher effects against, Wizarding World Universe members.</p>
-    <div class="empty">
-      No Champions yet have effects that explicitly counter Wizarding World Universe members.
-    </div>
-  </section>
-
-  <!-- BEST TEAMS -->
-  <section>
-    <h2 class="section-title">Best Teams Per Mode</h2>
-    <p class="section-subtitle">Recommended six-Champion compositions for each game mode.</p>
-    <div class="empty">
-      Only 3 Wizarding World Universe Champions are currently designed. More members are needed before full six-Champion team compositions can be recommended.
-    </div>
-  </section>
-
-</div>
-
 </main>
 
 <!-- The backdrop and the music player: js/site-page.js says which universe, the Archive's shell (last) does the rest. -->

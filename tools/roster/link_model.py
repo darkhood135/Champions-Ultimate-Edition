@@ -8,7 +8,7 @@ Plan: Project doc claude/link-pages-overhaul-plan.md, "How the pages are produce
   python3 tools/roster/link_model.py --json FILE     the whole model
   --root SITE                                        read another copy of the site
 
-It never writes to the site. sync_link_pages.py will import build() from here when it writes the pages.
+It never writes to the site. sync_link_pages.py draws the pages from build().
 
 Where things come from
   Members, honorary members, effect rows   data/champions/*.js, in the order of data/roster.js
@@ -20,6 +20,7 @@ Rules (Tyler, 2026-10-21 and 2026-12-21), for a line that names link "X" in quot
   self access    '..., can receive buffs granted to "X" allies (including Leader Abilities)'   -> Honorary Members of X
   group access   '"Y" allies can receive buffs granted to "X" allies (including Leader Abilities)'
                                                  -> one group line in X's Honorary block, and a Supporting row on Y
+                 (may end "..., persists even when defeated)": the access outlasts the Champion who opens it)
   "X" allies     in a Leader Ability -> Leaders; anywhere else -> Supporting (self buffs set off by X allies included)
   "X" enemies    -> Opposing ('"X" Champions' after "against" counts, and so does "enemies or allies")
   penalties      a minus against X enemies, a minus to an X ally, "Cannot ..." and "Does not ..." are never listed by
@@ -65,7 +66,7 @@ def slot(kind, i, on):
     return kind if kind == "ULTIMATUM" else "%s %d" % (kind, on.index(i) + 1)
 
 def effects_of(slug, c, by_slug):
-    """(where, ability, lines): where = { kind, slot, via, form, rarity? }"""
+    """(where, ability, lines): where = { kind, slot, via, form, img? (costumes), playable? (synergies: False while the partner has no sheet) }"""
     def w(kind, slot_, via=None, form=None): return dict(kind=kind, slot=slot_, via=via, form=form)
     if c.get("leader"):
         yield w("leader", "Leader"), c["leader"]["name"], c["leader"].get("effects") or []
@@ -81,8 +82,10 @@ def effects_of(slug, c, by_slug):
         for i, a in enumerate(k.get("passives") or []): yield w("kit", slot("Passive", i, pa_on), form=form), a["name"], a.get("effects") or []
         for i, a in enumerate(k.get("ultimatums") or []): yield w("kit", slot("ULTIMATUM", i, ul_on), form=form), a["name"], a.get("effects") or []
     for s in c.get("synergies") or []:
-        partner = (by_slug.get(s["partner"]) or {}).get("name", s["partner"])
-        for a in s.get("abilities") or []: yield w("synergy", a.get("grant") or "Synergy", via=partner), a["name"], a.get("effects") or []
+        who = by_slug.get(s["partner"]) or {}
+        for a in s.get("abilities") or []:
+            d = w("synergy", a.get("grant") or "Synergy", via=who.get("name", s["partner"])); d["playable"] = bool(who.get("finished"))
+            yield d, a["name"], a.get("effects") or []
     for k in c.get("costumes") or []:
         if k.get("effect"):
             d = w("costume", "Costume", via=k["name"]); d["img"] = k.get("img")
@@ -105,7 +108,7 @@ def summon_effects(root, summons, by_name, problems):
 # ---------- the rules ----------
 ACCESS_TAIL = r'can receive buffs granted to "([^"]+)" allies \(including Leader Abilities\)\.?$'
 SELF_ACCESS = re.compile(r"^(?:(?P<also>[^\"]+), )?(?i:c)" + ACCESS_TAIL[1:])
-GROUP_ACCESS = re.compile(r'^"([^"]+)" allies ' + ACCESS_TAIL)
+GROUP_ACCESS = re.compile(r'^"([^"]+)" allies ' + ACCESS_TAIL.replace("Abilities", "Abilities(, persists even when defeated)?"))
 QUOTED = re.compile(r'"([^"]+)"')
 # '"A", "B" or "C" allies': the noun a run of names ends on
 RUN = r'(?:,? ?(?:or |and )?"[^"]+")*'
@@ -178,6 +181,8 @@ def build(root):
                 own, group = SELF_ACCESS.match(t), GROUP_ACCESS.match(t)
                 if re.search(r"\breceiv\w*[^.]*\bbuffs\b", t, re.I) and named and not (own or group):
                     problems.append('%s: talks about receiving buffs, but not in the usual words: %s' % (place, t)); continue
+                if (own or group) and (own or group).group(2) not in known:
+                    problems.append('%s: opens "%s", which isn\'t a link: %s' % (place, (own or group).group(2), t)); continue
                 for q in re.findall(r'"([^"]+)" (?:allies|ally|enemies|enemy)\b', t):
                     if q not in known: problems.append('NOTE %s: names "%s", which isn\'t a link: %s' % (place, q, t))
                 if not named: continue
@@ -194,7 +199,7 @@ def build(root):
                         if page["honorary"] and page["honorary"][-1]["slug"] == slug: page["honorary"][-1]["sources"].append(source)
                         else: page["honorary"].append(dict(slug=slug, sources=[source]))
                     elif group and group.group(2) == link:
-                        page["groups"].append(dict(slug=slug, link=group.group(1), where=where, ability=ability, line=text))
+                        page["groups"].append(dict(slug=slug, link=group.group(1), where=where, ability=ability, line=text, persists=bool(group.group(3))))
                     else:
                         side = side_of(text, link)
                         if side is None: problems.append('%s: the rules can\'t place "%s" in: %s' % (place, link, text)); continue
@@ -236,12 +241,14 @@ def build(root):
             if l.get("universe"): problems.append('data/links.js: "%s" has universe "%s", which has no backdrop in lore/data/ambience.js' % (l["name"], l["universe"]))
             page["universe"], page["universe_from"] = "multiversal", page["universe"] + " has no backdrop yet"
 
-    # often carried with (the six links that share the most carriers), previous / next in the category
+    # often carried with: the six links with the biggest overlap (of the Champions who carry either link, the share who
+    # carry both), so a link that nearly everyone has doesn't fill every page; then previous / next in the category
     place = {l["name"]: i for i, l in enumerate(links)}
     for name, page in pages.items():
         mine = set(page["members"])
-        shared = [(len(mine & set(o["members"])), n) for n, o in pages.items() if n != name]
-        page["related"] = [n for c, n in sorted(shared, key=lambda x: (-x[0], place[x[1]])) if c][:6]
+        both = lambda o: len(mine & set(o["members"]))
+        near = sorted((-both(o) / len(mine | set(o["members"])), -both(o), place[n], n) for n, o in pages.items() if n != name and both(o))
+        page["related"] = [x[3] for x in near[:6]]
         cat = [l["name"] for l in links if l["category"] == page["category"]]
         i = cat.index(name)
         page["prev"], page["next"] = cat[i - 1], cat[(i + 1) % len(cat)]

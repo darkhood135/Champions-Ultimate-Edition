@@ -281,81 +281,183 @@ const KNOWN = new Map();
   }
 }
 
-/* 7. link pages (links/*.html): Members, their order and card details against the data; the roster link;
-      category, universe, stylesheets and scripts; the site bar;
-      effect cards in roster order; no page without a link or link without a page. sync_link_pages.py fixes
-      everything here but the last two. */
+/* 7. link pages (links/*.html), written whole by sync_link_pages.py. The lists are worked out here again from the data
+      files, on purpose without link_model.py, so that a mistake there shows up as a difference. The one thing the two
+      share is link_effects_exceptions.json: the answers for lines no rule can place.
+      a. every effect line that names a link is placed by the rules or by an exception; access lines are in the usual words
+      b. every page: frame, rail, members, honorary members, effect rows, word for word and in roster order */
 {
-  const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&#0?39;|&apos;|&rsquo;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-  const noPage = [], noLink = [], broken = [], members = [], details = [], rosterLink = [], effects = [], frame = [], bars = [];
-  // the site bar's sections, in order, as links from links/*.html
+  const EXC = 'tools/roster/link_effects_exceptions.json';
+  const FIX = ' (run tools/roster/sync_link_pages.py --apply)';
+  const unesc = (s) => s.replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&larr;/g, '←').replace(/&rarr;/g, '→').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const words = (h) => unesc(h.replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
+  const all = (re, s) => [...s.matchAll(re)], one = (re, s) => { const m = re.exec(s); return m ? unesc(m[1]) : ''; };
+  const noPage = [], noLink = [], broken = [], members = [], rail = [], honor = [], effects = [], frame = [], bars = [], place = [], access = [], stale = [];
+  const names = Object.keys(LINKS), order = ROSTER.filter((r) => CH[r.slug]).map((r) => r.slug);
+
+  /* ---- a. the effect lines ---- */
+  load('data/summons.js', true); load('data/image-credits.js', true);
+  const exc = JSON.parse(fs.readFileSync(path.join(ROOT, EXC), 'utf8')), usedLine = new Set(), usedContext = new Set();
+  const formName = (n) => { const m = /\(([^()]+)\)$/.exec(n); return m ? m[1] + ' form' : n; };
+  // every ability of a Champion, in the order of their sheet: { chip, needs, form, leader, img, name, lines }
+  const abilitiesOf = (slug) => {
+    const c = CH[slug], out = [], push = (a, chip, more) => { if (a) out.push(Object.assign({ chip, name: a.name, lines: a.effects || [], form: null }, more)); };
+    push(c.leader, 'Leader', { leader: true });
+    (c.forms || []).forEach((f, n) => {
+      const form = n ? formName(f.name) : null, k = f.kit || {}, lo = f.loadout || c.forms[0].loadout || {};
+      const add = (a, chip) => push(a, chip + (form ? ' · ' + form : ''), { form, kit: true });
+      const list = (arr, kind, on) => (arr || []).forEach((a, i) => { const at = on.indexOf(i); add(a, at < 0 ? 'Reserve ' + kind : kind === 'ULTIMATUM' ? kind : kind + ' ' + (at + 1)); });
+      add(k.basic, 'Basic'); list(k.specials, 'Special', lo.specials || [0, 1, 2, 3]); add(k.corePassive, 'Core Passive');
+      list(k.passives, 'Passive', lo.passives || [0, 1]); list(k.ultimatums, 'ULTIMATUM', [lo.ultimatum === undefined ? 0 : lo.ultimatum]);
+    });
+    (c.synergies || []).forEach((s) => (s.abilities || []).forEach((a) => {
+      const w = bySlug[s.partner] || { name: s.partner };
+      push(a, 'Synergy · w/ ' + w.name, { needs: 'With ' + w.name + ' on the team' + (w.finished ? '' : ' (not playable yet)') });
+    }));
+    (c.costumes || []).filter((k) => k.effect).forEach((k) => push({ name: k.effectName || k.name, effects: [k.effect] }, 'Costume · ' + k.name, { needs: 'With ' + (/^The /.test(k.name) ? '' : 'the ') + k.name + ' costume effect', img: k.img }));
+    for (const id of Object.keys(ctx.SUMMONS || {})) {
+      const s = ctx.SUMMONS[id]; if (lookup(s.href) !== 'ok') { stale.push('data/summons.js: ' + s.href + ' does not exist'); continue; }
+      const t = fs.readFileSync(path.join(ROOT, s.href), 'utf8');
+      if (one(/champions\/([^"]+)\.html" class="summoner-card"/, t) !== slug) continue;
+      t.split('class="ability-name">').slice(1).forEach((x) => push({ name: unesc(x.split('<')[0]), effects: all(/<li>([\s\S]*?)<\/li>/g, x.split('</ul>')[0]).map((m) => unesc(m[1].replace(/<\/?(?:b|strong)>/g, '**').replace(/<[^>]*>/g, '')).trim()) }, 'Summon · ' + s.name));
+    }
+    return out;
+  };
+  // which side of a line a link is on: 'ally', 'enemy' or null (the rules can't say)
+  const sideOf = (t, link) => {
+    if (/^(Cannot|Does not|Doesn't)\b/.test(t)) return null;
+    const run = /"[^"]+"(?:(?:, | or | and |, or |, and )"[^"]+")*/g, sides = new Set(); let last = null;
+    for (const m of t.matchAll(run)) {
+      const noun = (/^\s+(allies|ally|enemies|enemy|Champions)\b/.exec(t.slice(m.index + m[0].length)) || [])[1];
+      let side = noun ? (/^all/.test(noun) ? 'ally' : /^enem/.test(noun) ? 'enemy' : /\bagainst $/.test(t.slice(0, m.index)) ? 'enemy' : null)
+        : /(?:are )also members of (?:either )?$/.test(t.slice(0, m.index)) ? last : null;
+      if (noun) last = side;
+      if (m[0].includes('"' + link + '"')) sides.add(side);
+    }
+    if (sides.size !== 1) return null;
+    const side = [...sides][0], minus = /-\d[\d,]*%/.test(t);
+    return (side === 'ally' && minus) || (side === 'enemy' && /-\d[\d,]*%[^.]*\bagainst\b/.test(t)) ? null : side;
+  };
+  const model = {}; names.forEach((n) => { model[n] = { leaders: [], supporting: [], opposing: [], honorary: [], groups: [] }; });
+  const usual = 'can receive buffs granted to "X" allies (including Leader Abilities)';
+  for (const slug of order) for (const a of abilitiesOf(slug)) a.lines.forEach((line, i) => {
+    const t = line.replace(/\*/g, ''), at = bySlug[slug].name + ' · ' + a.name + ' (' + a.chip + '): ' + t;
+    const named = [...new Set(all(/"([^"]+)"/g, t).map((m) => m[1]))].filter((n) => LINKS[n]);
+    const own = /^(?:[^"]+, c|C)an receive buffs granted to "([^"]+)" allies \(including Leader Abilities\)\.$/.exec(t);
+    const group = /^"([^"]+)" allies can receive buffs granted to "([^"]+)" allies \(including Leader Abilities(, persists even when defeated)?\)\.$/.exec(t);
+    const target = own ? own[1] : group ? group[2] : null;
+    if (/receiv\w*\b[^.]*\bbuffs\b/i.test(t) && /"/.test(t) && !target) { access.push(at); return; }
+    if (target && !LINKS[target]) { access.push(at + ' · "' + target + '" is not a link'); return; }
+    for (const link of named) {
+      const e = exc.lines.findIndex((x) => x.champion === slug && x.ability === a.name && x.line === line && x.links.includes(link) && (x.form || null) === a.form);
+      if (e >= 0) usedLine.add(e + '|' + link);
+      if (!(e >= 0) && link === target) {
+        if (own) { if ((CH[slug].links || []).includes(link)) access.push(at + ' · they already carry it'); model[link].honorary.push({ slug, a }); }
+        else model[link].groups.push({ slug, a, link: group[1], stays: !!group[3] });
+        continue;
+      }
+      const side = e >= 0 ? exc.lines[e].as : { ally: a.leader ? 'leaders' : 'supporting', enemy: 'opposing' }[sideOf(t, link)];
+      if (!side) { place.push(at + ' · "' + link + '"'); continue; }
+      if (side === 'skip') continue;
+      const list = model[link][side]; let row = list.find((x) => x.slug === slug); if (!row) list.push(row = { slug, fx: [] });
+      let fx = row.fx.find((x) => x.a === a); if (!fx) row.fx.push(fx = { a, at: new Set() });
+      fx.at.add(i);
+      exc.context.forEach((x, n) => { if (x.champion === slug && x.ability === a.name && x.line === line && x.links.includes(link)) { usedContext.add(n); x.with.forEach((w) => fx.at.add(a.lines.indexOf(w))); } });
+    }
+  });
+  exc.lines.forEach((x, i) => x.links.forEach((l) => { if (!usedLine.has(i + '|' + l)) stale.push(EXC + ': ' + x.champion + ' · ' + x.ability + ' · "' + l + '": ' + x.line); }));
+  exc.context.forEach((x, i) => { if (!usedContext.has(i)) stale.push(EXC + ' (context): ' + x.champion + ' · ' + x.ability); });
+
+  /* ---- b. the pages ---- */
   load('data/site-nav.js', true);
   const navWant = (ctx.SITE_NAV || []).map((n) => '../' + n.href + '|' + n.label + '|' + (n.id === 'links' ? 'current' : '') + '|' + (/^lore/.test(n.href) ? 'no-swap' : '')).join('\n');
   const hasBackdrop = new Set((AMB.universes || []).filter((u) => u.backdrop).map((u) => u.id));
+  const TITLE = { morality: 'Morality', team: 'Team', universe: 'Universe', species: 'Species', physiology: 'Physiology', mindset: 'Mindset', powertier: 'Power Tier', force: 'Force' };
+  const carriers = {}; names.forEach((n) => { carriers[n] = order.filter((s) => (CH[s].links || []).includes(n)); });
   const pageOf = new Map();
-  for (const name of Object.keys(LINKS)) {
+  for (const name of names) {
     const href = LINKS[name].href, lk = lookup(href);
     if (pageOf.has(href)) noPage.push(name + ': shares ' + href + ' with ' + pageOf.get(href));
     pageOf.set(href, name);
     if (lk !== 'ok') noPage.push(name + ': ' + href + (lk === 'case' ? ' → on disk: ' + actualCase(href) : ''));
   }
   (entries(path.join(ROOT, 'links')) || []).filter((f) => f.endsWith('.html') && !pageOf.has('links/' + f)).forEach((f) => noLink.push('links/' + f));
-  const pos = new Map(ROSTER.map((r, i) => [r.slug, i]));
+  // an effect line on a page, back in the data's own markup
+  const back = (h) => unesc(h.replace(/<\/?b>/g, '**').replace(/<\/?em>/g, '*').replace(/<[^>]*>/g, ''));
+  const first = (page, have, want, list) => { if (have.join('\n') === want.join('\n')) return; let i = 0; while (have[i] === want[i]) i++; list.push(page + ': has "' + (have[i] || 'nothing') + '", should be "' + (want[i] || 'nothing') + '"'); };
   for (const [href, name] of pageOf) {
     if (lookup(href) === 'missing') continue;
-    const html = fs.readFileSync(path.join(ROOT, actualCase(href)), 'utf8');
-    if ((html.match(/<\/html>/g) || []).length !== 1 || !/<\/html>\s*$/.test(html)) { broken.push(href + ': does not end with one </html>'); continue; }
-    const sections = html.split('<section>').slice(1).map((x) => x.split('</section>')[0]);
-    const mem = sections.find((x) => /class="section-title">Members</.test(x));
-    if (!mem) { broken.push(href + ': no Members section'); continue; }
-    const cards = mem.split('class="champion-card"').slice(1).map((x, i) => {
-      const before = mem.split('class="champion-card"')[i], get = (re, s) => { const m = re.exec(s); return m ? unesc(m[1]) : ''; };
-      return { slug: get(/champions\/([^"\/]+)\.html"\s*$/, before), img: get(/<img src="\.\.\/([^"]*)"/, x), alt: get(/ alt="([^"]*)"/, x),
-        role: get(/data-role="([^"]*)"/, x), roleText: get(/data-role="[^"]*">([^<]*)</, x), name: get(/class="champion-name">([^<]*)</, x) };
-    });
-    const want = ROSTER.filter((r) => CH[r.slug] && (CH[r.slug].links || []).includes(name)).map((r) => r.slug);
-    const have = cards.map((c) => c.slug);
-    if (have.join() !== want.join()) {
-      const missing = want.filter((s) => !have.includes(s)), extra = have.filter((s) => !want.includes(s));
-      members.push(href + ': ' + ([missing.length ? 'missing ' + missing.join(', ') : '', extra.length ? 'should not be there: ' + extra.join(', ') : ''].filter(Boolean).join('; ') || 'not in roster order'));
-    }
-    if (!want.length !== /class="empty"/.test(mem)) members.push(href + (want.length ? ': has members and an empty box' : ': no members, but no empty box'));
-    for (const c of cards) {
-      const r = bySlug[c.slug]; if (!r) continue;
-      const off = [c.name !== r.name && 'name', (c.role !== r.role || c.roleText !== r.role) && 'role', c.img !== (r.portrait || '') && 'portrait', c.img && c.alt !== r.name && 'alt text'].filter(Boolean);
-      if (off.length) details.push(href + ': ' + c.slug + ' (' + off.join(', ') + ')');
-    }
-    // the page's frame: category, universe (backdrop and music), stylesheets, the shell last, the site bar twice (wide, phone)
-    const homes = [...new Set(want.map((s) => CH[s].universe))];
-    const uni = LINKS[name].universe || (homes.length === 1 && hasBackdrop.has(homes[0]) ? homes[0] : 'multiversal');
-    const body = (/<body[^>]*>/.exec(html) || [''])[0], bodyWant = '<body data-page="link" data-cat="' + LINKS[name].category + '" data-universe="' + uni + '">';
-    if (body !== bodyWant) frame.push(href + ': ' + (body || 'no body tag') + ' · should be ' + bodyWant);
-    if (LINKS[name].universe && !hasBackdrop.has(LINKS[name].universe)) frame.push('data/links.js: ' + name + ' has universe "' + LINKS[name].universe + '", which has no backdrop in ambience.js');
+    const html = fs.readFileSync(path.join(ROOT, actualCase(href)), 'utf8'), L = LINKS[name], M = model[name], want = carriers[name];
+    if ((html.match(/<\/html>/g) || []).length !== 1 || !/<\/html>\s*$/.test(html) || !/<main id="main" tabindex="-1"[^>]*>[\s\S]*<\/main>/.test(html)) { broken.push(href + ': does not end with one </html>, or has no <main>'); continue; }
+    const body = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+    if (/class="(effect-card|section-title|empty)|Best Teams/.test(body)) broken.push(href + ': still has parts of the old layout');
+
+    // the frame: category, universe (backdrop and music), stylesheets, the shell last, the site bar twice (wide, phone)
+    const homes = [...new Set(want.map((s) => CH[s].universe))], uni = L.universe || (homes.length === 1 && hasBackdrop.has(homes[0]) ? homes[0] : 'multiversal');
+    const tag = (/<body[^>]*>/.exec(html) || [''])[0], tagWant = '<body data-page="link" data-cat="' + L.category + '" data-universe="' + uni + '">';
+    if (tag !== tagWant) frame.push(href + ': ' + (tag || 'no body tag') + ' · should be ' + tagWant);
+    if (L.universe && !hasBackdrop.has(L.universe)) frame.push('data/links.js: ' + name + ' has universe "' + L.universe + '", which has no backdrop in ambience.js');
     ['css/site.css', 'css/link-page.css'].filter((f) => !html.includes('<link rel="stylesheet" href="../' + f + '">')).forEach((f) => frame.push(href + ': ' + f + ' is not loaded'));
     if (!/<script src="\.\.\/js\/site-page\.js"><\/script>\s*<script src="\.\.\/lore\/archive-shell\.js"><\/script>\s*<\/body>/.test(html)) frame.push(href + ': js/site-page.js and then lore/archive-shell.js should be the last things in the body');
-    const navs = [...html.matchAll(/<nav[^>]*aria-label="Site">([\s\S]*?)<\/nav>/g)].map((m) => [...m[1].matchAll(/<a ([^>]*)>([^<]*)<\/a>/g)]
+    const navs = all(/<nav[^>]*aria-label="Site">([\s\S]*?)<\/nav>/g, html).map((m) => all(/<a ([^>]*)>([^<]*)<\/a>/g, m[1])
       .map((a) => (/href="([^"]*)"/.exec(a[1]) || [])[1] + '|' + unesc(a[2]) + '|' + (/aria-current=/.test(a[1]) ? 'current' : '') + '|' + (/data-no-swap/.test(a[1]) ? 'no-swap' : '')).join('\n'));
     if (navs.length !== 2 || navs.some((n) => n !== navWant)) bars.push(href);
-    const rl = [...html.matchAll(/<a href="([^"]*)" class="roster-link">/g)].map((m) => m[1]);
-    const goal = want.length ? '../champions.html?link=' + encodeURIComponent(name) : '';
-    if (rl.join() !== goal) rosterLink.push(href + ': ' + (rl.length ? rl.join(', ') : 'no link') + (goal ? ' · should be ' + goal : ' · should have none'));
-    for (const x of sections) {
-      const eff = [...x.matchAll(/<a href="\.\.\/champions\/([^"]+)\.html" class="effect-card/g)].map((m) => m[1]);
-      const title = (/class="section-title">([^<]*)/.exec(x) || [])[1];
-      const strange = eff.filter((s) => !pos.has(s));
-      if (strange.length) effects.push(href + ' ' + title + ': not in roster.js: ' + strange.join(', '));
-      else if (eff.some((s, i) => i && pos.get(eff[i - 1]) > pos.get(s))) effects.push(href + ' ' + title + ': ' + eff.join(', '));
+
+    // the rail: title, category, description, counts, roster link, related links, previous and next
+    const peers = names.filter((n) => LINKS[n].category === L.category), at = peers.indexOf(name), near = {};
+    names.forEach((n) => { const both = carriers[n].filter((s) => want.includes(s)).length; if (n !== name && both) near[n] = [both / (want.length + carriers[n].length - both), both]; });
+    const related = Object.keys(near).sort((x, y) => near[y][0] - near[x][0] || near[y][1] - near[x][1] || names.indexOf(x) - names.indexOf(y)).slice(0, 6);
+    const hon = [...new Set(M.honorary.map((h) => h.slug))], grp = M.groups.length ? M.groups.length + (M.groups.length === 1 ? ' link' : ' links') : '';
+    const n = [want.length, [hon.length || !grp ? hon.length : '', grp].filter((x) => x !== '').join(' + '), M.leaders.length, M.supporting.length, M.opposing.length].map(String);
+    const jump = ['members', 'honorary', 'leaders', 'supporting', 'opposing'];
+    const goto = (x) => '../' + LINKS[x].href;
+    const more = [...related.map((x) => goto(x) + ' ' + LINKS[x].category + ' ' + x), goto(peers[(at + peers.length - 1) % peers.length]) + ' ← ' + peers[(at + peers.length - 1) % peers.length], goto(peers[(at + 1) % peers.length]) + ' ' + peers[(at + 1) % peers.length] + ' →'];
+    const counts = all(/<li>(<a href="#(\w+)">|<span class="zero">)[\s\S]*?<b>([^<]*)<\/b>/g, (/<ul class="counts">([\s\S]*?)<\/ul>/.exec(body) || ['', ''])[1]);
+    first(href, [one(/<h1>([^<]*)<\/h1>/, body), words((/class="cat-chip"><i[^>]*>[^<]*<\/i>([^<]*)/.exec(body) || ['', ''])[1]), back((/<p class="link-desc">([\s\S]*?)<\/p>/.exec(body) || ['', ''])[1]),
+      ...counts.map((m) => (m[2] || '') + ' ' + m[3]), ...all(/<a href="([^"]*)" class="roster-link/g, body).map((m) => m[1]),
+      ...all(/<div class="more more--\w+">([\s\S]*?)<\/nav>/g, body).flatMap((m) => all(/<a href="([^"]*)"(?: class="link-pill" data-cat="(\w+)")?[^>]*>([\s\S]*?)<\/a>/g, m[1]).map((x) => x[1] + ' ' + (x[2] ? x[2] + ' ' : '') + words(x[3])))],
+    [name, TITLE[L.category], L.desc, ...jump.map((j, i) => (n[i] === '0' ? '' : j) + ' ' + n[i]), ...(want.length ? ['../champions.html?link=' + encodeURIComponent(name)] : []), ...more, ...more], rail);
+    jump.forEach((j, i) => { if (n[i] !== '0' && !body.includes(' id="' + j + '"')) rail.push(href + ': the count for ' + j + ' goes nowhere'); });
+
+    // members
+    const pic = (s) => '../' + (bySlug[s].portrait || ''), who = (s) => s + ' | ' + bySlug[s].name + ' | ' + bySlug[s].role + ' ' + bySlug[s].role;
+    const block = (/<ul class="members">([\s\S]*?)<\/ul>/.exec(body) || ['', ''])[1];
+    first(href, block.split('<li>').slice(1).map((x) => one(/champions\/([^"]+)\.html" class="champion-card"/, x) + ' | ' + one(/class="champion-name">([^<]*)/, x) + ' | ' + one(/data-role="([^"]*)"/, x) + ' ' + one(/data-role="[^"]*">([^<]*)/, x) + ' | ' + one(/<img src="([^"]*)"/, x) + ' | ' + one(/--accent:([^"]*)"/, x)),
+      want.map((s) => who(s) + ' | ' + pic(s) + ' | ' + CH[s].colors.accent), members);
+    if (/No Champion carries this link yet/.test(body) !== !want.length) members.push(href + ': the "No Champion carries this link yet" line is ' + (want.length ? 'there, but it has members' : 'missing'));
+
+    // honorary members: one card per Champion with every source, then one per link that is let in
+    const kit = (a) => (a.kit ? 'Kit · ' : '') + a.chip, needs = (a) => a.needs || (a.chip === 'Core Passive' ? 'Always active' : 'With ' + a.name + ' slotted');
+    const honWant = hon.map((s) => { const src = M.honorary.filter((h) => h.slug === s); return ['../champions/' + s + '.html', bySlug[s].name, src.length === 1 && src[0].a.img ? '../' + src[0].a.img : pic(s), ...src.map((h) => kit(h.a) + ' / ' + h.a.name + ' / ' + needs(h.a))].join(' | '); })
+      .concat(M.groups.map((g) => [goto(g.link), '“' + g.link + '” allies', pic(g.slug), kit(g.a) + ' / ' + g.a.name + ' / With ' + bySlug[g.slug].name + ' on the team and ' + g.a.name + ' slotted' + (g.stays ? ', even when defeated' : '') + '. Carriers of the link only.'].join(' | ')));
+    const hb = (/id="honorary">([\s\S]*?)<\/section>/.exec(body) || ['', ''])[1];
+    first(href, hb.split(/<li class="hon[^"]*">/).slice(1).map((x) => [one(/<a href="([^"]*)"/, x), one(/class="who"[^>]*>([^<]*)/, x), one(/<img src="([^"]*)"/, x),
+      ...x.split('<p class="from">').slice(1).map((y) => one(/class="src[^"]*">([^<]*)/, y) + ' / ' + one(/class="ability">([^<]*)/, y) + ' / ' + one(/class="needs">([^<]*)/, y))].join(' | ')), honWant, honor);
+    if (!!hb !== !!honWant.length) honor.push(href + ': the Honorary block is ' + (hb ? 'there with nothing in it' : 'missing'));
+    M.honorary.forEach((h) => { if (h.a.img && !(ctx.IMAGE_CREDITS || {})[h.a.img]) honor.push(href + ': ' + h.a.img + ' has no credit in data/image-credits.js'); });
+
+    // effect rows: every Champion, source, ability and line
+    for (const sec of ['leaders', 'supporting', 'opposing']) {
+      const b = (new RegExp('id="' + sec + '">[\\s\\S]*?<ul class="rows">([\\s\\S]*?)</ul>').exec(body) || ['', ''])[1];
+      const have = b.split('<li class="row">').slice(1).flatMap((x) => [one(/champions\/([^"]+)\.html" class="who"/, x) + ' | ' + one(/class="who">([^<]*)/, x) + ' | ' + one(/data-role="([^"]*)"/, x) + ' ' + one(/data-role="[^"]*">([^<]*)/, x) + ' | ' + one(/<img src="([^"]*)"/, x),
+        ...x.split('<div class="effect">').slice(1).flatMap((y) => [one(/class="src[^"]*">([^<]*)/, y) + ' / ' + one(/class="ability">([^<]*)/, y), ...all(/<p class="fx">([\s\S]*?)<\/p>/g, y).map((m) => back(m[1]))])]);
+      first(href + ' ' + sec, have, M[sec].flatMap((r) => [who(r.slug) + ' | ' + pic(r.slug), ...r.fx.flatMap((f) => [f.a.chip + ' / ' + f.a.name, ...[...f.at].sort((x, y) => x - y).map((i) => f.a.lines[i])])]), effects);
     }
+    all(/<span class="ln" data-cat="(\w+)">([^<]*)<\/span>/g, body).forEach((m) => { if (!LINKS[unesc(m[2])] || LINKS[unesc(m[2])].category !== m[1]) effects.push(href + ': "' + m[2] + '" has the wrong colour'); });
+    if (/No Leader Ability, supporting effect or opposing effect/.test(body) !== !(M.leaders.length + M.supporting.length + M.opposing.length)) effects.push(href + ': the "no effect names this link" line is wrong');
   }
-  check('ERROR', 'Links in data/links.js with no page of their own', noPage);
+  check('ERROR', 'Effect lines that name a link and no rule can place (answer them in ' + EXC + ', with a reason)', place);
+  check('ERROR', 'Access lines not in the usual words: ' + usual, access);
+  check('ERROR', 'Exceptions and summons that match nothing any more', stale);
+  check('ERROR', 'Links in data/links.js with no page of their own' + FIX, noPage);
   check('ERROR', 'Link pages with no link in data/links.js', noLink);
-  check('ERROR', 'Link pages cut short or without a Members section', broken);
-  check('ERROR', 'Link pages whose Members differ from the data (run tools/roster/sync_link_pages.py --apply)', members);
-  check('ERROR', 'Member cards on link pages whose name, role or portrait is out of date (run sync_link_pages.py --apply)', details);
-  check('ERROR', 'Link pages whose roster link is missing or wrong (run sync_link_pages.py --apply)', rosterLink);
-  check('ERROR', 'Link pages with the wrong category, universe, stylesheets or scripts (run sync_link_pages.py --apply)', frame);
+  check('ERROR', 'Link pages cut short or in the old layout', broken);
+  check('ERROR', 'Link pages with the wrong category, universe, stylesheets or scripts' + FIX, frame);
   check('ERROR', 'Link pages whose site bar differs from data/site-nav.js (run tools/site/sync_site_bar.py --apply)', bars);
-  check('ERROR', 'Effect cards on link pages out of roster order (run sync_link_pages.py --apply)', effects);
+  check('ERROR', 'Link pages whose rail differs from the data: title, description, counts, related links, previous / next' + FIX, rail);
+  check('ERROR', 'Link pages whose Members differ from the data' + FIX, members);
+  check('ERROR', 'Link pages whose Honorary Members differ from the data' + FIX, honor);
+  check('ERROR', 'Link pages whose effect rows differ from the data' + FIX, effects);
 }
 
 /* 8. size budget for the data files (Decision 4) */

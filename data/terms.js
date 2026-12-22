@@ -4,4 +4,5 @@
 window.RULE_TERMS = {
   'Off-Field': { id: 'off-field', match: ['Off-Field'], summary: 'A unit that goes Off-Field temporarily leaves the battlefield. Unlike a Standby, the unit is not on the board at all, so nothing can reach it while it is away.' },
   'Guaranteed to Land': { id: 'guaranteed-to-land', match: ['guaranteed to land'], summary: 'An ability that is guaranteed to land cannot miss and cannot be evaded: it ignores ACC and EVA and any evasion effects.' },
+  'Honorary Member': { id: 'honorary-member', match: ['can receive buffs granted to'], summary: 'An Honorary Member of a link does not carry it, but can receive buffs granted to that link\'s allies, Leader Abilities included.' },
 };

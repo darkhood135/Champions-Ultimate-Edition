@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+<!-- Written by tools/roster/sync_link_pages.py from the data files. Edit the data and run it again; changes made here are lost. -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dragon Ball Universe — Champions Ultimate Edition</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/site.css">
 <link rel="stylesheet" href="../css/link-page.css">
 </head>
@@ -42,112 +43,71 @@
 </div></header>
 <!-- /SITE BAR -->
 
-<main id="main" tabindex="-1">
-
-<header class="page-header">
-  <div class="header-inner">
-    <a href="../links.html" class="back-link">&larr; Back to Links</a>
-    <span class="category-badge">Universe</span>
-    <h1 class="page-title">Dragon Ball Universe</h1>
-    <p class="page-desc">The Universe link for Champions who hail from the world of Dragon Ball &mdash; a cosmos of martial artists, gods, and warrior races where power scales without an apparent ceiling. Dragon Ball Universe Champions bring that escalating-power sensibility to the roster: they train, they transform, and they tend to end fights by simply becoming stronger than the problem in front of them.</p>
+<main id="main" tabindex="-1" class="link-page">
+  <div class="rail-col"><div class="rail">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol>
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../links.html">Links</a></li>
+      <li><a href="../links.html#universe">Universe</a></li>
+      <li aria-current="page">Dragon Ball Universe</li>
+    </ol></nav>
+    <div class="rail-id">
+      <span class="cat-chip"><i aria-hidden="true">U</i>Universe</span>
+      <h1>Dragon Ball Universe</h1>
+      <p class="link-desc">The Universe link for Champions who hail from the world of Dragon Ball — a cosmos of martial artists, gods, and warrior races where power scales without an apparent ceiling. Dragon Ball Universe Champions bring that escalating-power sensibility to the roster: they train, they transform, and they tend to end fights by simply becoming stronger than the problem in front of them.</p>
+    </div>
+    <ul class="counts">
+      <li><a href="#members"><span>Members</span><b>5</b></a></li>
+      <li><span class="zero"><span class="wide">Honorary members</span><span class="narrow" aria-hidden="true">Honorary</span><b>0</b></span></li>
+      <li><span class="zero"><span>Leaders</span><b>0</b></span></li>
+      <li><span class="zero"><span class="wide">Supporting Champions</span><span class="narrow" aria-hidden="true">Supporting</span><b>0</b></span></li>
+      <li><span class="zero"><span class="wide">Opposing Champions</span><span class="narrow" aria-hidden="true">Opposing</span><b>0</b></span></li>
+    </ul>
+    <p><a href="../champions.html?link=Dragon%20Ball%20Universe" class="roster-link btn">See them on the roster &rarr;</a></p>
+    <div class="more more--wide">
+      <h3 class="kicker">Often carried with</h3>
+      <ul class="link-pills">
+        <li><a href="../links/z-fighters.html" class="link-pill" data-cat="team">Z Fighters</a></li>
+        <li><a href="../links/saiyan.html" class="link-pill" data-cat="species">Saiyan</a></li>
+        <li><a href="../links/transformation-boost.html" class="link-pill" data-cat="physiology">Transformation Boost</a></li>
+        <li><a href="../links/supreme-power.html" class="link-pill" data-cat="powertier">Supreme Power</a></li>
+        <li><a href="../links/fierce-combatant.html" class="link-pill" data-cat="mindset">Fierce Combatant</a></li>
+        <li><a href="../links/elite-class.html" class="link-pill" data-cat="mindset">Elite Class</a></li>
+      </ul>
+      <nav class="prev-next" aria-label="Universe links">
+        <a href="../links/dc-universe.html" rel="prev"><span aria-hidden="true">&larr;</span>&nbsp;DC Universe</a>
+        <a href="../links/drunken-goddess-reflux-universe.html" rel="next">Drunken Goddess Reflux Universe&nbsp;<span aria-hidden="true">&rarr;</span></a>
+      </nav>
+    </div>
+  </div></div>
+  <div class="link-main">
+    <section class="panel" id="members" aria-labelledby="h-lineup">
+      <div class="panel-head"><h2 id="h-lineup">Lineup</h2><p>5 members · roster order</p></div>
+      <ul class="members">
+        <li><a href="../champions/goku.html" class="champion-card" style="--accent:#f97316"><span class="champion-image"><img src="../images/champion-images/goku.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Berserker">Berserker</span><span class="champion-name">Goku</span></a></li>
+        <li><a href="../champions/goku(super-saiyan).html" class="champion-card" style="--accent:#facc15"><span class="champion-image"><img src="../images/champion-images/goku(super-saiyan).png" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Defender">Defender</span><span class="champion-name">Goku (Super Saiyan)</span></a></li>
+        <li><a href="../champions/vegeta.html" class="champion-card" style="--accent:#9333ea"><span class="champion-image"><img src="../images/champion-images/vegeta.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Blaster">Blaster</span><span class="champion-name">Vegeta</span></a></li>
+        <li><a href="../champions/frieza.html" class="champion-card" style="--accent:#a855f7"><span class="champion-image"><img src="../images/champion-images/frieza.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Summoner">Summoner</span><span class="champion-name">Frieza</span></a></li>
+        <li><a href="../champions/krillin.html" class="champion-card" style="--accent:#f97316"><span class="champion-image"><img src="../images/champion-images/krillin.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Breaker">Breaker</span><span class="champion-name">Krillin</span></a></li>
+      </ul>
+    </section>
+    <p class="quiet">No Leader Ability, supporting effect or opposing effect names this link yet.</p>
   </div>
-</header>
-
-<div class="link-main">
-
-  <!-- MEMBERS -->
-  <section>
-    <h2 class="section-title">Members</h2>
-    <a href="../champions.html?link=Dragon%20Ball%20Universe" class="roster-link">See them on the roster &rarr;</a>
-    <p class="section-subtitle">Champions whose Links include &quot;Dragon Ball Universe&quot;.</p>
-    <div class="member-grid">
-
-      <a href="../champions/goku.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/goku.jpg" alt="Goku">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Berserker">Berserker</div>
-        <div class="champion-name">Goku</div>
-      </a>
-
-      <a href="../champions/goku(super-saiyan).html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/goku(super-saiyan).png" alt="Goku (Super Saiyan)">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Defender">Defender</div>
-        <div class="champion-name">Goku (Super Saiyan)</div>
-      </a>
-
-      <a href="../champions/vegeta.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/vegeta.jpg" alt="Vegeta">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Blaster">Blaster</div>
-        <div class="champion-name">Vegeta</div>
-      </a>
-
-      <a href="../champions/frieza.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/frieza.jpg" alt="Frieza">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Summoner">Summoner</div>
-        <div class="champion-name">Frieza</div>
-      </a>
-
-      <a href="../champions/krillin.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/krillin.jpg" alt="Krillin">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Breaker">Breaker</div>
-        <div class="champion-name">Krillin</div>
-      </a>
-
+    <div class="more more--narrow">
+      <h3 class="kicker">Often carried with</h3>
+      <ul class="link-pills">
+        <li><a href="../links/z-fighters.html" class="link-pill" data-cat="team">Z Fighters</a></li>
+        <li><a href="../links/saiyan.html" class="link-pill" data-cat="species">Saiyan</a></li>
+        <li><a href="../links/transformation-boost.html" class="link-pill" data-cat="physiology">Transformation Boost</a></li>
+        <li><a href="../links/supreme-power.html" class="link-pill" data-cat="powertier">Supreme Power</a></li>
+        <li><a href="../links/fierce-combatant.html" class="link-pill" data-cat="mindset">Fierce Combatant</a></li>
+        <li><a href="../links/elite-class.html" class="link-pill" data-cat="mindset">Elite Class</a></li>
+      </ul>
+      <nav class="prev-next" aria-label="Universe links">
+        <a href="../links/dc-universe.html" rel="prev"><span aria-hidden="true">&larr;</span>&nbsp;DC Universe</a>
+        <a href="../links/drunken-goddess-reflux-universe.html" rel="next">Drunken Goddess Reflux Universe&nbsp;<span aria-hidden="true">&rarr;</span></a>
+      </nav>
     </div>
-  </section>
-
-  <!-- LEADERS -->
-  <section>
-    <h2 class="section-title">Leaders</h2>
-    <p class="section-subtitle">Champions whose Leader Ability provides benefits to Dragon Ball Universe allies.</p>
-    <div class="empty">
-      No Champion&rsquo;s Leader Ability currently buffs Dragon Ball Universe allies.
-    </div>
-  </section>
-
-  <!-- SUPPORTERS -->
-  <section>
-    <h2 class="section-title">Supporting Champions</h2>
-    <p class="section-subtitle">Champions whose passives, ULTIMATUMs, specials or costume effects explicitly buff Dragon Ball Universe allies (excluding Leader Abilities).</p>
-    <div class="empty">
-      No Champions yet have non-Leader effects that buff Dragon Ball Universe allies.
-    </div>
-  </section>
-
-  <!-- OPPOSERS -->
-  <section>
-    <h2 class="section-title">Opposing Champions</h2>
-    <p class="section-subtitle">Champions whose abilities explicitly deal extra damage to, or apply harsher effects against, Dragon Ball Universe members.</p>
-    <div class="empty">
-      No Champions yet have effects that explicitly counter Dragon Ball Universe members.
-    </div>
-  </section>
-
-  <!-- BEST TEAMS -->
-  <section>
-    <h2 class="section-title">Best Teams Per Mode</h2>
-    <p class="section-subtitle">Recommended six-Champion compositions for each game mode.</p>
-    <div class="empty">
-      Only 5 Dragon Ball Universe Champions are currently designed. More members are needed before full six-Champion team compositions can be recommended.
-    </div>
-  </section>
-
-</div>
-
 </main>
 
 <!-- The backdrop and the music player: js/site-page.js says which universe, the Archive's shell (last) does the rest. -->

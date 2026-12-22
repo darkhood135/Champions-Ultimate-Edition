@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+<!-- Written by tools/roster/sync_link_pages.py from the data files. Edit the data and run it again; changes made here are lost. -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Super Soldier — Champions Ultimate Edition</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/site.css">
 <link rel="stylesheet" href="../css/link-page.css">
 </head>
@@ -42,105 +43,82 @@
 </div></header>
 <!-- /SITE BAR -->
 
-<main id="main" tabindex="-1">
-
-<header class="page-header">
-  <div class="header-inner">
-    <a href="../links.html" class="back-link">&larr; Back to Links</a>
-    <span class="category-badge">Physiology</span>
-    <h1 class="page-title">Super Soldier</h1>
-    <p class="page-desc">Human beings pushed to the pinnacle of physical perfection through science. Super Soldier Champions aren't superhuman by birth &mdash; they're the finished product of programs meant to build the perfect fighter: peak strength, speed, endurance, and reflexes wrapped around an ordinary human will that refuses to break.</p>
+<main id="main" tabindex="-1" class="link-page">
+  <div class="rail-col"><div class="rail">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol>
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../links.html">Links</a></li>
+      <li><a href="../links.html#physiology">Physiology</a></li>
+      <li aria-current="page">Super Soldier</li>
+    </ol></nav>
+    <div class="rail-id">
+      <span class="cat-chip"><i aria-hidden="true">P</i>Physiology</span>
+      <h1>Super Soldier</h1>
+      <p class="link-desc">Human beings pushed to the pinnacle of physical perfection through science. Super Soldier Champions aren't superhuman by birth — they're the finished product of programs meant to build the perfect fighter: peak strength, speed, endurance, and reflexes wrapped around an ordinary human will that refuses to break.</p>
+    </div>
+    <ul class="counts">
+      <li><a href="#members"><span>Members</span><b>3</b></a></li>
+      <li><span class="zero"><span class="wide">Honorary members</span><span class="narrow" aria-hidden="true">Honorary</span><b>0</b></span></li>
+      <li><a href="#leaders"><span>Leaders</span><b>1</b></a></li>
+      <li><span class="zero"><span class="wide">Supporting Champions</span><span class="narrow" aria-hidden="true">Supporting</span><b>0</b></span></li>
+      <li><span class="zero"><span class="wide">Opposing Champions</span><span class="narrow" aria-hidden="true">Opposing</span><b>0</b></span></li>
+    </ul>
+    <p><a href="../champions.html?link=Super%20Soldier" class="roster-link btn">See them on the roster &rarr;</a></p>
+    <div class="more more--wide">
+      <h3 class="kicker">Often carried with</h3>
+      <ul class="link-pills">
+        <li><a href="../links/new-avengers.html" class="link-pill" data-cat="team">New Avengers</a></li>
+        <li><a href="../links/street-level.html" class="link-pill" data-cat="powertier">Street Level</a></li>
+        <li><a href="../links/firearm-expert.html" class="link-pill" data-cat="mindset">Firearm Expert</a></li>
+        <li><a href="../links/stalker-in-the-shadows.html" class="link-pill" data-cat="mindset">Stalker in the Shadows</a></li>
+        <li><a href="../links/avengers.html" class="link-pill" data-cat="team">Avengers</a></li>
+        <li><a href="../links/lab-experiment.html" class="link-pill" data-cat="physiology">Lab Experiment</a></li>
+      </ul>
+      <nav class="prev-next" aria-label="Physiology links">
+        <a href="../links/transformation-boost.html" rel="prev"><span aria-hidden="true">&larr;</span>&nbsp;Transformation Boost</a>
+        <a href="../links/youth.html" rel="next">Youth&nbsp;<span aria-hidden="true">&rarr;</span></a>
+      </nav>
+    </div>
+  </div></div>
+  <div class="link-main">
+    <section class="panel" id="members" aria-labelledby="h-lineup">
+      <div class="panel-head"><h2 id="h-lineup">Lineup</h2><p>3 members · roster order</p></div>
+      <ul class="members">
+        <li><a href="../champions/captain-america.html" class="champion-card" style="--accent:#60a5fa"><span class="champion-image"><img src="../images/champion-images/captain-america.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Defender">Defender</span><span class="champion-name">Captain America</span></a></li>
+        <li><a href="../champions/black-widow.html" class="champion-card" style="--accent:#e8373f"><span class="champion-image"><img src="../images/champion-images/black-widow.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Striker">Striker</span><span class="champion-name">Black Widow</span></a></li>
+        <li><a href="../champions/the-winter-soldier.html" class="champion-card" style="--accent:#e5484d"><span class="champion-image"><img src="../images/champion-images/the-winter-soldier.jpg" alt=""></span><span class="champion-overlay"></span><span class="role-badge" data-role="Blaster">Blaster</span><span class="champion-name">The Winter Soldier</span></a></li>
+      </ul>
+    </section>
+    <section class="panel" aria-labelledby="h-allies">
+      <div class="panel-head"><h2 id="h-allies">For “Super Soldier” allies</h2><p>Buffs they receive, or that their presence sets off</p></div>
+      <h3 class="group group--leaders" id="leaders">Leaders <span>1</span></h3>
+      <ul class="rows">
+        <li class="row">
+          <div class="row-who"><span class="face"><img src="../images/champion-images/black-widow.jpg" alt="" loading="lazy"></span><div><a href="../champions/black-widow.html" class="who">Black Widow</a><span class="role" data-role="Striker">Striker</span></div></div>
+          <div class="row-effects">
+            <div class="effect"><p class="from"><span class="src src--leader">Leader</span> <span class="ability">Built to Kill</span></p>
+              <p class="fx">&quot;<span class="ln" data-cat="physiology">Super Soldier</span>&quot; allies gain <b>+15% ATK</b> and <b>+3% SPD</b> in battle.</p>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </section>
   </div>
-</header>
-
-<div class="link-main">
-
-  <!-- MEMBERS -->
-  <section>
-    <h2 class="section-title">Members</h2>
-    <a href="../champions.html?link=Super%20Soldier" class="roster-link">See them on the roster &rarr;</a>
-    <p class="section-subtitle">Champions whose Links include &quot;Super Soldier&quot;.</p>
-    <div class="member-grid">
-
-      <a href="../champions/captain-america.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/captain-america.jpg" alt="Captain America">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Defender">Defender</div>
-        <div class="champion-name">Captain America</div>
-      </a>
-
-      <a href="../champions/black-widow.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/black-widow.jpg" alt="Black Widow">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Striker">Striker</div>
-        <div class="champion-name">Black Widow</div>
-      </a>
-
-      <a href="../champions/the-winter-soldier.html" class="champion-card">
-        <div class="champion-image">
-          <img src="../images/champion-images/the-winter-soldier.jpg" alt="The Winter Soldier">
-        </div>
-        <div class="champion-overlay"></div>
-        <div class="role-badge" data-role="Blaster">Blaster</div>
-        <div class="champion-name">The Winter Soldier</div>
-      </a>
-
+    <div class="more more--narrow">
+      <h3 class="kicker">Often carried with</h3>
+      <ul class="link-pills">
+        <li><a href="../links/new-avengers.html" class="link-pill" data-cat="team">New Avengers</a></li>
+        <li><a href="../links/street-level.html" class="link-pill" data-cat="powertier">Street Level</a></li>
+        <li><a href="../links/firearm-expert.html" class="link-pill" data-cat="mindset">Firearm Expert</a></li>
+        <li><a href="../links/stalker-in-the-shadows.html" class="link-pill" data-cat="mindset">Stalker in the Shadows</a></li>
+        <li><a href="../links/avengers.html" class="link-pill" data-cat="team">Avengers</a></li>
+        <li><a href="../links/lab-experiment.html" class="link-pill" data-cat="physiology">Lab Experiment</a></li>
+      </ul>
+      <nav class="prev-next" aria-label="Physiology links">
+        <a href="../links/transformation-boost.html" rel="prev"><span aria-hidden="true">&larr;</span>&nbsp;Transformation Boost</a>
+        <a href="../links/youth.html" rel="next">Youth&nbsp;<span aria-hidden="true">&rarr;</span></a>
+      </nav>
     </div>
-  </section>
-
-  <!-- LEADERS -->
-  <section>
-    <h2 class="section-title">Leaders</h2>
-    <p class="section-subtitle">Champions whose Leader Ability provides benefits to Super Soldier allies.</p>
-    <div class="effect-grid">
-
-      <a href="../champions/black-widow.html" class="effect-card effect-card--leader">
-        <div class="effect-portrait">
-          <img src="../images/champion-images/black-widow.jpg" alt="Black Widow">
-        </div>
-        <div class="effect-body">
-          <div class="effect-name">Black Widow</div>
-          <div class="effect-source">Leader &middot; Built to Kill</div>
-          <div class="effect-text">&quot;Super Soldier&quot; allies gain +15% ATK and +3% SPD in battle.</div>
-        </div>
-      </a>
-
-    </div>
-  </section>
-
-  <!-- SUPPORTERS -->
-  <section>
-    <h2 class="section-title">Supporting Champions</h2>
-    <p class="section-subtitle">Champions whose passives, ULTIMATUMs, specials or costume effects explicitly buff Super Soldier allies (excluding Leader Abilities).</p>
-    <div class="empty">
-      No Champions yet have non-Leader effects that buff Super Soldier allies.
-    </div>
-  </section>
-
-  <!-- OPPOSERS -->
-  <section>
-    <h2 class="section-title">Opposing Champions</h2>
-    <p class="section-subtitle">Champions whose abilities explicitly deal extra damage to, or apply harsher effects against, Super Soldier members.</p>
-    <div class="empty">
-      No Champions yet have effects that explicitly counter Super Soldier members.
-    </div>
-  </section>
-
-  <!-- BEST TEAMS -->
-  <section>
-    <h2 class="section-title">Best Teams Per Mode</h2>
-    <p class="section-subtitle">Recommended six-Champion compositions for each game mode.</p>
-    <div class="empty">
-      Only 1 Super Soldier Champion is currently designed. More members are needed before full six-Champion team compositions can be recommended.
-    </div>
-  </section>
-
-</div>
-
 </main>
 
 <!-- The backdrop and the music player: js/site-page.js says which universe, the Archive's shell (last) does the rest. -->
