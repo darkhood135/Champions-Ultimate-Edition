@@ -1,382 +1,119 @@
 <!DOCTYPE html>
 <html lang="en">
+<!-- Written by tools/site/sync_home.py from the data files. Edit data/home.js (or the data) and run it again; changes made here are lost. -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Champions Ultimate Edition</title>
+<meta name="description" content="A crossover RPG that doesn’t exist, documented as if it had launched. A fan-made design project. There is no game to download.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background: #0d0e11;
-    color: #f0f1f3;
-    min-height: 100vh;
-    padding: 60px 28px 60px;
-  }
-
-  .container {
-    max-width: 1280px;
-    margin: 0 auto;
-  }
-
-  /* ====================== LOGO ====================== */
-  .logo-wrap {
-    display: flex;
-    justify-content: center;
-    margin-bottom: 64px;
-  }
-
-  .logo-wrap a {
-    display: block;
-    line-height: 0;
-  }
-
-  .logo-wrap img {
-    max-width: 100%;
-    width: 620px;
-    height: auto;
-  }
-
-  .logo-fallback {
-    text-align: center;
-    font-size: 64px;
-    font-weight: 800;
-    letter-spacing: 4px;
-    color: #f0f1f3;
-    text-transform: uppercase;
-    line-height: 1;
-  }
-
-  .logo-fallback .sub {
-    display: block;
-    font-size: 28px;
-    color: #4aa3ff;
-    margin-top: 6px;
-    letter-spacing: 3px;
-  }
-
-  /* ====================== CARD GRID ====================== */
-  .card-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 22px;
-  }
-
-  .card {
-    position: relative;
-    aspect-ratio: 4 / 3;
-    border-radius: 14px;
-    background: #14161a;
-    border: 1px solid #2c3038;
-    overflow: hidden;
-    text-decoration: none;
-    color: #f0f1f3;
-    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-    display: block;
-  }
-
-  .card:hover {
-    transform: translateY(-4px);
-    border-color: #3c4047;
-    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
-  }
-
-  .card-image {
-    position: absolute;
-    inset: 0;
-    background-size: cover;
-    background-position: center;
-    transition: transform 0.3s ease;
-  }
-
-  .card:hover .card-image {
-    transform: scale(1.05);
-  }
-
-  .card-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg,
-      rgba(13, 14, 17, 0.15) 0%,
-      rgba(13, 14, 17, 0.15) 45%,
-      rgba(13, 14, 17, 0.75) 75%,
-      rgba(13, 14, 17, 0.98) 100%);
-  }
-
-  .card-label {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    padding: 22px 24px 24px;
-    text-align: center;
-    border-top: 2px solid currentColor;
-    z-index: 2;
-  }
-
-  .card-label .title {
-    font-size: 22px;
-    font-weight: 800;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    color: currentColor;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
-    line-height: 1;
-  }
-
-  .card-label .subtitle {
-    font-size: 11px;
-    color: #c5c8d0;
-    margin-top: 8px;
-    font-style: italic;
-    letter-spacing: 0.5px;
-    font-weight: 500;
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
-  }
-
-  /* ====================== CARD COLORS (placeholder gradients) ======================
-     Each card has a color identity (accent line + title) and a placeholder
-     gradient background. Replace .card-image's background-image with a real
-     image URL when ready, e.g. background-image: url('images/champions.jpg'); */
-
-  .card--champions    { color: #ff5b5b; }
-  .card--champions    .card-image { background-image: url('images/champions.jpg'); }
-
-  .card--battlefields { color: #4aa3ff; }
-  .card--battlefields .card-image { background-image: url('images/battlefields.jpg'); }
-
-  .card--links        { color: #c084fc; }
-  .card--links        .card-image { background-image: url('images/links.jpg'); }
-
-  .card--lore         { color: #efb73f; }
-  .card--lore         .card-image { background-image: url('images/lore.jpg'); }
-
-  .card--missions     { color: #3fb16c; }
-  .card--missions     .card-image { background-image: url('images/missions.jpg'); }
-
-  .card--tierlists    { color: #f0894a; }
-  .card--tierlists    .card-image { background-image: url('images/tierlist.jpg'); }
-
-  .card--catechism    { color: #2dd4bf; }
-  .card--catechism    .card-image { background-image: url('images/the-catechism.jpg'); }
-
-  .card--modes        { color: #e74c87; }
-  .card--modes        .card-image { background-image: url('images/gamemodes.jpg'); }
-
-  .card--enemies      { color: #b91c1c; }
-  .card--enemies      .card-image { background-image: url('images/enemies.jpg'); }
-
-  .card--summons      { color: #b794f4; }
-  .card--summons      .card-image { background-image: url('images/summons.jpg'); }
-
-  .card--items        { color: #d4843a; }
-  .card--items        .card-image { background-image: url('images/items.jpg'); }
-
-  .card--artifacts    { color: #818cf8; }
-  .card--artifacts    .card-image { background-image: url('images/artifacts.png'); }
-
-  /* External link indicator */
-  .card[target="_blank"] .card-label .title::after {
-    content: ' \2197';
-    font-size: 16px;
-    margin-left: 4px;
-    opacity: 0.6;
-  }
-
-  /* Coming soon variant — apply class card--coming-soon to disable a card */
-  .card--coming-soon { pointer-events: none; }
-  .card--coming-soon .card-image { filter: grayscale(100%); opacity: 0.3; }
-  .card--coming-soon .card-label { color: #4f535c !important; }
-  .card--coming-soon .card-label .title { color: #4f535c; }
-  .card--coming-soon .card-label .subtitle::before {
-    content: 'Coming soon · ';
-    color: #6b7280;
-    font-weight: 600;
-    font-style: normal;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    font-size: 10px;
-  }
-
-  /* ====================== FOOTER ====================== */
-  footer {
-    text-align: center;
-    margin-top: 72px;
-    padding-top: 32px;
-    border-top: 1px solid #2c3038;
-    color: #4f535c;
-    font-size: 13px;
-    letter-spacing: 0.5px;
-  }
-
-  footer a {
-    color: #6b7280;
-    text-decoration: none;
-    transition: color 0.15s ease;
-  }
-
-  footer a:hover { color: #c5c8d0; }
-
-  /* ====================== RESPONSIVE ====================== */
-  @media (max-width: 900px) {
-    .card-grid { grid-template-columns: repeat(2, 1fr); }
-  }
-
-  @media (max-width: 600px) {
-    body { padding: 40px 18px; }
-    .card-grid { grid-template-columns: 1fr; }
-    .logo-wrap img { width: 90%; }
-    .logo-fallback { font-size: 44px; }
-    .logo-fallback .sub { font-size: 20px; }
-    .card-label .title { font-size: 18px; letter-spacing: 2px; }
-  }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/home.css">
 </head>
-<body>
-<div class="container">
-
-  <!-- =============================================
-       LOGO
-       Drop your logo image at images/champions-logo.png
-       If the file is missing, the styled text fallback shows.
-       ============================================= -->
-  <div class="logo-wrap">
-    <a href="index.html">
-      <img src="images/champions-logo.png"
-           alt="Champions Ultimate Edition"
-           onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-      <div class="logo-fallback" style="display: none;">
-        Champions
-        <span class="sub">Ultimate Edition</span>
-      </div>
-    </a>
+<body data-page="home" data-universe="multiversal">
+<!-- SITE BAR: written by tools/site/sync_site_bar.py from data/site-nav.js -->
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="site-bar"><div class="site-bar-in">
+  <a class="site-brand wm" href="index.html" aria-label="Champions Ultimate Edition, home" aria-current="page"><b>CHAMPI<i class="wm-o"></i>NS</b><span>ULTIMATE EDITION</span></a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="champions.html">Champions</a>
+    <a href="links.html">Links</a>
+    <a href="items.html">Items</a>
+    <a href="summons.html">Summons</a>
+    <a href="enemies.html">Enemies</a>
+    <a href="battlefields.html">Battlefields</a>
+    <a href="artifacts.html">Artifacts</a>
+    <a href="catechism.html">The Catechism</a>
+    <a href="lore.html" data-no-swap>The Archive</a>
+  </nav>
+  <details class="site-menu"><summary>Menu</summary>
+    <nav aria-label="Site">
+      <a href="champions.html">Champions</a>
+      <a href="links.html">Links</a>
+      <a href="items.html">Items</a>
+      <a href="summons.html">Summons</a>
+      <a href="enemies.html">Enemies</a>
+      <a href="battlefields.html">Battlefields</a>
+      <a href="artifacts.html">Artifacts</a>
+      <a href="catechism.html">The Catechism</a>
+      <a href="lore.html" data-no-swap>The Archive</a>
+    </nav></details>
+</div></header>
+<!-- /SITE BAR -->
+<main id="main" tabindex="-1" class="railed home">
+<div class="rail-col"><div class="rail">
+  <h1 class="wm"><span class="sr-only">Champions Ultimate Edition</span><b aria-hidden="true">CHAMPI<i class="wm-o"></i>NS</b><span class="wm-sub" aria-hidden="true"><i>U</i><i>L</i><i>T</i><i>I</i><i>M</i><i>A</i><i>T</i><i>E</i><i class="sp"></i><i>E</i><i>D</i><i>I</i><i>T</i><i>I</i><i>O</i><i>N</i></span></h1>
+  <div class="pitch">
+    <p class="chip-row"><span class="status-chip">Pre-release</span><span class="status-note">A fan-made design project</span></p>
+    <p class="tagline">A crossover RPG that doesn’t exist, documented as if it had launched.</p>
+    <p class="lead">Champions from Marvel, DC, Dragon Ball and 6 more universes share one battle system. This site is its design document: every kit, rule and story, written out in full. There is no game to download.</p>
   </div>
-
-  <!-- =============================================
-       CATEGORY GRID
-       ============================================= -->
-  <div class="card-grid">
-
-    <a href="champions.html" class="card card--champions">
-      <div class="card-image"></div>
-      <div class="card-overlay"></div>
-      <div class="card-label">
-        <div class="title">Champions</div>
-        <div class="subtitle">Every playable character</div>
-      </div>
-    </a>
-
-    <a href="enemies.html" class="card card--enemies">
-      <div class="card-image"></div>
-      <div class="card-overlay"></div>
-      <div class="card-label">
-        <div class="title">Enemies</div>
-        <div class="subtitle">Bosses &amp; non-playable foes</div>
-      </div>
-    </a>
-
-    <a href="summons.html" class="card card--summons">
-      <div class="card-image"></div>
-      <div class="card-overlay"></div>
-      <div class="card-label">
-        <div class="title">Summons</div>
-        <div class="subtitle">Allies called mid-battle</div>
-      </div>
-    </a>
-
-    <a href="battlefields.html" class="card card--battlefields">
-      <div class="card-image"></div>
-      <div class="card-overlay"></div>
-      <div class="card-label">
-        <div class="title">Battlefields</div>
-        <div class="subtitle">Stages, obstacles &amp; elevation</div>
-      </div>
-    </a>
-
-    <a href="items.html" class="card card--items">
-      <div class="card-image"></div>
-      <div class="card-overlay"></div>
-      <div class="card-label">
-        <div class="title">Items</div>
-        <div class="subtitle">Battlefield pickups &amp; consumables</div>
-      </div>
-    </a>
-
-    <a href="artifacts.html" class="card card--artifacts">
-      <div class="card-image"></div>
-      <div class="card-overlay"></div>
-      <div class="card-label">
-        <div class="title">Artifacts</div>
-        <div class="subtitle">Equippable extra passives</div>
-      </div>
-    </a>
-
-    <a href="links.html" class="card card--links">
-      <div class="card-image"></div>
-      <div class="card-overlay"></div>
-      <div class="card-label">
-        <div class="title">Links</div>
-        <div class="subtitle">Teams, factions &amp; affiliations</div>
-      </div>
-    </a>
-
-    <a href="lore.html" class="card card--lore">
-      <div class="card-image"></div>
-      <div class="card-overlay"></div>
-      <div class="card-label">
-        <div class="title">Lore</div>
-        <div class="subtitle">The multiversal story</div>
-      </div>
-    </a>
-
-    <a href="missions.html" class="card card--missions">
-      <div class="card-image"></div>
-      <div class="card-overlay"></div>
-      <div class="card-label">
-        <div class="title">Missions</div>
-        <div class="subtitle">Main story, events &amp; trials</div>
-      </div>
-    </a>
-
-    <a href="tier-lists.html" class="card card--tierlists">
-      <div class="card-image"></div>
-      <div class="card-overlay"></div>
-      <div class="card-label">
-        <div class="title">Tier Lists</div>
-        <div class="subtitle">PvP and PvE rankings</div>
-      </div>
-    </a>
-
-    <!-- Suggested additions — remove or rename if you don't want them -->
-
-    <a href="game-modes.html" class="card card--modes">
-      <div class="card-image"></div>
-      <div class="card-overlay"></div>
-      <div class="card-label">
-        <div class="title">Game Modes</div>
-        <div class="subtitle">Arena, Clash, Dark Dimension &amp; more</div>
-      </div>
-    </a>
-
-    <a href="catechism.html" class="card card--catechism">
-      <div class="card-image"></div>
-      <div class="card-overlay"></div>
-      <div class="card-label">
-        <div class="title">The Catechism</div>
-        <div class="subtitle">Rulebook &amp; mechanics reference</div>
-      </div>
-    </a>
-
+  <nav aria-label="Sections">
+    <h2 class="menu-h">The Game</h2>
+    <ul class="menu">
+      <li><a class="sec-row" href="champions.html" data-sec="champions"><i class="ltr" aria-hidden="true">C</i><span class="sec-name">Champions</span><span class="sec-count"><b>40</b> of 414 finished</span></a></li>
+      <li><a class="sec-row" href="links.html" data-sec="links"><i class="ltr" aria-hidden="true">L</i><span class="sec-name">Links</span><span class="sec-count"><b>95</b> links</span></a></li>
+      <li><a class="sec-row" href="items.html" data-sec="items"><i class="ltr" aria-hidden="true">I</i><span class="sec-name">Items</span><span class="sec-count"><b>9</b> items</span></a></li>
+      <li><a class="sec-row" href="summons.html" data-sec="summons"><i class="ltr" aria-hidden="true">S</i><span class="sec-name">Summons</span><span class="sec-count"><b>11</b> summons</span></a></li>
+      <li><a class="sec-row" href="enemies.html" data-sec="enemies"><i class="ltr" aria-hidden="true">E</i><span class="sec-name">Enemies</span><span class="sec-count"><b>1</b> enemy</span></a></li>
+      <li><a class="sec-row" href="battlefields.html" data-sec="battlefields"><i class="ltr" aria-hidden="true">B</i><span class="sec-name">Battlefields</span><span class="sec-count"><b>3</b> of 17 with pages</span></a></li>
+      <li><a class="sec-row" href="artifacts.html" data-sec="artifacts"><i class="ltr" aria-hidden="true">A</i><span class="sec-name">Artifacts</span><span class="sec-count"><b>37</b> artifacts</span></a></li>
+      <li><a class="sec-row" href="catechism.html" data-sec="catechism"><i class="ltr" aria-hidden="true">C</i><span class="sec-name">The Catechism</span><span class="sec-count"><b>71</b> status effects</span></a></li>
+    </ul>
+    <h2 class="menu-h">The Story</h2>
+    <ul class="menu">
+      <li><a class="sec-row" href="lore.html" data-sec="archive" data-no-swap><i class="ltr" aria-hidden="true">A</i><span class="sec-name">The Archive</span><span class="sec-count"><b>15</b> stories<span class="x"> · <b>264</b> Memories</span></span></a></li>
+    </ul>
+  </nav>
+  <p class="soon-line">Still to come: Missions, Tier Lists, Game Modes and an Updates page.</p>
+</div></div>
+<div class="stage-col">
+<section class="stage" style="--accent:#ff5b5b;--ink:#ff5b5b" aria-label="Featured Champion">
+  <div class="stage-art" style="background-image:url('images/backdrops/champions/spider-man.webp');background-position:62% 20%"></div>
+  <p class="stage-credit">Art by @MugiT49</p>
+  <div class="stage-card">
+    <div class="stage-portrait"><img src="images/champion-images/spider-man.jpg" alt="" width="150" height="188"><span class="pc">Art by Dale Keown, colors by Frank D'Armata · Amazing Spider-Man: You’re Hired! #1 variant cover (Marvel, 2011)</span></div>
+    <div class="stage-info">
+      <p class="kicker">Featured Champion</p>
+      <h2>Spider-Man</h2>
+      <p class="real">Peter Parker</p>
+      <p class="badges"><span class="role-badge" data-role="Striker">Striker</span><span class="uni-badge"><img src="images/lore/logos/marvel.png" alt="">Marvel</span><span class="rel-badge">Launch · v1.0.0</span></p>
+      <p class="stage-tag">Bitten by a radioactive spider and bound by the lesson that great power demands great responsibility, Peter Parker guards the streets of New York as the friendly neighborhood hero known as the Amazing Spider-Man.</p>
+      <p class="cta"><a class="btn btn--accent" href="champions/spider-man.html">Open sheet&nbsp;<span aria-hidden="true">→</span></a><a class="btn" href="champions.html">All 40 Champions</a></p>
+    </div>
   </div>
-
-  <footer>
-    Champions Ultimate Edition · A multiversal RPG concept
-  </footer>
-
+</section>
+<section class="panel from-archive" data-sec="archive" aria-labelledby="h-archive">
+  <div class="index-head"><h2 id="h-archive">From The Archive</h2><p>15 stories written · 264 Memories</p><a class="more" href="lore.html" data-no-swap>Open The Archive&nbsp;<span aria-hidden="true">→</span></a></div>
+  <ul class="story-tiles">
+    <li><a class="story-tile" href="lore/worlds-apart/dc/the-man-of-steel.html" data-no-swap style="--cat:#2f9be0"><img src="images/lore/icons/dc-the-man-of-steel-icon.jpg" alt="" width="52" height="52" loading="lazy"><span><small>DC</small><strong>The Man of Steel</strong></span></a></li>
+    <li><a class="story-tile" href="lore/worlds-apart/wizarding-world/the-philosophers-stone.html" data-no-swap style="--cat:#d8a93a"><img src="images/lore/icons/the-philosophers-stone-icon.jpg" alt="" width="52" height="52" loading="lazy"><span><small>The Wizarding World</small><strong>The Philosopher’s Stone</strong></span></a></li>
+    <li><a class="story-tile" href="lore/worlds-apart/wizarding-world/the-ancient-legacy.html" data-no-swap style="--cat:#d8a93a"><img src="images/lore/icons/the-ancient-legacy-icon.jpg" alt="" width="52" height="52" loading="lazy"><span><small>The Wizarding World</small><strong>The Ancient Legacy</strong></span></a></li>
+    <li><a class="story-tile" href="lore/worlds-apart/mouthwashing/the-final-delivery.html" data-no-swap style="--cat:#c75d82"><img src="images/lore/icons/the-final-delivery-icon.jpg" alt="" width="52" height="52" loading="lazy"><span><small>Mouthwashing</small><strong>The Final Delivery</strong></span></a></li>
+    <li><a class="story-tile" href="lore/worlds-apart/drunken-goddess-reflux/abandon-all-despair.html" data-no-swap style="--cat:#ec4899"><img src="images/lore/icons/abandon-all-despair-icon.jpg" alt="" width="52" height="52" loading="lazy"><span><small>Drunken Goddess Reflux</small><strong>Abandon All Despair</strong></span></a></li>
+  </ul>
+</section>
 </div>
+</main>
+<footer class="home-foot">
+  <p><b>Champions Ultimate Edition</b> is a fan-made design project. Every character belongs to its owner; every piece of art is credited to its artist or source.</p>
+  <details class="art-credits"><summary>Art on this page <span>9 credits</span></summary>
+    <ul>
+      <li><b>Page backdrop</b> <span>Art by George Pérez · JLA/Avengers (DC/Marvel, 2003)</span></li>
+      <li><b>Spider-Man (portrait)</b> <span>Art by Dale Keown, colors by Frank D'Armata · Amazing Spider-Man: You’re Hired! #1 variant cover (Marvel, 2011)</span></li>
+      <li><b>Spider-Man (backdrop)</b> <span>Art by @MugiT49</span></li>
+      <li><b>Marvel (emblem)</b> <span>Logo: Marvel</span></li>
+      <li><b>The Man of Steel (icon)</b> <span>Art by Gary Frank</span></li>
+      <li><b>The Philosopher’s Stone (icon)</b> <span>Art by Olly Moss</span></li>
+      <li><b>The Ancient Legacy (icon)</b> <span>Official art: Hogwarts Legacy</span></li>
+      <li><b>The Final Delivery (icon)</b> <span>Screenshot: Mouthwashing</span></li>
+      <li><b>Abandon All Despair (icon)</b> <span>Official art: Drunken Goddess Reflux</span></li>
+    </ul>
+  </details>
+</footer>
+<script src="js/site-page.js"></script>
+<script src="lore/archive-shell.js"></script>
 </body>
 </html>

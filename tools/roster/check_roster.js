@@ -520,6 +520,111 @@ const KNOWN = new Map();
     if (lookup('css/site-bar.css') !== 'ok') rosterFrame.push('css/site-bar.css does not exist');
     if (!/^@import url\("site-bar\.css"\);/m.test(fs.readFileSync(path.join(ROOT, 'css/site.css'), 'utf8'))) rosterFrame.push('css/site.css does not import site-bar.css: the link pages and links.html would lose the bar\'s styles');
   }
+  /* ---- e. index.html, the home page: written whole by tools/site/sync_home.py from data/home.js and the data files. What it
+          should say is worked out here again, without that script: the menu (data/site-nav.js, in order, in its two groups) with
+          every count, the featured Champion (finished, with a backdrop of their own, both images credited or said to be
+          uncredited), the Archive pages (each built), and a credit for every image the page shows ---- */
+  const home = [], homeFrame = [];
+  {
+    const PAGE = 'index.html', HFIX = ' (run tools/site/sync_home.py --apply)', html = lookup(PAGE) === 'ok' ? fs.readFileSync(path.join(ROOT, PAGE), 'utf8') : '';
+    ['data/home.js', 'data/items.js', 'data/statuses.js'].forEach((f) => { try { load(f, true); } catch (e) { home.push(f + ': ' + e.message); } });
+    const H = ctx.HOME || {}, NAV = ctx.SITE_NAV || [], CR = ctx.IMAGE_CREDIT;
+    if (!html || (html.match(/<\/html>/g) || []).length !== 1 || !/<\/html>\s*$/.test(html) || /\r/.test(html) || !/<main id="main" tabindex="-1" class="railed home">[\s\S]*<\/main>\s*<footer class="home-foot">[\s\S]*<\/footer>/.test(html)) {
+      home.push(PAGE + (html ? ': does not end with one </html>, has Windows line endings, or is not the page the script writes' + HFIX : ': missing'));
+    } else {
+      // the frame
+      const tag = (/<body[^>]*>/.exec(html) || [''])[0], tagWant = '<body data-page="home" data-universe="multiversal">';
+      if (tag !== tagWant) homeFrame.push(PAGE + ': ' + (tag || 'no body tag') + ' · should be ' + tagWant);
+      const sheets = all(/<link rel="stylesheet" href="(css\/[^"]*)">/g, html).map((m) => m[1]).join(', ');
+      if (sheets !== 'css/site.css, css/home.css') homeFrame.push(PAGE + ': loads ' + (sheets || 'no stylesheet of ours') + ' · should be css/site.css, css/home.css');
+      ['css/home.css', 'js/site-page.js', 'lore/archive-shell.js'].filter((f) => lookup(f) !== 'ok').forEach((f) => homeFrame.push(PAGE + ': ' + f + ' does not exist'));
+      if (!/<script src="js\/site-page\.js"><\/script>\s*<script src="lore\/archive-shell\.js"><\/script>\s*<\/body>/.test(html) || all(/<script/g, html).length !== 2) homeFrame.push(PAGE + ': js/site-page.js and then lore/archive-shell.js should be its only scripts, the last things in the body (the page needs no script of its own)');
+      if (all(/<h1[ >]/g, html).length !== 1 || all(/<a class="skip-link" href="#main">/g, html).length !== 1) homeFrame.push(PAGE + ': should have one h1 and one skip link');
+      const barWant = NAV.map((n) => n.href + '|' + n.label + '||' + (/^lore/.test(n.href) ? 'no-swap' : '')).join('\n');       // no section is the current one here
+      const navs = all(/<nav[^>]*aria-label="Site">([\s\S]*?)<\/nav>/g, html).map((m) => all(/<a ([^>]*)>([^<]*)<\/a>/g, m[1])
+        .map((a) => (/href="([^"]*)"/.exec(a[1]) || [])[1] + '|' + unesc(a[2]) + '|' + (/aria-current=/.test(a[1]) ? 'current' : '') + '|' + (/data-no-swap/.test(a[1]) ? 'no-swap' : '')).join('\n'));
+      if (navs.length !== 2 || navs.some((n) => n !== barWant) || !/<a class="site-brand wm" href="index\.html"[^>]* aria-current="page">/.test(html)) homeFrame.push(PAGE + ': its site bar differs from data/site-nav.js, or marks a section as current (run tools/site/sync_site_bar.py --apply)');
+
+      const body = html.slice(html.indexOf('<main'), html.indexOf('</footer>'));
+      const file = (rel) => !!rel && lookup(rel) === 'ok';
+      const credit = (rel) => (CR && CR.get(rel) ? words(CR.html(rel).replace(/&middot;/g, '·')) : 'Artist uncredited');
+      const page = (rel) => { if (!file(rel)) return ''; const t = fs.readFileSync(path.join(ROOT, rel), 'utf8'); if ((t.match(/<\/html>/g) || []).length !== 1) { home.push(rel + ': does not end with one </html>, so it can\'t be counted'); return ''; } return t; };
+      const n = (k, one, many) => k + ' ' + (k === 1 ? one : many);
+
+      // 1. the menu: data/site-nav.js in order, in its two groups, each row with its count
+      const stories = (IDX.pages || []).filter((p) => p.type === 'story' && p.status === 'built').length;
+      const memories = (IDX.pages || []).filter((p) => p.type === 'memory' && (p.status === 'built' || p.status === 'legacy')).length;
+      const fields = all(/<a\s+href="([^"]+)"\s+class="battlefield-card"/g, page('battlefields.html')).map((m) => m[1]);
+      const COUNT = {
+        champions: finished.length + ' of ' + ROSTER.length + ' finished', links: n(names.length, 'link', 'links'),
+        items: n(Object.keys(ctx.ITEMS || {}).length, 'item', 'items'), summons: n(Object.keys(ctx.SUMMONS || {}).length, 'summon', 'summons'),
+        enemies: n(all(/<a\s[^>]*class="enemy-card"/g, page('enemies.html')).length, 'enemy', 'enemies'),
+        battlefields: fields.filter(file).length + ' of ' + fields.length + ' with pages',
+        artifacts: n(all(/class="artifact artifact--/g, page('artifacts.html')).length, 'artifact', 'artifacts'),
+        catechism: n(Object.keys(ctx.STATUSES || {}).length, 'status effect', 'status effects'),
+        archive: n(stories, 'story', 'stories') + ' · ' + n(memories, 'Memory', 'Memories'),
+      };
+      const GROUP = [['game', 'The Game'], ['story', 'The Story']];
+      NAV.filter((x) => !GROUP.some((g) => g[0] === x.group)).forEach((x) => home.push('data/site-nav.js: ' + x.id + ' has no group (game or story), so the home page\'s menu leaves it out'));
+      const menuWant = GROUP.flatMap(([g, title]) => ['## ' + title, ...NAV.filter((x) => x.group === g).map((x) => [x.href, x.id, x.label, COUNT[x.id] || '', /^lore/.test(x.href) ? 'no-swap' : ''].join(' | '))]);
+      const menuHave = all(/<h2 class="menu-h">([^<]*)<\/h2>\s*<ul class="menu">([\s\S]*?)<\/ul>/g, body).flatMap((m) => ['## ' + unesc(m[1]), ...all(/<a class="sec-row" href="([^"]*)" data-sec="([^"]*)"( data-no-swap)?>[\s\S]*?<span class="sec-name">([^<]*)<\/span>(?:<span class="sec-count">([\s\S]*?)<\/span>)?<\/a><\/li>/g, m[2])
+        .map((a) => [a[1], a[2], unesc(a[4]), words(a[5] || ''), a[3] ? 'no-swap' : ''].join(' | '))]);
+      first(PAGE + ' menu', menuHave, menuWant, home);
+
+      // 2. the pitch: the universes are counted (three are named)
+      const worlds = new Set(finished.map((r) => r.universe)).size, lead = words((/<p class="lead">([\s\S]*?)<\/p>/.exec(body) || ['', ''])[1]);
+      if (!lead.includes(' and ' + (worlds - 3) + ' more universes ')) home.push(PAGE + ': the pitch should count ' + (worlds - 3) + ' more universes (' + worlds + ' have a finished Champion) · it says "' + lead.slice(0, 70) + '…"');
+      if (!/There is no game to download\./.test(lead) || !/<span class="status-chip">Pre-release<\/span>/.test(body)) home.push(PAGE + ': the pitch should say plainly that there is no game, with the Pre-release chip');
+
+      // 3. the featured Champion
+      const r = bySlug[H.champion], c = CH[H.champion], st = (AMB.champions || {})[H.champion];
+      if (!r || !r.finished || !c) home.push('data/home.js: champion "' + H.champion + '" is not a finished Champion');
+      else if (!st || !st.backdrop) home.push('data/home.js: ' + r.name + ' has no backdrop of their own in lore/data/ambience.js (champions)');
+      else {
+        const form = H.form ? (c.forms || []).find((f) => f.id === H.form && f.kind === 'transformation') : null, own = (form && (st.forms || {})[H.form]) || {};
+        if (H.form && !form) home.push('data/home.js: ' + r.name + ' has no transformation with the id "' + H.form + '"');
+        const F = {
+          name: form ? form.name : r.name, href: 'champions/' + r.slug + '.html' + (form ? '#form-' + form.id : ''), portrait: (form && form.portrait) || r.portrait,
+          accent: (form && form.colors && form.colors.accent) || (c.colors || {}).accent || '', tagline: (form && form.tagline) || (c.bio || {}).tagline || '',
+          backdrop: own.backdrop || st.backdrop, focus: H.focus || (own.backdrop ? own.focus : st.focus) || '50% 30%',
+        };
+        const v = (c.release || {}).version || '', key = (s) => (s.match(/\d+/g) || []).map(Number), later = (a, b) => { for (let i = 0; i < 3; i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0); return false; };
+        const release = v === 'v1.0.0' ? 'Launch · v1.0.0' : (IDX.current && !later(key(v), key(IDX.current)) ? 'Added in ' : 'Coming in ') + v;
+        const uni = (IDX.universes || []).concat(AMB.universes || []).find((u) => u.id === r.universe) || {}, emblem = ((AMB.universes || []).find((u) => u.id === r.universe) || {}).emblem || '';
+        [[F.portrait, 'portrait'], [F.backdrop, 'backdrop']].forEach(([rel, what]) => { if (!file(rel)) home.push('data/home.js: ' + F.name + '\'s ' + what + ' (' + rel + ') does not exist'); });
+        const stage = (/<section class="stage"[\s\S]*?<\/section>/.exec(body) || [''])[0], g = (re) => { const m = re.exec(stage); return m ? unesc(m[1]) : ''; };
+        const ink = g(/--ink:(#[0-9a-f]{6})/), lum = (h) => { const k = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4))); return 0.2126 * k[0] + 0.7152 * k[1] + 0.0722 * k[2]; };
+        first(PAGE + ' featured Champion',
+          [g(/<h2>([^<]*)<\/h2>/), g(/<p class="real">([^<]*)<\/p>/), g(/data-role="([^"]*)"/), words((/<span class="uni-badge">([\s\S]*?)<\/span>/.exec(stage) || ['', ''])[1]), g(/<span class="uni-badge"><img src="([^"]*)"/), g(/<span class="rel-badge">([^<]*)<\/span>/),
+            g(/<p class="stage-tag">([^<]*)<\/p>/), g(/<a class="btn btn--accent" href="([^"]*)"/), g(/<div class="stage-portrait"><img src="([^"]*)"/), g(/background-image:url\('([^']*)'\)/), g(/background-position:([^"]*)"/), g(/--accent:(#[0-9a-fA-F]{6})/),
+            g(/<p class="stage-credit">([^<]*)<\/p>/), g(/<span class="pc">([^<]*)<\/span>/), g(/<a class="btn" href="champions\.html">([^<]*)<\/a>/)],
+          [F.name, r.realName, r.role, uni.title || r.universe, emblem, release, F.tagline, F.href, F.portrait, F.backdrop, F.focus, F.accent, credit(F.backdrop), credit(F.portrait), 'All ' + finished.length + ' Champions'], home);
+        if (!ink || (Math.max(lum(ink), lum('#0d0e11')) + 0.05) / (Math.min(lum(ink), lum('#0d0e11')) + 0.05) < 4.5) home.push(PAGE + ': the Champion\'s name colour (' + (ink || 'none') + ') is under 4.5:1 on the card');
+        if (H.side !== undefined && H.side !== 'left' && H.side !== 'right') home.push('data/home.js: side is "left" or "right"');
+        if (/data-side="right"/.test(stage) !== (H.side === 'right')) home.push(PAGE + ': the card is on the wrong side for data/home.js');
+
+        // 4. the Archive pages: each built, in the order of data/home.js
+        const picks = Array.isArray(H.archive) ? H.archive : [], byId = Object.fromEntries((IDX.pages || []).map((p) => [p.id, p]));
+        if (!picks.length || picks.length > 5 || new Set(picks).size !== picks.length) home.push('data/home.js: archive should list one to five different Archive pages');
+        picks.forEach((id) => { const p = byId[id]; if (!p || p.status !== 'built' || !file(p.path)) home.push('data/home.js: "' + id + '" is not a built Archive page'); });
+        const built = picks.map((id) => byId[id]).filter((p) => p && p.status === 'built');
+        const title = (p) => { const u = (IDX.universes || []).concat(AMB.universes || []).find((x) => x.id === p.universe); return u ? u.title : p.half === 'entwined' ? 'Worlds Entwined' : 'The Archive'; };
+        first(PAGE + ' Archive tiles', all(/<li><a class="story-tile" href="([^"]*)" data-no-swap[^>]*>(?:<img src="([^"]*)"[^>]*>|<i class="ltr"[^>]*>[^<]*<\/i>)<span><small>([^<]*)<\/small><strong>([^<]*)<\/strong>/g, body).map((m) => [m[1], m[2] || 'no icon', unesc(m[3]), unesc(m[4])].join(' | ')),
+          built.map((p) => [p.path, p.icon || 'no icon', title(p), p.title].join(' | ')), home);
+        built.filter((p) => p.icon && !file(p.icon)).forEach((p) => home.push('data/home.js: ' + p.title + '\'s icon (' + p.icon + ') does not exist'));
+        if (words((/<div class="index-head">[\s\S]*?<p>([\s\S]*?)<\/p>/.exec(body) || ['', ''])[1]) !== n(stories, 'story', 'stories') + ' written · ' + n(memories, 'Memory', 'Memories')) home.push(PAGE + ': "From The Archive" should say ' + stories + ' stories written · ' + memories + ' Memories');
+
+        // 5. every image the page shows is in "Art on this page", with the words data/image-credits.js gives it
+        const back = ((AMB.universes || []).find((u) => u.id === 'multiversal') || {}).backdrop || '';
+        const art = [['Page backdrop', back], [F.name + ' (portrait)', F.portrait], [F.name + ' (backdrop)', F.backdrop]].concat(emblem ? [[(uni.title || r.universe) + ' (emblem)', emblem]] : [], built.filter((p) => p.icon).map((p) => [p.title + ' (icon)', p.icon]));
+        const list = (/<details class="art-credits">([\s\S]*?)<\/details>/.exec(body) || ['', ''])[1];
+        first(PAGE + ' art credits', all(/<li><b>([^<]*)<\/b> <span[^>]*>([^<]*)<\/span><\/li>/g, list).map((m) => unesc(m[1]) + ': ' + unesc(m[2])), art.map(([label, rel]) => label + ': ' + credit(rel)), home);
+        if (!list.includes('<span>' + art.length + ' credits</span>')) home.push(PAGE + ': "Art on this page" should count ' + art.length + ' credits');
+        const shown = new Set(all(/<img src="([^"]*)"/g, body).map((m) => m[1]).concat(all(/url\('([^']*)'\)/g, body).map((m) => m[1])));
+        [...shown].filter((s) => !art.some((a) => a[1] === s)).forEach((s) => home.push(PAGE + ': shows ' + s + ' without a credit in "Art on this page"'));
+      }
+    }
+  }
   check('ERROR', 'Effect lines that name a link and no rule can place (answer them in ' + EXC + ', with a reason)', place);
   check('ERROR', 'Access lines not in the usual words: ' + usual, access);
   check('ERROR', 'Exceptions and summons that match nothing any more', stale);
@@ -535,6 +640,8 @@ const KNOWN = new Map();
   check('ERROR', 'links.html with the wrong frame: body tag, stylesheets, scripts or site bar' + FIX, indexFrame);
   check('ERROR', 'champions.html with the wrong frame: stylesheets, scripts, skip link or site bar', rosterFrame);
   check('ERROR', 'links.html differs from the data: categories, order, counts, portraits or Leaders' + FIX, index);
+  check('ERROR', 'index.html (the home page) with the wrong frame: body tag, stylesheets, scripts or site bar (run tools/site/sync_home.py --apply)', homeFrame);
+  check('ERROR', 'index.html (the home page) differs from the data: menu, counts, featured Champion, Archive pages or credits (run tools/site/sync_home.py --apply)', home);
 }
 
 /* 8. size budget for the data files (Decision 4) */

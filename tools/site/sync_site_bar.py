@@ -9,7 +9,7 @@ Plan: Project doc claude/link-pages-overhaul-plan.md.
 
 The list of sections is data/site-nav.js. Run this after changing it. Each page keeps the bar between
 two comment markers; everything outside them is left alone. PAGES below says which pages have it and
-which section each belongs to. The styles are in css/site-bar.css.
+which section each belongs to. The styles are in css/site-bar.css, the brand's wordmark included.
 A page listed here without the markers, cut short or with Windows line endings stops the whole run.
 Exit code: 0 in step (or written), 1 changes waiting (report only), 2 problems.
 Needs Node, to read data/site-nav.js.
@@ -17,7 +17,9 @@ Needs Node, to read data/site-nav.js.
 import html, json, re, subprocess, sys
 from pathlib import Path
 
-PAGES = [("links/*.html", "links"), ("links.html", "links"), ("champions.html", "champions")]          # (pages, section id); later page types join here
+# (pages, section id); later page types join here. None: a page that belongs to no section, so the bar marks nothing as current (the home page)
+PAGES = [("links/*.html", "links"), ("links.html", "links"), ("champions.html", "champions"), ("index.html", None)]
+HOME = "index.html"
 
 OPEN = "<!-- SITE BAR: written by tools/site/sync_site_bar.py from data/site-nav.js -->"
 CLOSE = "<!-- /SITE BAR -->"
@@ -39,7 +41,9 @@ def bar(nav, section, page):
     return "\n".join([OPEN,
         '<a class="skip-link" href="#main">Skip to the content</a>',
         '<header class="site-bar"><div class="site-bar-in">',
-        '  <a class="site-brand" href="%sindex.html" aria-label="Champions Ultimate Edition, home"><b>CHAMPIONS</b><span>ULTIMATE EDITION</span></a>' % up,
+        # the wordmark (css/site-bar.css): the O is two rings, drawn by .wm-o. The link's words are its label
+        '  <a class="site-brand wm" href="%s%s" aria-label="Champions Ultimate Edition, home"%s><b>CHAMPI<i class="wm-o"></i>NS</b><span>ULTIMATE EDITION</span></a>'
+        % (up, HOME, ' aria-current="page"' if page == HOME else ""),
         '  <nav class="site-nav" aria-label="Site">', *["    " + i for i in items], "  </nav>",
         '  <details class="site-menu"><summary>Menu</summary>', '    <nav aria-label="Site">', *["      " + i for i in items], "    </nav></details>",
         "</div></header>", CLOSE])
@@ -53,7 +57,7 @@ def main():
     for n in nav:
         if not (root / n["href"]).is_file(): problems.append("data/site-nav.js: %s doesn't exist" % n["href"])
     for pattern, section in PAGES:
-        if section not in ids: problems.append('PAGES: no section "%s" in data/site-nav.js' % section)
+        if section is not None and section not in ids: problems.append('PAGES: no section "%s" in data/site-nav.js' % section)
         for p in sorted(root.glob(pattern)):
             page, raw = p.relative_to(root).as_posix(), p.read_bytes(); text = raw.decode("utf-8"); count += 1
             if text.count("</html>") != 1 or not text.rstrip().endswith("</html>"): problems.append(page + ": doesn't end with one </html>"); continue

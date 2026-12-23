@@ -41,9 +41,9 @@
   max-width: var(--page-max, 1880px); margin: 0 auto; padding: 0 32px; min-height: 54px;
   display: flex; align-items: center; gap: 24px;
 }
-.site-brand { flex-shrink: 0; display: flex; flex-direction: column; gap: 3px; padding: 8px 0; line-height: 1; text-decoration: none; color: var(--text); }
-.site-brand b { font-size: 15px; font-weight: 800; letter-spacing: 2.4px; }
-.site-brand span { font-size: 10px; font-weight: 700; letter-spacing: 1.75px; color: #4aa3ff; }
+/* the brand is the wordmark (below) at the bar's size: 15px over 10px */
+.site-brand { flex-shrink: 0; gap: 3px; padding: 8px 0; font-size: 15px; }
+.site-brand span { font-size: 10px; letter-spacing: 1.75px; }
 .site-nav { display: flex; align-items: center; gap: 2px; }
 .site-nav a {
   font-size: 13px; font-weight: 600; line-height: 20px; color: var(--muted); text-decoration: none; white-space: nowrap;
@@ -53,6 +53,26 @@
 .site-nav a[aria-current] { color: var(--links); background: rgba(192, 132, 252, 0.12); }
 .site-nav a:last-child { margin-left: 15px; }
 .site-nav a:last-child::before { content: ''; position: absolute; width: 1px; height: 18px; margin: 1px 0 0 -20px; background: var(--border); }
+
+/* ====================== THE WORDMARK ======================
+   CHAMPIONS over ULTIMATE EDITION, with the O drawn as two rings: a whole white one in front of a blue one, for two worlds
+   meeting. Type and shapes, no picture. One set of rules at two sizes: the bar's brand (15px over 10px, above) and the home
+   page's title (css/home.css gives it its size and spreads its second line).
+     <… class="wm"><b>CHAMPI<i class="wm-o"></i>NS</b><span>ULTIMATE EDITION</span></…>
+   The rings are decoration: whatever holds them carries the words (the brand's aria-label, the title's hidden text). */
+.wm { display: flex; flex-direction: column; line-height: 1; color: #f0f1f3; white-space: nowrap; text-decoration: none; }
+.wm b { font-weight: 800; letter-spacing: 0.16em; margin-right: -0.16em; }          /* less the space after the last letter: the two lines end together, and the brand is as wide as it was */
+.wm > span { font-weight: 700; color: #4aa3ff; }
+.wm-o { position: relative; display: inline-block; width: 1.1em; height: 0.75em; margin-right: 0.16em; vertical-align: -0.012em; }
+.wm-o::before, .wm-o::after {
+  content: ''; position: absolute; top: 0; box-sizing: border-box; width: 0.75em; height: 0.75em;
+  border: 0.155em solid currentColor; border-radius: 50%;
+}
+.wm-o::before { left: 0; z-index: 1; }
+.wm-o::after { right: 0; border-color: #4aa3ff; }
+/* at the bar's size the rings are whole pixels (11px across), with a slightly heavier stroke: they blur otherwise on an ordinary screen */
+.site-brand .wm-o { width: 16px; height: 11px; }
+.site-brand .wm-o::before, .site-brand .wm-o::after { width: 11px; height: 11px; border-width: 2.5px; }
 
 /* the same list behind a Menu button; a <details>, so it works without JavaScript */
 .site-menu { display: none; margin-left: auto; }

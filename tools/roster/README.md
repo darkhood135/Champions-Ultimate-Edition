@@ -35,6 +35,12 @@ Checks `data/roster.js` against the 40 data files, the sheets, the images, `LINK
   its frame (stylesheets, scripts, site bar)
 - `champions.html` has the right frame: `css/site-bar.css` and its own stylesheet (never `css/site.css`, which would change the
   cards), its last three scripts in order, one skip link, and the site bar as in `data/site-nav.js`
+- `index.html` (the home page) says what the data says: the menu is `data/site-nav.js` in order, in its two groups, with every
+  count (enemies, battlefields and artifacts are counted from their pages); the featured Champion of `data/home.js` is finished
+  and has a backdrop of their own, and the page shows their name, role, universe, release, tagline, both pictures and both
+  credits (or "Artist uncredited"); every Archive pick is a built page, in order; "Art on this page" has a credit for every
+  picture the page shows; the name's colour reads at 4.5:1; and its frame (stylesheets, its two scripts and no other, a site
+  bar with no current section). `tools/site/sync_home.py` fixes these. Worked out here without that script
 - the data files' count and size, with a warning past 150 files or 3 MB (Decision 4: time for the slim index)
 - while champions.html is still hand-written: card order, name, realName, role, links and tags against roster.js and the data files
 
