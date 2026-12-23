@@ -125,11 +125,11 @@ Rule: each map tests something mechanically different, not just a different look
 | World Martial Arts Tournament | Dragon Ball | Small open ring with void edges and no cover; pure duel; ranked map pool |
 | Kami's Lookout | Dragon Ball | Sky platform with lots of edges; favors airborne Champions |
 | The Danger Room | Marvel | Layout reconfigures every few turns; home of the Danger Room mode |
-| **The Abyss** | Multiversal | Act I flagship map: patchwork tiles from merged worlds, with teleporting rifts |
+| **The Spark** | Multiversal | Act I flagship map: patchwork tiles from merged worlds, with teleporting rifts |
 
 - Split: Marvel 2 · DC 2 · Dragon Ball 2 · Multiversal 1.
 - Later: The Dark Dimension (ships with its mode); The Backrooms (surprise crossover, e.g. a Halloween event map).
-- The mechanical identities above are suggestions; The Abyss especially should follow whatever Act I makes it.
+- The mechanical identities above are suggestions; The Spark especially should follow whatever Act I makes it.
 
 ---
 
@@ -145,7 +145,7 @@ Rule: each map tests something mechanically different, not just a different look
   - World Martial Arts Tournament: possibly **no item spawns**, so it stays a pure duel map.
   - Kami's Lookout: the Senzu Bean as a rare spawn.
   - The Danger Room: training-sim pickups (e.g. a hologram decoy).
-  - The Abyss: a rift-shard item that ties into the teleporting rifts.
+  - The Spark: a rift-shard item that ties into the teleporting rifts.
 - **Item categories** (each item has one clear job): Restoratives (HP/EN/STA), Throwables (damage and statuses), Deployables (cover, traps, zone denial), Mobility (e.g. a Grappling Hook for one turn of Elevation Bypass), Cleanse/buff (e.g. an Antidote).
 - Rarity sets spawn rate.
 - Champion-generated items (like Krillin calling in a Senzu Bean) still exist, but they're the exception.
@@ -210,5 +210,5 @@ Hold until Act I is written. Likely needs: Act I story enemies, Flashpoint wave 
 ### Resolved 2026-10-26
 - Launch date: April 28, 2027. Seasons release monthly on the 28th.
 - Section names confirmed: Updates / Patch Notes / Story Notes / Site Log.
-- Battlefields: both Kami's Lookout and Metropolis are in; the Act I map is **The Abyss** (launch slate now 7).
+- Battlefields: both Kami's Lookout and Metropolis are in; the Act I map is **The Spark** (named The Abyss until 2026-12-23; launch slate now 7).
 - Items center on the maps they spawn on; artifacts center on playable Champions, NPCs and iconic items.

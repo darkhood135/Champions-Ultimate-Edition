@@ -75,7 +75,7 @@ Main Story Seasons (Act releases) aren't on the calendar yet; when one is schedu
 
 ## Season 1: Launch (v1.0.0, Apr 28, 2027)
 
-Covered in full by `version-history-launch-plan.md`: 42 Champions (Marvel, DC, Dragon Ball + The Summoner) and 7 battlefields (Brooklyn Rooftops, ACE Chemicals ✓, Metropolis, World Martial Arts Tournament, Kami's Lookout, The Danger Room, The Abyss). The launch roster is on hold until the Act I plot draft.
+Covered in full by `version-history-launch-plan.md`: 42 Champions (Marvel, DC, Dragon Ball + The Summoner) and 7 battlefields (Brooklyn Rooftops, ACE Chemicals ✓, Metropolis, World Martial Arts Tournament, Kami's Lookout, The Danger Room, The Spark). The launch roster is on hold until the Act I plot draft.
 
 ---
 

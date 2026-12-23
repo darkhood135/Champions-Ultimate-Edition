@@ -188,11 +188,14 @@ window.ARCHIVE_AMBIENCE = {
 
   tracks: [
     /* ---------- Multiversal ---------- */
-    { id: 'multiversal', title: 'Multiversal', original: 'Final Destination',
-      work: 'Super Smash Bros. Brawl', year: 2008,
+    { id: 'multiversal', title: 'Multiversal', original: 'Main Theme',
+      by: 'Trevor Morris', work: 'Marvel: Ultimate Alliance 2', year: 2009,
       file: 'audio/universe-themes/multiversal.mp3', type: 'main', universe: 'multiversal' },
     { id: 'champion-the-summoner', title: 'The Gateway', original: 'PHY SSJ3 Vegeta (Mini) (Daima) Intro OST', work: 'Dragon Ball Z Dokkan Battle',
       file: 'audio/champion-themes/the-summoner.mp3', type: 'champion', universe: 'multiversal', icon: 'images/champion-images/the-summoner.jpg' },
+    { id: 'battlefield-the-spark', title: 'Given Form', original: 'Final Destination',
+      work: 'Super Smash Bros. Brawl', year: 2008,
+      file: 'audio/universe-themes/battlefield-the-spark.mp3', type: 'battlefield', universe: 'multiversal', icon: 'images/battlefields/the-spark.jpg' },
     { id: 'backrooms', title: 'The Backrooms', original: 'Furniture Lament',
       by: 'Kane Parsons & Edo Van Breemen', work: 'Backrooms (Original Soundtrack)', year: 2026,
       file: 'audio/universe-themes/backrooms.mp3', type: 'main', universe: 'backrooms' },

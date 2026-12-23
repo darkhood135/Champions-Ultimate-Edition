@@ -657,6 +657,7 @@
     /* ---------- Battlefields ---------- */
     'images/battlefields/ace-chemicals.jpg':      { artist: 'Gray Rogers', work: 'Batman: The Enemy Within concept art (Telltale)' },
     'images/battlefields/brooklyn-rooftops.jpg':  { kind: 'photo', source: 'Waverly Terrace (503DTLA)', work: 'venue listing photo' }, /* check */
+    'images/battlefields/the-spark.jpg':          { kind: 'screenshot', source: 'Super Smash Bros. Ultimate', url: 'https://www.smashbros.com/', owner: '\u00a9 Nintendo / HAL Laboratory, Inc.', work: 'Final Destination stage background' },
     'images/battlefields/the-backrooms.jpg':      { kind: 'photo', source: 'the original Backrooms photo', work: 'Oshkosh, Wisconsin (2002); photographer reportedly Bill Magritz Sr.' }, /* check */
 
     /* ---------- Archive banners ---------- */

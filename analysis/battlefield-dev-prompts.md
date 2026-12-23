@@ -46,7 +46,7 @@ THE DANGER ROOM (Marvel):
 - Concept:
 - Must-haves:
 
-THE ABYSS (Multiversal, Act I flagship):
+THE SPARK (Multiversal, Act I flagship; the Champions' home base):
 - Concept:
 - Must-haves:
 
