@@ -1,8 +1,9 @@
 # Site tools (the shared look, 2026-12-21)
 
 For the pages that use `css/site.css`, the site bar and the Archive's shell: the link pages (`links/*.html`) and their index
-(`links.html`, 2026-12-22). Other page types join in their own reworks. Plans: Project docs `claude/link-pages-overhaul-plan.md`
-and `claude/links-index-plan.md`.
+(`links.html`, 2026-12-22). `champions.html` has the bar and the shell with a stylesheet of its own (2026-12-22). Other page types
+join in their own reworks. Plans: Project docs `claude/link-pages-overhaul-plan.md`, `claude/links-index-plan.md` and
+`claude/champions-page-rework.md` ("Site bar").
 
 ## sync_site_bar.py (Python 3, Node)
 
@@ -10,8 +11,8 @@ and `claude/links-index-plan.md`.
     python3 tools/site/sync_site_bar.py --apply    # write
 
 Stamps the site bar into every page in its `PAGES` list, between two comment markers. The sections are `data/site-nav.js`:
-change that, run this. Exit code: 0 in step or written, 1 changes waiting, 2 problems (nothing written).
-`tools/roster/check_roster.js` fails when a link page's bar, or `links.html`'s, differs from the list.
+change that, run this. Its styles are `css/site-bar.css`. Exit code: 0 in step or written, 1 changes waiting, 2 problems (nothing written).
+`tools/roster/check_roster.js` fails when a link page's bar, `links.html`'s or `champions.html`'s differs from the list.
 
 ## test_link_pages.py (Python 3 + Playwright)
 
@@ -35,7 +36,7 @@ Back), and the music from the roster to here to a link page. It borrows `test_li
 
 ## What a page needs to join
 
-- `css/site.css`, then its own stylesheet
+- `css/site.css`, then its own stylesheet (`css/site.css` imports the bar's, `css/site-bar.css`)
 - `<body data-page="…" data-universe="…">` (and `data-cat` for a link category's colours)
 - the two site bar markers, an entry in `PAGES`, and `<main id="main" tabindex="-1">` for the skip link
 - one of the two page patterns in `css/site.css`: **rail + content** (`<main class="railed …">`: a `.rail-col` holding the
@@ -46,3 +47,16 @@ Back), and the music from the roster to here to a link page. It borrows `test_li
   (`css/links-index.css` has the link tile) and its own search script (`js/links-index.js`)
 - `js/site-page.js`, then `lore/archive-shell.js`, as the last things in the body
 - text on solid surfaces, and no `body > .container` (the Archive's stylesheet paints it)
+
+### Only the bar, on a page that keeps its own look
+
+`champions.html` is the example:
+
+- `css/site-bar.css`, then the page's own stylesheet. It styles nothing outside `.skip-link` and `.site-bar` and brings its own
+  colours, so neither side can change the other
+- the two site bar markers as the first thing in the body, an entry in `PAGES`, and `<main id="main" tabindex="-1">`. The bar
+  brings the skip link: take the page's own out
+- `js/site-page.js` for the phone menu (Esc, a press outside), after the page's own scripts. A page that defines
+  `ARCHIVE_PAGE_ENTRY` itself has no `data-page` on `<body>`
+- anything sticky at the top needs a `z-index` under 30, or it covers the open menu
+- a page with dialogs makes `.site-bar` inert with the rest, and an Esc of its own waits while `.site-menu` is open

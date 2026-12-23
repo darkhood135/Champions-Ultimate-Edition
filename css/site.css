@@ -1,12 +1,14 @@
 /* =====================================================================
    site.css — the look every page type shares (2026-12-21)
    Plan: Project doc claude/link-pages-overhaul-plan.md, "Reuse across the site".
-   Tokens, category and role colours, site bar, breadcrumbs, chips, buttons,
+   Tokens, category and role colours, breadcrumbs, chips, buttons,
    link pills, Champion card, quiet states, and the two page patterns:
    rail + content (a page about one thing) and the index (a list page).
    Used by the link pages (with css/link-page.css) and links.html (with
    css/links-index.css); other page types join in their own reworks.
-   champions.html and the sheets still have their own stylesheets.
+   The site bar and the skip link are css/site-bar.css, imported below.
+   champions.html loads that file alone, with its own stylesheet; the
+   sheets still have their own.
 
    Rules: text 4.5:1 or better, nothing under 10px, 40px targets under
    1040px, text always on a solid surface (the Archive's backdrop layer
@@ -16,9 +18,10 @@
    lore/archive-ambience.css paints that element solid.
    ===================================================================== */
 
+@import url("site-bar.css");
+
 :root {
   --bg: #0d0e11;
-  --bar: #0a0b0e;
   --card: #14161a;
   --card2: #1c1d20;
   --border: #2c3038;
@@ -29,7 +32,7 @@
   --gold: #efb73f;         /* Leaders */
   --green: #3fb16c;        /* Supporting */
   --red: #d63a3a;          /* Opposing */
-  --links: #d8b4fe;        /* the current section in the site bar */
+  --links: #d8b4fe;        /* the Links section: what a search found (the site bar has its own) */
   --cat: #c5c8d0;          /* a link category's bright colour: text */
   --cat-deep: #8b919c;     /* and its deep one: borders, fills */
 }
@@ -56,68 +59,6 @@ body {
 
 :focus-visible { outline: 2px solid var(--cat); outline-offset: 2px; }
 main:focus { outline: none; }               /* the skip link's target */
-
-/* ====================== SKIP LINK ====================== */
-.skip-link {
-  position: absolute; left: 12px; top: -60px; z-index: 100;
-  background: #fff; color: var(--bg); font-weight: 700; font-size: 14px;
-  padding: 10px 14px; border-radius: 8px; text-decoration: none;
-}
-.skip-link:focus { top: 8px; }
-
-/* ====================== SITE BAR ======================
-   Stamped into the pages by tools/site/sync_site_bar.py from data/site-nav.js. */
-.site-bar { position: relative; z-index: 30; background: var(--bar); border-bottom: 1px solid var(--border); }
-.site-bar-in {
-  max-width: var(--page-max, 1880px); margin: 0 auto; padding: 0 32px; min-height: 54px;
-  display: flex; align-items: center; gap: 24px;
-}
-.site-brand { flex-shrink: 0; display: flex; flex-direction: column; gap: 3px; padding: 8px 0; line-height: 1; text-decoration: none; color: var(--text); }
-.site-brand b { font-size: 15px; font-weight: 800; letter-spacing: 2.4px; }
-.site-brand span { font-size: 10px; font-weight: 700; letter-spacing: 1.75px; color: #4aa3ff; }
-.site-nav { display: flex; align-items: center; gap: 2px; }
-.site-nav a {
-  font-size: 13px; font-weight: 600; line-height: 20px; color: var(--muted); text-decoration: none; white-space: nowrap;
-  padding: 8px 11px; border-radius: 8px;
-}
-.site-nav a:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
-.site-nav a[aria-current] { color: var(--links); background: rgba(192, 132, 252, 0.12); }
-.site-nav a:last-child { margin-left: 15px; }
-.site-nav a:last-child::before { content: ''; position: absolute; width: 1px; height: 18px; margin: 1px 0 0 -20px; background: var(--border); }
-
-/* the same list behind a Menu button; a <details>, so it works without JavaScript */
-.site-menu { display: none; margin-left: auto; }
-.site-menu summary {
-  list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px;
-  font-size: 13px; font-weight: 600; background: var(--card); border: 1px solid var(--border); border-radius: 9px;
-}
-.site-menu summary::-webkit-details-marker { display: none; }
-.site-menu summary::before {
-  content: ''; width: 14px; height: 2px; background: currentColor;
-  box-shadow: 0 -5px 0 currentColor, 0 5px 0 currentColor;
-}
-.site-menu[open] summary::before { box-shadow: none; }
-.site-menu nav {
-  position: absolute; left: 0; right: 0; top: 100%; display: flex; flex-direction: column; padding: 6px 14px 12px;
-  max-height: calc(100vh - 57px); overflow-y: auto;
-  background: var(--bar); border-bottom: 1px solid var(--border); box-shadow: 0 18px 30px rgba(0, 0, 0, 0.55);
-}
-.site-menu nav a {
-  display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px;
-  font-size: 15px; font-weight: 600; color: var(--soft); text-decoration: none;
-}
-.site-menu nav a:hover { background: rgba(255, 255, 255, 0.05); }
-.site-menu nav a[aria-current] { color: var(--links); background: rgba(192, 132, 252, 0.12); }
-.site-menu nav a:last-child { margin-top: 13px; }
-.site-menu nav a:last-child::before { content: ''; position: absolute; left: 26px; right: 26px; height: 1px; margin-top: -57px; background: var(--border); }
-
-@media (max-width: 1039px) {
-  .site-nav { display: none; }
-  .site-menu { display: block; }
-}
-@media (max-width: 600px) {
-  .site-bar-in { padding: 0 18px; min-height: 56px; }
-}
 
 /* ====================== BREADCRUMBS, CHIPS, BUTTONS, LINK PILLS ====================== */
 .crumbs ol { display: flex; flex-wrap: wrap; list-style: none; font-size: 13px; line-height: 20px; color: var(--text); }

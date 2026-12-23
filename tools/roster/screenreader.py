@@ -25,6 +25,16 @@ def main():
         def save(part, text):
             open(os.path.join(a.out, 'screenreader-%s.txt' % part), 'w', newline='\n').write(text + '\n')
 
+        top = pg.locator('.site-bar').aria_snapshot()
+        save('site-bar', top)
+        for want, what in (('link "Champions Ultimate Edition, home"', 'the brand is a named link home'),
+                           ('navigation "Site"', 'the sections are a named navigation'),
+                           ('link "The Archive"', 'its links are named')):
+            R.check(want in top, 'site bar: ' + what, want)
+        R.check(top.count('navigation "Site"') == 1, 'site bar: read once (the other copy, for phones, is hidden)', top.count('navigation "Site"'))
+        R.check(pg.locator('main').count() == 1 and pg.locator('h1').count() == 1 and pg.locator('nav[aria-label="Breadcrumb"] [aria-current="page"]').inner_text() == 'Champions',
+                'page: one main, one h1, and a breadcrumb ending in this page')
+
         tb = pg.locator('#toolbar').aria_snapshot()
         save('toolbar', tb)
         for want, what in (('searchbox "Search Champions by name or real name"', 'search box named'),

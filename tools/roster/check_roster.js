@@ -500,6 +500,26 @@ const KNOWN = new Map();
       if (tiles !== names.length) index.push(INDEX + ': ' + tiles + ' tiles for ' + names.length + ' links');
     }
   }
+  /* ---- d. champions.html: its frame and its site bar. The bar's styles are loaded on their own there (css/site-bar.css):
+          css/site.css would change its cards ---- */
+  const rosterFrame = [];
+  {
+    const PAGE = 'champions.html', html = lookup(PAGE) === 'ok' ? fs.readFileSync(path.join(ROOT, PAGE), 'utf8') : '';
+    if ((html.match(/<\/html>/g) || []).length !== 1 || !/<\/html>\s*$/.test(html)) rosterFrame.push(PAGE + (html ? ': does not end with one </html>' : ': missing'));
+    else {
+      const sheets = all(/<link rel="stylesheet" href="(css\/[^"]*)">/g, html).map((m) => m[1]).join(', ');
+      if (sheets !== 'css/site-bar.css, css/champions-roster.css') rosterFrame.push(PAGE + ': loads ' + (sheets || 'no stylesheet of ours') + ' · should be css/site-bar.css, css/champions-roster.css');
+      if (!/<script src="js\/champions-roster\.js"><\/script>\s*(?:<!--[\s\S]*?-->\s*)?<script src="js\/site-page\.js"><\/script>\s*(?:<!--[\s\S]*?-->\s*)?<script src="lore\/archive-shell\.js"><\/script>\s*<\/body>/.test(html)) rosterFrame.push(PAGE + ': js/champions-roster.js, js/site-page.js and lore/archive-shell.js should be the last things in the body, in that order');
+      if (all(/<a class="skip-link" href="#main">/g, html).length !== 1 || all(/class="skip-link"/g, html).length !== 1 || all(/<main [^>]*id="main" tabindex="-1"/g, html).length !== 1) rosterFrame.push(PAGE + ': should have one skip link, to <main id="main" tabindex="-1">');
+      if (/<body[^>]*data-page/.test(html)) rosterFrame.push(PAGE + ': data-page on <body> would make js/site-page.js replace the roster\'s ARCHIVE_PAGE_ENTRY');
+      const barWant = (ctx.SITE_NAV || []).map((n) => n.href + '|' + n.label + '|' + (n.id === 'champions' ? 'current' : '') + '|' + (/^lore/.test(n.href) ? 'no-swap' : '')).join('\n');
+      const navs = all(/<nav[^>]*aria-label="Site">([\s\S]*?)<\/nav>/g, html).map((m) => all(/<a ([^>]*)>([^<]*)<\/a>/g, m[1])
+        .map((a) => (/href="([^"]*)"/.exec(a[1]) || [])[1] + '|' + unesc(a[2]) + '|' + (/aria-current=/.test(a[1]) ? 'current' : '') + '|' + (/data-no-swap/.test(a[1]) ? 'no-swap' : '')).join('\n'));
+      if (navs.length !== 2 || navs.some((n) => n !== barWant)) rosterFrame.push(PAGE + ': its site bar differs from data/site-nav.js (run tools/site/sync_site_bar.py --apply)');
+    }
+    if (lookup('css/site-bar.css') !== 'ok') rosterFrame.push('css/site-bar.css does not exist');
+    if (!/^@import url\("site-bar\.css"\);/m.test(fs.readFileSync(path.join(ROOT, 'css/site.css'), 'utf8'))) rosterFrame.push('css/site.css does not import site-bar.css: the link pages and links.html would lose the bar\'s styles');
+  }
   check('ERROR', 'Effect lines that name a link and no rule can place (answer them in ' + EXC + ', with a reason)', place);
   check('ERROR', 'Access lines not in the usual words: ' + usual, access);
   check('ERROR', 'Exceptions and summons that match nothing any more', stale);
@@ -513,6 +533,7 @@ const KNOWN = new Map();
   check('ERROR', 'Link pages whose Honorary Members differ from the data' + FIX, honor);
   check('ERROR', 'Link pages whose effect rows differ from the data' + FIX, effects);
   check('ERROR', 'links.html with the wrong frame: body tag, stylesheets, scripts or site bar' + FIX, indexFrame);
+  check('ERROR', 'champions.html with the wrong frame: stylesheets, scripts, skip link or site bar', rosterFrame);
   check('ERROR', 'links.html differs from the data: categories, order, counts, portraits or Leaders' + FIX, index);
 }
 

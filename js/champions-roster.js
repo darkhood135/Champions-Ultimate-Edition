@@ -942,7 +942,7 @@
   // ---------- drawer and bottom sheet (modal dialogs) ----------
   var railMode = '';
   var openerEl = null;
-  var INERT_WHEN_OPEN = [document.querySelector('.skip-link'), document.querySelector('.page-header'), toolbar, $('roster'), spotlightEl];
+  var INERT_WHEN_OPEN = [document.querySelector('.skip-link'), document.querySelector('.site-bar'), document.querySelector('.page-header'), toolbar, $('main'), spotlightEl];
   function currentMode() { return MQ_RAIL.matches ? 'rail' : (MQ_WIDE.matches ? 'drawer' : 'sheet'); }
   function isDialogOpen() { return filterPanel.classList.contains('open'); }
 
@@ -1026,7 +1026,7 @@
     rootStyle.setProperty('--tb-h', (toolbar.offsetHeight - hide) + 'px');
     measureHeader();
   }
-  // How much of the page header is still on screen above the stuck toolbar (the side panels shrink by it).
+  // How much of the site bar and the page header is still on screen above the stuck toolbar (the side panels shrink by it).
   var hdrTick = false;
   function measureHeader() {
     var hide = parseFloat(rootStyle.getPropertyValue('--tb-hide')) || 0;
@@ -1446,11 +1446,11 @@
     refreshAmbience();
     if (opts.noFocus && !focusWasIn) return;
     var there = e.finished && e.shown && !e.cell.closest('[hidden]');
-    (there ? e.node : $('roster')).focus({ preventScroll: !there });
+    (there ? e.node : $('main')).focus({ preventScroll: !there });
   }
 
   // ---------- the phone's bottom sheet (a modal dialog, like the filter sheet) ----------
-  var INERT_FOR_SHEET = [document.querySelector('.skip-link'), document.querySelector('.page-header'), toolbar, $('roster'), filterPanel];
+  var INERT_FOR_SHEET = [document.querySelector('.skip-link'), document.querySelector('.site-bar'), document.querySelector('.page-header'), toolbar, $('main'), filterPanel];
   function syncSpotVisible() { spotlightEl.hidden = MQ_WIDE.matches ? !SPOTLIGHT_COLUMN : !sheetOpen; }
   function openSheet(opener, restore) {
     sheetOpener = opener || null;
@@ -1609,9 +1609,11 @@
       refreshAmbience();
     }
   });
+  var siteMenu = document.querySelector('.site-menu');
   document.addEventListener('keydown', function (ev) {
     if (!pinned || isDialogOpen()) return;
     if (ev.key === 'Escape') {
+      if (siteMenu && siteMenu.open) return;                    // Esc closes the site bar's menu first (js/site-page.js)
       var a = document.activeElement;
       if (a && a.tagName === 'INPUT' && a.value) return;        // Esc clears the search box first
       ev.preventDefault(); unpin(); return;

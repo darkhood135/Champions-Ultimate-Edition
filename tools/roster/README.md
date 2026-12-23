@@ -33,6 +33,8 @@ Checks `data/roster.js` against the 40 data files, the sheets, the images, `LINK
 - `links.html` says what the data says: the eight categories, one tile per link in the order of `data/links.js`, each tile's
   counts (members, honorary, honorary links, Leaders), its portraits and "+N", the Champions its search can find it by, and
   its frame (stylesheets, scripts, site bar)
+- `champions.html` has the right frame: `css/site-bar.css` and its own stylesheet (never `css/site.css`, which would change the
+  cards), its last three scripts in order, one skip link, and the site bar as in `data/site-nav.js`
 - the data files' count and size, with a warning past 150 files or 3 MB (Decision 4: time for the slim index)
 - while champions.html is still hand-written: card order, name, realName, role, links and tags against roster.js and the data files
 
@@ -172,3 +174,17 @@ Updated for Phase 4 (the page changed on purpose): a click on a card selects the
 the pin button, hover and focus are gone. `spotlight.py` was rewritten for that; `backnav.py` goes to the sheet with Open
 sheet; `backdrop.py` and `follow.py` click the card; `screenreader.py` expects cards to read as buttons; `panelfit.py`
 also measures mid-preview (the Theme box keeps its height, nothing cut off).
+
+# Updated for the site bar (2026-12-22)
+
+The page got the site bar, and its header follows `links.html`. `<main id="roster">` is `<main id="main">` now. 761 checks in the
+21 scripts.
+
+- `keyboard.py`: one skip link, to `#main`; the bar is inert behind the drawer and the sheet; the bar's menu at 390, 320 and
+  1039px (nothing covers it; Esc closes it before it clears the selected Champion; a press outside closes it)
+- `layout.py`: the bar is the one on `links.html`, part by part, at seven widths, and scrolls away; from 320 to 999px the toolbar
+  is two rows and no more than 60px of it sticks (it was about 110px at 320-360 and 570-645px)
+- `screenreader.py`: the bar's names, read once; one main, one h1, the breadcrumb
+- `spotlight.py`: the new id, and the bar is inert behind the phone sheet
+- `panelfit.py` is unchanged and is the tight one: at 900px tall the bar, header and toolbar may take about 195px together before
+  the tagline drops below the fold

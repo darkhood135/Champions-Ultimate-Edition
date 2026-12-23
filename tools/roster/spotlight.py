@@ -171,7 +171,7 @@ def main():
         P.scroll_to(pg, 'iron-man')
         pg.tap(P.cell(pg, 'iron-man') + ' .champion-card'); pg.wait_for_timeout(350)
         st = pg.evaluate("""() => { const s = document.getElementById('spotlight'); return { role: s.getAttribute('role'), modal: s.getAttribute('aria-modal'),
-          open: s.classList.contains('open'), inert: document.getElementById('roster').inert && document.getElementById('toolbar').inert }; }""")
+          open: s.classList.contains('open'), inert: document.getElementById('main').inert && document.querySelector('.site-bar').inert && document.getElementById('toolbar').inert }; }""")
         R.check(st['role'] == 'dialog' and st['modal'] == 'true' and st['open'] and st['inert'], 'Phone: a tap opens a modal bottom sheet (the page behind is inert)', st)
         R.check(pg.evaluate(P.ACTIVE) == 'sp:name', 'Phone: focus moves into the sheet')
         inside = True
@@ -193,7 +193,7 @@ def main():
         R.check(top_ok and bot_ok and actions_visible(), 'Phone: Open sheet and the Archive link stay stuck to the sheet\u2019s bottom (44px), scrolled or not')
         pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
         R.check(not pg.evaluate(P.SPOT)['pinned'] and not pg.is_visible('#spotlight') and pg.evaluate(P.ACTIVE) == 'iron-man:card'
-                and not pg.evaluate("document.getElementById('roster').inert"), 'Phone: Esc closes the sheet, unpins, and focus returns to the card')
+                and not pg.evaluate("document.getElementById('main').inert"), 'Phone: Esc closes the sheet, unpins, and focus returns to the card')
         pg.tap(P.cell(pg, 'iron-man') + ' .champion-card'); pg.wait_for_timeout(300)
         pg.mouse.click(195, 40); pg.wait_for_timeout(300)
         R.check(not pg.evaluate(P.SPOT)['pinned'] and not pg.is_visible('#spotlight'), 'Phone: the scrim closes the sheet')
@@ -204,7 +204,7 @@ def main():
         pg.tap(P.cell(pg, 'iron-man') + ' .champion-card'); pg.wait_for_timeout(300)
         pg.set_viewport_size({'width': 1100, 'height': 900}); pg.wait_for_timeout(400)
         sp = pg.evaluate(P.SPOT)
-        R.check(sp['pinned'] == 'iron-man' and not sp['sheet'] and pg.is_visible('#spotlight') and not pg.evaluate("document.getElementById('roster').inert"),
+        R.check(sp['pinned'] == 'iron-man' and not sp['sheet'] and pg.is_visible('#spotlight') and not pg.evaluate("document.getElementById('main').inert"),
                 'Phone -> 1100px with the sheet open: still pinned, in the column, nothing inert', sp)
         pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_timeout(400)
         R.check(not pg.evaluate(P.SPOT)['pinned'] and not pg.is_visible('#spotlight'), '1100px -> phone while pinned: unpinned quietly, no sheet')

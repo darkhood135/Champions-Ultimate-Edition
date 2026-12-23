@@ -90,6 +90,36 @@ def main():
             R.check(abs(g['tb']) <= 1, '%dpx: the toolbar sticks to the top' % w, g)
             R.check(abs(g['head'] - g['tbh']) <= 2, '%dpx: the shelf header sticks under the toolbar' % w, g)
             ctx.close()
+        # ---- the site bar: the same as on links.html, and it scrolls away
+        BAR = """() => { const r = e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(x => Math.round(x)); };
+            const st = e => { const c = getComputedStyle(e); return [c.color, c.backgroundColor, c.font, c.letterSpacing, c.padding, c.borderBottom, c.display]; };
+            return [...document.querySelectorAll('.site-bar, .site-bar *')].map(e => [e.tagName, e.matches('[aria-current]') || e.closest('.site-nav, .site-menu nav') ? '' : e.textContent.trim().slice(0, 20), e.matches('a[aria-current]') ? 'current' : r(e).concat(st(e))]); }"""
+        for w in (2000, 1500, 1100, 1040, 1039, 390, 320):
+            ctx, pg = page(w, 900 if w >= 1000 else 844)
+            mine = pg.evaluate(BAR); cur = pg.eval_on_selector_all('.site-bar a[aria-current]', 'n => n.map(a => a.textContent + " " + a.getAttribute("aria-current"))')
+            pg.evaluate('window.scrollTo(0, 700)'); pg.wait_for_timeout(200)
+            gone = pg.evaluate("document.querySelector('.site-bar').getBoundingClientRect().bottom <= 0 && getComputedStyle(document.querySelector('.site-bar')).position === 'relative'")
+            pg.goto(S.base + 'links.html'); pg.wait_for_timeout(500)
+            # the scrollbar's room is kept on the roster, so centred parts can sit a few px apart: compare without the left edge
+            other = pg.evaluate(BAR); strip = lambda x: [[t, n, v if v == 'current' else v[1:]] for t, n, v in x]
+            pairs = [(x, y) for x, y in zip(strip(mine), strip(other)) if 'current' not in (x[2], y[2])]
+            skip = ('HEADER', 'DIV', 'NAV')      # as wide as the window, scrollbar's room apart
+            diff = [(x, y) for x, y in pairs if x != y and not (x[0] in skip and x[2][0::1][2:] == y[2][0::1][2:])]
+            R.check(len(mine) == len(other) and not diff, '%dpx: the site bar is the one on links.html (%d parts)' % (w, len(mine)), diff[:2])
+            R.check(cur == ['Champions page'] * 2, '%dpx: Champions is the current section' % w, cur)
+            R.check(gone, '%dpx: the site bar scrolls away' % w)
+            ctx.close()
+
+        # ---- every phone and small tablet width: two toolbar rows, only the second sticks
+        ctx, pg = page(999, 800); bad = []
+        for w in list(range(320, 1000, 6)) + [999]:
+            pg.set_viewport_size({'width': w, 'height': 800}); pg.evaluate('window.scrollTo(0, 900)'); pg.wait_for_timeout(60)
+            g = pg.evaluate("""() => { const b = s => document.querySelector(s).getBoundingClientRect(); return { stuck: Math.round(b('#toolbar').bottom), bar: Math.round(b('#toolbar').height),
+                gap: Math.round(b('.search-wrap').top - b('.view-switch').bottom), over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; }""")
+            if g['stuck'] > 60 or g['bar'] > 120 or g['gap'] != 8 or g['over'] > 0: bad.append([w, g])
+        R.check(not bad, '320 to 999px: the toolbar is two rows, 8px apart, and no more than 60px of it sticks', bad[:4])
+        ctx.close()
+
         ctx, pg = page(390, 844)
         pg.evaluate('window.scrollTo(0, 1600)'); pg.wait_for_timeout(250)
         g = pg.evaluate("""() => { const r = s => document.querySelector(s).getBoundingClientRect();

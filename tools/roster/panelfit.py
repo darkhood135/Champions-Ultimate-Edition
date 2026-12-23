@@ -1,7 +1,7 @@
 """Phase 3: the spotlight fits (Project doc, "Spotlight" contents and the Phase 3 tests).
 
 At 900px tall, at every spotlight width (300 / 350 / 380px: 1000, 1100, 1279, 1280, 1499, 1500, 1880,
-2000px wide), with the page at the top (the header still on screen) and scrolled:
+2000px wide), with the page at the top (the site bar and the header still on screen) and scrolled:
 - the spotlight is never under the music pill (its bottom clears the pill's top), and never under the
   sticky toolbar;
 - the first five items (portrait with credit, form tabs, name / real name / badges, Open sheet +

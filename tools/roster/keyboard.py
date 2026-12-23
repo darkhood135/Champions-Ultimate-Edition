@@ -1,13 +1,15 @@
 """Phase 2 (layout): keyboard.
 
-- The skip link is the first tab stop, shows when focused, and moves focus to the roster;
+- The skip link (the site bar's; the only one) is the first tab stop, shows when focused, and moves focus to the roster;
   the next Tab reaches the first shelf.
-- Tab order at 2000 / 1100 / 390px (recorded in the results) follows the screen: header,
-  toolbar, then the rail (1500+), then the shelves; nothing hidden takes focus.
+- Tab order at 2000 / 1100 / 390px (recorded in the results) follows the screen: site bar,
+  header, toolbar, then the rail (1500+), then the shelves; nothing hidden takes focus.
 - Drawer (1100) and bottom sheet (390): Filters opens it with Enter, focus moves in, Tab and
   Shift+Tab stay inside (60 presses each way), Esc closes it and focus returns to Filters; the
   scrim and the close button close it too.
 - Shelf fold and the view switch work from the keyboard (Enter and Space) and say their state.
+- The site bar's menu (under 1040px): opens from the keyboard, nothing on the page covers it, Esc closes it and gives focus back
+  without clearing the selected Champion (the next Esc does that), and a press outside closes it.
 - A focused card is never hidden under the sticky toolbar or a stuck shelf header.
 
     python keyboard.py [--root SITE]
@@ -40,10 +42,10 @@ def main():
             pg.keyboard.press('Tab')
             first = pg.evaluate(DESCRIBE)
             skip = pg.evaluate("() => { const r = document.activeElement.getBoundingClientRect(); return { cls: document.activeElement.className, top: r.top, h: r.height }; }")
-            R.check(skip['cls'] == 'skip-link' and skip['top'] >= 0 and skip['h'] > 20,
-                    '%dpx: the first tab stop is the skip link, visible when focused' % w, first)
+            R.check(skip['cls'] == 'skip-link' and skip['top'] >= 0 and skip['h'] > 20 and pg.locator('.skip-link').count() == 1,
+                    '%dpx: the first tab stop is the one skip link, visible when focused' % w, first)
             pg.keyboard.press('Enter'); pg.wait_for_timeout(150)
-            R.check(pg.evaluate('document.activeElement.id') == 'roster', '%dpx: the skip link moves focus to the roster' % w,
+            R.check(pg.evaluate('document.activeElement.id') == 'main', '%dpx: the skip link moves focus to the roster' % w,
                     pg.evaluate(DESCRIBE))
             pg.keyboard.press('Tab')
             nxt = pg.evaluate("() => !!document.activeElement.closest('.shelf')")
@@ -75,7 +77,7 @@ def main():
                     '%s: a modal dialog (role=dialog, aria-modal)' % kind)
             R.check(pg.evaluate(IN_PANEL), '%s: focus moves in' % kind, pg.evaluate(DESCRIBE))
             R.check(pg.get_attribute('#filter-toggle', 'aria-expanded') == 'true', '%s: Filters says expanded' % kind)
-            inert = pg.evaluate("() => ['.page-header', '#toolbar', '#roster'].every(s => document.querySelector(s).inert)")
+            inert = pg.evaluate("() => ['.skip-link', '.site-bar', '.page-header', '#toolbar', '#main'].every(s => document.querySelector(s).inert)")
             R.check(inert, '%s: the page behind is inert' % kind)
             out = []
             for i in range(60):
@@ -94,7 +96,7 @@ def main():
                     pg.evaluate('document.activeElement.id') == 'filter-toggle',
                     '%s: Esc closes it and focus returns to Filters' % kind, pg.evaluate(DESCRIBE))
             R.check(pg.get_attribute('#filter-toggle', 'aria-expanded') == 'false' and
-                    not pg.evaluate("() => document.getElementById('roster').inert"), '%s: page usable again' % kind)
+                    not pg.evaluate("() => ['.skip-link', '.site-bar', '#main'].some(s => document.querySelector(s).inert)"), '%s: page usable again' % kind)
             pg.click('#filter-toggle'); pg.wait_for_timeout(250)
             box = pg.evaluate("() => { const r = document.getElementById('filter-panel').getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom]; }")
             # click the scrim outside the panel
@@ -105,6 +107,28 @@ def main():
             pg.click('#filter-toggle'); pg.wait_for_timeout(250); pg.click('#filter-close'); pg.wait_for_timeout(250)
             R.check(not pg.is_visible('#filter-panel') and pg.evaluate('document.activeElement.id') == 'filter-toggle',
                     '%s: the close button closes it, focus back on Filters' % kind)
+            ctx.close()
+
+        # ---- the site bar's menu
+        for w, h in ((390, 844), (320, 568), (1039, 900)):
+            ctx, pg = page(w, h, '' if w < 1000 else '?pin=thor')
+            opened = "document.querySelector('.site-menu').open"
+            pg.focus('.site-menu summary'); pg.keyboard.press('Enter'); pg.wait_for_timeout(150)
+            m = pg.evaluate("""() => { const nav = document.querySelector('.site-menu nav'), n = nav.getBoundingClientRect(), covered = [], links = nav.querySelectorAll('a');
+              for (const a of links) { a.scrollIntoView({ block: 'nearest' }); const r = a.getBoundingClientRect();
+                for (const x of [r.left + 20, r.left + r.width / 2, r.right - 20]) if (!a.contains(document.elementFromPoint(x, r.top + r.height / 2))) covered.push(a.textContent); }
+              return { n: links.length, covered, left: n.left, right: n.right, vw: document.body.getBoundingClientRect().width }; }""")
+            R.check(pg.evaluate(opened) and m['n'] > 5 and not m['covered'] and m['left'] == 0 and m['right'] == m['vw'], '%dpx: Enter opens the menu, and nothing on the page covers its %d links' % (w, m['n']), m)
+            pg.keyboard.press('Tab'); first = pg.evaluate(DESCRIBE)
+            pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+            pinned = pg.evaluate("__ROSTER_PAGE__.spot().pinned")
+            R.check('Champions' in first and not pg.evaluate(opened) and pg.evaluate('document.activeElement.tagName') == 'SUMMARY' and (w < 1000 or pinned == 'thor'),
+                    '%dpx: Esc closes it, focus goes back to Menu%s' % (w, '' if w < 1000 else ', and the selected Champion stays'), [first, pinned])
+            if w >= 1000:
+                pg.keyboard.press('Escape')
+                R.check(pg.evaluate("__ROSTER_PAGE__.spot().pinned") is None, '%dpx: the next Esc clears the selected Champion' % w)
+            pg.click('.site-menu summary'); pg.mouse.click(4, h - 20); pg.wait_for_timeout(100)
+            R.check(not pg.evaluate(opened), '%dpx: a press outside closes it' % w)
             ctx.close()
 
         # ---- fold and view switch by keyboard

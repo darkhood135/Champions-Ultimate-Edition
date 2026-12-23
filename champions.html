@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site-bar.css">
 <link rel="stylesheet" href="css/champions-roster.css">
 </head>
 <body>
@@ -22,7 +23,35 @@
   Plan: Project doc claude/champions-page-rework.md.
 -->
 
-<a class="skip-link" href="#roster">Skip to the roster</a>
+<!-- SITE BAR: written by tools/site/sync_site_bar.py from data/site-nav.js -->
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="site-bar"><div class="site-bar-in">
+  <a class="site-brand" href="index.html" aria-label="Champions Ultimate Edition, home"><b>CHAMPIONS</b><span>ULTIMATE EDITION</span></a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="champions.html" aria-current="page">Champions</a>
+    <a href="links.html">Links</a>
+    <a href="items.html">Items</a>
+    <a href="summons.html">Summons</a>
+    <a href="enemies.html">Enemies</a>
+    <a href="battlefields.html">Battlefields</a>
+    <a href="artifacts.html">Artifacts</a>
+    <a href="catechism.html">The Catechism</a>
+    <a href="lore.html" data-no-swap>The Archive</a>
+  </nav>
+  <details class="site-menu"><summary>Menu</summary>
+    <nav aria-label="Site">
+      <a href="champions.html" aria-current="page">Champions</a>
+      <a href="links.html">Links</a>
+      <a href="items.html">Items</a>
+      <a href="summons.html">Summons</a>
+      <a href="enemies.html">Enemies</a>
+      <a href="battlefields.html">Battlefields</a>
+      <a href="artifacts.html">Artifacts</a>
+      <a href="catechism.html">The Catechism</a>
+      <a href="lore.html" data-no-swap>The Archive</a>
+    </nav></details>
+</div></header>
+<!-- /SITE BAR -->
 
 <header class="page-header">
   <div class="header-inner">
@@ -73,7 +102,7 @@
     <div class="filter-groups" id="filter-groups"></div>
   </aside>
 
-  <main class="roster-main" id="roster" tabindex="-1">
+  <main class="roster-main" id="main" tabindex="-1">
     <h2 class="sr-only">Roster</h2>
 
     <!-- DATA-FILE FAILURES (filled by the renderer) -->
@@ -115,6 +144,9 @@
 <script src="lore/data/archive-index.js"></script>
 <script src="lore/data/ambience.js"></script>
 <script src="js/champions-roster.js"></script>
+<!-- The site bar's phone menu: Esc and a press outside. After the renderer, whose own Esc looks first whether the
+     menu is open. This body has no data-page, so ARCHIVE_PAGE_ENTRY stays the renderer's. -->
+<script src="js/site-page.js"></script>
 <!-- The Archive's shell: the backdrop layer and the music player (bottom right). After the renderer,
      so ARCHIVE_PAGE_ENTRY exists when lore/archive-ambience.js first reads it. -->
 <script src="lore/archive-shell.js"></script>

@@ -9,7 +9,7 @@ Plan: Project doc claude/link-pages-overhaul-plan.md.
 
 The list of sections is data/site-nav.js. Run this after changing it. Each page keeps the bar between
 two comment markers; everything outside them is left alone. PAGES below says which pages have it and
-which section each belongs to. The styles are in css/site.css.
+which section each belongs to. The styles are in css/site-bar.css.
 A page listed here without the markers, cut short or with Windows line endings stops the whole run.
 Exit code: 0 in step (or written), 1 changes waiting (report only), 2 problems.
 Needs Node, to read data/site-nav.js.
@@ -17,7 +17,7 @@ Needs Node, to read data/site-nav.js.
 import html, json, re, subprocess, sys
 from pathlib import Path
 
-PAGES = [("links/*.html", "links"), ("links.html", "links")]          # (pages, section id); later page types join here
+PAGES = [("links/*.html", "links"), ("links.html", "links"), ("champions.html", "champions")]          # (pages, section id); later page types join here
 
 OPEN = "<!-- SITE BAR: written by tools/site/sync_site_bar.py from data/site-nav.js -->"
 CLOSE = "<!-- /SITE BAR -->"
