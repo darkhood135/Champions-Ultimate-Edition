@@ -56,7 +56,8 @@ it fails only with `--strict`. **WARN** never fails. Once the Phase 0 data is wr
 
 Writes the link pages (`links/*.html`) and their index (`links.html`) whole. **Nothing on them is written by hand:** edit the
 data and run this. What goes where is `link_model.py`'s job; this draws it. A link in `data/links.js` without a page gets one,
-and its tile on `links.html`. The order of `data/links.js` (A to Z inside each category) is the order of the tiles and of
+and its tile on `links.html`. The order of `data/links.js` (A to Z inside each category, a leading "The" ignored: The
+Backrooms under B) is the order of the tiles and of
 previous / next. `--only` never writes `links.html`. If a line can't be placed, a
 page has no link or a file is cut short, it lists the problems and writes nothing.
 Exit code: 0 in step or written, 1 changes waiting, 2 problems.

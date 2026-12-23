@@ -22,7 +22,7 @@ window.CHAMPIONS['batgirl'] = {
   stats: { maxHp: 7200, atk: 360, mag: 140, heal: 0, def: 110, res: 70, acc: 98, crit: 175, critRate: 30, spd: 110, eva: 25, size: '1x1' },
   vitals: { maxEn: 100, maxSta: 10, regen: 1 },
   links: [
-    'DC Universe',
+    'DC',
     'Hero',
     'Human',
     'Bat-Family',

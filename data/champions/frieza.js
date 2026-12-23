@@ -22,7 +22,7 @@ window.CHAMPIONS['frieza'] = {
   stats: { maxHp: 5800, atk: 220, mag: 330, heal: 0, def: 60, res: 60, acc: 99, crit: 150, critRate: 5, spd: 114, eva: 30, size: '1x1' },
   vitals: { maxEn: 150, maxSta: 4, regen: 3 },
   links: [
-    'Dragon Ball Universe',
+    'Dragon Ball',
     'Villain',
     'Anchors of Ruin',
     'Unknown Species',

@@ -21,7 +21,7 @@ window.CHAMPIONS['krillin'] = {
   },
   stats: { maxHp: 4800, atk: 290, mag: 340, heal: 0, def: 70, res: 140, acc: 99, crit: 200, critRate: 35, spd: 115, eva: 40, size: '1x1' },
   vitals: { maxEn: 120, maxSta: 10, regen: 4 },
-  links: ['Dragon Ball Universe', 'Hero', 'Human', 'Z Fighters', 'Tactical Mind', 'Law Enforcement'],
+  links: ['Dragon Ball', 'Hero', 'Human', 'Z Fighters', 'Tactical Mind', 'Law Enforcement'],
   tags: [
     'ACC Down',
     'Stun',

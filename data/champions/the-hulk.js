@@ -22,7 +22,7 @@ window.CHAMPIONS['the-hulk'] = {
   stats: { maxHp: 18800, atk: 300, mag: 200, heal: 0, def: 190, res: 160, acc: 94, crit: 130, critRate: 10, spd: 96, eva: 0, size: '2x2' },
   vitals: { maxEn: 80, maxSta: 5, regen: 2 },
   links: [
-    'Marvel Universe',
+    'Marvel',
     'Hero',
     'Human',
     'Monster',

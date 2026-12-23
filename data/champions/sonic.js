@@ -22,7 +22,7 @@ window.CHAMPIONS['sonic'] = {
   stats: { maxHp: 7200, atk: 330, mag: 120, heal: 0, def: 120, res: 80, acc: 99, crit: 150, critRate: 20, spd: 131, eva: 30, size: '1x1' },
   vitals: { maxEn: 120, maxSta: 10, regen: 3 },
   links: [
-    'Sonic Universe',
+    'Sonic the Hedgehog',
     'Hero',
     'Anchors of Hope',
     'Hedgehog',

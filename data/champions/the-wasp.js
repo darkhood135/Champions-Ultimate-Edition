@@ -21,7 +21,7 @@ window.CHAMPIONS['the-wasp'] = {
   },
   stats: { maxHp: 6200, atk: 230, mag: 310, heal: 300, def: 70, res: 100, acc: 98, crit: 150, critRate: 25, spd: 119, eva: 35, size: '1x1' },
   vitals: { maxEn: 120, maxSta: 12, regen: 3 },
-  links: ['Marvel Universe', 'Hero', 'Human', 'Avengers', 'Tactical Mind', 'Heroes of New York', 'Elite Class'],
+  links: ['Marvel', 'Hero', 'Human', 'Avengers', 'Tactical Mind', 'Heroes of New York', 'Elite Class'],
   tags: [
     'Airborne',
     'Interrupt',

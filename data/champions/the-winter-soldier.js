@@ -22,7 +22,7 @@ window.CHAMPIONS['the-winter-soldier'] = {
   stats: { maxHp: 8200, atk: 340, mag: 240, heal: 0, def: 130, res: 90, acc: 97, crit: 160, critRate: 20, spd: 107, eva: 15, size: '1x1' },
   vitals: { maxEn: 100, maxSta: 7, regen: 2 },
   links: [
-    'Marvel Universe',
+    'Marvel',
     'Hero',
     'Human',
     'Super Soldier',

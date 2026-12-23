@@ -22,7 +22,7 @@ window.CHAMPIONS['anya'] = {
   stats: { maxHp: 4500, atk: 80, mag: 230, heal: 420, def: 40, res: 20, acc: 100, crit: 150, critRate: 30, spd: 117, eva: 45, size: '1x1' },
   vitals: { maxEn: 120, maxSta: 8, regen: 1 },
   links: [
-    'Mouthwashing Universe',
+    'Mouthwashing',
     'Hero',
     'Human',
     'Tulpar Crew',

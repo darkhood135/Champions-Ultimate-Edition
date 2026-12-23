@@ -22,7 +22,7 @@ window.CHAMPIONS['green-lantern'] = {
   stats: { maxHp: 6800, atk: 330, mag: 300, heal: 0, def: 90, res: 90, acc: 96, crit: 150, critRate: 10, spd: 113, eva: 25, size: '1x1' },
   vitals: { maxEn: 120, maxSta: 8, regen: 2 },
   links: [
-    'DC Universe',
+    'DC',
     'Hero',
     'Human',
     'Lantern Corps',

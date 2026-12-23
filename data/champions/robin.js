@@ -22,7 +22,7 @@ window.CHAMPIONS['robin'] = {
   stats: { maxHp: 5300, atk: 320, mag: 180, heal: 0, def: 120, res: 30, acc: 98, crit: 200, critRate: 15, spd: 110, eva: 42, size: '1x1' },
   vitals: { maxEn: 100, maxSta: 9, regen: 3 },
   links: [
-    'DC Universe',
+    'DC',
     'Hero',
     'Anti-Hero',
     'Human',

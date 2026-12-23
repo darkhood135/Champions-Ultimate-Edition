@@ -22,7 +22,7 @@ window.CHAMPIONS['shadow'] = {
   stats: { maxHp: 6800, atk: 330, mag: 370, heal: 0, def: 70, res: 140, acc: 99, crit: 150, critRate: 35, spd: 129, eva: 30, size: '1x1' },
   vitals: { maxEn: 150, maxSta: 10, regen: 4 },
   links: [
-    'Sonic Universe',
+    'Sonic the Hedgehog',
     'Anti-Hero',
     'Team Dark',
     'Hedgehog',

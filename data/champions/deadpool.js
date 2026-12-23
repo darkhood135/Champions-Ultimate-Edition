@@ -22,7 +22,7 @@ window.CHAMPIONS['deadpool'] = {
   stats: { maxHp: 4600, atk: 350, mag: 130, heal: 200, def: 60, res: 30, acc: 96, crit: 150, critRate: 20, spd: 110, eva: 35, size: '1x1' },
   vitals: { maxEn: 120, maxSta: 6, regen: 12 },
   links: [
-    'Marvel Universe',
+    'Marvel',
     'Anti-Hero',
     'Villain',
     'Mutant',

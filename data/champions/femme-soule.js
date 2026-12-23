@@ -22,7 +22,7 @@ window.CHAMPIONS['femme-soule'] = {
   stats: { maxHp: 18000, atk: 0, mag: 0, heal: 0, def: 50, res: 180, acc: 99, crit: 150, critRate: 35, spd: 116, eva: 0, size: '1x1' },
   vitals: { maxEn: 120, maxSta: 7, regen: 4 },
   links: [
-    'Drunken Goddess Reflux Universe',
+    'Drunken Goddess Reflux',
     'Anti-Hero',
     'Demon',
     'Lords of Hell',

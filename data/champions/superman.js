@@ -22,7 +22,7 @@ window.CHAMPIONS['superman'] = {
   stats: { maxHp: 16800, atk: 350, mag: 230, heal: 0, def: 220, res: 140, acc: 97, crit: 150, critRate: 25, spd: 105, eva: 7, size: '1x1' },
   vitals: { maxEn: 100, maxSta: 8, regen: 2 },
   links: [
-    'DC Universe',
+    'DC',
     'Hero',
     'Anchors of Hope',
     'Kryptonian',

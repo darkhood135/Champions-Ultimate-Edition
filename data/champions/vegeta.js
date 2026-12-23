@@ -22,7 +22,7 @@ window.CHAMPIONS['vegeta'] = {
   stats: { maxHp: 7800, atk: 280, mag: 370, heal: 0, def: 120, res: 130, acc: 97, crit: 150, critRate: 25, spd: 108, eva: 15, size: '1x1' },
   vitals: { maxEn: 120, maxSta: 8, regen: 2 },
   links: [
-    'Dragon Ball Universe',
+    'Dragon Ball',
     'Anti-Hero',
     'Saiyan',
     'Z Fighters',

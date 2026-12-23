@@ -22,7 +22,7 @@ window.CHAMPIONS['black-cat'] = {
   stats: { maxHp: 8000, atk: 360, mag: 130, heal: 0, def: 110, res: 90, acc: 99, crit: 175, critRate: 15, spd: 110, eva: 13, size: '1x1' },
   vitals: { maxEn: 100, maxSta: 10, regen: 2 },
   links: [
-    'Marvel Universe',
+    'Marvel',
     'Anti-Hero',
     'Human',
     'Grand Heist',

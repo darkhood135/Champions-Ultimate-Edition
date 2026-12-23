@@ -22,7 +22,7 @@ window.CHAMPIONS['harry-potter'] = {
   stats: { maxHp: 7600, atk: 120, mag: 400, heal: 0, def: 80, res: 170, acc: 97, crit: 175, critRate: 20, spd: 110, eva: 20, size: '1x1' },
   vitals: { maxEn: 120, maxSta: 7, regen: 1 },
   links: [
-    'Wizarding World Universe',
+    'The Wizarding World',
     'Hero',
     'Anchors of Hope',
     'Human',

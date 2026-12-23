@@ -28,9 +28,10 @@
 .counts .narrow { display: none; }
 
 .more .link-pills { margin-top: 10px; }
-.prev-next { display: flex; justify-content: space-between; gap: 16px; font-size: 13px; line-height: 18px; font-weight: 600; }
-.prev-next a { padding: 11px 0; color: var(--muted); text-decoration: none; }
-.prev-next a:last-child { text-align: right; }
+/* The 16px between the two is padding inside them, not a gap, so a name as short as "DC" is still a 40px target. */
+.prev-next { display: flex; justify-content: space-between; font-size: 13px; line-height: 18px; font-weight: 600; }
+.prev-next a { padding: 11px 8px 11px 0; color: var(--muted); text-decoration: none; }
+.prev-next a:last-child { padding: 11px 0 11px 8px; text-align: right; }
 .prev-next a:hover { color: var(--cat); }
 .more .kicker ~ .prev-next { margin-top: 20px; }
 .more--wide .prev-next { padding-top: 5px; margin-bottom: -9px; border-top: 1px solid var(--border); }

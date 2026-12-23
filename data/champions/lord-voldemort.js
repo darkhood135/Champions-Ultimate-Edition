@@ -22,7 +22,7 @@ window.CHAMPIONS['lord-voldemort'] = {
   stats: { maxHp: 5000, atk: 190, mag: 260, heal: 0, def: 100, res: 130, acc: 95, crit: 150, critRate: 20, spd: 110, eva: 20, size: '1x1' },
   vitals: { maxEn: 150, maxSta: 4, regen: 5 },
   links: [
-    'Wizarding World Universe',
+    'The Wizarding World',
     'Villain',
     'Anchors of Ruin',
     'Human',

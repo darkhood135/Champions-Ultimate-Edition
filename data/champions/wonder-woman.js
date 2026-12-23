@@ -22,7 +22,7 @@ window.CHAMPIONS['wonder-woman'] = {
   stats: { maxHp: 14200, atk: 370, mag: 210, heal: 0, def: 170, res: 160, acc: 98, crit: 175, critRate: 10, spd: 111, eva: 10, size: '1x1' },
   vitals: { maxEn: 120, maxSta: 9, regen: 3 },
   links: [
-    'DC Universe',
+    'DC',
     'Hero',
     'Amazon',
     'Justice League',

@@ -22,7 +22,7 @@ window.CHAMPIONS['spider-man'] = {
   stats: { maxHp: 9600, atk: 340, mag: 300, heal: 0, def: 130, res: 150, acc: 98, crit: 175, critRate: 20, spd: 115, eva: 15, size: '1x1' },
   vitals: { maxEn: 100, maxSta: 10, regen: 2 },
   links: [
-    'Marvel Universe',
+    'Marvel',
     'Hero',
     'Anchors of Hope',
     'Human',

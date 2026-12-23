@@ -21,7 +21,7 @@ window.CHAMPIONS['the-punisher'] = {
   },
   stats: { maxHp: 8200, atk: 230, mag: 370, heal: 0, def: 90, res: 160, acc: 99, crit: 150, critRate: 30, spd: 105, eva: 5, size: '1x1' },
   vitals: { maxEn: 100, maxSta: 8, regen: 1 },
-  links: ['Marvel Universe', 'Anti-Hero', 'Human', 'Tactical Mind', 'Firearm Expert', 'Street Level'],
+  links: ['Marvel', 'Anti-Hero', 'Human', 'Tactical Mind', 'Firearm Expert', 'Street Level'],
   tags: [
     'Damage Over Time',
     'ATK Up',

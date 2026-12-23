@@ -45,7 +45,7 @@ window.CHAMPIONS['new-champion'] = {
   stats: { maxHp: 10000, atk: 300, mag: 0, heal: 0, def: 100, res: 100, acc: 97, crit: 150, critRate: 20, spd: 110, eva: 5, size: '1x1' },
   vitals: { maxEn: 120, maxSta: 8, regen: 3 },
 
-  links: ['Marvel Universe', 'Hero'],         // names exactly as in data/links.js, in display order
+  links: ['Marvel', 'Hero'],                  // names exactly as in data/links.js, in display order
   tags: ['ATK Up', 'Healing'],                // names exactly as in data/tags.js (grouped by category on the sheet)
 
   leader: {

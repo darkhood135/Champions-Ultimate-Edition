@@ -22,7 +22,7 @@ window.CHAMPIONS['the-flash'] = {
   stats: { maxHp: 5200, atk: 360, mag: 100, heal: 0, def: 80, res: 30, acc: 99, crit: 120, critRate: 50, spd: 132, eva: 50, size: '1x1' },
   vitals: { maxEn: 120, maxSta: 12, regen: 5 },
   links: [
-    'DC Universe',
+    'DC',
     'Hero',
     'Human',
     'Justice League',

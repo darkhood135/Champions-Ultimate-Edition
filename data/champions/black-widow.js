@@ -22,7 +22,7 @@ window.CHAMPIONS['black-widow'] = {
   stats: { maxHp: 8600, atk: 310, mag: 290, heal: 0, def: 130, res: 80, acc: 99, crit: 150, critRate: 30, spd: 114, eva: 20, size: '1x1' },
   vitals: { maxEn: 100, maxSta: 7, regen: 1 },
   links: [
-    'Marvel Universe',
+    'Marvel',
     'Hero',
     'Human',
     'Super Soldier',

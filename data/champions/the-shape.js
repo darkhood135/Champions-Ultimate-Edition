@@ -22,7 +22,7 @@ window.CHAMPIONS['the-shape'] = {
   stats: { maxHp: 9000, atk: 350, mag: 100, heal: 0, def: 140, res: 20, acc: 96, crit: 175, critRate: 25, spd: 100, eva: 0, size: '1x1' },
   vitals: { maxEn: 100, maxSta: 2, regen: 5 },
   links: [
-    'Halloween Universe',
+    'Halloween',
     'Villain',
     'Unknown Species',
     'Slashers',

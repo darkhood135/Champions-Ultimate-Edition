@@ -21,7 +21,7 @@ window.CHAMPIONS['cloak'] = {
   },
   stats: { maxHp: 6400, atk: 190, mag: 330, heal: 0, def: 90, res: 110, acc: 97, crit: 150, critRate: 10, spd: 108, eva: 10, size: '1x1' },
   vitals: { maxEn: 120, maxSta: 10, regen: 4 },
-  links: ['Marvel Universe', 'Hero', 'Human', 'Vast Darkness', 'Inseparable Pair', 'Reality Warper', 'Tactical Mind'],
+  links: ['Marvel', 'Hero', 'Human', 'Vast Darkness', 'Inseparable Pair', 'Reality Warper', 'Tactical Mind'],
   tags: [
     'Self-Reposition',
     'Ally Reposition',

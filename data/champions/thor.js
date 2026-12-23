@@ -22,7 +22,7 @@ window.CHAMPIONS['thor'] = {
   stats: { maxHp: 14600, atk: 360, mag: 250, heal: 0, def: 170, res: 160, acc: 98, crit: 150, critRate: 25, spd: 105, eva: 6, size: '1x1' },
   vitals: { maxEn: 120, maxSta: 8, regen: 2 },
   links: [
-    'Marvel Universe',
+    'Marvel',
     'Hero',
     'Asgardian',
     'Avengers',

@@ -22,7 +22,7 @@ window.CHAMPIONS['captain-america'] = {
   stats: { maxHp: 14200, atk: 340, mag: 100, heal: 0, def: 140, res: 140, acc: 99, crit: 150, critRate: 20, spd: 106, eva: 9, size: '1x1' },
   vitals: { maxEn: 100, maxSta: 8, regen: 2 },
   links: [
-    'Marvel Universe',
+    'Marvel',
     'Hero',
     'Anchors of Hope',
     'Human',

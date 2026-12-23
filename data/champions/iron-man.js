@@ -22,7 +22,7 @@ window.CHAMPIONS['iron-man'] = {
   stats: { maxHp: 7700, atk: 210, mag: 390, heal: 0, def: 120, res: 120, acc: 99, crit: 150, critRate: 25, spd: 110, eva: 12, size: '1x1' },
   vitals: { maxEn: 120, maxSta: 10, regen: 4 },
   links: [
-    'Marvel Universe',
+    'Marvel',
     'Hero',
     'Human',
     'Stark Industries',

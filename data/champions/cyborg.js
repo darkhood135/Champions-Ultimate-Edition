@@ -22,7 +22,7 @@ window.CHAMPIONS['cyborg'] = {
   stats: { maxHp: 9000, atk: 230, mag: 280, heal: 0, def: 160, res: 110, acc: 98, crit: 150, critRate: 12, spd: 107, eva: 10, size: '1x1' },
   vitals: { maxEn: 120, maxSta: 7, regen: 5 },
   links: [
-    'DC Universe',
+    'DC',
     'Hero',
     'Human',
     'Justice League',

@@ -22,7 +22,7 @@ window.CHAMPIONS['dracaena-malfoy'] = {
   stats: { maxHp: 5200, atk: 110, mag: 370, heal: 0, def: 40, res: 180, acc: 95, crit: 150, critRate: 50, spd: 112, eva: 35, size: '1x1' },
   vitals: { maxEn: 120, maxSta: 7, regen: 1 },
   links: [
-    'Wizarding World Universe',
+    'The Wizarding World',
     'Hero',
     'Human',
     'Hogwarts Attendee',

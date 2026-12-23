@@ -22,7 +22,7 @@ window.CHAMPIONS['wolverine'] = {
   stats: { maxHp: 5700, atk: 410, mag: 0, heal: 0, def: 60, res: 40, acc: 96, crit: 150, critRate: 20, spd: 100, eva: 15, size: '1x1' },
   vitals: { maxEn: 100, maxSta: 8, regen: 6 },
   links: [
-    'Marvel Universe',
+    'Marvel',
     'Hero',
     'Anti-Hero',
     'Mutant',

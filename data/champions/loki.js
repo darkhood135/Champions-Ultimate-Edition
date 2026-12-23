@@ -22,7 +22,7 @@ window.CHAMPIONS['loki'] = {
   stats: { maxHp: 7600, atk: 190, mag: 380, heal: 0, def: 60, res: 120, acc: 97, crit: 150, critRate: 25, spd: 116, eva: 10, size: '1x1' },
   vitals: { maxEn: 120, maxSta: 8, regen: 3 },
   links: [
-    'Marvel Universe',
+    'Marvel',
     'Anti-Hero',
     'Villain',
     'Asgardian',

@@ -22,7 +22,7 @@ window.CHAMPIONS['carnage'] = {
   stats: { maxHp: 5000, atk: 420, mag: 80, heal: 200, def: 70, res: 70, acc: 93, crit: 200, critRate: 15, spd: 114, eva: 10, size: '1x1' },
   vitals: { maxEn: 120, maxSta: 10, regen: 4 },
   links: [
-    'Marvel Universe',
+    'Marvel',
     'Villain',
     'Human',
     'Symbiote',

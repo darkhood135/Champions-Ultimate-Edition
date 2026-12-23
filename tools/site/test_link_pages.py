@@ -175,7 +175,7 @@ def main():
                     A.contrast_pass(pg, R, '%s, %dpx, top (%s)' % (n, w, u))
                     pg.evaluate("() => { const e = document.querySelector('[aria-labelledby=h-allies], [aria-labelledby=h-enemies], .quiet'); window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 40); }"); pg.wait_for_timeout(400)
                     A.contrast_pass(pg, R, '%s, %dpx, effects (%s)' % (n, w, u))
-                for f, sel in (('villain', '#honorary'), ('gryffindor', '#honorary'), ('villain', '#opposing'), ('mouthwashing-universe', '.more--narrow' if w == 390 else '.more--wide')):
+                for f, sel in (('villain', '#honorary'), ('gryffindor', '#honorary'), ('villain', '#opposing'), ('mouthwashing', '.more--narrow' if w == 390 else '.more--wide')):
                     pg.goto(S.base + 'links/%s.html' % f); ready(pg); pg.wait_for_timeout(700); pg.add_style_tag(content='.axm-pill, .axa-credit { visibility: hidden }')
                     pg.locator(sel).scroll_into_view_if_needed(); pg.wait_for_timeout(300); A.contrast_pass(pg, R, '%s, %dpx, %s' % (f, w, sel))
                 if w == 390:
@@ -224,7 +224,7 @@ def main():
             c = context(1100, 900, init=PREF % 'false'); pg = c.new_page()
             pg.add_init_script("window.__plays = 0; const o = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { window.__plays++; return o.apply(this, arguments); };")
             loud = []
-            for f in ('links/villain.html', 'links/saiyan.html', 'links/backrooms-universe.html', 'links/heralds-of-galactus.html'):
+            for f in ('links/villain.html', 'links/saiyan.html', 'links/backrooms.html', 'links/heralds-of-galactus.html'):
                 pg.goto(S.base + f); ready(pg); pg.mouse.click(5, 500); pg.keyboard.press('Tab'); pg.wait_for_timeout(1200)
                 if pg.evaluate('window.__plays') or pg.evaluate(STATE)['playing']: loud.append(f)
             R.check(not loud, 'Music off: nothing plays on a link page, clicks and keys included', loud); c.close()

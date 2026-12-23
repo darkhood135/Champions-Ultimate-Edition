@@ -152,7 +152,7 @@ Roles for unbuilt Champions are their current placeholder roles in `data/roster.
 
 ### Notes
 - **Chaos Emeralds:** Sonic generates them (1 per 3 turns), and Super Sonic needs 7 team-wide. Any new emerald source (Tails, Knuckles, a map spawn) speeds up Super Sonic directly, so price each one deliberately. Natural map spawns should be rare or absent.
-- **Links:** Team Sonic (Sonic, Tails, Knuckles, Amy) and Sonic Universe pages exist; Sonic leads Team Sonic. Hedgehog gains Amy.
+- **Links:** Team Sonic (Sonic, Tails, Knuckles, Amy) and Sonic the Hedgehog pages exist; Sonic leads Team Sonic. Hedgehog gains Amy.
 
 ---
 

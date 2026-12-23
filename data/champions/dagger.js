@@ -21,7 +21,7 @@ window.CHAMPIONS['dagger'] = {
   },
   stats: { maxHp: 5800, atk: 180, mag: 260, heal: 340, def: 60, res: 110, acc: 99, crit: 120, critRate: 50, spd: 114, eva: 20, size: '1x1' },
   vitals: { maxEn: 120, maxSta: 8, regen: 4 },
-  links: ['Marvel Universe', 'Hero', 'Human', 'Radiating Light', 'Inseparable Pair', 'Tactical Mind'],
+  links: ['Marvel', 'Hero', 'Human', 'Radiating Light', 'Inseparable Pair', 'Tactical Mind'],
   tags: [
     'Evasion',
     'Standby',

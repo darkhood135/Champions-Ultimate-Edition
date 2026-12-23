@@ -22,7 +22,7 @@ window.CHAMPIONS['miles-morales'] = {
   stats: { maxHp: 7300, atk: 310, mag: 270, heal: 0, def: 100, res: 90, acc: 97, crit: 175, critRate: 20, spd: 113, eva: 20, size: '1x1' },
   vitals: { maxEn: 120, maxSta: 8, regen: 4 },
   links: [
-    'Marvel Universe',
+    'Marvel',
     'Hero',
     'Human',
     'Web Warrior',

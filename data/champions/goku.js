@@ -22,7 +22,7 @@ window.CHAMPIONS['goku'] = {
   stats: { maxHp: 9200, atk: 340, mag: 260, heal: 0, def: 100, res: 130, acc: 97, crit: 175, critRate: 20, spd: 114, eva: 8, size: '1x1' },
   vitals: { maxEn: 120, maxSta: 8, regen: 3 },
   links: [
-    'Dragon Ball Universe',
+    'Dragon Ball',
     'Hero',
     'Anchors of Hope',
     'Saiyan',
