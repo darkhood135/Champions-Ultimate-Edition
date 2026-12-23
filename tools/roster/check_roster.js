@@ -446,6 +446,60 @@ const KNOWN = new Map();
     all(/<span class="ln" data-cat="(\w+)">([^<]*)<\/span>/g, body).forEach((m) => { if (!LINKS[unesc(m[2])] || LINKS[unesc(m[2])].category !== m[1]) effects.push(href + ': "' + m[2] + '" has the wrong colour'); });
     if (/No Leader Ability, supporting effect or opposing effect/.test(body) !== !(M.leaders.length + M.supporting.length + M.opposing.length)) effects.push(href + ': the "no effect names this link" line is wrong');
   }
+  /* ---- c. links.html, the index: written by the same script. One tile per link in the order of data/links.js, inside its
+          category: the first carriers' portraits in roster order, the counts, the number of Leaders ---- */
+  const index = [], indexFrame = [];
+  {
+    const INDEX = 'links.html', lk = lookup(INDEX), html = lk === 'ok' ? fs.readFileSync(path.join(ROOT, INDEX), 'utf8') : '';
+    if (!html || (html.match(/<\/html>/g) || []).length !== 1 || !/<\/html>\s*$/.test(html) || !/<main id="main" tabindex="-1" class="railed index-page">[\s\S]*<\/main>/.test(html)) {
+      index.push(INDEX + (html ? ': does not end with one </html>, or is not the page the script writes' : ': missing'));
+    } else {
+      const body = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+      const tag = (/<body[^>]*>/.exec(html) || [''])[0], tagWant = '<body data-page="links" data-universe="multiversal">';
+      if (tag !== tagWant) indexFrame.push(INDEX + ': ' + (tag || 'no body tag') + ' · should be ' + tagWant);
+      ['css/site.css', 'css/links-index.css'].filter((f) => !html.includes('<link rel="stylesheet" href="' + f + '">')).forEach((f) => indexFrame.push(INDEX + ': ' + f + ' is not loaded'));
+      ['css/links-index.css', 'js/links-index.js', 'data/roster.js'].filter((f) => lookup(f) !== 'ok').forEach((f) => indexFrame.push(INDEX + ': ' + f + ' does not exist'));
+      if (!/<script src="data\/roster\.js"><\/script>\s*<script src="js\/links-index\.js"><\/script>/.test(html)) indexFrame.push(INDEX + ': data/roster.js and then js/links-index.js (the search) should be loaded');
+      if (!/<script src="js\/site-page\.js"><\/script>\s*<script src="lore\/archive-shell\.js"><\/script>\s*<\/body>/.test(html)) indexFrame.push(INDEX + ': js/site-page.js and then lore/archive-shell.js should be the last things in the body');
+      const barWant = (ctx.SITE_NAV || []).map((n) => n.href + '|' + n.label + '|' + (n.id === 'links' ? 'current' : '') + '|' + (/^lore/.test(n.href) ? 'no-swap' : '')).join('\n');
+      const navs = all(/<nav[^>]*aria-label="Site">([\s\S]*?)<\/nav>/g, html).map((m) => all(/<a ([^>]*)>([^<]*)<\/a>/g, m[1])
+        .map((a) => (/href="([^"]*)"/.exec(a[1]) || [])[1] + '|' + unesc(a[2]) + '|' + (/aria-current=/.test(a[1]) ? 'current' : '') + '|' + (/data-no-swap/.test(a[1]) ? 'no-swap' : '')).join('\n'));
+      if (navs.length !== 2 || navs.some((n) => n !== barWant)) indexFrame.push(INDEX + ': its site bar differs from data/site-nav.js');
+
+      // the rail and the eight panels
+      const cats = Object.keys(TITLE), inCat = (c) => names.filter((n) => LINKS[n].category === c);
+      names.filter((n) => !TITLE[LINKS[n].category]).forEach((n) => index.push('data/links.js: ' + n + ' has category "' + LINKS[n].category + '", which has no panel'));
+      first(INDEX + ' rail', [one(/<h1>([^<]*)<\/h1>/, body), words((/<p class="index-count">([\s\S]*?)<\/p>/.exec(body) || ['', ''])[1]),
+        ...all(/<li><a href="#(\w+)" data-cat="(\w+)"><i[^>]*>(\w)<\/i><span>([^<]*)<\/span><b>(\d+)<\/b><\/a><\/li>/g, body).map((m) => m.slice(1).map(unesc).join(' '))],
+        ['Links', names.length + ' links', ...cats.map((c) => [c, c, TITLE[c][0], TITLE[c], inCat(c).length].join(' '))], index);
+      const secs = all(/<section class="panel index-sec" id="(\w+)" data-cat="(\w+)" aria-labelledby="h-(\w+)">\s*<div class="index-head"><i[^>]*>(\w)<\/i><h2 id="h-(\w+)">([^<]*)<\/h2><p>([^<]*)<\/p><\/div>\s*<ul class="tiles">([\s\S]*?)<\/ul>/g, body);
+      first(INDEX + ' panels', secs.map((m) => m.slice(1, 8).map(unesc).join(' ')), cats.map((c) => [c, c, c, TITLE[c][0], c, TITLE[c], inCat(c).length + (inCat(c).length === 1 ? ' link' : ' links')].join(' ')), index);
+
+      // the tiles
+      const pic = (s) => bySlug[s].portrait || '';
+      const tileWant = (name) => {
+        const L = LINKS[name], M = model[name], want = carriers[name], n = want.length;
+        const hon = [...new Set(M.honorary.map((h) => h.slug))], let_in = new Set([...hon, ...M.groups.flatMap((g) => carriers[g.link])]);
+        return [L.href, name, L.category, TITLE[L.category][0], n ? n + (n === 1 ? ' member' : ' members') : 'Reserved', n ? '' : 'is-res',
+          [hon.length ? '+' + hon.length + ' honorary' : '', M.groups.length ? '+' + M.groups.length + ' honorary link' + (M.groups.length === 1 ? '' : 's') : ''].filter(Boolean).join(', '),
+          M.leaders.length ? M.leaders.length + (M.leaders.length === 1 ? ' Leader' : ' Leaders') : '',
+          'carriers: ' + want.join(' '), 'honorary: ' + order.filter((s) => let_in.has(s) && !want.includes(s)).join(' '),
+          'faces: ' + want.slice(0, 5).map(pic).join(' '), 'fill: ' + (n && n < 5 ? pic(want[n - 1]) : ''), n > 4 ? '+' + (n - 3) : '', n > 5 ? '+' + (n - 4) : ''].join(' | ');
+      };
+      const tileHave = (x) => {
+        const strip = (/<span class="strip" aria-hidden="true">(.*)<\/span>\s*\n/.exec(x) || ['', ''])[1], imgs = all(/<img (class="fill" )?src="([^"]*)"/g, strip);
+        return [one(/<a href="([^"]*)" class="link-tile/, x), one(/class="nm"><i[^>]*>[^<]*<\/i><span>([^<]*)<\/span>/, x), one(/^data-cat="(\w+)"/, x), one(/class="nm"><i[^>]*>([^<]*)<\/i>/, x),
+          words((/<span class="n(?: res)?">([\s\S]*?)<\/span>/.exec(x) || ['', ''])[1]), one(/class="link-tile (is-res)"/, x), all(/class="hon-n">([^<]*)/g, x).map((m) => unesc(m[1])).join(', '),
+          words((/<span class="lead-n">([\s\S]*?<\/span>)<\/span>/.exec(x) || ['', ''])[1]),
+          'carriers: ' + one(/data-m="([^"]*)"/, x), 'honorary: ' + one(/data-h="([^"]*)"/, x),
+          'faces: ' + imgs.filter((m) => !m[1]).map((m) => unesc(m[2])).join(' '), 'fill: ' + imgs.filter((m) => m[1]).map((m) => unesc(m[2])).join(' '),
+          one(/class="more more--4">([^<]*)/, strip), one(/class="more more--5">([^<]*)/, strip)].join(' | ');
+      };
+      secs.forEach((m) => first(INDEX + ' ' + (TITLE[m[1]] || m[1]), m[8].split('<li ').slice(1).map(tileHave), inCat(m[1]).map(tileWant), index));
+      const tiles = all(/class="link-tile/g, body).length;
+      if (tiles !== names.length) index.push(INDEX + ': ' + tiles + ' tiles for ' + names.length + ' links');
+    }
+  }
   check('ERROR', 'Effect lines that name a link and no rule can place (answer them in ' + EXC + ', with a reason)', place);
   check('ERROR', 'Access lines not in the usual words: ' + usual, access);
   check('ERROR', 'Exceptions and summons that match nothing any more', stale);
@@ -458,6 +512,8 @@ const KNOWN = new Map();
   check('ERROR', 'Link pages whose Members differ from the data' + FIX, members);
   check('ERROR', 'Link pages whose Honorary Members differ from the data' + FIX, honor);
   check('ERROR', 'Link pages whose effect rows differ from the data' + FIX, effects);
+  check('ERROR', 'links.html with the wrong frame: body tag, stylesheets, scripts or site bar' + FIX, indexFrame);
+  check('ERROR', 'links.html differs from the data: categories, order, counts, portraits or Leaders' + FIX, index);
 }
 
 /* 8. size budget for the data files (Decision 4) */

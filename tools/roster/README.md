@@ -3,7 +3,7 @@
 How the page works: Project doc `claude/champions-page-rework.md`, top section. Moved here from `Claude outputs/` on
 2026-12-21 so they are versioned. Everything reads the site from two folders up (`tools/roster/` → site root), or from
 `--root <site>`. `check_roster.js` and the tests never write to the site; `make_strips.py` writes `images/backdrops/strips/`,
-and `sync_link_pages.py --apply` writes `links/*.html`.
+and `sync_link_pages.py --apply` writes `links/*.html` and `links.html`.
 Test results and renders go to `Claude outputs/` (git-ignored).
 
 **After adding or changing a Champion, or moving one in `data/roster.js`:** `python3 tools/roster/sync_link_pages.py --apply`,
@@ -30,6 +30,9 @@ Checks `data/roster.js` against the 40 data files, the sheets, the images, `LINK
   links, previous / next, Members, Honorary Members, and every effect row word for word, in roster order
   (`sync_link_pages.py` below fixes these); the site bar matches `data/site-nav.js` (`tools/site/sync_site_bar.py`).
   It works the lists out on its own and must never share code with `link_model.py`, or a mistake there would go unseen.
+- `links.html` says what the data says: the eight categories, one tile per link in the order of `data/links.js`, each tile's
+  counts (members, honorary, honorary links, Leaders), its portraits and "+N", the Champions its search can find it by, and
+  its frame (stylesheets, scripts, site bar)
 - the data files' count and size, with a warning past 150 files or 3 MB (Decision 4: time for the slim index)
 - while champions.html is still hand-written: card order, name, realName, role, links and tags against roster.js and the data files
 
@@ -43,8 +46,10 @@ it fails only with `--strict`. **WARN** never fails. Once the Phase 0 data is wr
     python3 tools/roster/sync_link_pages.py --apply          # write
     python3 tools/roster/sync_link_pages.py --only Villain   # just this link (or several: Villain,Hero)
 
-Writes the link pages (`links/*.html`) whole. **Nothing on them is written by hand:** edit the data and run this. What goes
-where is `link_model.py`'s job; this draws it. A link in `data/links.js` without a page gets one. If a line can't be placed, a
+Writes the link pages (`links/*.html`) and their index (`links.html`) whole. **Nothing on them is written by hand:** edit the
+data and run this. What goes where is `link_model.py`'s job; this draws it. A link in `data/links.js` without a page gets one,
+and its tile on `links.html`. The order of `data/links.js` (A to Z inside each category) is the order of the tiles and of
+previous / next. `--only` never writes `links.html`. If a line can't be placed, a
 page has no link or a file is cut short, it lists the problems and writes nothing.
 Exit code: 0 in step or written, 1 changes waiting, 2 problems.
 

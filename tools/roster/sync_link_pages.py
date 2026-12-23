@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
 """
-sync_link_pages.py - writes the link pages (links/*.html) from the data (2026-12-21)
-Plan: Project doc claude/link-pages-overhaul-plan.md (Direction B).
+sync_link_pages.py - writes the link pages (links/*.html) and their index (links.html) from the data
+Plans: Project docs claude/link-pages-overhaul-plan.md (the pages, 2026-12-21) and claude/links-index-plan.md (the index, 2026-12-22).
 
   python3 tools/roster/sync_link_pages.py                    report only; writes nothing
   python3 tools/roster/sync_link_pages.py --apply            write the changes
   python3 tools/roster/sync_link_pages.py --only Villain,Hero   just these links (reports the others as skipped)
   --root SITE                                                work on another copy of the site
 
-The whole page is written here; nothing on a link page is written by hand. To change one, change the data:
+Every page is written whole here; nothing on a link page or on links.html is written by hand. To change one, change the data:
   title, category, description       data/links.js (*italics* in a description become <em>)
   members, their order              `links` in data/champions/*.js, the order of data/roster.js
   honorary members, effect rows     the effect lines in the data files and the summon sheets, word for word
   "Often carried with", previous / next, counts, backdrop universe   worked out from the above
+  links.html                        one tile per link, in the order of data/links.js: the first carriers' portraits
+                                    (roster order), the counts, the number of Leaders
 link_model.py decides what goes where; this file only draws it. The site bar comes from data/site-nav.js
-through tools/site/sync_site_bar.py; the styles are css/site.css and css/link-page.css.
-A link in data/links.js without a page gets one.
+through tools/site/sync_site_bar.py; the styles are css/site.css with css/link-page.css or css/links-index.css.
+A link in data/links.js without a page gets one. --only never writes links.html.
 
 If link_model.py has a line it can't place, a page has no link, two links share a page, or a file on disk
 is cut short, it lists the problems and writes nothing at all.
@@ -33,6 +35,7 @@ import link_model, sync_site_bar
 
 CATEGORY = {"morality": "Morality", "team": "Team", "universe": "Universe", "species": "Species",
             "physiology": "Physiology", "mindset": "Mindset", "powertier": "Power Tier", "force": "Force"}
+INDEX = "links.html"
 FONTS = "https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700&amp;display=swap"
 
 def esc(s): return html.escape(s, quote=True).replace("&#x27;", "'")
@@ -162,6 +165,69 @@ class Writer:
             out += self.rows("opposing", "Opposing Champions", p["opposing"]) + ['    </section>']
         return out or ['    <p class="quiet">No Leader Ability, supporting effect or opposing effect names this link yet.</p>']
 
+    # ---------- links.html: the index ----------
+    def faces(self, p):
+        """The Champions a tile shows, in order. Today: the carriers in roster order. (An optional `faces` list in
+        data/links.js would go here: Project doc claude/links-index-plan.md, decision 7.)"""
+        return p["members"]
+    def also(self, p):
+        """Everyone who is an honorary member: by their own effect, or as a carrier of a link that is let in."""
+        own = {h["slug"] for h in p["honorary"]} | {s for g in p["groups"] for s in self.pages[g["link"]]["members"]}
+        return [s for s in self.roster if s in own and s not in p["members"]]
+    def strip(self, p, lazy):
+        """Up to five portraits. With more carriers the last carries "+N": five show on wide screens, four on phones,
+        so both numbers are written and css/links-index.css picks one. A blurred copy of the last fills a short strip."""
+        who, n, out = self.faces(p), len(p["members"]), []
+        load = ' loading="lazy"' if lazy else ""
+        pic = lambda s: '<img src="%s" alt=""%s>' % (esc(self.roster[s]["portrait"]), load) if self.roster[s].get("portrait") else esc("".join(w[0] for w in re.findall(r"\w+", self.roster[s]["name"]))[:2].upper())
+        if 0 < len(who) < 5 and self.roster[who[-1]].get("portrait"): out.append('<img class="fill" src="%s" alt=""%s>' % (esc(self.roster[who[-1]]["portrait"]), load))
+        for i, s in enumerate(who[:5]):
+            more = '<i class="more more--4">+%d</i>' % (n - 3) if i == 3 and n > 4 else '<i class="more more--5">+%d</i>' % (n - 4) if i == 4 and n > 5 else ""
+            out.append('<span class="sl%s">%s%s</span>' % (" sl--5" if i == 4 else "", pic(s), more))
+        return "".join(out)
+    def tile(self, p, lazy):
+        n, h, g, lead = len(p["members"]), len(p["honorary"]), len(p["groups"]), len(p["leaders"])
+        sub = ['<span class="n"><b>%d</b> %s</span>' % (n, "member" if n == 1 else "members") if n else '<span class="n res">Reserved</span>']
+        if h: sub.append('<span class="hon-n">+%d honorary</span>' % h)
+        if g: sub.append('<span class="hon-n">+%s</span>' % count(g, "honorary link"))
+        sub.append('<span class="why"></span>')
+        mark = '<span class="lead-n">%d<span class="sr-only"> %s</span></span>' % (lead, "Leader" if lead == 1 else "Leaders") if lead else ""
+        return ['        <li data-cat="%s" data-m="%s" data-h="%s"><a href="%s" class="link-tile%s">' % (p["category"], esc(" ".join(p["members"])), esc(" ".join(self.also(p))), esc(p["href"]), "" if n else " is-res"),
+                '          <span class="strip" aria-hidden="true">%s</span>' % self.strip(p, lazy),
+                '          <span class="cap"><span class="cap-top"><span class="nm"><i class="ltr" aria-hidden="true">%s</i><span>%s</span></span> %s</span> <span class="sub">%s</span></span>' % (CATEGORY[p["category"]][0], esc(p["name"]), mark, " ".join(sub)),
+                '        </a></li>']
+    def index(self):
+        cats = [(c, [p for p in self.pages.values() if p["category"] == c]) for c in CATEGORY]
+        total = len(self.pages)
+        rail = ['  <div class="rail-col"><div class="rail">',
+                '    <nav class="crumbs" aria-label="Breadcrumb"><ol>', '      <li><a href="index.html">Home</a></li>', '      <li aria-current="page">Links</li>', '    </ol></nav>',
+                '    <div>', '      <h1>Links</h1>', '      <p class="lead">Personality, relationships and motivations that bind Champions into teams.</p>', '    </div>',
+                '    <!-- the search needs js/links-index.js, which shows it -->',
+                '    <div class="search" hidden><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg><input type="search" id="index-search" placeholder="Search links or Champions…" aria-label="Search links or Champions" autocomplete="off" spellcheck="false"></div>',
+                '    <p class="index-count"><b>%d</b> links</p>' % total, '    <p class="sr-only" id="index-status" role="status"></p>',
+                '    <nav aria-label="Link categories"><ul class="index-nav">']
+        rail += ['      <li><a href="#%s" data-cat="%s"><i class="ltr" aria-hidden="true">%s</i><span>%s</span><b>%d</b></a></li>' % (c, c, CATEGORY[c][0], CATEGORY[c], len(ps)) for c, ps in cats]
+        rail += ['    </ul></nav>', '    <p class="index-key"><span class="lead-n" aria-hidden="true">2</span>Number of Leaders</p>', '  </div></div>']
+        main = ['  <div class="index-main">',
+                '    <section class="panel" id="results" aria-labelledby="h-results" hidden>', '      <div class="index-head"><h2 id="h-results"></h2><p></p></div>', '      <ul class="tiles"></ul>',
+                '      <p class="quiet" hidden>No link or Champion matches that. <button type="button" class="btn">Clear the search</button></p>', '    </section>']
+        for c, ps in cats:
+            main += ['    <section class="panel index-sec" id="%s" data-cat="%s" aria-labelledby="h-%s">' % (c, c, c),
+                     '      <div class="index-head"><i class="ltr" aria-hidden="true">%s</i><h2 id="h-%s">%s</h2><p>%s</p></div>' % (CATEGORY[c][0], c, CATEGORY[c], count(len(ps), "link")), '      <ul class="tiles">']
+            for p in ps: main += self.tile(p, lazy=c != next(iter(CATEGORY)))
+            main += ['      </ul>', '    </section>']
+        main.append('  </div>')
+        return "\n".join(['<!DOCTYPE html>', '<html lang="en">', '<!-- Written by tools/roster/sync_link_pages.py from the data files. Edit the data and run it again; changes made here are lost. -->',
+            '<head>', '<meta charset="UTF-8">', '<meta name="viewport" content="width=device-width, initial-scale=1.0">', '<title>Links — Champions Ultimate Edition</title>',
+            '<link rel="preconnect" href="https://fonts.googleapis.com">', '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>', '<link href="%s" rel="stylesheet">' % FONTS,
+            '<link rel="stylesheet" href="css/site.css">', '<link rel="stylesheet" href="css/links-index.css">', '</head>',
+            '<body data-page="links" data-universe="multiversal">', '',
+            sync_site_bar.bar(self.nav, "links", INDEX), '', '<main id="main" tabindex="-1" class="railed index-page">'] + rail + main + ['</main>', '',
+            '<!-- The search: Champions\' names from data/roster.js. Without JavaScript the page is complete and has no search box. -->',
+            '<script src="data/roster.js"></script>', '<script src="js/links-index.js"></script>',
+            '<!-- The backdrop and the music player: js/site-page.js says which universe, the Archive\'s shell (last) does the rest. -->',
+            '<script src="js/site-page.js"></script>', '<script src="lore/archive-shell.js"></script>', '', '</body>', '</html>', ''])
+
     # ---------- the page ----------
     def page(self, p):
         return "\n".join(['<!DOCTYPE html>', '<html lang="en">', '<!-- Written by tools/roster/sync_link_pages.py from the data files. Edit the data and run it again; changes made here are lost. -->',
@@ -169,7 +235,7 @@ class Writer:
             '<link rel="preconnect" href="https://fonts.googleapis.com">', '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>', '<link href="%s" rel="stylesheet">' % FONTS,
             '<link rel="stylesheet" href="../css/site.css">', '<link rel="stylesheet" href="../css/link-page.css">', '</head>',
             '<body data-page="link" data-cat="%s" data-universe="%s">' % (p["category"], p["universe"]), '',
-            sync_site_bar.bar(self.nav, "links", p["href"]), '', '<main id="main" tabindex="-1" class="link-page">'] + self.rail(p) +
+            sync_site_bar.bar(self.nav, "links", p["href"]), '', '<main id="main" tabindex="-1" class="railed link-page">'] + self.rail(p) +
             ['  <div class="link-main">'] + self.lineup(p) + self.effects(p) + ['  </div>'] + self.more(p, "narrow") + ['</main>', '',
             '<!-- The backdrop and the music player: js/site-page.js says which universe, the Archive\'s shell (last) does the rest. -->',
             '<script src="../js/site-page.js"></script>', '<script src="../lore/archive-shell.js"></script>', '', '</body>', '</html>', ''])
@@ -195,7 +261,16 @@ def main():
         old = set(raw.decode("utf-8").split("\n")) if raw else set(); now = set(new.decode("utf-8").split("\n"))
         changes.append((p["href"], path, raw, new, "new page" if raw is None else "%d lines in, %d out" % (len(now - old), len(old - now))))
     problems += ["links/%s: no link in data/links.js points here" % f.name for f in sorted((root / "links").glob("*.html")) if "links/" + f.name not in seen]
-    print("sync_link_pages · %s\n%d link pages · %d Member cards from the data\n" % (root, len(pages), sum(len(p["members"]) for p in pages.values())))
+    # the index: one file, written whenever every link is in play
+    ipath = root / INDEX; iraw = ipath.read_bytes() if ipath.is_file() else None
+    if iraw is not None and (iraw.count(b"</html>") != 1 or not iraw.rstrip().endswith(b"</html>")):
+        problems.append(INDEX + ": doesn't end with one </html>: cut short, or badly merged. Restore it from git first.")
+    elif not only and not problems:
+        inew = w.index().encode("utf-8")
+        if iraw != inew:
+            old = set(iraw.decode("utf-8").split("\n")) if iraw else set(); now = set(inew.decode("utf-8").split("\n"))
+            changes.append((INDEX, ipath, iraw, inew, "new page" if iraw is None else "%d lines in, %d out" % (len(now - old), len(old - now))))
+    print("sync_link_pages · %s\n%d link pages and links.html · %d Member cards from the data\n" % (root, len(pages), sum(len(p["members"]) for p in pages.values())))
     if problems:
         print("PROBLEMS (nothing written):"); [print("  · " + x) for x in problems]; sys.exit(2)
     for c in changes: print("  %s: %s" % (c[0], c[4]))

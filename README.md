@@ -29,7 +29,7 @@ Every character, item, ability, tag, stage, and rule is designed and written by 
 | **`enemies.html`** | Hostile NPCs. Same shell as Champions with streamlined, fight-focused filters. |
 | **`summons.html`** | Summoner-class allies. Sibling of Enemies, tuned for the ally side of the field. |
 | **`items.html`** | Battlefield pickups and consumables. |
-| **`links.html`** | Faction, morality, mindset and power-tier tags — each with its own sub-page: who carries it, who else can receive its buffs, and the Champions whose effects help or oppose it. |
+| **`links.html`** | Faction, morality, mindset and power-tier tags, as tiles in eight categories: each shows its carriers' portraits, its counts and its Leaders, and a search finds links by name or by Champion. Written from the data by `tools/roster/sync_link_pages.py`. Each link has its own sub-page: who carries it, who else can receive its buffs, and the Champions whose effects help or oppose it. |
 | **`catechism.html`** | Canonical rules reference. The source of truth for every mechanic term used elsewhere. |
 | **`lore.html` / `missions.html` / `tier-lists.html` / `game-modes.html`** | Additional surfaces, some scaffolded, some fully authored. |
 
@@ -57,7 +57,7 @@ Inter across everything, weight-driven hierarchy (400 body, 500–600 labels, 70
 ### Layout
 CSS Grid throughout. The three anchor layouts:
 - **Roster page** — sticky header, toolbar (search + filters + count badge), collapsible filter panel with pill-based multi-select, grid of tiles.
-- **Rail and content** — the link pages: a 400px identity rail that stays put, and the content beside it.
+- **Rail and content** — the link pages: a 400px identity rail that stays put, and the content beside it. `links.html` is the same pattern as an index: a 300px rail (search, categories) and a panel of tiles per category.
 - **Entity sheet** — 340px left column (stats, vitals, links, tags, related-entity panel) + `1fr` right column (kit cards). Hero bar on top, changelog on the bottom.
 - **Battlefield map** — 220px sticky legend on the left + `1fr` map area on the right with per-panel colored tiles; second-floor grids overlay a dimmed ghost of the first to show spatial relationships between floors.
 
@@ -98,7 +98,7 @@ Every Champion, Battlefield and Artifact sheet ends with a changelog section. Ea
 
 ### Stack
 - **HTML5** — semantic elements, `<details>` / `<summary>` for progressive disclosure, `<data-*>` attributes for filtering.
-- **CSS3** — Grid + Flexbox layouts, `aspect-ratio`, `backdrop-filter`, custom properties for shared tokens. Champion sheets, the Champion roster, the link pages and the Archive share stylesheets (`css/`, `lore/`; `css/site.css` is the start of one shared look); the other pages keep their styles in a single `<style>` block.
+- **CSS3** — Grid + Flexbox layouts, `aspect-ratio`, `backdrop-filter`, custom properties for shared tokens. Champion sheets, the Champion roster, the link pages, `links.html` and the Archive share stylesheets (`css/`, `lore/`; `css/site.css` is the start of one shared look); the other pages keep their styles in a single `<style>` block.
 - **Vanilla JS** — two data-driven renderers (`js/champion-sheet.js` for the sheets, `js/champions-roster.js` for the roster), the Archive's shell with its music player (`lore/`), and one small filter loop on each of the other roster pages. Zero dependencies.
 
 ### Why no framework
@@ -114,7 +114,7 @@ Champions Ultimate Edition/
 ├── enemies.html              # Hostile NPC roster
 ├── summons.html              # Allied-summon roster
 ├── items.html                # Item roster
-├── links.html                # Faction/tag roster
+├── links.html                # Faction/tag index (written from the data)
 ├── catechism.html            # Canonical rulebook
 ├── lore.html, missions.html, tier-lists.html, game-modes.html
 ├── battlefield-template.html

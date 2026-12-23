@@ -17,7 +17,7 @@ Needs Node, to read data/site-nav.js.
 import html, json, re, subprocess, sys
 from pathlib import Path
 
-PAGES = [("links/*.html", "links")]          # (pages, section id); later page types join here
+PAGES = [("links/*.html", "links"), ("links.html", "links")]          # (pages, section id); later page types join here
 
 OPEN = "<!-- SITE BAR: written by tools/site/sync_site_bar.py from data/site-nav.js -->"
 CLOSE = "<!-- /SITE BAR -->"
