@@ -14,9 +14,9 @@
 <!--
   The roster is drawn by js/champions-roster.js from data/roster.js (order, names,
   roles, portraits, universe, finished) and data/champions/<slug>.js (links, tags,
-  accent colour, forms) for every finished Champion. Shelves take their title and
-  colour from lore/data/archive-index.js and their emblem and backdrop from
-  lore/data/ambience.js. The spotlight's backdrop and the music player (and theme previews) come from
+  accent colour, forms) for every finished Champion, in roster order. Universes take
+  their title and colour from lore/data/archive-index.js and their emblem, backdrop and
+  theme from lore/data/ambience.js. The spotlight's backdrop and the music player (and theme previews) come from
   the Archive's shell (lore/archive-shell.js). To add a Champion: its data file,
   its sheet, and its roster.js entry (finished: true, universe). No cards are
   written by hand here.
@@ -74,10 +74,6 @@
       Filters
       <span class="count-pill" id="filter-count" hidden>0</span>
     </button>
-    <div class="view-switch" role="group" aria-label="View">
-      <button type="button" id="view-universes" aria-pressed="true">Universes</button>
-      <button type="button" id="view-roster" aria-pressed="false">Roster<span class="lg"> order</span></button>
-    </div>
     <button type="button" class="toolbar-btn finished-toggle on" id="finished-toggle" aria-pressed="true" title="Show only Champions whose sheets are finished">
       <span class="dot" aria-hidden="true"></span>Finished<span class="lg"> only</span>
     </button>
@@ -97,8 +93,8 @@
       <button type="button" class="rail-clear" id="clear-filters">Clear all</button>
       <button type="button" class="sheet-close" id="filter-close" aria-label="Close filters">×</button>
     </div>
-    <input type="search" class="filter-find" id="filter-find" placeholder="Find a role, link or tag…" autocomplete="off" aria-label="Find a role, link or tag">
-    <p class="filter-find-none" id="filter-find-none" hidden>No roles, links or tags match.</p>
+    <input type="search" class="filter-find" id="filter-find" placeholder="Find a filter…" autocomplete="off" aria-label="Find a role, universe, link or tag">
+    <p class="filter-find-none" id="filter-find-none" hidden>No roles, universes, links or tags match.</p>
     <div class="filter-groups" id="filter-groups"></div>
   </aside>
 
@@ -111,11 +107,9 @@
     <!-- ACTIVE FILTER CHIPS (filled by the renderer) -->
     <div class="active-chips" id="active-chips"></div>
 
-    <!-- CARDS: one node per data/roster.js entry, built once. Universes view puts them on
-         shelves; Roster order view moves the same nodes into one flat grid. -->
+    <!-- CARDS: one node per data/roster.js entry, built once, in one grid in roster order. -->
     <div class="roster-body" id="champion-grid">
-      <div class="shelves" id="shelves"></div>
-      <div class="flat-grid card-grid" id="flat-grid" hidden></div>
+      <div class="flat-grid card-grid" id="flat-grid"></div>
     </div>
 
     <div class="no-results" id="no-results" hidden>

@@ -195,28 +195,11 @@ const KNOWN = new Map();
   ROSTER.forEach((r) => { if (r.universe && !KNOWN.has(r.universe)) unknown.push(r.slug + ' (roster.js): ' + r.universe); });
   check('ERROR', 'Unknown universe ids', unknown);
   const noLook = [...KNOWN].filter(([, v]) => !v.title || !v.color).map(([id, v]) => id + ' (title ' + (v.title ? 'ok' : 'missing') + ', colour ' + (v.color ? 'ok' : 'missing') + ')');
-  check('ERROR', 'Universes with no title or colour in either list (a shelf header needs both)', noLook);
+  check('ERROR', 'Universes with no title or colour in either list (a universe pill needs both)', noLook);
   const used = new Set([...Object.values(CH).map((c) => c.universe), ...ROSTER.map((r) => r.universe)].filter(Boolean));
   const ambIds = new Set((AMB.universes || []).map((u) => u.id));
   const noAmb = [...used].filter((u) => !ambIds.has(u));
   check('WARN', 'Universes in use with no ARCHIVE_AMBIENCE entry (no emblem, backdrop or track; add a library-only entry)', noAmb);
-
-  /* shelf-bar strips (Phase 3): images/backdrops/strips/<id>.webp, cut by tools/roster/make_strips.py.
-     champions.html falls back to the full backdrop without one, so this only warns. */
-  const stripDir = path.join(ROOT, 'images', 'backdrops', 'strips');
-  let man = {};
-  try { man = JSON.parse(fs.readFileSync(path.join(stripDir, 'strips.json'), 'utf8')) || {}; } catch (e) { man = {}; }
-  const md5 = (p) => require('crypto').createHash('md5').update(fs.readFileSync(p)).digest('hex');
-  const stripIssues = [];
-  (AMB.universes || []).filter((u) => u.backdrop && used.has(u.id)).forEach((u) => {
-    const src = path.join(ROOT, u.backdrop);
-    if (!fs.existsSync(path.join(stripDir, u.id + '.webp'))) { stripIssues.push(u.id + ': no strip'); return; }
-    const m = man[u.id];
-    if (!m || m.src !== u.backdrop || m.focus !== (u.focus || '50% 50%') || !fs.existsSync(src) || m.md5 !== md5(src)) {
-      stripIssues.push(u.id + ': strip is older than its backdrop or focus');
-    }
-  });
-  check('WARN', 'Shelf strips missing or stale (rerun tools/roster/make_strips.py; the page falls back to the full backdrop)', stripIssues);
 }
 
 /* 5. portraits: exact case, and only where the image exists */
@@ -512,6 +495,8 @@ const KNOWN = new Map();
       if (!/<script src="js\/champions-roster\.js"><\/script>\s*(?:<!--[\s\S]*?-->\s*)?<script src="js\/site-page\.js"><\/script>\s*(?:<!--[\s\S]*?-->\s*)?<script src="lore\/archive-shell\.js"><\/script>\s*<\/body>/.test(html)) rosterFrame.push(PAGE + ': js/champions-roster.js, js/site-page.js and lore/archive-shell.js should be the last things in the body, in that order');
       if (all(/<a class="skip-link" href="#main">/g, html).length !== 1 || all(/class="skip-link"/g, html).length !== 1 || all(/<main [^>]*id="main" tabindex="-1"/g, html).length !== 1) rosterFrame.push(PAGE + ': should have one skip link, to <main id="main" tabindex="-1">');
       if (/<body[^>]*data-page/.test(html)) rosterFrame.push(PAGE + ': data-page on <body> would make js/site-page.js replace the roster\'s ARCHIVE_PAGE_ENTRY');
+      // Roster order is the only view (2026-12-23): one grid for the renderer to fill, no view switch, no shelves.
+      if (all(/<div class="flat-grid card-grid" id="flat-grid"><\/div>/g, html).length !== 1 || /id="(shelves|view-universes|view-roster)"|class="view-switch"/.test(html)) rosterFrame.push(PAGE + ': should hold one empty grid (<div class="flat-grid card-grid" id="flat-grid">) and no view switch or shelves');
       const barWant = (ctx.SITE_NAV || []).map((n) => n.href + '|' + n.label + '|' + (n.id === 'champions' ? 'current' : '') + '|' + (/^lore/.test(n.href) ? 'no-swap' : '')).join('\n');
       const navs = all(/<nav[^>]*aria-label="Site">([\s\S]*?)<\/nav>/g, html).map((m) => all(/<a ([^>]*)>([^<]*)<\/a>/g, m[1])
         .map((a) => (/href="([^"]*)"/.exec(a[1]) || [])[1] + '|' + unesc(a[2]) + '|' + (/aria-current=/.test(a[1]) ? 'current' : '') + '|' + (/data-no-swap/.test(a[1]) ? 'no-swap' : '')).join('\n'));
@@ -638,7 +623,7 @@ const KNOWN = new Map();
   check('ERROR', 'Link pages whose Honorary Members differ from the data' + FIX, honor);
   check('ERROR', 'Link pages whose effect rows differ from the data' + FIX, effects);
   check('ERROR', 'links.html with the wrong frame: body tag, stylesheets, scripts or site bar' + FIX, indexFrame);
-  check('ERROR', 'champions.html with the wrong frame: stylesheets, scripts, skip link or site bar', rosterFrame);
+  check('ERROR', 'champions.html with the wrong frame: stylesheets, scripts, skip link, site bar or grid', rosterFrame);
   check('ERROR', 'links.html differs from the data: categories, order, counts, portraits or Leaders' + FIX, index);
   check('ERROR', 'index.html (the home page) with the wrong frame: body tag, stylesheets, scripts or site bar (run tools/site/sync_home.py --apply)', homeFrame);
   check('ERROR', 'index.html (the home page) differs from the data: menu, counts, featured Champion, Archive pages or credits (run tools/site/sync_home.py --apply)', home);

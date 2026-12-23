@@ -2,8 +2,8 @@
 
 At 2000 / 1500 / 1100 / 390px: the page at the top with nothing pinned (the first visible Champion
 and the hint), and a pinned Champion in a form with its own backdrop (Goku Kaioken, Super Sonic,
-Femme Soule Drunk, Frieza Full Power on the phone's bottom sheet). Also: Roster order view (the
-emblem under the pin), a pinned placeholder, scrolled with a stuck shelf header, the rail beside the
+Femme Soule Drunk, Frieza Full Power on the phone's bottom sheet). Also: a selected Champion mid-grid (Thor), a
+pinned placeholder, the rail beside the
 backdrop credit, and Mechanics opened. Checks: no horizontal overflow, no page errors.
 
     python renders3.py [--root SITE]
@@ -22,7 +22,7 @@ def main():
     shots = [
         (2000, 1100, '', 'desktop-2000', None),
         (2000, 1100, '?pin=goku&form=kaioken', 'desktop-2000-pinned-goku-kaioken', 'goku'),
-        (2000, 1100, '?view=roster&pin=thor', 'desktop-2000-roster-order', 'thor'),
+        (2000, 1100, '?pin=thor', 'desktop-2000-roster-order', 'thor'),
         (1500, 900, '', 'desktop-1500', None),
         (1500, 900, '?pin=sonic&form=super', 'desktop-1500-pinned-super-sonic', 'sonic'),
         (1500, 900, '?fin=0&pin=hawkeye', 'desktop-1500-pinned-placeholder', 'hawkeye'),

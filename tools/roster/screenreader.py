@@ -1,4 +1,5 @@
-"""Phase 2 (layout): a screen-reader pass over the toolbar, one shelf and the filter sheet.
+"""Phase 2 (layout): a screen-reader pass over the toolbar, the grid and the filter sheet.
+(2026-12-23: the grid and the rail's Universes group, where it read a shelf before.)
 
 Records what the browser's accessibility tree exposes (Playwright aria snapshots: role, name,
 state), writes it to screenreader-<part>.txt beside this file for reading, and checks the
@@ -39,35 +40,27 @@ def main():
         save('toolbar', tb)
         for want, what in (('searchbox "Search Champions by name or real name"', 'search box named'),
                            ('button "Filters"', 'Filters named (collapsed: aria-expanded=false, checked below)'),
-                           ('group "View"', 'view switch is a named group'),
-                           ('button "Universes" [pressed]', 'Universes says pressed'),
-                           ('button "Roster order"', 'Roster order button named in full'),
                            ('button "Finished only" [pressed]', 'Finished only says pressed')):
             R.check(want in tb, 'toolbar: ' + what, want)
         R.check('40 / 414 champions' in tb, 'toolbar: the count is readable')
+        R.check('group "View"' not in tb and 'Roster order' not in tb and tb.count('- button') == 2, 'toolbar: no view switch; its buttons are Filters and Finished only', tb.count('- button'))
         R.check(pg.get_attribute('#filter-toggle', 'aria-expanded') == 'false', 'toolbar: Filters exposes collapsed (aria-expanded=false)')
 
-        sh = pg.locator('.shelf[data-universe="dragon-ball"]').aria_snapshot()
-        save('shelf-dragon-ball', sh)
-        R.check('region "Dragon Ball"' in sh, 'shelf: a region named by its heading')
-        R.check('heading "Dragon Ball" [level=2]' in sh, 'shelf: level-2 heading')
-        R.check('button "Dragon Ball shelf" [expanded]' in sh, 'shelf: fold button named and says expanded')
-        R.check('button "Goku, Berserker, Dragon Ball, 1 more form"' in sh, 'shelf: card label as designed (Goku)', sh[:300])
-        R.check('button "Goku (Super Saiyan), Defender, Dragon Ball, 1 more form"' in sh, 'shelf: bracket names read in full')
-        R.check('5 Champions' in sh, 'shelf: the count is read')
-        pg.click('.shelf[data-universe="dragon-ball"] .shelf-fold')
-        sh2 = pg.locator('.shelf[data-universe="dragon-ball"]').aria_snapshot()
-        R.check('button "Dragon Ball shelf"' in sh2 and 'button "Dragon Ball shelf" [expanded]' not in sh2 and 'button "Goku' not in sh2
-                and pg.get_attribute('.shelf[data-universe="dragon-ball"] .shelf-fold', 'aria-expanded') == 'false',
-                'shelf: folded, the button exposes collapsed and the cards leave the tree', sh2)
-        pg.click('.shelf[data-universe="dragon-ball"] .shelf-fold')
+        sh = pg.locator('#main').aria_snapshot()
+        save('grid', sh)
+        R.check(sh.startswith('- main') and 'heading "Roster" [level=2]' in sh and sh.count('- heading') == 1, 'grid: main opens with one level-2 heading, "Roster"', sh[:80])
+        R.check('button "Goku, Berserker, Dragon Ball, 1 more form"' in sh, 'grid: card label as designed (Goku)', sh[:300])
+        R.check('button "Goku (Super Saiyan), Defender, Dragon Ball, 1 more form"' in sh, 'grid: bracket names read in full')
+        cards = [l for l in sh.split('\n') if l.strip().startswith('- button "')]
+        R.check(len(cards) == 40 and cards[0].strip().startswith('- button "The Summoner, Summoner, Multiversal"')
+                and all(l.count(', ') >= 2 for l in cards), 'grid: 40 cards in roster order, each read as name, role, universe', cards[:1])
+        R.check('img' not in sh.replace('img "', ''), 'grid: the universe marks on the cards are not read (the label names the universe)')
 
         pg.click('#finished-toggle'); pg.wait_for_timeout(200)
-        sh3 = pg.locator('.shelf[data-universe="dragon-ball"]').aria_snapshot()
-        save('shelf-dragon-ball-all', sh3)
+        sh3 = pg.locator('#main').aria_snapshot()
+        save('grid-all', sh3)
         R.check('sheet not built yet' in sh3 and 'Coming later' not in sh3,
                 'placeholders read "…, sheet not built yet" (the stamp is hidden from screen readers)')
-        R.check('71 coming' in sh3, 'shelf: "· 71 coming" is read with Finished only off')
         pg.click('#finished-toggle'); pg.wait_for_timeout(200)
 
         # The live count: polite, once, after typing stops.
@@ -83,16 +76,21 @@ def main():
         pg.click('#filter-toggle'); pg.wait_for_timeout(300)
         pg.click('.fold-head[aria-controls="fold-tag-mitigation"]')
         pg.click('.filter-pill[data-value="Healer"]')
+        pg.click('.filter-pill[data-value="mouthwashing"]')
         fs = pg.locator('#filter-panel').aria_snapshot()
         save('filter-sheet', fs)
         R.check(fs.startswith('- dialog "Filters"'), 'sheet: a dialog named "Filters"', fs[:40])
         R.check(pg.get_attribute('#filter-panel', 'aria-modal') == 'true', 'sheet: aria-modal')
         for want, what in (('button "Close filters"', 'close button named'),
                            ('button "Clear all"', 'Clear all named'),
-                           ('searchbox "Find a role, link or tag"', 'find box named'),
+                           ('searchbox "Find a role, universe, link or tag"', 'find box named'),
+                           ('button "Universes, 1 active" [expanded]', 'Universes header says expanded and how many are on'),
+                           ('button "Mouthwashing" [pressed]', 'an active universe pill says pressed, by its title'),
+                           ('button "Marvel, 2 Champions"', 'a universe pill reads how many Champions pressing it adds (Healer and Mouthwashing on: Marvel\'s 2 Healers)'),
+                           ('button "Play Marvel theme"', 'a universe theme button is named for what it plays'),
                            ('button "Roles, 1 active" [expanded]', 'Roles header says expanded and how many are on'),
                            ('button "Healer" [pressed]', 'an active pill says pressed'),
-                           ('button "Striker, 9 Champions"', 'a role pill reads how many of that role match the other filters'),
+                           ('button "Striker, 0 Champions"', 'a role pill reads how many of that role match the other filters (Mouthwashing: no Striker)'),
                            ('button "Counter, 0 Champions"', 'a tag pill reads how many Champions it would leave (Healer on: 0)'),
                            ('button "Mitigation, 14 tags" [expanded]', 'an opened tag category: name, size, expanded'),
                            ('button "Movement, 8 tags"', 'a tag category says how many tags it holds'),
@@ -100,8 +98,12 @@ def main():
             R.check(want in fs, 'sheet: ' + what, want)
         R.check(pg.get_attribute('.fold-head[aria-controls="fold-tag-movement"]', 'aria-expanded') == 'false' and
                 'button "Movement, 8 tags" [expanded]' not in fs, 'sheet: a folded category exposes collapsed (aria-expanded=false)')
-        R.note('Full snapshots: screenreader-toolbar.txt, screenreader-shelf-dragon-ball.txt, '
-               'screenreader-shelf-dragon-ball-all.txt, screenreader-filter-sheet.txt')
+        order = [l.strip() for l in fs.split('\n') if l.startswith('- button') or l.startswith('  - button')]
+        heads = [h for h in ('Roles', 'Universes', 'Mechanic tags', 'Links') if any(('button "%s' % h) in l for l in fs.split('\n'))]
+        pos = [fs.index('button "%s' % h) for h in heads]
+        R.check(heads == ['Roles', 'Universes', 'Mechanic tags', 'Links'] and pos == sorted(pos), 'sheet: the groups are read in order: Roles, Universes, Mechanic tags, Links', heads)
+        R.check('Universe, ' not in fs, 'sheet: no Universe category under Links')
+        R.note('Full snapshots: screenreader-toolbar.txt, screenreader-grid.txt, screenreader-grid-all.txt, screenreader-filter-sheet.txt')
         b.close()
     return R.save(a.out)
 

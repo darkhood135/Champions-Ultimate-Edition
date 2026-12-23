@@ -1,7 +1,8 @@
 """Phase 1: Back from a sheet restores scroll, search, filters, view and the filter panel.
 Phase 2: the filter panel is a rail at 1500px+ and a modal drawer/sheet below that; a modal
 can't be open when a card is clicked, so "the panel stays open" no longer applies. Fold state
-is checked in folds.py. The view is checked here (the test runs in Roster order view).
+is checked in folds.py. Since 2026-12-23 there is one view; two universe pills are pressed
+instead, so the Universes group's state must survive Back, a reload and a shared link too.
 
 Runs over http (tools/p4/range_server.py) and as file://, each with the browser's
 back-forward cache on and off (off is the path that matters: the page is rebuilt and
@@ -15,7 +16,7 @@ import phase1_common as C
 INIT = "addEventListener('pageshow', e => { window.__bfcache = e.persisted; });"
 
 SETUP_Q = 'a'
-SETUP = {'role': ['Striker', 'Berserker'], 'link': [], 'tag': []}
+SETUP = {'role': ['Striker', 'Berserker'], 'uni': ['marvel', 'dc'], 'link': [], 'tag': []}
 
 
 def snapshot(pg):
@@ -34,10 +35,10 @@ def run(R, b_args, url, label):
         ctx.add_init_script(INIT)
         pg = ctx.new_page()
         pg.goto(url); C.settled(pg)
-        for r in SETUP['role']:
-            C.pill(pg, 'role', r)
+        for cat in ('role', 'uni'):
+            for r in SETUP[cat]:
+                C.pill(pg, cat, r)
         C.close_filters(pg)
-        pg.click('#view-roster')                      # Phase 2: the view must survive Back too
         pg.click('#finished-toggle')                  # Finished only off
         pg.fill('#search', SETUP_Q)
         pg.wait_for_timeout(400)                       # URL write is debounced 250ms while typing

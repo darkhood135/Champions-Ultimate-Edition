@@ -1,17 +1,17 @@
-"""Renders of champions.html (Phase 2: layout).
+"""Renders of champions.html (Phase 2: layout; since 2026-12-23 one grid in roster order).
 
 Phase 1 rendered the old page beside the new one; Phase 2 changes the layout on purpose, so this
-now renders the Phase 2 set at 2000 / 1500 / 1100 / 390px into
+now renders the layout set at 2000 / 1500 / 1100 / 390px into
 "Claude outputs/champions-page-rework/phase2-renders/":
 
-  <w>.png             top of the page, Universes view, Finished only on (spotlight column off, as live)
+  <w>.png             top of the page, Finished only on
   <w>-spot.png        the same with the reserved spotlight column switched on (1000px and wider)
   <w>-full.png        the whole page (2000 and 390 only)
   <w>-filters.png     filters in use: rail (1500+), drawer (1100) or bottom sheet (390), with a role
                       and a tag on, so the pill counts, dimmed pills and chips show
-  <w>-roster.png      Roster order view, scrolled (universe emblems on the cards)
-  <w>-all.png         Finished only off, scrolled to the DC shelf (placeholders)
-  <w>-scrolled.png    scrolled down: sticky toolbar (phone: only the search row) and a stuck shelf header
+  <w>-universe.png    two universes pressed (DC and Dragon Ball): their pills, chips and the backdrop
+  <w>-all.png         Finished only off, scrolled to the first placeholders (all 22 universes in the rail)
+  <w>-scrolled.png    scrolled down: sticky toolbar (phone: only the search row)
 
 Checks: no horizontal overflow and no page errors in any of them.
 
@@ -55,7 +55,7 @@ def main():
 
             ctx, pg, errs = open_page(b, S, w, h)
             shot(pg, '')
-            R.note('%dpx: page height %dpx (Universes view, Finished only on)' % (w, pg.evaluate('document.documentElement.scrollHeight')))
+            R.note('%dpx: page height %dpx (Finished only on)' % (w, pg.evaluate('document.documentElement.scrollHeight')))
             if w in (2000, 390): shot(pg, '-full', True)
             if w >= 1000:
                 pg.evaluate('__ROSTER_PAGE__.setSpotlightColumn(true)'); pg.wait_for_timeout(250)
@@ -71,16 +71,16 @@ def main():
             shot(pg, '-scrolled')
             ctx.close()
 
-            ctx, pg, e2 = open_page(b, S, w, h, '?view=roster')
+            ctx, pg, e2 = open_page(b, S, w, h, '?uni=dc&uni=dragon-ball')
             errs += e2
-            pg.evaluate("window.scrollTo(0, 700)"); pg.wait_for_timeout(400)
-            shot(pg, '-roster')
+            C.open_filters(pg); pg.wait_for_timeout(400)
+            shot(pg, '-universe')
             ctx.close()
 
             ctx, pg, e3 = open_page(b, S, w, h, '?fin=0')
             errs += e3
-            pg.evaluate("""() => { const s = document.querySelector('.shelf[data-universe="dc"]');
-                window.scrollTo(0, s.getBoundingClientRect().top + scrollY - 140); }""")
+            pg.evaluate("""() => { const s = document.querySelector('.champion-card.placeholder, .champion-card.is-placeholder, div.champion-card');
+                window.scrollTo(0, s.getBoundingClientRect().top + scrollY - 240); }""")
             pg.wait_for_timeout(600)
             shot(pg, '-all')
             ctx.close()

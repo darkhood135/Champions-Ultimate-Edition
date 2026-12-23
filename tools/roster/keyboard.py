@@ -1,16 +1,17 @@
 """Phase 2 (layout): keyboard.
 
 - The skip link (the site bar's; the only one) is the first tab stop, shows when focused, and moves focus to the roster;
-  the next Tab reaches the first shelf.
+  the next Tab reaches the first card.
 - Tab order at 2000 / 1100 / 390px (recorded in the results) follows the screen: site bar,
-  header, toolbar, then the rail (1500+), then the shelves; nothing hidden takes focus.
+  header, toolbar, then the rail (1500+), then the cards; nothing hidden takes focus.
 - Drawer (1100) and bottom sheet (390): Filters opens it with Enter, focus moves in, Tab and
   Shift+Tab stay inside (60 presses each way), Esc closes it and focus returns to Filters; the
   scrim and the close button close it too.
-- Shelf fold and the view switch work from the keyboard (Enter and Space) and say their state.
+- The Universes group works from the keyboard (2026-12-23, where the shelf fold and the view switch were):
+  its fold, a universe pill (Enter and Space) and, as the next tab stop, that universe's theme button.
 - The site bar's menu (under 1040px): opens from the keyboard, nothing on the page covers it, Esc closes it and gives focus back
   without clearing the selected Champion (the next Esc does that), and a press outside closes it.
-- A focused card is never hidden under the sticky toolbar or a stuck shelf header.
+- A focused card is never hidden under the sticky toolbar.
 
     python keyboard.py [--root SITE]
 """
@@ -48,8 +49,8 @@ def main():
             R.check(pg.evaluate('document.activeElement.id') == 'main', '%dpx: the skip link moves focus to the roster' % w,
                     pg.evaluate(DESCRIBE))
             pg.keyboard.press('Tab')
-            nxt = pg.evaluate("() => !!document.activeElement.closest('.shelf')")
-            R.check(nxt, '%dpx: the next Tab after the skip link is on the first shelf' % w, pg.evaluate(DESCRIBE))
+            nxt = pg.evaluate("() => document.activeElement.classList.contains('champion-card') && document.activeElement.dataset.slug")
+            R.check(nxt == 'the-summoner', '%dpx: the next Tab after the skip link is the first card (The Summoner)' % w, pg.evaluate(DESCRIBE))
 
             # Tab order from the top of the page
             pg.goto(S.base + 'champions.html'); C.settled(pg); pg.wait_for_timeout(200)
@@ -131,19 +132,25 @@ def main():
             R.check(not pg.evaluate(opened), '%dpx: a press outside closes it' % w)
             ctx.close()
 
-        # ---- fold and view switch by keyboard
-        ctx, pg = page(1100)
-        fold = '.shelf[data-universe="marvel"] .shelf-fold'
+        # ---- the Universes group by keyboard (the rail is on the page at 1500px and wider)
+        ctx, pg = page(2000)
+        fold = '.fold-head[aria-controls="fold-sec-uni"]'
         pg.focus(fold); pg.keyboard.press('Enter')
-        R.check(pg.get_attribute(fold, 'aria-expanded') == 'false' and not pg.is_visible('#shelf-g-marvel'),
-                'Enter folds the Marvel shelf (aria-expanded=false, cards hidden)')
+        R.check(pg.get_attribute(fold, 'aria-expanded') == 'false' and not pg.is_visible('.uni-pills'),
+                'Enter folds the Universes group (aria-expanded=false, pills hidden)')
         pg.keyboard.press('Space')
-        R.check(pg.get_attribute(fold, 'aria-expanded') == 'true' and pg.is_visible('#shelf-g-marvel'), 'Space unfolds it')
-        pg.focus('#view-roster'); pg.keyboard.press('Enter')
-        R.check(pg.get_attribute('#view-roster', 'aria-pressed') == 'true' and pg.get_attribute('#view-universes', 'aria-pressed') == 'false'
-                and pg.is_visible('#flat-grid') and not pg.is_visible('#shelves'), 'Enter on Roster order switches the view and says so')
-        pg.focus('#view-universes'); pg.keyboard.press('Space')
-        R.check(pg.get_attribute('#view-universes', 'aria-pressed') == 'true', 'Space on Universes switches back')
+        R.check(pg.get_attribute(fold, 'aria-expanded') == 'true' and pg.is_visible('.uni-pills'), 'Space unfolds it')
+        dc = '.uni-pills .filter-pill[data-value="dc"]'
+        pg.focus(dc); pg.keyboard.press('Enter')
+        R.check(pg.get_attribute(dc, 'aria-pressed') == 'true' and pg.text_content('#count') == '8' and pg.evaluate("document.activeElement.dataset.value") == 'dc',
+                'Enter on the DC pill presses it (8 Champions) and focus stays on it', pg.text_content('#count'))
+        pg.keyboard.press('Tab')
+        nxt = pg.evaluate("() => ({ cls: document.activeElement.className, uni: document.activeElement.parentElement.dataset.universe, label: document.activeElement.getAttribute('aria-label') })")
+        R.check('uni-play' in nxt['cls'] and nxt['uni'] == 'dc' and nxt['label'] == 'Play DC theme', 'the next Tab is DC\'s theme button, named "Play DC theme"', nxt)
+        pg.keyboard.press('Shift+Tab'); pg.keyboard.press('Space')
+        R.check(pg.get_attribute(dc, 'aria-pressed') == 'false' and pg.text_content('#count') == '40', 'Space on the pill releases it (40 again)', pg.text_content('#count'))
+        ctx.close()
+        ctx, pg = page(1100)
         pg.focus('#finished-toggle'); pg.keyboard.press('Enter')
         R.check(pg.get_attribute('#finished-toggle', 'aria-pressed') == 'false' and pg.text_content('#count') == '414',
                 'Enter on Finished only shows all 414 and says so')
@@ -152,18 +159,18 @@ def main():
         # ---- focused cards are never hidden under sticky chrome
         for w in (2000, 1100, 390):
             ctx, pg = page(w, 800)
-            pg.focus('.shelf[data-universe="marvel"] .shelf-fold')
-            bad = []
+            pg.focus('#main')
+            bad = []; seen = 0
             for i in range(45):
                 pg.keyboard.press('Tab')
                 r = pg.evaluate("""() => { const a = document.activeElement; const r = a.getBoundingClientRect();
                     const tb = document.getElementById('toolbar').getBoundingClientRect().bottom;
-                    let cover = tb; const head = a.closest('.shelf') && a.closest('.shelf').querySelector('.shelf-head');
-                    if (head && getComputedStyle(head).position === 'sticky') cover = Math.max(cover, head.getBoundingClientRect().bottom);
+                    const cover = tb;
                     return { card: a.classList.contains('champion-card'), top: r.top, bottom: r.bottom, cover: cover, ih: innerHeight,
                              name: a.dataset.slug || a.className }; }""")
+                seen += 1 if r['card'] else 0
                 if r['card'] and (r['top'] < r['cover'] - 1 or r['bottom'] > r['ih'] + 4): bad.append((r['name'], round(r['top']), round(r['bottom']), round(r['cover'])))
-            R.check(not bad, '%dpx: every focused card is clear of the sticky toolbar and shelf header, and inside the window (45 Tabs; 4px allowed at the bottom for rounding and the 3px focus lift)' % w, bad[:5])
+            R.check(not bad and seen == 40, '%dpx: every focused card is clear of the sticky toolbar and inside the window (45 Tabs, all 40 cards; 4px allowed at the bottom for rounding and the 3px focus lift)' % w, bad[:5])
             ctx.close()
         b.close()
     return R.save(a.out)

@@ -8,7 +8,7 @@
    Phase 3 (2026-12-20): the spotlight (column / phone bottom sheet), the
    Archive's backdrop layer behind the page (lore/archive-ambience.css).
    Phase 4 (2026-12-21): a click on a card selects it (no pin button, no hover); theme previews
-   (Preview and its bar, the bars on the card) and the shelf theme buttons.
+   (Preview and its bar, the bars on the card) and the universe theme buttons in the rail.
    Site bar (2026-12-22): css/site-bar.css on its own, not css/site.css, whose card, badge and
    focus rules would reach this page's. The look follows links.html where the two have the same
    thing: breadcrumb, title, lead, search box, solid surfaces, panel corners, lettered circles.
@@ -38,7 +38,7 @@
 [hidden] { display: none !important; }
 
 html {
-  scroll-padding-top: calc(var(--tb-h) + 66px);   /* toolbar + a stuck shelf header */
+  scroll-padding-top: calc(var(--tb-h) + 14px);   /* the stuck toolbar */
   scrollbar-gutter: stable;
 }
 html.dialog-open { overflow: hidden; }
@@ -117,18 +117,6 @@ button { font-family: inherit; }
   font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px;
 }
 
-.view-switch {
-  display: inline-flex; background: var(--card); border: 1px solid var(--border);
-  border-radius: 999px; padding: 3px;
-}
-.view-switch button {
-  background: none; border: 0; color: var(--muted);
-  font-size: 13px; font-weight: 600; min-height: 30px; padding: 5px 13px;
-  border-radius: 999px; cursor: pointer; white-space: nowrap;
-}
-.view-switch button:hover { color: var(--text); }
-.view-switch button[aria-pressed="true"] { background: #2a2d35; color: var(--text); }
-
 .finished-toggle .dot { width: 8px; height: 8px; border-radius: 50%; background: #4b5060; transition: background 0.15s ease; }
 .finished-toggle.on { color: #5fd189; border-color: #3fa86a; background: rgba(95, 209, 137, 0.10); }
 .finished-toggle.on:hover { color: #7fe0a3; border-color: #5fd189; }
@@ -141,7 +129,7 @@ button { font-family: inherit; }
 /* ====================== LAYOUT ====================== */
 .roster-layout {
   max-width: 1880px; margin: 0 auto;
-  padding: 18px 32px 96px;
+  padding: 18px 32px 18px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 26px;
@@ -150,7 +138,10 @@ button { font-family: inherit; }
 .roster-layout[data-rail="rail"] { grid-template-columns: 268px minmax(0, 1fr); }
 .roster-layout.has-spotlight { grid-template-columns: minmax(0, 1fr) 350px; }
 .roster-layout.has-spotlight[data-rail="rail"] { grid-template-columns: 268px minmax(0, 1fr) 380px; }
-.roster-main { min-width: 0; }
+/* 78px + the layout's 18px keep the last row clear of the music pill and the credit button. It is inside the
+   column, not under the grid, so at the end of the page the stuck spotlight and rail are not pushed up under
+   the toolbar (they were, by 11px, until 2026-12-23). */
+.roster-main { min-width: 0; padding-bottom: 78px; }
 .roster-main:focus { outline: none; }
 
 /* ====================== FILTER RAIL / DRAWER / SHEET ====================== */
@@ -275,6 +266,27 @@ button { font-family: inherit; }
 .filter-pill.is-zero { background: transparent; border-color: var(--border); color: var(--dim); }
 .filter-pill.is-zero:hover { border-color: var(--border2); color: var(--muted); }
 
+/* Universes: a universe's pill and, joined to its right when the universe has a theme, the button
+   that plays it in the player (the shelf bars had it before 2026-12-23). */
+.uni-pair { --tc: #9aa0ab; display: inline-flex; }
+.uni-pair .filter-pill.has-play { border-radius: 999px 0 0 999px; padding-right: 8px; }
+.uni-play {
+  flex: none; display: grid; place-items: center;
+  width: 30px; min-height: 28px; margin-left: -1px; padding: 0 3px 0 0;
+  background: color-mix(in srgb, var(--tc) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tc) 32%, transparent);
+  border-radius: 0 999px 999px 0;
+  color: #d5d8de; cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+.uni-play:hover { border-color: color-mix(in srgb, var(--tc) 75%, transparent); color: #fff; }
+.uni-play:focus-visible { outline: 2px solid color-mix(in srgb, var(--tc) 60%, #fff); outline-offset: 1px; position: relative; }
+.uni-play svg { width: 12px; height: 12px; fill: currentColor; }
+.uni-play .i-pause, .uni-play.is-playing .i-play { display: none; }
+.uni-play.is-playing .i-pause { display: block; }
+.uni-play.is-playing { background: color-mix(in srgb, var(--tc) 28%, transparent); border-color: var(--tc); color: #fff; }
+.uni-play:disabled { cursor: default; color: var(--dim); }
+
 /* ====================== ACTIVE CHIPS ====================== */
 .active-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
 .active-chips:empty { display: none; }
@@ -304,77 +316,15 @@ button { font-family: inherit; }
 }
 .load-notice button:hover { background: var(--card2); color: #fff; }
 
-/* ====================== SHELVES ====================== */
-/* Every shelf is a full row with a full-width header, however few cards it has (Tyler,
-   2026-12-20). --cols (set by the renderer) keeps the shelf grids and the flat grid in step. */
+/* ====================== THE GRID ====================== */
+/* One grid in roster order. --cols is set by the renderer from the grid's width. */
 .roster-body { --cols: 6; }
-.shelf { min-width: 0; margin-bottom: 26px; }
-.shelf.is-folded { margin-bottom: 12px; }
 
 .card-grid {
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   gap: var(--gap);
 }
-
-.shelf-head {
-  --uc: #8b919c;
-  position: sticky; top: var(--tb-h); z-index: 5;
-  display: flex; align-items: center; gap: 12px;
-  min-height: 52px; padding: 8px 8px 8px 14px; margin-bottom: 12px;
-  border-radius: 12px; overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--uc) 35%, var(--border));
-  background: #121318;
-}
-/* A faint strip of the universe backdrop (loaded when the shelf comes near the screen). */
-.shelf-head::before {
-  content: ''; position: absolute; inset: 0;
-  background-image: var(--ubd, none); background-size: cover; background-position: var(--ufocus, center);
-  opacity: 0.38;
-}
-.shelf-head::after {
-  content: ''; position: absolute; inset: 0;
-  background: linear-gradient(90deg, rgba(13, 14, 17, 0.96) 0%, rgba(13, 14, 17, 0.8) 45%,
-    color-mix(in srgb, var(--uc) 22%, rgba(13, 14, 17, 0.55)) 100%);
-}
-.shelf-head > * { position: relative; z-index: 1; }
-.shelf-emblem { flex: none; height: 28px; width: auto; max-width: 90px; object-fit: contain; }
-.shelf-letter {
-  flex: none; width: 28px; height: 28px; border-radius: 50%;
-  display: grid; place-items: center;
-  background: color-mix(in srgb, var(--uc) 80%, #fff); color: var(--bg);                /* a lettered circle, as for the link categories */
-  font-weight: 800; font-size: 13px; line-height: 1;
-}
-.shelf-title {
-  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font-size: 19px; font-weight: 700; letter-spacing: -0.2px;
-  color: color-mix(in srgb, var(--uc) 70%, #fff);   /* lightened so every universe colour reads at 4.5:1 */
-}
-.shelf-count { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
-/* ▶ the universe's theme, in the player */
-.shelf-play {
-  margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 6px;
-  min-height: 32px; padding: 0 13px 0 9px; border-radius: 999px; cursor: pointer;
-  border: 1px solid color-mix(in srgb, var(--uc) 45%, var(--border2)); background: rgba(13, 14, 17, 0.88);
-  color: #e5e7eb; font: inherit; font-size: 12px; font-weight: 600; white-space: nowrap;
-}
-.shelf-play:hover { border-color: var(--uc); color: #fff; }
-.shelf-play:focus-visible { outline: 2px solid color-mix(in srgb, var(--uc) 60%, #fff); outline-offset: 0; }
-.shelf-play:disabled { cursor: default; color: var(--muted); }
-.shelf-play svg { width: 14px; height: 14px; fill: currentColor; }
-.shelf-play .i-pause, .shelf-play.is-playing .i-play { display: none; }
-.shelf-play.is-playing .i-pause { display: block; }
-.shelf-play + .shelf-fold { margin-left: 0; }
-.shelf-fold {
-  margin-left: auto; flex: none;
-  width: 34px; height: 34px; border-radius: 8px;
-  display: grid; place-items: center;
-  background: none; border: 0; color: var(--muted); cursor: pointer;
-}
-.shelf-fold:hover { background: rgba(255, 255, 255, 0.07); color: var(--text); }
-.shelf-fold:focus-visible { outline: 2px solid color-mix(in srgb, var(--uc) 60%, #fff); outline-offset: 0; }
-.shelf-fold svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; transition: transform 0.15s ease; }
-.shelf-fold[aria-expanded="false"] svg { transform: rotate(-90deg); }
 
 /* ====================== CARDS ====================== */
 .champion-card {
@@ -405,13 +355,12 @@ a.champion-card:focus-visible { outline: 2px solid var(--accent); outline-offset
 }
 .card-cell.is-pin > .champion-card.is-placeholder { --accent: #b4b8c0; }
 
-/* Equaliser bars, top left, while the Champion's theme previews (in Roster order, below the emblem). */
+/* Equaliser bars, top left under the universe emblem, while the Champion's theme previews. */
 .card-bars {
-  position: absolute; top: 8px; left: 8px; z-index: 4;
+  position: absolute; top: 34px; left: 8px; z-index: 4;
   display: flex; gap: 3px; align-items: flex-end; height: 26px; padding: 6px 7px; border-radius: 7px;
   background: rgba(8, 9, 12, 0.88); border: 1px solid var(--accent);
 }
-.view-roster .card-bars { top: 34px; }
 .card-bars i { width: 3px; height: 100%; border-radius: 1px; background: color-mix(in srgb, var(--accent) 65%, #fff); transform-origin: bottom; animation: card-bars 0.9s ease-in-out infinite alternate; }
 .card-bars i:nth-child(1) { animation-delay: -0.2s; }
 .card-bars i:nth-child(2) { animation-delay: -0.75s; animation-duration: 0.7s; }
@@ -461,13 +410,12 @@ a.champion-card:focus-visible { outline: 2px solid var(--accent); outline-offset
   border-radius: 999px; padding: 1px 7px;
 }
 
-/* Universe emblem: Roster order view only. */
+/* Universe emblem, top left. */
 .card-uni {
-  display: none;
+  display: flex;
   position: absolute; top: 8px; left: 8px; z-index: 2;
   height: 20px; align-items: center;
 }
-.view-roster .card-uni { display: flex; }
 .card-uni img { height: 18px; width: auto; max-width: 40px; object-fit: contain; filter: drop-shadow(0 1px 2px #000); }
 .card-uni.is-letter {
   width: 20px; height: 20px; border-radius: 50%; justify-content: center;
@@ -707,7 +655,7 @@ html.ax-bd .filter-rail[data-mode="rail"] { max-height: calc(100vh - var(--tb-h)
 }
 
 /* Phone: one column, three cards a row. The toolbar is two rows and only the second
-   (search + Filters) sticks; shelf headers don't stick; 40–44px targets. */
+   (search + Filters) sticks; 40–44px targets. */
 @media (max-width: 999px) {
   :root { --gap: 9px; }
   html { scroll-padding-top: calc(var(--tb-h) + 12px); }
@@ -718,17 +666,16 @@ html.ax-bd .filter-rail[data-mode="rail"] { max-height: calc(100vh - var(--tb-h)
   /* always two rows: ::after is the line break (it adds a gap of its own, so 4px twice makes 8px) */
   .toolbar-inner { flex-wrap: wrap; gap: 4px 8px; padding: 8px 12px; }
   .toolbar-inner::after { content: ''; order: 4; flex: 0 0 100%; height: 0; }
-  .view-switch { order: 1; }
   .finished-toggle { order: 2; }
   .count-badge { order: 3; margin-left: auto; font-size: 12.5px; }
   .search-wrap { order: 5; flex: 1 1 0; max-width: none; min-width: 0; }
   .filters-btn { order: 6; }
   .toolbar-spacer, .lg { display: none; }
   .toolbar-btn { min-height: 40px; padding: 7px 13px; }
-  .view-switch button { min-height: 40px; padding: 5px 13px; }
   .search-input { min-height: 42px; }
 
   .roster-layout { padding: 12px 12px 96px; gap: 0; }
+  .roster-main { padding-bottom: 0; }
   .roster-layout.has-spotlight { grid-template-columns: minmax(0, 1fr); }
   /* the spotlight is a modal bottom sheet, opened by a tap on a card; Open sheet and the Archive link stick to its bottom */
   .spotlight-col:not(.is-sheet) { display: none !important; }
@@ -750,26 +697,19 @@ html.ax-bd .filter-rail[data-mode="rail"] { max-height: calc(100vh - var(--tb-h)
   .sp-form, .sp-mcat, .sp-pv-btn, .sp-theme-btn { min-height: 40px; }
   .sp-link { min-height: 36px; }
 
-  .shelf { margin-bottom: 20px; }
-  .shelf-head { position: relative; top: auto; min-height: 50px; gap: 8px; padding: 4px 4px 4px 10px; }
-  .shelf-title { font-size: 15.5px; flex-shrink: 0; max-width: 60%; }
-  .shelf-count { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .shelf-emblem { max-width: 56px; }
-  .shelf-fold { width: 42px; height: 42px; }
-  .shelf-play { width: 40px; height: 40px; padding: 0; justify-content: center; }
-  .shelf-play-t { display: none; }
-  .shelf-count .cw { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-
   .champion-name { left: 3px; right: 3px; padding: 6px 1px 9px; font-size: 12px; }
   .champion-name .nm-sub { font-size: 10px; }
   .role-badge { top: 6px; right: 5px; letter-spacing: 0.2px; padding: 2px 5px; }
   .form-chip { top: 28px; right: 5px; padding: 1px 5px; }
   .card-uni { top: 6px; left: 6px; }
-  .card-bars, .view-roster .card-bars { top: 30px; left: 6px; }
+  .card-bars { top: 30px; left: 6px; }
   .card-uni img { max-width: 22px; height: 16px; }
   .coming-stamp { letter-spacing: 0.6px; padding: 2px 5px; }
 
   .filter-pill { min-height: 36px; padding: 6px 11px; font-size: 12.5px; }
+  .uni-play { position: relative; width: 40px; min-height: 36px; }
+  .uni-play::after { content: ""; position: absolute; inset: -2px 0; }   /* a 40px target on a 36px pill */
+  .uni-play svg { width: 14px; height: 14px; }
   .fold-head, .filter-cat > .fold-head { min-height: 40px; }
   .rail-clear { min-height: 40px; }
   .filter-find { min-height: 40px; font-size: 16px; }   /* 16px: iOS doesn't zoom the page on focus */
@@ -779,14 +719,13 @@ html.ax-bd .filter-rail[data-mode="rail"] { max-height: calc(100vh - var(--tb-h)
 
 /* the narrowest phones: the toolbar's first row stays one row */
 @media (max-width: 363px) {
-  .view-switch button { padding: 5px 7px; }
   .finished-toggle { padding: 7px 9px; }
 }
 
 /* ====================== REDUCED MOTION ====================== */
 @media (prefers-reduced-motion: reduce) {
-  .champion-card, .champion-image, .filter-rail, .fold-chev svg, .shelf-fold svg,
-  .search-input, .toolbar-btn, .filter-pill, .spotlight-col { transition: none !important; }
+  .champion-card, .champion-image, .filter-rail, .fold-chev svg,
+  .search-input, .toolbar-btn, .filter-pill, .uni-play, .spotlight-col { transition: none !important; }
   .card-cell:hover > a.champion-card, a.champion-card:focus-visible { transform: none; }
   .card-bars i { animation: none; transform: scaleY(0.6); }
   .card-bars i:nth-child(2) { transform: scaleY(1); }

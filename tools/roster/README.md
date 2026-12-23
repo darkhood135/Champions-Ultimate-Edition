@@ -2,13 +2,14 @@
 
 How the page works: Project doc `claude/champions-page-rework.md`, top section. Moved here from `Claude outputs/` on
 2026-12-21 so they are versioned. Everything reads the site from two folders up (`tools/roster/` → site root), or from
-`--root <site>`. `check_roster.js` and the tests never write to the site; `make_strips.py` writes `images/backdrops/strips/`,
-and `sync_link_pages.py --apply` writes `links/*.html` and `links.html`.
+`--root <site>`. `check_roster.js` and the tests never write to the site; `sync_link_pages.py --apply` writes `links/*.html` and `links.html`.
 Test results and renders go to `Claude outputs/` (git-ignored).
 
 **After adding or changing a Champion, or moving one in `data/roster.js`:** `python3 tools/roster/sync_link_pages.py --apply`,
 then `node tools/roster/check_roster.js --strict`.
-**After a new or changed universe backdrop:** `python3 tools/roster/make_strips.py`.
+**Since 2026-12-23 the page has one view, roster order.** The shelves, the view switch and the backdrop strips are gone
+(`make_strips.py` with them); universes are a filter group in the rail, with each universe's theme button beside its pill.
+What each script lost and gained: "Roster order only (2026-12-23)" at the end of this file.
 
 ## check_roster.js (Node)
 
@@ -20,7 +21,7 @@ Checks `data/roster.js` against the 40 data files, the sheets, the images, `LINK
 - every `finished` entry has `data/champions/<slug>.js` and `champions/<slug>.html`, and no data file or sheet is left over
 - role, name, realName, universe and portrait agree between `roster.js` and the data files
 - every link and tag is in `data/links.js` / `data/tags.js`
-- every universe id is known, and every universe has a title and colour somewhere (a shelf header needs both)
+- every universe id is known, and every universe has a title and colour somewhere (a universe pill needs both)
 - every file name matches its reference in exact case (portraits, form and costume images, data files, sheets, and the
   script/CSS/image references inside each sheet). Compared against directory listings, so it works on Windows too.
 - an entry has a `portrait` only if the image exists
@@ -156,14 +157,6 @@ Updated for Phase 3 (the page changed on purpose): `layout.py` expects the spotl
 shelves' real width; the switch still tested) and measures the clearance against the music pill itself, not a fixed
 64px; `a11y.py` skips lines hidden by their own element's overflow (the spotlight tagline's 4-line clamp).
 
-## make_strips.py (Python 3 + Pillow, Node)
-
-    python3 tools/roster/make_strips.py [--check]
-
-Cuts `images/backdrops/strips/<universe>.webp` (1280px wide, the band around each backdrop's focus) and records what each
-was cut from in `strips.json` (path, md5, focus). Rerun after changing a universe backdrop or its focus; reruns leave
-up-to-date strips alone. `check_roster.js` warns when a strip is missing or stale; the page falls back to the full backdrop.
-
 # Phase 4 tests (previews, and click-to-select, 2026-12-21)
 
 Same setup and options. `player-baseline.json` was recorded on the player as it was before the preview API.
@@ -195,3 +188,41 @@ The page got the site bar, and its header follows `links.html`. `<main id="roste
 - `spotlight.py`: the new id, and the bar is inert behind the phone sheet
 - `panelfit.py` is unchanged and is the tight one: at 900px tall the bar, header and toolbar may take about 195px together before
   the tagline drops below the fold
+
+# Roster order only (2026-12-23)
+
+The Universes view is gone, so 14 of the 21 scripts changed; the other 7 run as they were (`renders3.py` and
+`renders4.py` only lost `?view=roster` from two addresses). Where the sections above mention shelves, the view switch,
+Roster order view or strips, this section replaces them. Same setup and options.
+
+    python parity.py        # the old page's nine "… Universe" link names are mapped to today's; no Universe link pills:
+                            # the Universes group is compared with the old Universe link pills (Finished only on) and with
+                            # data/roster.js (off); the rail opens with Roles, then Universes; an old ?view= opens the one
+                            # grid, in roster order, every card with its universe mark
+    python backnav.py       # two universe pills pressed where the view was switched: Back, reload and a shared link keep them
+    python churn.py         # universe pills too; nothing is added to or removed from the grid by any filter
+    python memory.py        # cue-roster is { fin, rail }; what an older page stored loads and is dropped; ?uni=, ?link=<a
+                            # Universe link> read as the universe, an unknown universe and ?view= ignored; the find box
+                            # finds a universe and its theme button; pill numbers with a universe on
+    python layout.py        # the grid: roster order on screen, full rows, equal cards, as wide as its column; the
+                            # Universes group: pill and theme button joined, one line, inside the rail / drawer / sheet,
+                            # with 9 and with 22 universes; rail and spotlight also measured at the end of the page
+    python keyboard.py      # the first Tab after the skip link is the first card; the Universes group by keyboard (fold,
+                            # pill, then its theme button); focus never under the toolbar, all 40 cards
+    python a11y.py          # contrast with universes pressed and with all 22 listed; every theme button named for its
+                            # universe; the theme button is a 40px target on phones (a hit area on a 36px pill)
+    python screenreader.py  # the grid (one heading, 40 cards read as name, role, universe) and the Universes group
+                            # in the filter sheet (screenreader-grid.txt, -grid-all.txt, -filter-sheet.txt)
+    python motion.py        # the theme buttons are among the things that must not animate
+    python panelfit.py      # page top, mid-page and the end of the page (the old fixed 1,400px is now the end)
+    python backdrop.py      # no strip is requested; with all 22 universes listed the only universe backdrop loaded
+                            # is the page's own
+    python follow.py        # a universe pill brings its theme and backdrop after 1.5 s; a second one, Multiversal
+    python preview.py       # the universe theme buttons where the shelf buttons were: 9 of 22, play / pause, playing
+                            # without pressing the pill, a missing file
+    python renders.py       # -universe (two universes pressed) replaces -roster; -all scrolls to the first placeholders
+
+The test hook has `state().uni` and `universes()`; `shelves()` and `state().view` are gone.
+`check_roster.js`: the strips warning is gone, and the champions.html frame check also wants one empty grid and no view
+switch or shelves. `preview.py`'s "Row 4, mid-crossfade" depends on a track starting within 300 ms and can fail on a
+busy machine; run it again by itself before reading anything into it.

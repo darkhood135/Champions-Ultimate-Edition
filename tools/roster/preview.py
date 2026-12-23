@@ -3,7 +3,7 @@
 Read through ArchiveMusic.state() and the Audio elements themselves: `main` is the player's two elements, `pv` the
 preview's. Chromium with autoplay allowed; the blocked-autoplay row runs with it blocked. The iPhone row makes
 audio.volume read-only (always 1), as iOS does: it checks the logic, not a real phone.
-Then: previewAt, the bars on the card, what a preview leaves alone, the shelf buttons, a press before the player has loaded.
+Then: previewAt, the bars on the card, what a preview leaves alone, the universe theme buttons in the rail (the shelves' before 2026-12-23), a press before the player has loaded.
 
     python preview.py [--root SITE]
 """
@@ -157,12 +157,12 @@ def main():
         for what in ('library', 'shelf', 'theme', 'champ'):
             ctx, pg = tab(); press(pg)
             if what == 'library': pg.click('.axm-open'); pg.wait_for_timeout(200); k = pg.inner_text('.axm-now-text .k'); pg.click('.axm-tile[data-track="champion-loki"]'); want = 'champion-loki'
-            elif what == 'shelf': pg.click('.shelf[data-universe="marvel"] .shelf-play'); want = 'marvel'
+            elif what == 'shelf': pg.click('.uni-pair[data-universe="marvel"] .uni-play'); want = 'marvel'
             elif what == 'theme': pg.click(P.cell(pg, 'vegeta') + ' .champion-card'); pg.click('#spotlight [data-act="theme"]'); want = 'champion-vegeta'
             else: pg.evaluate('() => ArchiveMusic.pause()'); want = 'champion-thor'
             pg.wait_for_timeout(1300); s = st(pg)
             if what == 'champ': R.check(not s['on'] and not s['preview'] and snd(pg) == {'main': [], 'pv': []}, 'Turning the music off during a preview: silence, nothing resumes', s)
-            else: R.check(s['track'] == want and s['playing'] and not s['preview'] and len(snd(pg)['main']) == 1 and snd(pg)['pv'] == [], 'Row 11, %s: the preview ends without a resume, then %s plays' % ({'library': 'a library pick', 'shelf': 'a shelf \u25b6', 'theme': 'another Champion\u2019s Play Champion theme'}[what], want), s)
+            else: R.check(s['track'] == want and s['playing'] and not s['preview'] and len(snd(pg)['main']) == 1 and snd(pg)['pv'] == [], 'Row 11, %s: the preview ends without a resume, then %s plays' % ({'library': 'a library pick', 'shelf': 'a universe\u2019s theme button', 'theme': 'another Champion\u2019s Play Champion theme'}[what], want), s)
             if what == 'library': R.check(k.lower() == 'previewing', 'The library says Previewing', k)
             done(ctx, pg)
 
@@ -244,13 +244,18 @@ def main():
         pg.tap('.axm-pp'); pg.wait_for_timeout(500); R.check(snd(pg) == {'main': [], 'pv': []} and not st(pg)['on'], 'Phone: the pill stops it')
         done(ctx, pg)
 
-        # shelf buttons
+        # the universe theme buttons, beside the pills of the rail's Universes group
         ctx, pg = tab(q='?fin=0', on=False, follow=True)
-        r = pg.evaluate("""() => [...document.querySelectorAll('.shelf')].map(s => [s.dataset.universe, !!s.querySelector('.shelf-play'), !!(ARCHIVE_AMBIENCE.universes.find(u => u.id === s.dataset.universe) || {}).track])""")
-        R.check(len(r) == 22 and all(x == y for _, x, y in r) and sum(x for _, x, y in r) == 9, 'Shelf \u25b6 on the 9 universes with a theme, none on the other 13', [x[0] for x in r if not x[1]])
-        B = '.shelf[data-universe="dc"] .shelf-play'; pg.click(B); pg.wait_for_timeout(1200); s = st(pg)
-        R.check(s['track'] == 'dc' and s['on'] and s['playing'] and not s['follow'] and pg.get_attribute(B, 'aria-label') == 'Pause DC theme', 'Shelf \u25b6: the universe\u2019s theme in the player, music on, Follow page off; the button reads Pause', s)
-        pg.click(B); pg.wait_for_timeout(600); R.check(not st(pg)['playing'] and pg.get_attribute(B, 'aria-label') == 'Play DC theme', 'Shelf \u25b6 again pauses')
+        r = pg.evaluate("""() => [...document.querySelectorAll('.uni-pair')].filter(s => !s.hidden).map(s => [s.dataset.universe, !!s.querySelector('.uni-play'), !!(ARCHIVE_AMBIENCE.universes.find(u => u.id === s.dataset.universe) || {}).track])""")
+        R.check(len(r) == 22 and all(x == y for _, x, y in r) and sum(x for _, x, y in r) == 9, 'A theme button on the 9 universes with a theme, none on the other 13', [x[0] for x in r if not x[1]])
+        B = '.uni-pair[data-universe="dc"] .uni-play'; pg.click(B); pg.wait_for_timeout(1200); s = st(pg)
+        R.check(s['track'] == 'dc' and s['on'] and s['playing'] and not s['follow'] and pg.get_attribute(B, 'aria-label') == 'Pause DC theme', 'A universe\u2019s theme button: its theme in the player, music on, Follow page off; the button reads Pause', s)
+        pg.click(B); pg.wait_for_timeout(600); R.check(not st(pg)['playing'] and pg.get_attribute(B, 'aria-label') == 'Play DC theme', 'The button again pauses')
+        u0 = pg.evaluate('__ROSTER_PAGE__.state()'); pg.click(B); pg.wait_for_timeout(500)
+        R.check(pg.evaluate('__ROSTER_PAGE__.state()') == u0 and pg.get_attribute('.uni-pair[data-universe="dc"] .filter-pill', 'aria-pressed') == 'false' and 'is-playing' in pg.get_attribute(B, 'class'),
+                'The theme button plays without pressing its pill: no filter changes, and it shows as playing', u0)
+        pg.route('**/universe-themes/**', lambda x: x.fulfill(status=404, body='')); M = '.uni-pair[data-universe="marvel"] .uni-play'; pg.click(M); pg.wait_for_timeout(1500)
+        R.check(pg.is_disabled(M) and pg.get_attribute(M, 'aria-label') == 'Marvel theme: audio file not found', 'A universe theme whose file is missing: the button says so and is disabled', pg.get_attribute(M, 'aria-label'))
         done(ctx, pg)
 
         # pressed before the player has loaded

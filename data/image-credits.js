@@ -156,6 +156,12 @@
     'images/lore/banners/memories/taking-it-back.jpg': DGR,
     'images/lore/banners/memories/bye-bye.jpg': DGR,
     'images/lore/banners/memories/the-stars-again.jpg': { artist: '@__kokuhaku', url: 'https://x.com/__kokuhaku' },
+    'images/lore/banners/memories/familiar-stranger.jpg': { artist: '@xiriusmoon', url: 'https://x.com/xiriusmoon' },
+    'images/lore/banners/memories/the-door-that-wasnt-there.jpg': as(DGR, { kind: 'screenshot' }),
+    'images/lore/banners/memories/ye-who-enter-here.jpg': { artist: '@Bi_yen_', url: 'https://x.com/Bi_yen_' },
+    'images/lore/banners/memories/first-rounds-on-me.jpg': { artist: '@kikiki_1123' }, /* found on Safebooru; profile link not confirmed yet */
+    'images/lore/banners/memories/house-rules.jpg': { artist: '@HSomeone3090', url: 'https://x.com/HSomeone3090' },
+    'images/lore/banners/memories/without-permission.jpg': { artist: '@chocojax', url: 'https://x.com/chocojax' },
 
     /* ---------- Story banners ---------- */
     'images/lore/banners/the-philosophers-stone.jpg':                { artist: 'Jim Kay',        url: 'https://www.creepyscrawlers.com' },
@@ -407,7 +413,7 @@
 
     /* Drunken Goddess Reflux official art (2026-12-11) */
     'images/champion-images/femme-soule.jpg':                   DGR,
-    'images/champion-images/transformations/femme-soule(drunk).jpg': DGR,
+    'images/champion-images/transformations/femme-soule(drunk).jpg': { artist: '@GumaeArt', url: 'https://x.com/GumaeArt' },
     'images/champion-images/renders/femme-soule(render-1).jpg':  DGR,
     'images/champion-images/costumes/femme-soule(modern).jpg':   DGR,
     'images/champion-images/costumes/femme-soule(tattered).jpg': DGR,

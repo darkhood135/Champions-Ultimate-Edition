@@ -1,7 +1,8 @@
 """Phase 3: the spotlight fits (Project doc, "Spotlight" contents and the Phase 3 tests).
 
 At 900px tall, at every spotlight width (300 / 350 / 380px: 1000, 1100, 1279, 1280, 1499, 1500, 1880,
-2000px wide), with the page at the top (the site bar and the header still on screen) and scrolled:
+2000px wide), with the page at the top (the site bar and the header still on screen), scrolled
+mid-page and at the end of the page (2026-12-23: the shorter page put the old 1,400px scroll at its end):
 - the spotlight is never under the music pill (its bottom clears the pill's top), and never under the
   sticky toolbar;
 - the first five items (portrait with credit, form tabs, name / real name / badges, Open sheet +
@@ -45,7 +46,7 @@ def main():
                 pg.wait_for_function("() => getComputedStyle(document.querySelector('.axm-pill')).position === 'fixed'")
                 pg.wait_for_timeout(250)
                 fails = []
-                for y in (0, 1400):
+                for y in (0, 600, 99999):       # page top, mid-page, the end of the page
                     pg.evaluate('window.scrollTo(0, %d)' % y); pg.wait_for_timeout(200)
                     m = pg.evaluate(MEASURE)
                     if m['overlapX'] and m['bottom'] > m['pillTop'] - 4: fails.append('scrolled %d: bottom %d under the pill (top %d)' % (y, m['bottom'], m['pillTop']))
@@ -73,7 +74,7 @@ def main():
                       return { h: b.offsetHeight, wide: [...b.querySelectorAll('*')].some(n => n.getClientRects().length && n.getBoundingClientRect().right > r.right + 0.5),
                                wrap: [...b.querySelectorAll('button')].some(n => n.offsetHeight > 44), on: !!ArchiveMusic.state().preview }; }""")
                     if not box['on'] or box['wide'] or box['wrap'] or box['h'] != h0: fails.append(['theme box', h0, box])
-                for y in (0, 1400):
+                for y in (0, 600, 99999):       # page top, mid-page, the end of the page
                     pg.evaluate('window.scrollTo(0, %d)' % y); pg.wait_for_timeout(250)
                     m = pg.evaluate(MEASURE)
                     if m['overlapX'] and m['bottom'] > m['pillTop'] - 4: fails.append('scrolled %d: bottom %d, pill top %d' % (y, m['bottom'], m['pillTop']))

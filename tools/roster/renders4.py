@@ -13,11 +13,11 @@ def main():
     a = C.args(lambda ap: ap.add_argument('--renders'))
     out = a.renders or os.path.join(a.root, 'Claude outputs', 'champions-page-rework', 'phase4-renders')
     os.makedirs(out, exist_ok=True); R = C.Report('renders4')
-    shots = [(2000, 1100, 'goku', None, ''), (1500, 900, 'sonic', 1, ''), (1500, 900, 'thor', None, '?view=roster'), (1100, 900, 'femme-soule', 1, ''), (390, 844, 'frieza', 1, '')]
+    shots = [(2000, 1100, 'goku', None, ''), (1500, 900, 'sonic', 1, ''), (1500, 900, 'thor', None, '?uni=marvel'), (1100, 900, 'femme-soule', 1, ''), (390, 844, 'frieza', 1, '')]
     with C.Server(a) as S, sync_playwright() as p:
         b = p.chromium.launch(args=P.AUTOPLAY)
         for w, h, slug, form, q in shots:
-            ctx, pg = P.open_page(b, S, w, h, q); name = '%d%s' % (w, '-roster-order' if q else '')
+            ctx, pg = P.open_page(b, S, w, h, q); name = '%d%s' % (w, '-marvel' if q else '')
             pg.screenshot(path=os.path.join(out, name + '-nothing-selected.png'))
             P.scroll_to(pg, slug); pg.click(P.cell(pg, slug) + ' .champion-card'); pg.wait_for_timeout(300)
             if form: pg.click('#spotlight .sp-form[data-form="%d"]' % form)

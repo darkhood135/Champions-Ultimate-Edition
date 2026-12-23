@@ -1,6 +1,7 @@
 """Phase 1: with all 414 shown, typing in search creates and destroys no card node,
 and focus stays in the search box. Also: pill clicks and the Finished toggle don't
-rebuild cards, and cards keep their identity across all of it.
+rebuild cards, and cards keep their identity across all of it. Since 2026-12-23 there is
+one grid in roster order: no filter (universe pills included) moves a card node at all.
 
     python churn.py [--root SITE]
 """
@@ -47,14 +48,14 @@ def main():
         for v in ('Striker', 'Healer', 'Striker', 'Healer'):
             C.pill(pg, 'role', v)
         C.pill(pg, 'tag', 'Healing')
+        for v in ('marvel', 'dc', 'halo', 'marvel'):
+            C.pill(pg, 'uni', v)
         pg.click('#clear-filters')
         C.close_filters(pg)
         pg.click('#finished-toggle'); pg.click('#finished-toggle')
-        # Phase 2: switching views moves the same nodes (shelves <-> flat grid) and never rebuilds them.
-        pg.click('#view-roster'); pg.click('#view-universes'); pg.click('#view-roster'); pg.click('#view-universes')
         r = pg.evaluate(SAME)
-        R.check(r['same'], 'pills, Clear, Finished only and view switches: the same 414 nodes, none rebuilt', r['n'])
-        R.check(r['mut']['added'] == r['mut']['removed'], 'view switches only move nodes (every removal is re-added)', r['mut'])
+        R.check(r['same'], 'pills (universes included), Clear and Finished only: the same 414 nodes, none rebuilt', r['n'])
+        R.check(r['mut'] == {'added': 0, 'removed': 0}, 'and none moved: nothing was added to or removed from the grid', r['mut'])
         # Placeholders are built once, the first time Finished only is turned off.
         pg2 = b.new_page()
         pg2.goto(S.base + 'champions.html'); C.settled(pg2)
@@ -65,14 +66,8 @@ def main():
         for _ in range(3): pg2.click('#finished-toggle')
         r = pg2.evaluate(SAME)
         R.check(r['mut'] == {'added': 0, 'removed': 0}, 'toggling again builds nothing more', r['mut'])
-        # In Universes view each shelf is in roster order; in Roster order view the flat grid is.
-        order = pg2.evaluate("Array.from(document.querySelectorAll('#shelves .champion-card')).map(c => c.dataset.slug).join()")
-        want = pg2.evaluate("""() => { const e = __ROSTER_PAGE__.entries(); const ids = __ROSTER_PAGE__.shelves().map(s => s.id);
-          return ids.map(id => e.filter(x => x.universe === id).map(x => x.slug)).flat().join(); }""")
-        R.check(order == want, 'placeholders slot in at their roster positions on each shelf')
-        pg2.click('#view-roster')
         order = pg2.evaluate("Array.from(document.querySelectorAll('#flat-grid .champion-card')).map(c => c.dataset.slug).join()")
-        R.check(order == pg2.evaluate("ROSTER.map(r => r.slug).join()"), 'Roster order view: all 414 in roster order')
+        R.check(order == pg2.evaluate("ROSTER.map(r => r.slug).join()"), 'placeholders slot in at their roster positions: all 414 in roster order')
         b.close()
     return R.save(a.out)
 

@@ -3,8 +3,8 @@
 - Contrast 4.5:1 or better (3:1 for large text), measured against what is really behind the text:
   the page is screenshotted with all text made transparent, and each piece of text is compared
   with the worst pixel under it (the lightest for light text). Text shadows are ignored, so this
-  is stricter than what a reader sees. Run on: 2000px top and scrolled, Finished only off, Roster
-  order view, the 1100px drawer and the 390px sheet and page.
+  is stricter than what a reader sees. Run on: 2000px top and scrolled, filters in use (a universe
+  among them), Finished only off, the 1100px page and drawer and the 390px sheet and page.
 - No text under 10px (screen-reader-only text excepted).
 - Targets: 28px or more on desktop; on phones 40px or more (pills 36px, as the doc sets),
   counting a ::after hit area where there is one.
@@ -46,7 +46,7 @@ TEXTS = """() => {
         clip = { top: b.top + parseFloat(st.borderTopWidth) + 1, bottom: b.bottom - parseFloat(st.borderBottomWidth) - 1,
                  left: b.left + parseFloat(st.borderLeftWidth) + 1, right: b.right - parseFloat(st.borderRightWidth) - 1 };
         if (n.classList.contains('filter-rail')) break;
-        if (n.classList.contains('champion-card') || n.classList.contains('shelf-head')) { clip = null; break; }
+        if (n.classList.contains('champion-card')) { clip = null; break; }
       }
     }
     // lines cut off by the element's own overflow (a line clamp, Phase 3's spotlight tagline) can't be read
@@ -58,8 +58,8 @@ TEXTS = """() => {
       r.width = r.right - r.left; r.height = r.bottom - r.top;
       if (r.width < 3 || r.height < r0.height * 0.6) return;            // mostly cut off
       if (r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return;
-      // Skip text that something else covers (a card scrolled under the sticky toolbar or a stuck
-      // shelf header): it isn't readable there, and the cover is measured on its own.
+      // Skip text that something else covers (a card scrolled under the sticky toolbar):
+      // it isn't readable there, and the cover is measured on its own.
       const hit = document.elementFromPoint(Math.min(innerWidth - 1, r.left + r.width / 2), Math.min(innerHeight - 1, r.top + r.height / 2));
       if (!hit || !(hit === e || e.contains(hit) || hit.contains(e))) return;
       const key = Math.round(r.left) + ',' + Math.round(r.top);
@@ -157,16 +157,16 @@ TARGETS = """phone => {
 STATES = """() => {
   const bad = [];
   const need = (sel, attr) => document.querySelectorAll(sel).forEach(e => { if (!e.hasAttribute(attr)) bad.push(sel + ' without ' + attr); });
-  need('#view-universes, #view-roster, #finished-toggle, .filter-pill', 'aria-pressed');
-  need('#filter-toggle, .shelf-fold, .fold-head', 'aria-expanded');
+  need('#finished-toggle, .filter-pill', 'aria-pressed');
+  need('#filter-toggle, .fold-head', 'aria-expanded');
   const unnamed = [];
   document.querySelectorAll('a[href], button, input').forEach(e => {
     const n = (e.getAttribute('aria-label') || e.textContent || '').trim() || (e.labels && e.labels.length && e.labels[0].textContent.trim());
     if (!n) unnamed.push(e.id || e.className);
   });
-  const shelves = Array.from(document.querySelectorAll('.shelf')).map(s => {
-    const h = s.querySelector('h2'); return h && s.getAttribute('aria-labelledby') === h.id; });
-  return { bad, unnamed, shelvesLabelled: shelves.every(Boolean), n: shelves.length };
+  const plays = Array.from(document.querySelectorAll('.uni-play')).map(b => [b.parentElement.querySelector('.pill-label').textContent, b.getAttribute('aria-label')]);
+  return { bad, unnamed, plays: plays.filter(p => p[1] !== 'Play ' + p[0] + ' theme'), n: plays.length,
+           toggles: document.querySelectorAll('#finished-toggle, .filter-pill, #filter-toggle, .fold-head').length };
 }"""
 
 FOCUS_VISIBLE = """() => { const a = document.activeElement; const cs = getComputedStyle(a);
@@ -191,19 +191,19 @@ def main():
         ctx, pg = page(2000, 1100)
         contrast_pass(pg, R, '2000px top')
         pg.evaluate('window.scrollTo(0, 1250)'); pg.wait_for_timeout(500)
-        contrast_pass(pg, R, '2000px scrolled (stuck shelf header)')
-        C.pill(pg, 'role', 'Defender'); C.pill(pg, 'tag', 'Counter'); pg.wait_for_timeout(300)
+        contrast_pass(pg, R, '2000px scrolled to the end of the page')
+        C.pill(pg, 'role', 'Defender'); C.pill(pg, 'tag', 'Counter'); C.pill(pg, 'uni', 'dc'); C.pill(pg, 'uni', 'marvel'); pg.wait_for_timeout(300)
         pg.evaluate('window.scrollTo(0, 0)'); pg.wait_for_timeout(300)
-        contrast_pass(pg, R, '2000px filters in use (dimmed pills, chips, counts)')
+        contrast_pass(pg, R, '2000px filters in use (dimmed pills, pressed universes, chips, counts)')
         ctx.close()
         ctx, pg = page(2000, 1100, '?fin=0')
-        pg.evaluate("""() => { const s = document.querySelector('.shelf[data-universe="dc"]'); window.scrollTo(0, s.getBoundingClientRect().top + scrollY - 140); }""")
+        pg.evaluate("""() => { const s = document.querySelector('div.champion-card'); window.scrollTo(0, s.getBoundingClientRect().top + scrollY - 240); }""")
         pg.wait_for_timeout(600)
-        contrast_pass(pg, R, '2000px Finished only off (placeholders)')
+        contrast_pass(pg, R, '2000px Finished only off (placeholders, all 22 universes in the rail)')
         ctx.close()
-        ctx, pg = page(1100, 900, '?view=roster')
+        ctx, pg = page(1100, 900)
         pg.evaluate('window.scrollTo(0, 600)'); pg.wait_for_timeout(500)
-        contrast_pass(pg, R, '1100px Roster order view')
+        contrast_pass(pg, R, '1100px scrolled (universe marks on the cards)')
         pg.evaluate('window.scrollTo(0, 0)'); pg.wait_for_timeout(200)
         C.open_filters(pg); pg.click('.fold-head[aria-controls="fold-tag-mitigation"]'); pg.wait_for_timeout(300)
         contrast_pass(pg, R, '1100px drawer')
@@ -235,12 +235,12 @@ def main():
         # ---- states and names
         ctx, pg = page(1100, 900, '?fin=0')
         s = pg.evaluate(STATES)
-        R.check(not s['bad'], 'every toggle says its state (aria-pressed / aria-expanded)', s['bad'][:6])
+        R.check(not s['bad'] and s['toggles'] > 150, 'every toggle says its state (aria-pressed / aria-expanded; %d of them)' % s['toggles'], s['bad'][:6])
         R.check(not s['unnamed'], 'every link, button and input has a name', s['unnamed'][:6])
-        R.check(s['shelvesLabelled'], 'every shelf is a section named by its heading (%d)' % s['n'])
+        R.check(s['n'] == 9 and not s['plays'], 'every universe theme button is named for its universe: "Play DC theme" (%d)' % s['n'], s['plays'][:4])
         ctx.close()
 
-        # ---- visible focus on every tab stop (through the rail at 2000, the toolbar and the first shelves)
+        # ---- visible focus on every tab stop (through the rail at 2000, the toolbar and the first cards)
         for w in (2000, 1100, 390):
             ctx, pg = page(w, 900)
             bad = []

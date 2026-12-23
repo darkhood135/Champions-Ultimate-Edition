@@ -5,7 +5,9 @@ Follow page (music on, Follow page on):
 - the page's track is Multiversal by default; the universe theme when the filter pills leave finished
   Champions of one universe; Multiversal again when they don't;
 - a change waits 1.5 s after the last filter click (a second click restarts the wait);
-- search never changes the music, and neither does pinning, hovering or the view switch;
+- a universe pill is a filter pill: pressed alone it brings that universe's theme after the same 1.5 s,
+  two universes bring Multiversal back;
+- search never changes the music, and neither does pinning or hovering;
 - nothing plays when the player is off.
 The spotlight's "Play Champion theme": plays that theme in the player (music on, Follow page off);
 after that, filters don't change the music; pressing it again pauses.
@@ -59,12 +61,23 @@ def main():
         pg.wait_for_timeout(900)
         R.check(mid == 'dragon-ball' and track(pg) == 'multiversal',
                 'Two filter clicks 1 s apart: the switch waits 1.5 s after the last one', [mid, track(pg)])
-        # pins, hovers and the view switch don't change the music
+        # pins and hovers don't change the music
         P.scroll_to(pg, 'thor'); pg.click(P.cell(pg, 'thor') + ' .champion-card'); pg.wait_for_timeout(300)
         pg.keyboard.press('Escape')
-        pg.click('#view-roster'); pg.wait_for_timeout(1900)
-        R.check(track(pg) == 'multiversal' and pg.evaluate(ST)['playing'], 'Pinning, unpinning and the view switch leave the music alone', track(pg))
-        pg.click('#view-universes')
+        pg.wait_for_timeout(1900)
+        R.check(track(pg) == 'multiversal' and pg.evaluate(ST)['playing'], 'Pinning and unpinning leave the music alone', track(pg))
+        # a universe pill is a filter pill: 1.5 s, then that universe's theme; a second universe, Multiversal again
+        if pg.is_visible('#clear-filters'): pg.click('#clear-filters')
+        pg.wait_for_timeout(1900)
+        C.pill(pg, 'uni', 'sonic-the-hedgehog'); C.close_filters(pg)
+        pg.wait_for_timeout(1100)
+        early = track(pg)
+        pg.wait_for_timeout(900)
+        R.check(early == 'multiversal' and track(pg) == 'sonic-the-hedgehog' and pg.evaluate(P.ENTRY)['universe'] == 'sonic-the-hedgehog',
+                'Universe pill Sonic the Hedgehog: unchanged at 1.1 s, its theme by 2.0 s, and its backdrop', [early, track(pg)])
+        C.pill(pg, 'uni', 'dc'); C.close_filters(pg); pg.wait_for_timeout(2000)
+        R.check(track(pg) == 'multiversal' and pg.evaluate(P.ENTRY)['universe'] == 'multiversal',
+                'A second universe pressed: Multiversal again, music and backdrop', [track(pg), pg.evaluate(P.ENTRY)['universe']])
         # the spotlight's Theme button
         if pg.is_visible('#clear-filters'): pg.click('#clear-filters')
         P.scroll_to(pg, 'goku'); pg.click(P.cell(pg, 'goku') + ' .champion-card')

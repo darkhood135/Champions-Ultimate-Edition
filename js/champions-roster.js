@@ -6,8 +6,8 @@
    Reads:  window.ROSTER (data/roster.js)  — order, name, role, portrait, universe, finished
            window.LINKS  (data/links.js)   — link categories
            window.TAGS   (data/tags.js)    — tag categories and order
-           window.ARCHIVE_INDEX.universes  (lore/data/archive-index.js) — shelf title, colour
-           window.ARCHIVE_AMBIENCE.universes (lore/data/ambience.js)   — emblem, backdrop
+           window.ARCHIVE_INDEX.universes  (lore/data/archive-index.js) — universe title, colour
+           window.ARCHIVE_AMBIENCE.universes (lore/data/ambience.js)   — emblem, backdrop, theme
            window.CHAMPIONS[slug]          — data/champions/<slug>.js, one script
                                              tag per finished Champion (no fetch,
                                              so the page also works opened as a file)
@@ -15,25 +15,26 @@
    - First paint from roster.js alone. Accent colours, form chips, links and tags
      fill in as each data file arrives; the link and tag pills wait until every
      file is in.
-   - One node per card, built once. Filtering sets `hidden`; switching views moves
-     the nodes between the shelf grids and the flat grid. Nothing is rebuilt on a
-     click or keystroke. Placeholder nodes are built the first time Finished only
-     is turned off.
+   - One node per card, built once, in one grid in roster order (the only view since
+     2026-12-23; the Universes view and its shelves are gone). Filtering sets `hidden`.
+     Nothing is rebuilt on a click or keystroke. Placeholder nodes are built the first
+     time Finished only is turned off.
    - A data file that fails, or hasn't arrived after 8 seconds, is an error:
      the card stays (marked), a notice names the Champion, console.error logs it.
-   - State in the URL (replaceState): ?q= role= link= tag= (repeated) view=roster fin=0.
-     localStorage 'cue-roster' keeps { fin, view, folded, rail }; the URL wins when
-     it says something. Scroll is saved on pagehide and restored after the cards are
-     drawn on Back, Forward or reload.
-   - Shelves (Universes view): one per universe in order of first appearance in
-     roster.js, "Not placed in a universe yet" last. Every shelf is a full row with a
-     full-width header (small shelves don't share rows).
+   - State in the URL (replaceState): ?q= role= uni= link= tag= (repeated) fin=0.
+     localStorage 'cue-roster' keeps { fin, rail }; the URL wins when it says
+     something. Scroll is saved on pagehide and restored after the cards are drawn
+     on Back, Forward or reload. An old ?view= is ignored.
+   - Universes are a filter: a group in the rail, one pill per universe in order of first
+     appearance in roster.js (uni=<universe id>; any of the pressed ones matches, like
+     roles). A universe with a theme has its play button beside its pill. ?link=<a Universe
+     link> (the link pages' "See them on the roster") is read as that universe.
    - The filter rail is a column at 1500px and wider, a drawer from the left below
      that, and a bottom sheet under 1000px. Drawer and sheet are modal dialogs.
    - A click (tap, Enter, Space) on a card selects that Champion: it shows in the spotlight, a
      column at 1000px and wider, a modal bottom sheet on phones. "Open sheet" there goes to the
      sheet. The card is still a link underneath, so Ctrl/middle-click opens the sheet in a new tab.
-   - Theme previews and the shelf theme buttons use the Archive's player (lore/archive-music.js).
+   - Theme previews and the universe theme buttons use the Archive's player (lore/archive-music.js).
    - The Archive's shell gives the page the Archive's shell (lore/archive-shell.js:
      its backdrop layer and the music player). ARCHIVE_PAGE_ENTRY tells the shell what the
      page shows; ArchiveAmbience.refresh() redraws it. See "SPOTLIGHT" below. State in the URL
@@ -48,10 +49,8 @@
   window.CHAMPIONS = window.CHAMPIONS || {};
 
   var LOAD_TIMEOUT_MS = 8000;
-  var PREFS_KEY = 'cue-roster';                 // localStorage: { fin, view, folded, rail }
+  var PREFS_KEY = 'cue-roster';                 // localStorage: { fin, rail }
   var SNAP_KEY = 'cue-roster-snapshot';         // sessionStorage: scroll + state for Back
-  var VIEWS = ['universes', 'roster'];
-  var DEFAULT_VIEW = 'universes';
   var UNPLACED = '_unplaced';
   var SPOTLIGHT_COLUMN = true;                  // the spotlight column (on since Phase 3; tests can switch it)
 
@@ -67,7 +66,7 @@
   ];
   var LINK_CATS = [
     ['morality', 'Morality', '#e0524f'], ['team', 'Team', '#4a9cf0'],
-    ['universe', 'Universe', '#a66ef7'], ['species', 'Species', '#47bf77'],
+    ['universe', 'Universe', '#a66ef7'], ['species', 'Species', '#47bf77'],   // Universe: colours the spotlight's pill; the rail filters universes in their own group
     ['physiology', 'Physiology', '#e2608c'], ['mindset', 'Mindset', '#efb73f'],
     ['powertier', 'Power Tier', '#22b4cf'], ['force', 'Force', '#7477f3']
   ];
@@ -80,7 +79,6 @@
   // ---------- DOM ----------
   var $ = function (id) { return document.getElementById(id); };
   var body = $('champion-grid');
-  var shelvesEl = $('shelves');
   var flatGrid = $('flat-grid');
   var layoutEl = $('roster-layout');
   var toolbar = $('toolbar');
@@ -99,7 +97,6 @@
   var totalEl = $('total');
   var noResults = $('no-results');
   var finishedBtn = $('finished-toggle');
-  var viewBtns = { universes: $('view-universes'), roster: $('view-roster') };
   var notice = $('load-notice');
   var scrim = $('scrim');
   var statusEl = $('roster-status');
@@ -137,10 +134,11 @@
   }
 
   // ---------- state ----------
-  var state = { q: '', role: new Set(), link: new Set(), tag: new Set(), fin: true, view: DEFAULT_VIEW, pin: null, form: null };
+  var state = { q: '', role: new Set(), uni: new Set(), link: new Set(), tag: new Set(), fin: true, pin: null, form: null };
+  var PILL_CATS = ['role', 'uni', 'link', 'tag'];
   // Remembered settings change only when their own control is pressed, so opening a shared
-  // link (?view=roster, ?fin=0) doesn't overwrite what this browser remembers.
-  var prefs = { fin: true, view: DEFAULT_VIEW, folded: {}, rail: {} };   // folded: shelf id -> true; rail: fold key -> open
+  // link (?fin=0) doesn't overwrite what this browser remembers.
+  var prefs = { fin: true, rail: {} };   // rail: fold key -> open
   var navType = (function () {
     try { var e = performance.getEntriesByType('navigation')[0]; return e ? e.type : 'navigate'; }
     catch (err) { return 'navigate'; }
@@ -155,32 +153,34 @@
     try {
       var p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') || {};
       if (typeof p.fin === 'boolean') state.fin = prefs.fin = p.fin;
-      if (VIEWS.indexOf(p.view) >= 0) state.view = prefs.view = p.view;
-      if (p.folded && typeof p.folded === 'object') prefs.folded = p.folded;
       if (p.rail && typeof p.rail === 'object') prefs.rail = p.rail;
     } catch (err) { /* storage blocked: defaults */ }
   }
   function savePrefs() {
     try {
-      localStorage.setItem(PREFS_KEY, JSON.stringify({ fin: prefs.fin, view: prefs.view, folded: prefs.folded, rail: prefs.rail }));
+      localStorage.setItem(PREFS_KEY, JSON.stringify({ fin: prefs.fin, rail: prefs.rail }));
     } catch (err) {}
   }
 
-  var STATE_KEYS = ['q', 'role', 'link', 'tag', 'fin', 'view', 'pin'];
+  var STATE_KEYS = ['q', 'role', 'uni', 'link', 'tag', 'fin', 'pin'];
   function applyParams(params) {
     if (params.has('q')) state.q = params.get('q');
-    ['role', 'link', 'tag'].forEach(function (k) {
-      params.getAll(k).forEach(function (v) { if (v) state[k].add(v); });
+    PILL_CATS.forEach(function (k) {
+      params.getAll(k).forEach(function (v) {
+        if (!v) return;
+        // A Universe link is the universe filter (the link pages' "See them on the roster").
+        var l = k === 'link' ? LINKS[v] : null;
+        if (l && l.category === 'universe' && l.universe) state.uni.add(l.universe);
+        else if (k !== 'uni' || ROSTER.some(function (r) { return (r.universe || UNPLACED) === v; })) state[k].add(v);
+      });
     });
     if (params.has('fin')) state.fin = params.get('fin') !== '0';
-    if (params.has('view') && VIEWS.indexOf(params.get('view')) >= 0) state.view = params.get('view');
     if (params.get('pin')) { state.pin = params.get('pin'); state.form = params.get('form') || null; }
   }
   function stateToQuery() {
     var p = new URLSearchParams();
     if (state.q) p.set('q', state.q);
-    ['role', 'link', 'tag'].forEach(function (k) { state[k].forEach(function (v) { p.append(k, v); }); });
-    if (state.view !== DEFAULT_VIEW) p.set('view', state.view);
+    PILL_CATS.forEach(function (k) { state[k].forEach(function (v) { p.append(k, v); }); });
     if (!state.fin) p.set('fin', '0');
     if (state.pin) { p.set('pin', state.pin); if (state.form) p.set('form', state.form); }
     var s = p.toString();
@@ -221,112 +221,19 @@
     };
   });
 
-  // ---------- shelves ----------
-  var shelfOrder = [];
-  var shelves = {};
-  entries.forEach(function (e) { if (e.uni !== UNPLACED && shelfOrder.indexOf(e.uni) < 0) shelfOrder.push(e.uni); });
-  if (entries.some(function (e) { return e.uni === UNPLACED; })) shelfOrder.push(UNPLACED);
-
-  // A url() inside a custom property resolves against the stylesheet that uses it
-  // (css/), so the strip gets an absolute URL.
-  function cssURL(path) {
-    var abs;
-    try { abs = new URL(path, document.baseURI).href; } catch (err) { abs = path; }
-    return 'url("' + abs.replace(/["\\]/g, '\\$&') + '")';
-  }
-  // The strip is a small cut of the universe backdrop (images/backdrops/strips/<id>.webp, made by
-  // tools/roster/make_strips.py around the backdrop's focus); without one, the full backdrop.
-  function loadStrip(head) {
-    var full = head.dataset.backdrop;
-    if (!full) return;
-    var strip = 'images/backdrops/strips/' + head.dataset.universe + '.webp';
-    var img = new Image();
-    img.onload = function () { head.style.setProperty('--ufocus', '50% 50%'); head.style.setProperty('--ubd', cssURL(strip)); };
-    img.onerror = function () { head.style.setProperty('--ubd', cssURL(full)); };
-    img.src = strip;
-  }
-  var stripObserver = ('IntersectionObserver' in window) ? new IntersectionObserver(function (list) {
-    list.forEach(function (it) {
-      if (!it.isIntersecting) return;
-      loadStrip(it.target);
-      stripObserver.unobserve(it.target);
-    });
-  }, { rootMargin: '300px 0px' }) : null;
+  // ---------- universes in use ----------
+  // In order of first appearance in roster.js, "Not placed in a universe yet" last.
+  var uniOrder = [];
+  var uniHas = {};                                // id -> { fin, ph }: how many Champions it holds
+  entries.forEach(function (e) {
+    if (e.uni !== UNPLACED && uniOrder.indexOf(e.uni) < 0) uniOrder.push(e.uni);
+    var c = uniHas[e.uni] || (uniHas[e.uni] = { fin: 0, ph: 0 });
+    if (e.finished) c.fin++; else c.ph++;
+  });
+  if (uniHas[UNPLACED]) uniOrder.push(UNPLACED);
 
   var PLAY_ICONS = '<svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>' +
     '<svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
-  function buildShelf(id) {
-    var u = uni(id);
-    var key = id.replace(/[^a-z0-9_-]/gi, '-');
-    var sec = el('section', 'shelf');
-    sec.dataset.universe = id;
-    sec.setAttribute('aria-labelledby', 'shelf-t-' + key);
-    sec.hidden = true;
-
-    var head = el('div', 'shelf-head');
-    head.style.setProperty('--uc', u.color);
-    head.dataset.universe = id;
-    if (u.backdrop) {
-      head.dataset.backdrop = u.backdrop;
-      head.style.setProperty('--ufocus', u.focus);
-      head.classList.add('has-strip');
-      if (stripObserver) stripObserver.observe(head);
-      else loadStrip(head);
-    }
-    if (u.emblem) {
-      var img = document.createElement('img');
-      img.className = 'shelf-emblem';
-      img.alt = '';
-      img.decoding = 'async';
-      img.src = u.emblem;
-      head.appendChild(img);
-    } else {
-      var letter = el('span', 'shelf-letter', u.letter);
-      letter.setAttribute('aria-hidden', 'true');
-      head.appendChild(letter);
-    }
-    var title = el('h2', 'shelf-title', u.title);
-    title.id = 'shelf-t-' + key;
-    head.appendChild(title);
-    var count = el('span', 'shelf-count');
-    head.appendChild(count);
-    // Plays the universe's main theme in the player; shelves whose universe has no track have no button.
-    var ut = universeTrack(id), play = null;
-    if (ut) {
-      play = el('button', 'shelf-play');
-      play.type = 'button';
-      play.innerHTML = PLAY_ICONS;
-      play.appendChild(el('span', 'shelf-play-t', u.title + ' theme'));
-      play.addEventListener('click', function () { playTheme(ut); });
-      head.appendChild(play);
-    }
-    var fold = el('button', 'shelf-fold');
-    fold.type = 'button';
-    fold.setAttribute('aria-label', u.title + ' shelf');
-    fold.setAttribute('aria-controls', 'shelf-g-' + key);
-    fold.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4"/></svg>';
-    fold.addEventListener('click', function () { setFolded(id, !prefs.folded[id]); savePrefs(); });
-    head.appendChild(fold);
-    sec.appendChild(head);
-
-    var grid = el('div', 'shelf-grid card-grid');
-    grid.id = 'shelf-g-' + key;
-    sec.appendChild(grid);
-    shelvesEl.appendChild(sec);
-    shelves[id] = { id: id, u: u, section: sec, head: head, title: title, count: count, fold: fold, grid: grid, visible: 0, play: play, track: ut };
-    applyFolded(shelves[id]);
-  }
-  function applyFolded(s) {
-    var folded = !!prefs.folded[s.id];
-    s.section.classList.toggle('is-folded', folded);
-    s.grid.hidden = folded;
-    s.fold.setAttribute('aria-expanded', folded ? 'false' : 'true');
-  }
-  function setFolded(id, folded) {
-    if (folded) prefs.folded[id] = true; else delete prefs.folded[id];
-    if (shelves[id]) applyFolded(shelves[id]);
-  }
-  shelfOrder.forEach(buildShelf);
 
   // ---------- cards ----------
   function initials(name) {
@@ -381,7 +288,7 @@
     card.appendChild(imgBox);
     card.appendChild(el('div', 'champion-overlay'));
 
-    // Small universe emblem, shown in Roster order view only (lazy, so it loads only when shown).
+    // Small universe emblem, top left.
     var u = uni(e.uni);
     var mark = el('span', 'card-uni');
     mark.setAttribute('aria-hidden', 'true');
@@ -437,38 +344,23 @@
     return cell;
   }
 
-  function containerFor(e) {
-    return state.view === 'roster' ? flatGrid : shelves[e.uni].grid;
-  }
-
   // Finished cards first (first paint); placeholders only when Finished only is off.
   (function () {
-    entries.forEach(function (e) { if (e.finished) containerFor(e).appendChild(buildCard(e)); });
+    entries.forEach(function (e) { if (e.finished) flatGrid.appendChild(buildCard(e)); });
   })();
 
   var placeholdersBuilt = false;
   function ensurePlaceholders() {
     if (placeholdersBuilt) return;
     placeholdersBuilt = true;
-    // Insert each placeholder before the next card already in its container, so the
+    // Insert each placeholder before the next card already in the grid, so the
     // finished nodes are never moved (focus and decoded images stay put).
-    var nextIn = new Map();
+    var next = null;
     for (var i = entries.length - 1; i >= 0; i--) {
       var e = entries[i];
-      var c = containerFor(e);
-      if (e.cell) { nextIn.set(c, e.cell); continue; }
-      c.insertBefore(buildCard(e), nextIn.get(c) || null);
-      nextIn.set(c, e.cell);
-    }
-  }
-
-  // Moves (never rebuilds) every built card into the container for the current view.
-  function placeCards() {
-    for (var i = 0; i < entries.length; i++) {
-      var e = entries[i];
-      if (!e.cell) continue;
-      var c = containerFor(e);
-      c.appendChild(e.cell);
+      if (e.cell) { next = e.cell; continue; }
+      flatGrid.insertBefore(buildCard(e), next);
+      next = e.cell;
     }
   }
 
@@ -488,65 +380,42 @@
     state.tag.forEach(function (v) { if (ok && e.tags.indexOf(v) < 0) ok = false; });
     return ok;
   }
-  function matches(e) {
-    if (!passesBase(e)) return false;
-    if (state.role.size && !state.role.has(e.r.role)) return false;
-    return passesLinksTags(e);
-  }
+  function roleOK(e) { return !state.role.size || state.role.has(e.r.role); }
+  function uniOK(e) { return !state.uni.size || state.uni.has(e.uni); }
+  function matches(e) { return passesBase(e) && roleOK(e) && uniOK(e) && passesLinksTags(e); }
 
   function applyFilters() {
     if (!state.fin) ensurePlaceholders();
     var visible = 0;
-    Object.keys(shelves).forEach(function (id) { shelves[id].fin = 0; shelves[id].ph = 0; });
     for (var i = 0; i < entries.length; i++) {
       var e = entries[i];
       if (!e.node) continue;
       var m = matches(e);
       if (m !== e.shown) { e.node.hidden = !m; e.cell.hidden = !m; e.shown = m; }
-      if (m) {
-        visible++;
-        if (e.finished) shelves[e.uni].fin++; else shelves[e.uni].ph++;
-      }
+      if (m) visible++;
     }
     countEl.textContent = String(visible);
-    updateShelves();
 
     // While data files are still arriving, a link/tag filter can't be judged yet.
     var waiting = pending > 0 && (state.link.size || state.tag.size);
     noResults.hidden = !(visible === 0 && !waiting);
 
-    var n = state.role.size + state.link.size + state.tag.size;
+    var n = state.role.size + state.uni.size + state.link.size + state.tag.size;
     filterCount.hidden = !n;
     filterCount.textContent = String(n);
     filterToggle.setAttribute('aria-label', n ? 'Filters, ' + n + ' active' : 'Filters');
 
     syncPills();
+    syncUniPills();
     updatePillCounts();
     renderChips();
-    layoutShelves();
+    layoutGrid();
     afterFilter(waiting);
   }
 
-  function updateShelves() {
-    shelfOrder.forEach(function (id) {
-      var s = shelves[id];
-      s.visible = s.fin + s.ph;
-      s.section.hidden = s.visible === 0;
-      var txt = plural(s.fin, 'Champion') + (s.ph ? ' \u00b7 ' + s.ph + ' coming' : '');
-      if (s.fin === 0 && s.ph) txt = s.ph + ' coming';
-      if (s.count.textContent === txt) return;
-      s.count.textContent = '';
-      txt.split(/( Champions?)/).forEach(function (part) {          // phones hide the word, not the number
-        if (part) s.count.appendChild(/^ Champion/.test(part) ? el('span', 'cw', part) : document.createTextNode(part));
-      });
-    });
-  }
-
-  // Every shelf is a full row with a full-width header, however few cards it has (Tyler,
-  // 2026-12-20: shelf bars all the same size; small shelves no longer share a row).
-  // The renderer only sets the column count, so the shelf grids and the flat grid line up.
+  // The renderer only sets the column count; the grid's CSS does the rest.
   var lastCols = 0;
-  function layoutShelves() {
+  function layoutGrid() {
     var w = body.clientWidth;
     if (!w) return;
     var cols = MQ_WIDE.matches ? Math.max(1, Math.floor((w + GAP_WIDE) / (CARD_MIN + GAP_WIDE))) : PHONE_COLS;
@@ -662,11 +531,13 @@
   }
 
   // ---------- filter rail ----------
-  // Groups: Roles, then Mechanic tags (6 categories), then Links (8 categories).
+  // Groups: Roles, Universes, then Mechanic tags (6 categories), then Links (7 categories: the
+  // Universe links are the Universes group).
   // Every group and category folds (a button with aria-expanded); sections start open,
   // categories folded; the choice is remembered in prefs.rail.
-  var pillIndex = { role: {}, link: {}, tag: {} };   // value -> button
-  var pillColor = { role: {}, link: {}, tag: {} };   // value -> colour (chips copy it)
+  var pillIndex = { role: {}, uni: {}, link: {}, tag: {} };   // value -> button
+  var pillColor = { role: {}, uni: {}, link: {}, tag: {} };   // value -> colour (chips copy it)
+  function labelOf(cat, value) { return cat === 'uni' ? uni(value).title : value; }   // a universe's value is its id
   var folds = [];                                    // { key, btn, body, wrap, defOpen, activeEl, cat, values }
 
   function makePill(cat, value, color) {
@@ -675,7 +546,7 @@
     b.dataset.value = value;
     b.dataset.category = cat;
     b.style.setProperty('--tc', color);
-    b.appendChild(el('span', 'pill-label', value));
+    b.appendChild(el('span', 'pill-label', labelOf(cat, value)));
     var n = el('span', 'pill-n');
     n.setAttribute('aria-hidden', 'true');
     b.appendChild(n);
@@ -734,6 +605,21 @@
 
   var secs = {};
   var dataLoadingEl = null;
+  var uniRows = {};                                  // universe id -> { pair, pill, play, track }
+  // A universe is listed while it holds a Champion the page can show: placeholder-only universes
+  // appear when Finished only is off. The find box narrows them like every other pill.
+  function syncUniPills() {
+    var q = findText.toLowerCase();
+    uniOrder.forEach(function (id) {
+      var r = uniRows[id];
+      if (!r) return;
+      var has = uniHas[id].fin > 0 || !state.fin || state.uni.has(id);
+      var hit = !q || r.u.title.toLowerCase().indexOf(q) >= 0;
+      r.pill.hidden = !(has && hit);
+      r.pair.hidden = !(has && hit);
+    });
+    if (secs.uni) secs.uni.wrap.hidden = !secs.uni.body.querySelector('.filter-pill:not([hidden])');
+  }
   function buildPanel() {
     filterGroups.textContent = '';
     folds = [];
@@ -745,6 +631,35 @@
     roles.body.appendChild(pills);
     filterGroups.appendChild(roles.wrap);
     secs.role = roles;
+
+    // Universes: one pill per universe in use, in order of first appearance; beside it, where the
+    // universe has a theme, a button that plays it in the player (the shelf bars' button, before).
+    secs.uni = makeFold('sec', 'sec:uni', 'Universes', '#7dd3fc', true);
+    secs.uni.cat = 'uni';
+    var ups = el('div', 'filter-pills uni-pills');
+    ups.dataset.category = 'uni';
+    uniOrder.forEach(function (id) {
+      var u = uni(id), ut = universeTrack(id);
+      var pair = el('span', 'uni-pair');
+      pair.dataset.universe = id;
+      pair.style.setProperty('--tc', u.color);
+      var pill = makePill('uni', id, u.color);
+      pair.appendChild(pill);
+      var play = null;
+      if (ut) {
+        pill.classList.add('has-play');
+        play = el('button', 'uni-play');
+        play.type = 'button';
+        play.innerHTML = PLAY_ICONS;
+        play.addEventListener('click', function () { playTheme(ut); });
+        pair.appendChild(play);
+      }
+      uniRows[id] = { id: id, u: u, pair: pair, pill: pill, play: play, track: ut };
+      ups.appendChild(pair);
+    });
+    secs.uni.body.appendChild(ups);
+    filterGroups.appendChild(secs.uni.wrap);
+    markUniPlays(null);
 
     secs.tag = makeFold('sec', 'sec:tag', 'Mechanic tags', '#fbbf24', true);
     secs.tag.cat = 'tag';
@@ -788,12 +703,13 @@
     });
 
     // Links: only those some finished Champion carries, by category, in data/links.js order.
+    // Not the Universe links: every Champion carries exactly their universe's, and that is the Universes group.
     var carried = new Set();
     entries.forEach(function (e) { if (e.status === 'ok') e.links.forEach(function (l) { carried.add(l); }); });
     var linkKeys = Object.keys(LINKS);
     LINK_CATS.forEach(function (c) {
       var vals = linkKeys.filter(function (k) { return LINKS[k].category === c[0] && carried.has(k); });
-      if (!vals.length) return;
+      if (!vals.length || c[0] === 'universe') return;
       var f = categoryFold('link', 'link:' + c[0], c[1], c[2], vals);
       f.wrap.dataset.linkCat = c[0];
       secs.link.body.appendChild(f.wrap);
@@ -807,7 +723,7 @@
   }
 
   function syncPills() {
-    ['role', 'link', 'tag'].forEach(function (cat) {
+    PILL_CATS.forEach(function (cat) {
       Object.keys(pillIndex[cat]).forEach(function (v) {
         var b = pillIndex[cat][v];
         var on = state[cat].has(v);
@@ -831,35 +747,38 @@
 
   // How many Champions each pill would leave, given the other filters.
   // Roles match any: a role pill counts that role among Champions passing everything but roles.
+  // Universes the same, among Champions passing everything but universes.
   // Links and tags match all: a pill counts Champions passing everything that also carry it.
   function updatePillCounts() {
-    var roleN = {}, linkN = {}, tagN = {};
+    var roleN = {}, uniN = {}, linkN = {}, tagN = {};
     for (var i = 0; i < entries.length; i++) {
       var e = entries[i];
       if (!passesBase(e) || !passesLinksTags(e)) continue;
-      roleN[e.r.role] = (roleN[e.r.role] || 0) + 1;
-      if (state.role.size && !state.role.has(e.r.role)) continue;
+      var rOK = roleOK(e), uOK = uniOK(e);
+      if (uOK) roleN[e.r.role] = (roleN[e.r.role] || 0) + 1;
+      if (rOK) uniN[e.uni] = (uniN[e.uni] || 0) + 1;
+      if (!rOK || !uOK) continue;
       for (var j = 0; j < e.links.length; j++) linkN[e.links[j]] = (linkN[e.links[j]] || 0) + 1;
       for (var k = 0; k < e.tags.length; k++) tagN[e.tags[k]] = (tagN[e.tags[k]] || 0) + 1;
     }
-    var maps = { role: roleN, link: linkN, tag: tagN };
-    ['role', 'link', 'tag'].forEach(function (cat) {
+    var maps = { role: roleN, uni: uniN, link: linkN, tag: tagN };
+    PILL_CATS.forEach(function (cat) {
       Object.keys(pillIndex[cat]).forEach(function (v) {
         var b = pillIndex[cat][v];
         var on = state[cat].has(v);
         var n = maps[cat][v] || 0;
-        var nEl = b.lastChild;
+        var nEl = b.querySelector('.pill-n');
         var txt = on ? '' : String(n);
         if (nEl.textContent !== txt) nEl.textContent = txt;
         var zero = !on && n === 0;
         if (b.classList.contains('is-zero') !== zero) b.classList.toggle('is-zero', zero);
-        var label = on ? v : v + ', ' + plural(n, 'Champion');
+        var label = on ? labelOf(cat, v) : labelOf(cat, v) + ', ' + plural(n, 'Champion');
         if (b.getAttribute('aria-label') !== label) b.setAttribute('aria-label', label);
       });
     });
   }
 
-  // "Find a role, link or tag…": narrows the pills and opens every group while it has text.
+  // "Find a filter…": narrows the pills and opens every group while it has text.
   var findText = '';
   function applyFind() {
     var q = findText.toLowerCase();
@@ -877,18 +796,20 @@
       if (q) hidden = !f.body.querySelector('.filter-pill:not([hidden])');
       f.wrap.hidden = hidden;
     });
+    syncUniPills();
+    if (secs.uni && !secs.uni.wrap.hidden) any = true;
     findNone.hidden = !q || any;
   }
 
   function renderChips() {
     chipsEl.textContent = '';
-    ['role', 'link', 'tag'].forEach(function (cat) {
+    PILL_CATS.forEach(function (cat) {
       state[cat].forEach(function (value) {
         var chip = el('button', 'chip');
         chip.type = 'button';
         chip.dataset.category = cat;
         chip.dataset.value = value;
-        chip.setAttribute('aria-label', 'Remove filter: ' + value);
+        chip.setAttribute('aria-label', 'Remove filter: ' + labelOf(cat, value));
         var tc = pillColor[cat][value];
         if (!tc && cat === 'link' && LINKS[value]) {
           var lc = LINK_CATS.filter(function (c) { return c[0] === LINKS[value].category; })[0];
@@ -896,7 +817,7 @@
         }
         if (!tc && cat === 'tag' && TAGS[value]) tc = TAG_CAT_COLORS[TAGS[value].category];
         chip.style.setProperty('--tc', tc || FALLBACK_COLOR);
-        chip.appendChild(document.createTextNode(value + ' '));
+        chip.appendChild(document.createTextNode(labelOf(cat, value) + ' '));
         var x = el('span', 'x', '\u00d7');
         x.setAttribute('aria-hidden', 'true');
         chip.appendChild(x);
@@ -925,18 +846,6 @@
     state.fin = on;
     finishedBtn.classList.toggle('on', on);
     finishedBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-  }
-
-  function setView(v, quiet) {
-    if (VIEWS.indexOf(v) < 0) v = DEFAULT_VIEW;
-    var moved = state.view !== v;
-    state.view = v;
-    VIEWS.forEach(function (k) { viewBtns[k].setAttribute('aria-pressed', k === v ? 'true' : 'false'); });
-    document.documentElement.classList.toggle('view-roster', v === 'roster');
-    shelvesEl.hidden = v === 'roster';
-    flatGrid.hidden = v !== 'roster';
-    if (moved) placeCards();
-    if (!quiet) { prefs.view = v; savePrefs(); writeURL(true); layoutShelves(); }
   }
 
   // ---------- drawer and bottom sheet (modal dialogs) ----------
@@ -1043,29 +952,27 @@
     SPOTLIGHT_COLUMN = !!on;
     layoutEl.classList.toggle('has-spotlight', SPOTLIGHT_COLUMN);
     syncSpotVisible();
-    layoutShelves();
+    layoutGrid();
   }
 
-  function onResize() { setRailMode(); spotModeChanged(); measureToolbar(); layoutShelves(); measurePill(); }
+  function onResize() { setRailMode(); spotModeChanged(); measureToolbar(); layoutGrid(); measurePill(); }
   window.addEventListener('resize', onResize);
-  if ('ResizeObserver' in window) new ResizeObserver(function () { layoutShelves(); }).observe(body);
+  if ('ResizeObserver' in window) new ResizeObserver(function () { layoutGrid(); }).observe(body);
 
   // ---------- events ----------
   searchInput.value = state.q;
   searchInput.addEventListener('input', function () { state.q = searchInput.value; changed(true); });
   finishedBtn.addEventListener('click', function () { setFinished(!state.fin); prefs.fin = state.fin; savePrefs(); changed(); });
-  viewBtns.universes.addEventListener('click', function () { setView('universes'); });
-  viewBtns.roster.addEventListener('click', function () { setView('roster'); });
   filterToggle.addEventListener('click', function () { if (isDialogOpen()) closeFilters(); else openFilters(); });
   filterClose.addEventListener('click', function () { closeFilters(); });
   scrim.addEventListener('click', function () { if (sheetOpen) unpin(); else closeFilters(); });
   clearBtn.addEventListener('click', function () {
-    state.role.clear(); state.link.clear(); state.tag.clear();
+    state.role.clear(); state.uni.clear(); state.link.clear(); state.tag.clear();
     changed();
   });
   clearAllBtn.addEventListener('click', function () {
     state.q = ''; searchInput.value = '';
-    state.role.clear(); state.link.clear(); state.tag.clear();
+    state.role.clear(); state.uni.clear(); state.link.clear(); state.tag.clear();
     changed();
     searchInput.focus();
   });
@@ -1335,10 +1242,10 @@
       hit.node.appendChild(hit.bars);
     }
   }
-  function markShelves(st) {
-    shelfOrder.forEach(function (id) {
-      var s = shelves[id];
-      if (!s.play) return;
+  function markUniPlays(st) {
+    uniOrder.forEach(function (id) {
+      var s = uniRows[id];
+      if (!s || !s.play) return;
       var isCur = st && st.track === s.track, on = !!(isCur && st.playing), missing = !!(isCur && st.missing);
       s.play.classList.toggle('is-playing', on);
       s.play.disabled = missing;
@@ -1386,7 +1293,7 @@
     if (queued && window.ArchiveMusic) { var fn = queued; queued = null; fn(window.ArchiveMusic); }
     renderTheme();
     markPreview();
-    markShelves(window.ArchiveMusic ? window.ArchiveMusic.state() : null);
+    markUniPlays(window.ArchiveMusic ? window.ArchiveMusic.state() : null);
     if (previewing()) tickPreview();
     measurePill();
   });
@@ -1494,14 +1401,9 @@
   }
 
   // ---------- what the panel shows when nothing is pinned ----------
-  // The first visible Champion in view order (shelves in order, then roster order), finished first.
+  // The first visible Champion in roster order, finished first.
   function firstVisible() {
-    var list = [];
-    if (state.view === 'roster') list = entries;
-    else shelfOrder.forEach(function (id) {
-      if (prefs.folded[id]) return;
-      entries.forEach(function (e) { if (e.uni === id) list.push(e); });
-    });
+    var list = entries;
     var ph = null;
     for (var i = 0; i < list.length; i++) {
       if (!list[i].shown) continue;
@@ -1655,7 +1557,7 @@
     for (var i = 0; i < entries.length; i++) {
       var e = entries[i];
       if (!e.finished) continue;
-      if (state.role.size && !state.role.has(e.r.role)) continue;
+      if (!roleOK(e) || !uniOK(e)) continue;
       if (!passesLinksTags(e)) continue;
       if (e.uni === UNPLACED) return 'multiversal';
       if (one === null) one = e.uni; else if (one !== e.uni) return 'multiversal';
@@ -1665,7 +1567,7 @@
   function universeTrack(id) { return (UNI[id] && UNI[id].track) || null; }
   function wantedTrack() { return universeTrack(musicUniverse()) || universeTrack('multiversal'); }
   var trackNow = null, followTimer = 0, filtersTouched = false, lastPillSig = null;
-  function pillSig() { return ['role', 'link', 'tag'].map(function (k) { return Array.from(state[k]).sort().join('\u0001'); }).join('\u0002'); }
+  function pillSig() { return PILL_CATS.map(function (k) { return Array.from(state[k]).sort().join('\u0001'); }).join('\u0002'); }
   function scheduleFollow() {
     var sig = pillSig();
     var clicked = lastPillSig !== null && sig !== lastPillSig;
@@ -1728,7 +1630,7 @@
   var spotReady = false;
   function startSpotlight() {
     spotReady = true;
-    markShelves(null);
+    markUniPlays(null);
     renderSpot();
     applyFilters();               // runs afterFilter: restores ?pin=, picks the first visible, glue
   }
@@ -1741,7 +1643,6 @@
   }
   buildPanel();
   setFinished(state.fin);
-  setView(state.view, true);
   setSpotlightColumn(SPOTLIGHT_COLUMN);
   measureToolbar();
   loadData();
@@ -1752,11 +1653,11 @@
   if (pending === 0) { buildDataPills(); applyFilters(); onSettled(); }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureToolbar);
 
-  // Test hook. Read-only apart from setSpotlightColumn (the Phase 2 layout tests switch the
+  // Test hook. Read-only apart from setSpotlightColumn (the layout tests switch the
   // spotlight column off and on).
   window.__ROSTER_PAGE__ = {
     state: function () {
-      return { q: state.q, role: Array.from(state.role), link: Array.from(state.link), tag: Array.from(state.tag), fin: state.fin, view: state.view };
+      return { q: state.q, role: Array.from(state.role), uni: Array.from(state.uni), link: Array.from(state.link), tag: Array.from(state.tag), fin: state.fin };
     },
     pending: function () { return pending; },
     entries: function () {
@@ -1765,10 +1666,10 @@
       });
     },
     failures: function () { return failures.map(function (e) { return e.slug; }); },
-    shelves: function () {
-      return shelfOrder.map(function (id) {
-        var s = shelves[id];
-        return { id: id, title: s.u.title, visible: s.visible, fin: s.fin, ph: s.ph, hidden: s.section.hidden, folded: !!prefs.folded[id] };
+    universes: function () {          // the rail's Universes group, in its order
+      return uniOrder.map(function (id) {
+        var r = uniRows[id];
+        return { id: id, title: r.u.title, fin: uniHas[id].fin, ph: uniHas[id].ph, listed: !r.pair.hidden, pressed: state.uni.has(id), track: r.track || null };
       });
     },
     layout: function () { return { cols: lastCols, rail: railMode, spotlight: layoutEl.classList.contains('has-spotlight') }; },

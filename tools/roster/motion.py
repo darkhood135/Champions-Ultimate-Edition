@@ -9,7 +9,7 @@ it (control), the drawer slides and cards lift, so the test is measuring somethi
 from playwright.sync_api import sync_playwright
 import phase1_common as C
 
-TRANSITIONS = """() => Object.fromEntries(['.filter-rail', '.champion-card', '.champion-image', '.fold-chev svg', '.shelf-fold svg', '.filter-pill']
+TRANSITIONS = """() => Object.fromEntries(['.filter-rail', '.champion-card', '.champion-image', '.fold-chev svg', '.filter-pill', '.uni-play']
   .map(s => [s, getComputedStyle(document.querySelector(s)).transitionDuration]))"""
 RAIL_X = "() => new DOMMatrix(getComputedStyle(document.getElementById('filter-panel')).transform).m41 + new DOMMatrix(getComputedStyle(document.getElementById('filter-panel')).transform).m42"
 
@@ -37,7 +37,7 @@ def main():
                     tr = card.evaluate("c => getComputedStyle(c).transform")
                     img_tr = card.locator('.champion-image').evaluate("c => getComputedStyle(c).transform")
                 if motion == 'reduce':
-                    R.check(not moving, '%s: no transitions on the drawer/sheet, cards, chevrons or pills' % label, moving)
+                    R.check(not moving, '%s: no transitions on the drawer/sheet, cards, chevrons, pills or the universe theme buttons' % label, moving)
                     R.check(abs(x) < 1, '%s: the %s is in place at once' % (label, 'sheet' if phone else 'drawer'), x)
                     if not phone:
                         R.check(tr in ('none', 'matrix(1, 0, 0, 1, 0, 0)') and img_tr in ('none', 'matrix(1, 0, 0, 1, 0, 0)'),

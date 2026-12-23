@@ -8,10 +8,11 @@
 - Crossfade normally; a straight swap with reduced motion.
 - The credit follows the backdrop, stays bottom left, and its button doesn't cover the rail
   (1500-1880px, page top and scrolled to the bottom).
-- Text that sits on the backdrop (shelf counts, chips, the empty message) is readable on the real
+- Text that sits on the backdrop (chips, the empty message) is readable on the real
   layer: a11y.py's pixel method, over every universe backdrop the roster uses and every pinned
   Champion's (and form's) backdrop.
-- Shelf bars load the small strips (images/backdrops/strips/), not the full backdrops.
+- The rail's Universes group fetches no backdrop: with all 22 universes listed, the only universe
+  backdrop loaded is the page's own, and no strip (the shelves' bars used them until 2026-12-23).
 - A sheet whose Champion and universe have no backdrop stays plain, without errors, and keeps the player.
 
     python backdrop.py [--root SITE]
@@ -120,7 +121,7 @@ def main():
             ctx, pg = P.open_page(b, S, 2000, 1100, '?q=%s&role=%s' % (quote(e['name']), e['role']))
             src = P.universe_backdrop(pg, pg.evaluate(P.ENTRY)['universe'])[0]
             P.wait_backdrop(pg, src); pg.wait_for_timeout(900)
-            contrast_pass(pg, R, 'Backdrop %s (shelf count, chip)' % (pg.evaluate(P.ENTRY)['universe']))
+            contrast_pass(pg, R, 'Backdrop %s (chips, cards)' % (pg.evaluate(P.ENTRY)['universe']))
             ctx.close()
         ctx, pg = P.open_page(b, S, 2000, 1100, '?q=zzzz')
         pg.wait_for_timeout(900)
@@ -152,31 +153,21 @@ def main():
         R.check(not low, 'Every pinned Champion\u2019s backdrop (%d, forms included): the chips, counts and every other piece of text read at 4.5:1'
                 % sum(1 + len(f) for _, _, f in champs), low[:6])
 
-        # ---------------- shelf strips ----------------
+        # ---------------- the Universes group fetches no backdrop ----------------
         ctx = b.new_context(viewport={'width': 2000, 'height': 1100})
         pg = ctx.new_page()
         got = []
         pg.on('response', lambda r: got.append((r.url, r.status, int(r.headers.get('content-length') or 0))) if '/images/backdrops/' in r.url else None)
         pg.goto(S.base + 'champions.html?fin=0'); C.settled(pg); pg.wait_for_timeout(500)
         h = pg.evaluate('document.documentElement.scrollHeight')
-        for y in range(0, h, 700):
-            pg.evaluate('window.scrollTo(0, %d)' % y); pg.wait_for_timeout(120)
+        for y in range(0, h, 2400):
+            pg.evaluate('window.scrollTo(0, %d)' % y); pg.wait_for_timeout(100)
         pg.wait_for_timeout(800)
         strips = [u for u, s, n in got if '/strips/' in u]
         full = [u.split('/images/backdrops/')[1] for u, s, n in got if '/strips/' not in u and '/champions/' not in u]
-        sbytes = sum(n for u, s, n in got if '/strips/' in u)
-        R.check(len(strips) >= 9 and all(s == 200 for u, s, n in got if '/strips/' in u),
-                'Shelf bars load their strips (%d strips, %d KB in all)' % (len(strips), round(sbytes / 1024)), len(strips))
-        R.check(full == ['multiversal.webp'], 'The only full universe backdrop loaded is the page\u2019s own (Multiversal)', full)
-        heads = pg.evaluate("() => Array.from(document.querySelectorAll('.shelf-head.has-strip')).map(h => getComputedStyle(h).getPropertyValue('--ubd')).filter(v => v.indexOf('/strips/') < 0)")
-        R.check(not heads, 'Every shelf with a backdrop shows its strip', heads[:3])
-        ctx.close()
-        # fallback: a missing strip falls back to the full backdrop
-        ctx = b.new_context(viewport={'width': 2000, 'height': 1100})
-        ctx.route('**/images/backdrops/strips/marvel.webp', lambda r: r.fulfill(status=404, body='missing'))
-        pg = ctx.new_page(); pg.goto(S.base + 'champions.html'); C.settled(pg); pg.wait_for_timeout(1200)
-        v = pg.evaluate("() => getComputedStyle(document.querySelector('.shelf[data-universe=\"marvel\"] .shelf-head')).getPropertyValue('--ubd')")
-        R.check('backdrops/marvel.webp' in v, 'A missing strip falls back to the full backdrop', v[-60:])
+        listed = pg.evaluate("() => document.querySelectorAll('.uni-pair:not([hidden])').length")
+        R.check(full == ['multiversal.webp'] and listed == 22, 'With all 22 universes listed, the only universe backdrop loaded is the page\u2019s own (Multiversal)', full)
+        R.check(not strips, 'No backdrop strip is requested (the shelf bars are gone)', strips[:3])
         ctx.close()
         # a sheet with no backdrop at all (none of its own, none on its universe): plain, no error, player still loads
         ctx = b.new_context(viewport={'width': 1500, 'height': 900})
