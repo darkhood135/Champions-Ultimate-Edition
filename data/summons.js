@@ -1,8 +1,11 @@
 /* =====================================================================
    SUMMONS — icon, page and one-line description for every summon
-   Copied from summons.html. 'desc' is role · SIZE · key rule (drafted by
-   Claude 2026-12-14 from each summon's sheet).
-   Generated 2026-12-13 from summons.html. 
+   Written by tools/site/sync_summons.py from data/summons/<slug>.js and the
+   Champions' `summons` lists, in roster order. Never edited by hand:
+   change the summon's data file and run the script.
+   'source' is the summoner; 'desc' is role · SIZE · the file's summary.
+   Read by js/champion-sheet.js (the Summons panel, links and tooltips from
+   quoted names), tools/site/sync_home.py (the count) and check_roster.js.
    ===================================================================== */
 window.SUMMONS = {
   'champion-mimic': { name: 'Champion Mimic', img: 'images/summon-images/champion-mimic.jpg', href: 'summons/champion-mimic.html', source: 'The Summoner', desc: 'Adaptive · 1x1 · Becomes a copy of an ally or enemy The Summoner chooses, with 3,000 MAX HP' },

@@ -1,0 +1,125 @@
+/* =====================================================================
+   summons-index.css — what summons.html adds to the Champions page's frame (2026-12-23)
+   Plan: Project doc claude/summons-pages-plan.md (direction A, "Twin").
+
+   summons.html is written whole by tools/site/sync_summons.py and loads css/site-bar.css,
+   css/champions-roster.css (header, toolbar, filter rail, cards, spotlight) and then this file.
+   Everything here is scoped to <body class="summons-index">, so the Champions page is never touched.
+   That page's script sets its layout (data-rail, data-mode, --cols); this page is static, so the
+   same layout is written here with media queries, and it holds before js/summons-index.js runs.
+   Widths: 1500+ rail | cards | spotlight 380 · 1280–1499 cards | 350, filters in a drawer
+           1000–1279 cards | 300 · under 1000 phone: 3 cards a row, the spotlight a bottom sheet.
+   ===================================================================== */
+
+/* the Summons section's colour where the Champions page uses its red: title, focus rings, the rail's top edge */
+.summons-index { --red: #5fd189; }
+.summons-index .toolbar-btn[aria-expanded="true"] { color: #7fe0a3; background: rgba(95, 209, 137, 0.10); }
+.summons-index .toolbar-btn .count-pill { color: #06240f; }
+.summons-index .rail-clear:hover { color: #7fe0a3; }
+.summons-index .role-badge[data-role="Adaptive"], .summons-index .sp-role[data-role="Adaptive"] { color: #cbd5e1; }   /* a role only a summon has */
+.summons-index .champion-name .nm-sub { letter-spacing: 0; }
+/* summon art can be white to its lower edge (a Patronus, a Boom Tube): the shade under the name starts higher and is deeper,
+   so a two-line name reads at 4.5:1 on the narrowest card */
+.summons-index .champion-overlay { background: linear-gradient(180deg, transparent 30%, rgba(13, 14, 17, 0.8) 62%, rgba(13, 14, 17, 0.98) 100%); }
+.summons-index .noscript-note { text-align: left; color: var(--soft); background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; }
+
+/* ---------- layout ---------- */
+.summons-index .roster-layout { grid-template-columns: minmax(0, 1fr) 350px; }
+/* cards are never narrower than the Champions page's 148px, and never more than six a row */
+.summons-index .card-grid { grid-template-columns: repeat(auto-fill, minmax(max(148px, calc((100% - 5 * var(--gap)) / 6)), 1fr)); }
+
+/* the filter rail: a drawer from the left under 1500px (js/summons-index.js opens it; closed, it is [hidden]) */
+.summons-index .filter-rail {
+  position: fixed; z-index: 60; top: 0; left: 0; bottom: 0; width: min(340px, 92vw);
+  border-top-width: 1px; border-top-color: var(--border); border-radius: 0 16px 16px 0; background: var(--card);
+  transform: translateX(-105%); transition: transform 0.2s ease;
+}
+.summons-index .filter-rail.open { transform: none; }
+.summons-index .filter-rail .sheet-close { display: inline-grid; place-items: center; }
+
+@media (min-width: 1500px) {
+  .summons-index .roster-layout { grid-template-columns: 268px minmax(0, 1fr) 380px; }
+  .summons-index .filter-rail {
+    position: sticky; z-index: auto; top: calc(var(--tb-h) + 14px); left: auto; bottom: auto; width: auto;
+    max-height: calc(100vh - var(--tb-h) - 28px - var(--hdr-rest, 0px));
+    border-top: 3px solid var(--red); border-radius: 16px; background: var(--bg); transform: none; transition: none;
+  }
+  html.ax-bd .summons-index .filter-rail { max-height: calc(100vh - var(--tb-h) - 28px - var(--hdr-rest, 0px) - 38px); }   /* above the backdrop's credit button */
+  .summons-index .filter-rail .sheet-close { display: none; }
+}
+@media (min-width: 1000px) and (max-width: 1279px) {
+  .summons-index .roster-layout { grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; }
+}
+
+/* ---------- spotlight: one panel per summon, in the page ---------- */
+/* Each panel follows an empty <i class="sp-at" id="<slug>" hidden>. The panel shown is the one whose <i> is the
+   page's :target (summons.html#nagini); a hidden element can be the target but can't be scrolled to, so pressing
+   a card never moves the page. With nothing chosen, wide screens show the first summon the filters leave. */
+.summons-index .spotlight-col { height: auto; max-height: calc(100vh - var(--tb-h) - 28px - var(--pill-room) - var(--hdr-rest, 0px)); }
+.sp-panel { display: none; position: relative; }
+.sp-at:target + .sp-panel { display: block; }
+.sp-at:target + .sp-panel .sp-hint { display: none; }
+.sp-at:target + .sp-panel .sp-close { display: grid; }
+.sp-panel .sp-art { border-radius: 15px 15px 0 0; }
+.summons-index .sp-credit { font-size: 11px; }
+.summons-index .sp-credit .cr-none { font-style: normal; }
+.summons-index .sp-hint { margin: 10px 16px 0; }
+.summons-index .sp-name:focus-visible { outline-color: color-mix(in srgb, var(--ac) 60%, #fff); }
+.summons-index .sp-badge { font-size: 11px; }
+.summons-index .sp-h { font-size: 11px; color: var(--muted); }
+.summons-index .sp-tagline { display: block; overflow: visible; }
+.summons-index span.sp-link { cursor: default; }
+.summons-index .sp-close:focus-visible, .summons-index .sp-open:focus-visible, .summons-index .si-by:focus-visible { outline: 2px solid color-mix(in srgb, var(--ac) 60%, #fff); outline-offset: 2px; }
+.sp-none { padding: 40px 24px; text-align: center; color: var(--muted); font-size: 13px; }
+@media (min-width: 1000px) {
+  .summons-index .spotlight-col:not(:has(.sp-at:target)) .sp-panel.is-first { display: block; }
+}
+
+/* what the spotlight gains for a summon: who calls it and with what, and the stats it has */
+.si-by { display: flex; align-items: center; gap: 12px; padding: 8px 10px; min-height: 56px; border: 1px solid var(--border); border-radius: 10px;
+  background: #1a1c21; color: var(--text); text-decoration: none; }
+.si-by:hover { border-color: var(--ac); }
+.si-by img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; object-position: center top; flex: none; }
+.si-by-t { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.si-by b { font-size: 14px; font-weight: 700; }
+.si-by i { font-style: normal; font-size: 12px; color: var(--muted); }
+.si-by-go { color: var(--muted); }
+.si-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 18px; }
+.si-stats div { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 3px 0; }
+.si-stats dt { color: var(--muted); font-weight: 500; }
+.si-stats dd { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* ---------- phones ---------- */
+@media (max-width: 999px) {
+  .summons-index .roster-layout { grid-template-columns: minmax(0, 1fr); }
+  .summons-index .card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* one toolbar row: search, Filters, the count (the Champions page needs two, for Finished only) */
+  .summons-index .toolbar-inner { flex-wrap: nowrap; gap: 8px; }
+  .summons-index .toolbar-inner::after { content: none; }
+  .summons-index .count-badge { order: 7; margin-left: 0; }
+  .summons-index .filter-pill { min-height: 40px; }
+  .summons-index .filter-rail .sheet-close { width: 44px; height: 44px; }
+  /* the spotlight is a bottom sheet: up while a summon is the page's target */
+  .summons-index .spotlight-col.is-sheet { max-height: 88vh; visibility: hidden; transition: transform 0.22s ease, visibility 0s 0.22s; }
+  .summons-index .spotlight-col.is-sheet:has(.sp-at:target) { transform: none; visibility: visible; transition: transform 0.22s ease; }
+  .sp-at:target + .sp-panel .sp-close { width: 44px; height: 44px; font-size: 22px; }
+  .sp-panel .sp-art { border-radius: 17px 17px 0 0; }
+  .si-stats div { font-size: 14px; }
+}
+/* the narrowest phones (cards under 100px): the universe mark and the role badge share the card's top edge without touching */
+@media (max-width: 363px) {
+  .summons-index .role-badge { letter-spacing: 0; padding: 2px 3px; right: 4px; }
+  .summons-index .card-uni { left: 4px; }
+  .summons-index .card-uni img { max-width: 18px; }
+  .summons-index .card-uni.is-letter { width: 18px; height: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .summons-index .filter-rail, .summons-index .spotlight-col.is-sheet { transition: none !important; }
+}
+
+/* ---------- without JavaScript: the cards are links to the sheets; what needs the script is not shown ---------- */
+@media (scripting: none) {
+  .summons-index .filter-rail, .summons-index .search-wrap, .summons-index .filters-btn, .summons-index .sp-hint, .summons-index .sp-close { display: none !important; }
+  .summons-index .roster-layout { grid-template-columns: minmax(0, 1fr); }
+  .summons-index .spotlight-col { display: none; }
+}

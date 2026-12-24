@@ -6,803 +6,275 @@
 <title>Summons — Champions Ultimate Edition</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background: #0d0e11;
-    color: #f0f1f3;
-    min-height: 100vh;
-  }
-
-  /* ====================== HEADER ====================== */
-  .page-header {
-    border-bottom: 1px solid #2c3038;
-    background: #0a0b0e;
-    padding: 28px 32px 32px;
-  }
-
-  .header-inner {
-    max-width: 1320px;
-    margin: 0 auto;
-  }
-
-  .back-link {
-    color: #a3a8b3;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 500;
-    margin-bottom: 18px;
-    display: inline-block;
-    transition: color 0.15s ease;
-  }
-
-  .back-link:hover { color: #b794f4; }
-
-  .page-title {
-    font-size: 36px;
-    font-weight: 800;
-    letter-spacing: -0.5px;
-    color: #b794f4;
-    margin-bottom: 6px;
-  }
-
-  .page-subtitle {
-    font-size: 15px;
-    color: #a3a8b3;
-    font-style: italic;
-  }
-
-  /* ====================== CONTAINER ====================== */
-  .container {
-    max-width: 1320px;
-    margin: 0 auto;
-    padding: 28px 32px 60px;
-  }
-
-  /* ====================== TOOLBAR ====================== */
-  .toolbar {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    flex-wrap: wrap;
-    margin-bottom: 14px;
-  }
-
-  .search-wrap {
-    position: relative;
-    flex: 1;
-    min-width: 240px;
-    max-width: 480px;
-  }
-
-  .search-icon {
-    position: absolute;
-    left: 14px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #6b7280;
-    pointer-events: none;
-    font-size: 14px;
-  }
-
-  .search-input {
-    width: 100%;
-    background: #14161a;
-    border: 1px solid #2c3038;
-    border-radius: 999px;
-    padding: 10px 14px 10px 38px;
-    color: #f0f1f3;
-    font-family: inherit;
-    font-size: 14px;
-    transition: border-color 0.15s ease, background 0.15s ease;
-  }
-
-  .search-input::placeholder { color: #6b7280; }
-  .search-input:focus { outline: none; border-color: #b794f4; background: #1c1d22; }
-
-  .toolbar-btn {
-    background: #14161a;
-    border: 1px solid #2c3038;
-    color: #c5c8d0;
-    padding: 9px 16px;
-    border-radius: 999px;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .toolbar-btn:hover { color: #f0f1f3; border-color: #3c4047; }
-  .toolbar-btn.active { color: #d8b4fe; border-color: #b794f4; background: rgba(183, 148, 244, 0.08); }
-
-  .toolbar-btn .count-pill {
-    background: #b794f4;
-    color: #1e103d;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 1px 7px;
-    border-radius: 999px;
-  }
-
-  .count-badge {
-    margin-left: auto;
-    color: #a3a8b3;
-    font-size: 13px;
-    font-weight: 500;
-    background: #14161a;
-    border: 1px solid #2c3038;
-    padding: 9px 16px;
-    border-radius: 999px;
-  }
-
-  .count-badge .num { color: #f0f1f3; font-weight: 700; }
-
-  /* ====================== ACTIVE CHIPS ====================== */
-  .active-chips {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    min-height: 24px;
-    margin-bottom: 18px;
-  }
-
-  .active-chips:empty { margin-bottom: 0; min-height: 0; }
-
-  .chip {
-    background: rgba(183, 148, 244, 0.12);
-    border: 1px solid rgba(183, 148, 244, 0.4);
-    color: #d8b4fe;
-    font-size: 12px;
-    font-weight: 600;
-    padding: 4px 10px 4px 12px;
-    border-radius: 6px;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    transition: background 0.12s ease;
-  }
-
-  .chip:hover { background: rgba(183, 148, 244, 0.2); }
-
-  .chip .x { font-size: 14px; line-height: 1; opacity: 0.7; }
-
-  /* ====================== FILTER PANEL ====================== */
-  .filter-panel {
-    background: #14161a;
-    border: 1px solid #2c3038;
-    border-radius: 12px;
-    padding: 0 22px;
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height 0.2s ease, padding 0.2s ease, margin-bottom 0.2s ease;
-    margin-bottom: 0;
-  }
-
-  .filter-panel.open {
-    max-height: 1200px;
-    padding: 18px 22px 20px;
-    margin-bottom: 22px;
-  }
-
-  .filter-group { margin-bottom: 18px; }
-  .filter-group:last-child { margin-bottom: 0; }
-
-  .filter-label {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: #6b7280;
-    margin-bottom: 10px;
-  }
-
-  .filter-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .filter-pill {
-    background: #1c1d22;
-    border: 1px solid #2c3038;
-    color: #c5c8d0;
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 500;
-    padding: 5px 11px;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: all 0.12s ease;
-  }
-
-  .filter-pill:hover { color: #f0f1f3; border-color: #3c4047; }
-  .filter-pill.active {
-    background: rgba(183, 148, 244, 0.15);
-    border-color: #b794f4;
-    color: #d8b4fe;
-  }
-
-  /* ====================== SUMMON GRID ====================== */
-  .summon-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 14px;
-  }
-
-  .summon-card {
-    position: relative;
-    aspect-ratio: 3 / 4;
-    border-radius: 10px;
-    background: #14161a;
-    border: 1px solid #2c3038;
-    overflow: hidden;
-    text-decoration: none;
-    color: #f0f1f3;
-    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    display: block;
-  }
-
-  .summon-card:hover {
-    transform: translateY(-3px);
-    border-color: #b794f4;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
-  }
-
-  .summon-image {
-    position: absolute;
-    inset: 0;
-    background-size: cover;
-    background-position: center top;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(160deg, #1c1d22 0%, #14161a 100%);
-    color: #4f535c;
-    font-size: 28px;
-    font-weight: 700;
-    letter-spacing: 3px;
-    transition: transform 0.25s ease;
-  }
-
-  .summon-card:hover .summon-image { transform: scale(1.04); }
-
-  .summon-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .summon-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg,
-      transparent 35%,
-      rgba(13, 14, 17, 0.6) 70%,
-      rgba(13, 14, 17, 0.98) 100%);
-    pointer-events: none;
-  }
-
-  .role-badge {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    background: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(4px);
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    padding: 4px 7px;
-    border-radius: 4px;
-    z-index: 2;
-  }
-
-  /* Role colors mirror the canonical palette used across Champions/Enemies */
-  .role-badge[data-role="Striker"]    { color: #ff8585; }
-  .role-badge[data-role="Blaster"]    { color: #f0894a; }
-  .role-badge[data-role="Defender"]   { color: #6bb4ff; }
-  .role-badge[data-role="Healer"]     { color: #5fd189; }
-  .role-badge[data-role="Booster"]    { color: #c084fc; }
-  .role-badge[data-role="Breaker"]    { color: #ffd680; }
-  .role-badge[data-role="Summoner"]   { color: #5fe0c8; }
-  .role-badge[data-role="Berserker"]  { color: #ff5757; }
-  .role-badge[data-role="Plunderer"]  { color: #ff7eb3; }
-  .role-badge[data-role="Adaptive"]   { color: #cfc9e8; }
-
-  .summon-name {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    padding: 8px 10px 12px;
-    font-size: 13px;
-    font-weight: 700;
-    text-align: center;
-    z-index: 2;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 1);
-    letter-spacing: 0.2px;
-    line-height: 1.2;
-  }
-
-  /* Summoner attribution — small caption above the name */
-  .summon-source {
-    position: absolute;
-    bottom: 30px;
-    left: 0;
-    right: 0;
-    padding: 0 10px;
-    font-size: 9.5px;
-    font-weight: 600;
-    text-align: center;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
-    color: #d8b4fe;
-    z-index: 2;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 1);
-  }
-
-  /* No results message */
-  .no-results {
-    text-align: center;
-    padding: 60px 20px;
-    color: #6b7280;
-    font-size: 14px;
-    grid-column: 1 / -1;
-  }
-
-  .no-results strong {
-    display: block;
-    color: #a3a8b3;
-    font-size: 18px;
-    font-weight: 600;
-    margin-bottom: 8px;
-  }
-
-  /* ====================== RESPONSIVE ====================== */
-  @media (max-width: 600px) {
-    .page-header { padding: 22px 18px; }
-    .page-title { font-size: 28px; }
-    .container { padding: 22px 18px 40px; }
-    .toolbar { gap: 8px; }
-    .toolbar .search-wrap { min-width: 100%; }
-    .count-badge { margin-left: 0; }
-    .summon-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
-  }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site-bar.css">
+<link rel="stylesheet" href="css/champions-roster.css">
+<link rel="stylesheet" href="css/summons-index.css">
 </head>
-<body>
-
-<header class="page-header">
-  <div class="header-inner">
-    <a href="index.html" class="back-link">← Back to home</a>
-    <h1 class="page-title">Summons</h1>
-    <p class="page-subtitle">Allied entities called into battle by Champion abilities. Filters are streamlined toward what matters when planning who to bring — and what they'll do once they arrive.</p>
-  </div>
-</header>
-
-<div class="container">
-
-  <!-- TOOLBAR -->
-  <div class="toolbar">
-    <div class="search-wrap">
-      <span class="search-icon">🔍</span>
-      <input type="search" id="search" class="search-input" placeholder="Search by name or summoner…" autocomplete="off">
-    </div>
-    <button class="toolbar-btn" id="filter-toggle">
-      Filters
-      <span class="count-pill" id="filter-count" style="display: none;">0</span>
-    </button>
-    <button class="toolbar-btn" id="clear-filters">Clear</button>
-    <div class="count-badge">
-      <span class="num" id="count">0</span> / <span id="total">0</span> summons
-    </div>
-  </div>
-
-  <!-- ACTIVE FILTER CHIPS (auto-populated) -->
-  <div class="active-chips" id="active-chips"></div>
-
-  <!-- FILTER PANEL -->
-  <div class="filter-panel" id="filter-panel">
-    <!-- Role — the Champion role set, plus the summon-only "Adaptive" role -->
-    <div class="filter-group">
-      <div class="filter-label">Role</div>
-      <div class="filter-pills" data-category="role">
-        <button class="filter-pill" data-value="Striker">Striker</button>
-        <button class="filter-pill" data-value="Blaster">Blaster</button>
-        <button class="filter-pill" data-value="Defender">Defender</button>
-        <button class="filter-pill" data-value="Healer">Healer</button>
-        <button class="filter-pill" data-value="Booster">Booster</button>
-        <button class="filter-pill" data-value="Breaker">Breaker</button>
-        <button class="filter-pill" data-value="Summoner">Summoner</button>
-        <button class="filter-pill" data-value="Berserker">Berserker</button>
-        <button class="filter-pill" data-value="Plunderer">Plunderer</button>
-        <button class="filter-pill" data-value="Adaptive">Adaptive</button>
-      </div>
-    </div>
-
-    <!-- Link — summon Links stay deliberately simple: the universe they come from,
-         plus how long they stay. Both groups filter on data-links. -->
-    <div class="filter-group">
-      <div class="filter-label">Universe</div>
-      <div class="filter-pills" data-category="link">
-        <button class="filter-pill" data-value="Marvel">Marvel</button>
-        <button class="filter-pill" data-value="DC">DC</button>
-        <button class="filter-pill" data-value="Dragon Ball">Dragon Ball</button>
-        <button class="filter-pill" data-value="The Wizarding World">The Wizarding World</button>
-        <button class="filter-pill" data-value="Sonic the Hedgehog">Sonic the Hedgehog</button>
-        <button class="filter-pill" data-value="Drunken Goddess Reflux">Drunken Goddess Reflux</button>
-        <button class="filter-pill" data-value="Multiversal">Multiversal</button>
-      </div>
-    </div>
-
-    <div class="filter-group">
-      <div class="filter-label">Duration</div>
-      <div class="filter-pills" data-category="link">
-        <button class="filter-pill" data-value="Persistent">Persistent</button>
-        <button class="filter-pill" data-value="Temporary">Temporary</button>
-      </div>
-    </div>
-
-    <!-- Tags — a streamlined subset of the Champion taxonomy. Shared names mean the
-         same thing they do on Champions (ATK Down, Cover, Copy, Resource Refill…);
-         Stationary/Mobile, Mount, Decoy, Physical/Magical and Death Explosion are
-         summon-only. Every pill here is used by at least one summon. -->
-
-    <!-- Movement — Mobility tier, mounts, and battlefield repositioning -->
-    <div class="filter-group">
-      <div class="filter-label">Movement</div>
-      <div class="filter-pills" data-category="tag">
-        <button class="filter-pill" data-value="Stationary">Stationary</button>
-        <button class="filter-pill" data-value="Mobile">Mobile</button>
-        <button class="filter-pill" data-value="Mount">Mount</button>
-        <button class="filter-pill" data-value="Ally Reposition">Ally Reposition</button>
-        <button class="filter-pill" data-value="Enemy Reposition">Enemy Reposition</button>
-        <button class="filter-pill" data-value="Airborne">Airborne</button>
-      </div>
-    </div>
-
-    <!-- Mitigation — What defensive tools the summon brings -->
-    <div class="filter-group">
-      <div class="filter-label">Mitigation</div>
-      <div class="filter-pills" data-category="tag">
-        <button class="filter-pill" data-value="Taunt">Taunt</button>
-        <button class="filter-pill" data-value="Damage Reduction">Damage Reduction</button>
-        <button class="filter-pill" data-value="Cover">Cover</button>
-      </div>
-    </div>
-
-    <!-- Affliction — What the summon applies to enemies -->
-    <div class="filter-group">
-      <div class="filter-label">Affliction</div>
-      <div class="filter-pills" data-category="tag">
-        <button class="filter-pill" data-value="ATK Down">ATK Down</button>
-        <button class="filter-pill" data-value="DEF Down">DEF Down</button>
-        <button class="filter-pill" data-value="MAG Down">MAG Down</button>
-        <button class="filter-pill" data-value="RES Down">RES Down</button>
-        <button class="filter-pill" data-value="ACC Down">ACC Down</button>
-        <button class="filter-pill" data-value="Damage Over Time">Damage Over Time</button>
-      </div>
-    </div>
-
-    <!-- Empowerment — Positive effects on self, allies, or the summoner -->
-    <div class="filter-group">
-      <div class="filter-label">Empowerment</div>
-      <div class="filter-pills" data-category="tag">
-        <button class="filter-pill" data-value="ATK Up">ATK Up</button>
-        <button class="filter-pill" data-value="DEF Up">DEF Up</button>
-        <button class="filter-pill" data-value="MAG Up">MAG Up</button>
-        <button class="filter-pill" data-value="RES Up">RES Up</button>
-        <button class="filter-pill" data-value="EVA Up">EVA Up</button>
-        <button class="filter-pill" data-value="ACC Up">ACC Up</button>
-        <button class="filter-pill" data-value="HEAL Up">HEAL Up</button>
-        <button class="filter-pill" data-value="Healing">Healing</button>
-        <button class="filter-pill" data-value="Affliction Boost">Affliction Boost</button>
-      </div>
-    </div>
-
-    <!-- Offense — The shape of their damage -->
-    <div class="filter-group">
-      <div class="filter-label">Offense</div>
-      <div class="filter-pills" data-category="tag">
-        <button class="filter-pill" data-value="Physical">Physical</button>
-        <button class="filter-pill" data-value="Magical">Magical</button>
-        <button class="filter-pill" data-value="Area of Effect">Area of Effect</button>
-        <button class="filter-pill" data-value="Death Explosion">Death Explosion</button>
-      </div>
-    </div>
-
-    <!-- Utility — Non-damage tools -->
-    <div class="filter-group">
-      <div class="filter-label">Utility</div>
-      <div class="filter-pills" data-category="tag">
-        <button class="filter-pill" data-value="Copy">Copy</button>
-        <button class="filter-pill" data-value="Decoy">Decoy</button>
-        <button class="filter-pill" data-value="Resource Refill">Resource Refill</button>
-        <button class="filter-pill" data-value="STA Support">STA Support</button>
-        <button class="filter-pill" data-value="Cooldown Reduction">Cooldown Reduction</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- =============================================
-       SUMMON GRID
-       Each card's data-* attributes drive filtering.
-       data-source = the Champion who calls this summon.
-       data-tags must match the summon sheet's Tags panel
-       exactly; data-tags starts empty for unimplemented
-       summons until the kit is designed.
-       ============================================= -->
-  <div class="summon-grid" id="summon-grid">
-
-    <a href="summons/champion-mimic.html" class="summon-card"
-       data-name="Champion Mimic" data-source="The Summoner" data-role="Adaptive"
-       data-links="Multiversal,Persistent"
-       data-tags="Mobile,Copy">
-      <div class="summon-image"><img src="images/summon-images/champion-mimic.jpg" alt="Champion Mimic"></div>
-      <div class="summon-overlay"></div>
-      <div class="role-badge" data-role="Adaptive">Adaptive</div>
-      <div class="summon-source">The Summoner</div>
-      <div class="summon-name">Champion Mimic</div>
-    </a>
-
-    <a href="summons/loki-clone.html" class="summon-card"
-       data-name="Loki Clone" data-source="Loki" data-role="Blaster"
-       data-links="Marvel,Persistent"
-       data-tags="Mobile,RES Down,Affliction Boost,Physical,Magical,Area of Effect,Death Explosion,Decoy,Resource Refill">
-      <div class="summon-image"><img src="images/summon-images/loki-clones.jpg" alt="Loki Clone"></div>
-      <div class="summon-overlay"></div>
-      <div class="role-badge" data-role="Blaster">Blaster</div>
-      <div class="summon-source">Loki</div>
-      <div class="summon-name">Loki Clone</div>
-    </a>
-
-    <a href="summons/dark-rider.html" class="summon-card"
-       data-name="Dark Rider" data-source="Shadow" data-role="Booster"
-       data-links="Sonic the Hedgehog,Temporary"
-       data-tags="Mobile,Mount,Cover,Death Explosion">
-      <div class="summon-image"><img src="images/summon-images/dark-rider.jpg" alt="Dark Rider"></div>
-      <div class="summon-overlay"></div>
-      <div class="role-badge" data-role="Booster">Booster</div>
-      <div class="summon-source">Shadow</div>
-      <div class="summon-name">Dark Rider</div>
-    </a>
-
-    <a href="summons/speedster-afterimage.html" class="summon-card"
-       data-name="Speedster Afterimage" data-source="The Flash" data-role="Breaker"
-       data-links="DC,Temporary"
-       data-tags="Stationary,ACC Down,Death Explosion,Decoy">
-      <div class="summon-image"><img src="images/summon-images/speedster-afterimage.jpg" alt="Speedster Afterimage"></div>
-      <div class="summon-overlay"></div>
-      <div class="role-badge" data-role="Breaker">Breaker</div>
-      <div class="summon-source">The Flash</div>
-      <div class="summon-name">Speedster Afterimage</div>
-    </a>
-
-    <a href="summons/boom-tube.html" class="summon-card"
-       data-name="Boom Tube" data-source="Cyborg" data-role="Booster"
-       data-links="DC,Temporary"
-       data-tags="Stationary,Ally Reposition,Enemy Reposition,Damage Reduction">
-      <div class="summon-image"><img src="images/summon-images/boom-tube.jpg" alt="Boom Tube"></div>
-      <div class="summon-overlay"></div>
-      <div class="role-badge" data-role="Booster">Booster</div>
-      <div class="summon-source">Cyborg</div>
-      <div class="summon-name">Boom Tube</div>
-    </a>
-
-    <a href="summons/hover-pod.html" class="summon-card"
-       data-name="Hover Pod" data-source="Frieza" data-role="Booster"
-       data-links="Dragon Ball,Temporary"
-       data-tags="Mobile,Mount,Airborne,Cover">
-      <div class="summon-image"><img src="images/summon-images/hover-pod.jpg" alt="Hover Pod"></div>
-      <div class="summon-overlay"></div>
-      <div class="role-badge" data-role="Booster">Booster</div>
-      <div class="summon-source">Frieza</div>
-      <div class="summon-name">Hover Pod</div>
-    </a>
-
-    <a href="summons/frieza-force-soldier.html" class="summon-card"
-       data-name="Frieza Force Soldier" data-source="Frieza" data-role="Blaster"
-       data-links="Dragon Ball,Persistent"
-       data-tags="Mobile,Taunt,RES Down,ATK Up,MAG Up,ACC Up,Physical,Magical,Resource Refill">
-      <div class="summon-image"><img src="images/summon-images/frieza-force-soldier.jpg" alt="Frieza Force Soldier"></div>
-      <div class="summon-overlay"></div>
-      <div class="role-badge" data-role="Blaster">Blaster</div>
-      <div class="summon-source">Frieza</div>
-      <div class="summon-name">FF Soldier</div>
-    </a>
-
-    <a href="summons/patronus(potter).html" class="summon-card"
-       data-name="Patronus (Potter)" data-source="Harry Potter" data-role="Booster"
-       data-links="The Wizarding World,Temporary"
-       data-tags="Mobile,Damage Reduction,ATK Down,MAG Down,RES Down,ATK Up,MAG Up,Resource Refill,STA Support">
-      <div class="summon-image"><img src="images/summon-images/potter-patronus.jpg" alt="Patronus (Potter)"></div>
-      <div class="summon-overlay"></div>
-      <div class="role-badge" data-role="Booster">Booster</div>
-      <div class="summon-source">Harry Potter</div>
-      <div class="summon-name">Patronus (Potter)</div>
-    </a>
-
-    <a href="summons/patronus(malfoy).html" class="summon-card"
-       data-name="Patronus (Malfoy)" data-source="Dracaena Malfoy" data-role="Booster"
-       data-links="The Wizarding World,Temporary"
-       data-tags="Mobile,Airborne,Damage Reduction,ATK Down,MAG Down,ACC Down,HEAL Up,Cooldown Reduction">
-      <div class="summon-image"><img src="images/summon-images/malfoy-patronus.jpg" alt="Patronus (Malfoy)"></div>
-      <div class="summon-overlay"></div>
-      <div class="role-badge" data-role="Booster">Booster</div>
-      <div class="summon-source">Dracaena Malfoy</div>
-      <div class="summon-name">Patronus (Malfoy)</div>
-    </a>
-
-    <a href="summons/nagini.html" class="summon-card"
-       data-name="Nagini" data-source="Lord Voldemort" data-role="Striker"
-       data-links="The Wizarding World,Persistent"
-       data-tags="Mobile,Enemy Reposition,DEF Down,RES Down,Damage Over Time,EVA Up,Physical">
-      <div class="summon-image"><img src="images/summon-images/nagini.jpg" alt="Nagini"></div>
-      <div class="summon-overlay"></div>
-      <div class="role-badge" data-role="Striker">Striker</div>
-      <div class="summon-source">Lord Voldemort</div>
-      <div class="summon-name">Nagini</div>
-    </a>
-
-    <a href="summons/bar-counter.html" class="summon-card"
-       data-name="Bar Counter" data-source="Femme Soule" data-role="Booster"
-       data-links="Drunken Goddess Reflux,Persistent"
-       data-tags="Stationary,ACC Down,DEF Up,RES Up,Healing,Resource Refill">
-      <div class="summon-image"><img src="images/summon-images/bar-counter.jpg" alt="Bar Counter"></div>
-      <div class="summon-overlay"></div>
-      <div class="role-badge" data-role="Booster">Booster</div>
-      <div class="summon-source">Femme Soule</div>
-      <div class="summon-name">Bar Counter</div>
-    </a>
-
-  </div>
-
-  <!-- No-results state (shown via JS when grid is empty) -->
-  <div class="no-results" id="no-results" style="display: none;">
-    <strong>No summons match those filters</strong>
-    Try removing one of the active filters or clearing them all.
-  </div>
-
+<body class="summons-index">
+<!-- Written by tools/site/sync_summons.py from data/summons/*.js and the Champions’ `summons` lists, in roster order. Edit the data, not this page. -->
+<!-- SITE BAR: written by tools/site/sync_site_bar.py from data/site-nav.js -->
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="site-bar"><div class="site-bar-in">
+  <a class="site-brand wm" href="index.html" aria-label="Champions Ultimate Edition, home"><b>CHAMPI<i class="wm-o"></i>NS</b><span>ULTIMATE EDITION</span></a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="champions.html">Champions</a>
+    <a href="links.html">Links</a>
+    <a href="items.html">Items</a>
+    <a href="summons.html" aria-current="page">Summons</a>
+    <a href="enemies.html">Enemies</a>
+    <a href="battlefields.html">Battlefields</a>
+    <a href="artifacts.html">Artifacts</a>
+    <a href="catechism.html">The Catechism</a>
+    <a href="lore.html" data-no-swap>The Archive</a>
+  </nav>
+  <details class="site-menu"><summary>Menu</summary>
+    <nav aria-label="Site">
+      <a href="champions.html">Champions</a>
+      <a href="links.html">Links</a>
+      <a href="items.html">Items</a>
+      <a href="summons.html" aria-current="page">Summons</a>
+      <a href="enemies.html">Enemies</a>
+      <a href="battlefields.html">Battlefields</a>
+      <a href="artifacts.html">Artifacts</a>
+      <a href="catechism.html">The Catechism</a>
+      <a href="lore.html" data-no-swap>The Archive</a>
+    </nav></details>
+</div></header>
+<!-- /SITE BAR -->
+<header class="page-header"><div class="header-inner">
+<nav class="crumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span class="crumb-sep" aria-hidden="true">/</span><span aria-current="page">Summons</span></nav>
+<div class="title-row"><h1 class="page-title">Summons</h1><p class="page-subtitle">Allied entities called into battle by Champion abilities.</p></div>
+</div></header>
+<div class="toolbar" id="toolbar"><div class="toolbar-inner">
+<div class="search-wrap"><svg class="search-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg><input type="search" id="search" class="search-input" placeholder="Search by name or summoner…" autocomplete="off" aria-label="Search summons by name or summoner"></div>
+<button type="button" class="toolbar-btn filters-btn" id="filter-toggle" aria-expanded="false" aria-controls="filter-panel">Filters<span class="count-pill" id="filter-count" hidden></span></button>
+<span class="toolbar-spacer"></span>
+<div class="count-badge"><span class="num" id="count">11</span> / <span id="total">11</span><span class="lg"> summons</span></div>
+</div></div>
+<div class="roster-layout" id="roster-layout">
+<aside class="filter-rail" id="filter-panel" aria-labelledby="filters-title">
+<div class="rail-head"><h2 class="rail-title" id="filters-title">Filters</h2><button type="button" class="rail-clear" id="clear-filters">Clear all</button><button type="button" class="sheet-close" id="filter-close" aria-label="Close filters">×</button></div>
+<input type="search" class="filter-find" id="filter-find" placeholder="Find a filter…" autocomplete="off" aria-label="Find a role, universe, duration or tag">
+<p class="filter-find-none" id="filter-find-none" hidden>No roles, universes, durations or tags match.</p>
+<div class="filter-groups">
+<div class="filter-sec is-open" data-sec="role"><button class="fold-head" type="button" aria-expanded="true"><span class="fold-chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M4 6l4 4 4-4"/></svg></span><span class="fold-label">Roles</span><span class="fold-active"></span></button>
+<div class="filter-sec-body"><div class="filter-pills"><button class="filter-pill" type="button" data-k="role" data-v="Striker" aria-pressed="false" aria-label="Striker, 1 summon" style="--tc:#ff8585"><span class="pill-label">Striker</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="role" data-v="Blaster" aria-pressed="false" aria-label="Blaster, 2 summons" style="--tc:#f0894a"><span class="pill-label">Blaster</span><span class="pill-n" aria-hidden="true">2</span></button><button class="filter-pill" type="button" data-k="role" data-v="Booster" aria-pressed="false" aria-label="Booster, 6 summons" style="--tc:#c084fc"><span class="pill-label">Booster</span><span class="pill-n" aria-hidden="true">6</span></button><button class="filter-pill" type="button" data-k="role" data-v="Breaker" aria-pressed="false" aria-label="Breaker, 1 summon" style="--tc:#ffd680"><span class="pill-label">Breaker</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="role" data-v="Adaptive" aria-pressed="false" aria-label="Adaptive, 1 summon" style="--tc:#cbd5e1"><span class="pill-label">Adaptive</span><span class="pill-n" aria-hidden="true">1</span></button></div></div></div>
+<div class="filter-sec is-open" data-sec="uni"><button class="fold-head" type="button" aria-expanded="true"><span class="fold-chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M4 6l4 4 4-4"/></svg></span><span class="fold-label">Universes</span><span class="fold-active"></span></button>
+<div class="filter-sec-body"><div class="filter-pills"><button class="filter-pill" type="button" data-k="uni" data-v="multiversal" aria-pressed="false" aria-label="Multiversal, 1 summon" style="--tc:#a78bfa"><span class="pill-label">Multiversal</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="uni" data-v="marvel" aria-pressed="false" aria-label="Marvel, 1 summon" style="--tc:#e23636"><span class="pill-label">Marvel</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="uni" data-v="sonic-the-hedgehog" aria-pressed="false" aria-label="Sonic the Hedgehog, 1 summon" style="--tc:#3b63e0"><span class="pill-label">Sonic the Hedgehog</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="uni" data-v="dc" aria-pressed="false" aria-label="DC, 2 summons" style="--tc:#2f9be0"><span class="pill-label">DC</span><span class="pill-n" aria-hidden="true">2</span></button><button class="filter-pill" type="button" data-k="uni" data-v="dragon-ball" aria-pressed="false" aria-label="Dragon Ball, 2 summons" style="--tc:#f7941d"><span class="pill-label">Dragon Ball</span><span class="pill-n" aria-hidden="true">2</span></button><button class="filter-pill" type="button" data-k="uni" data-v="wizarding-world" aria-pressed="false" aria-label="The Wizarding World, 3 summons" style="--tc:#d8a93a"><span class="pill-label">The Wizarding World</span><span class="pill-n" aria-hidden="true">3</span></button><button class="filter-pill" type="button" data-k="uni" data-v="drunken-goddess-reflux" aria-pressed="false" aria-label="Drunken Goddess Reflux, 1 summon" style="--tc:#ec4899"><span class="pill-label">Drunken Goddess Reflux</span><span class="pill-n" aria-hidden="true">1</span></button></div></div></div>
+<div class="filter-sec is-open" data-sec="dur"><button class="fold-head" type="button" aria-expanded="true"><span class="fold-chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M4 6l4 4 4-4"/></svg></span><span class="fold-label">Duration</span><span class="fold-active"></span></button>
+<div class="filter-sec-body"><div class="filter-pills"><button class="filter-pill" type="button" data-k="dur" data-v="Persistent" aria-pressed="false" aria-label="Persistent, 5 summons" style="--tc:#5fd189"><span class="pill-label">Persistent</span><span class="pill-n" aria-hidden="true">5</span></button><button class="filter-pill" type="button" data-k="dur" data-v="Temporary" aria-pressed="false" aria-label="Temporary, 6 summons" style="--tc:#5fd189"><span class="pill-label">Temporary</span><span class="pill-n" aria-hidden="true">6</span></button></div></div></div>
+<div class="filter-sec is-open" data-sec="tag" style="--tc:#fbbf24"><button class="fold-head" type="button" aria-expanded="true"><span class="fold-chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M4 6l4 4 4-4"/></svg></span><span class="fold-label">Mechanic tags</span><span class="fold-active"></span></button>
+<div class="filter-sec-body"><div class="filter-cat" data-cat="Movement" style="--tc:#2dd4bf"><button class="fold-head" type="button" aria-expanded="true" aria-label="Movement, 6 tags"><span class="fold-chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M4 6l4 4 4-4"/></svg></span><span class="fold-label">Movement</span><span class="fold-count" aria-hidden="true">6</span><span class="fold-active"></span></button><div class="filter-pills"><button class="filter-pill" type="button" data-k="tag" data-v="Stationary" aria-pressed="false" aria-label="Stationary, 3 summons" style="--tc:#2dd4bf"><span class="pill-label">Stationary</span><span class="pill-n" aria-hidden="true">3</span></button><button class="filter-pill" type="button" data-k="tag" data-v="Mobile" aria-pressed="false" aria-label="Mobile, 8 summons" style="--tc:#2dd4bf"><span class="pill-label">Mobile</span><span class="pill-n" aria-hidden="true">8</span></button><button class="filter-pill" type="button" data-k="tag" data-v="Mount" aria-pressed="false" aria-label="Mount, 2 summons" style="--tc:#2dd4bf"><span class="pill-label">Mount</span><span class="pill-n" aria-hidden="true">2</span></button><button class="filter-pill" type="button" data-k="tag" data-v="Ally Reposition" aria-pressed="false" aria-label="Ally Reposition, 1 summon" style="--tc:#2dd4bf"><span class="pill-label">Ally Reposition</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="tag" data-v="Enemy Reposition" aria-pressed="false" aria-label="Enemy Reposition, 2 summons" style="--tc:#2dd4bf"><span class="pill-label">Enemy Reposition</span><span class="pill-n" aria-hidden="true">2</span></button><button class="filter-pill" type="button" data-k="tag" data-v="Airborne" aria-pressed="false" aria-label="Airborne, 2 summons" style="--tc:#2dd4bf"><span class="pill-label">Airborne</span><span class="pill-n" aria-hidden="true">2</span></button></div></div>
+<div class="filter-cat" data-cat="Mitigation" style="--tc:#60a5fa"><button class="fold-head" type="button" aria-expanded="false" aria-label="Mitigation, 3 tags"><span class="fold-chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M4 6l4 4 4-4"/></svg></span><span class="fold-label">Mitigation</span><span class="fold-count" aria-hidden="true">3</span><span class="fold-active"></span></button><div class="filter-pills" hidden><button class="filter-pill" type="button" data-k="tag" data-v="Taunt" aria-pressed="false" aria-label="Taunt, 1 summon" style="--tc:#60a5fa"><span class="pill-label">Taunt</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="tag" data-v="Damage Reduction" aria-pressed="false" aria-label="Damage Reduction, 3 summons" style="--tc:#60a5fa"><span class="pill-label">Damage Reduction</span><span class="pill-n" aria-hidden="true">3</span></button><button class="filter-pill" type="button" data-k="tag" data-v="Cover" aria-pressed="false" aria-label="Cover, 2 summons" style="--tc:#60a5fa"><span class="pill-label">Cover</span><span class="pill-n" aria-hidden="true">2</span></button></div></div>
+<div class="filter-cat" data-cat="Affliction" style="--tc:#f87171"><button class="fold-head" type="button" aria-expanded="false" aria-label="Affliction, 6 tags"><span class="fold-chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M4 6l4 4 4-4"/></svg></span><span class="fold-label">Affliction</span><span class="fold-count" aria-hidden="true">6</span><span class="fold-active"></span></button><div class="filter-pills" hidden><button class="filter-pill" type="button" data-k="tag" data-v="ATK Down" aria-pressed="false" aria-label="ATK Down, 2 summons" style="--tc:#f87171"><span class="pill-label">ATK Down</span><span class="pill-n" aria-hidden="true">2</span></button><button class="filter-pill" type="button" data-k="tag" data-v="DEF Down" aria-pressed="false" aria-label="DEF Down, 1 summon" style="--tc:#f87171"><span class="pill-label">DEF Down</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="tag" data-v="MAG Down" aria-pressed="false" aria-label="MAG Down, 2 summons" style="--tc:#f87171"><span class="pill-label">MAG Down</span><span class="pill-n" aria-hidden="true">2</span></button><button class="filter-pill" type="button" data-k="tag" data-v="RES Down" aria-pressed="false" aria-label="RES Down, 4 summons" style="--tc:#f87171"><span class="pill-label">RES Down</span><span class="pill-n" aria-hidden="true">4</span></button><button class="filter-pill" type="button" data-k="tag" data-v="ACC Down" aria-pressed="false" aria-label="ACC Down, 3 summons" style="--tc:#f87171"><span class="pill-label">ACC Down</span><span class="pill-n" aria-hidden="true">3</span></button><button class="filter-pill" type="button" data-k="tag" data-v="Damage Over Time" aria-pressed="false" aria-label="Damage Over Time, 1 summon" style="--tc:#f87171"><span class="pill-label">Damage Over Time</span><span class="pill-n" aria-hidden="true">1</span></button></div></div>
+<div class="filter-cat" data-cat="Empowerment" style="--tc:#fbbf24"><button class="fold-head" type="button" aria-expanded="false" aria-label="Empowerment, 7 tags"><span class="fold-chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M4 6l4 4 4-4"/></svg></span><span class="fold-label">Empowerment</span><span class="fold-count" aria-hidden="true">7</span><span class="fold-active"></span></button><div class="filter-pills" hidden><button class="filter-pill" type="button" data-k="tag" data-v="ATK Up" aria-pressed="false" aria-label="ATK Up, 2 summons" style="--tc:#fbbf24"><span class="pill-label">ATK Up</span><span class="pill-n" aria-hidden="true">2</span></button><button class="filter-pill" type="button" data-k="tag" data-v="MAG Up" aria-pressed="false" aria-label="MAG Up, 2 summons" style="--tc:#fbbf24"><span class="pill-label">MAG Up</span><span class="pill-n" aria-hidden="true">2</span></button><button class="filter-pill" type="button" data-k="tag" data-v="EVA Up" aria-pressed="false" aria-label="EVA Up, 1 summon" style="--tc:#fbbf24"><span class="pill-label">EVA Up</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="tag" data-v="ACC Up" aria-pressed="false" aria-label="ACC Up, 1 summon" style="--tc:#fbbf24"><span class="pill-label">ACC Up</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="tag" data-v="HEAL Up" aria-pressed="false" aria-label="HEAL Up, 1 summon" style="--tc:#fbbf24"><span class="pill-label">HEAL Up</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="tag" data-v="Healing" aria-pressed="false" aria-label="Healing, 1 summon" style="--tc:#fbbf24"><span class="pill-label">Healing</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="tag" data-v="Affliction Boost" aria-pressed="false" aria-label="Affliction Boost, 1 summon" style="--tc:#fbbf24"><span class="pill-label">Affliction Boost</span><span class="pill-n" aria-hidden="true">1</span></button></div></div>
+<div class="filter-cat" data-cat="Offense" style="--tc:#fb923c"><button class="fold-head" type="button" aria-expanded="false" aria-label="Offense, 2 tags"><span class="fold-chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M4 6l4 4 4-4"/></svg></span><span class="fold-label">Offense</span><span class="fold-count" aria-hidden="true">2</span><span class="fold-active"></span></button><div class="filter-pills" hidden><button class="filter-pill" type="button" data-k="tag" data-v="Death Explosion" aria-pressed="false" aria-label="Death Explosion, 3 summons" style="--tc:#fb923c"><span class="pill-label">Death Explosion</span><span class="pill-n" aria-hidden="true">3</span></button><button class="filter-pill" type="button" data-k="tag" data-v="Area of Effect" aria-pressed="false" aria-label="Area of Effect, 1 summon" style="--tc:#fb923c"><span class="pill-label">Area of Effect</span><span class="pill-n" aria-hidden="true">1</span></button></div></div>
+<div class="filter-cat" data-cat="Utility" style="--tc:#a78bfa"><button class="fold-head" type="button" aria-expanded="false" aria-label="Utility, 5 tags"><span class="fold-chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M4 6l4 4 4-4"/></svg></span><span class="fold-label">Utility</span><span class="fold-count" aria-hidden="true">5</span><span class="fold-active"></span></button><div class="filter-pills" hidden><button class="filter-pill" type="button" data-k="tag" data-v="Decoy" aria-pressed="false" aria-label="Decoy, 2 summons" style="--tc:#a78bfa"><span class="pill-label">Decoy</span><span class="pill-n" aria-hidden="true">2</span></button><button class="filter-pill" type="button" data-k="tag" data-v="Copy" aria-pressed="false" aria-label="Copy, 1 summon" style="--tc:#a78bfa"><span class="pill-label">Copy</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="tag" data-v="Resource Refill" aria-pressed="false" aria-label="Resource Refill, 1 summon" style="--tc:#a78bfa"><span class="pill-label">Resource Refill</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="tag" data-v="STA Support" aria-pressed="false" aria-label="STA Support, 2 summons" style="--tc:#a78bfa"><span class="pill-label">STA Support</span><span class="pill-n" aria-hidden="true">2</span></button><button class="filter-pill" type="button" data-k="tag" data-v="Cooldown Reduction" aria-pressed="false" aria-label="Cooldown Reduction, 1 summon" style="--tc:#a78bfa"><span class="pill-label">Cooldown Reduction</span><span class="pill-n" aria-hidden="true">1</span></button></div></div></div></div>
 </div>
-
-<script>
-  const searchInput  = document.getElementById('search');
-  const filterToggle = document.getElementById('filter-toggle');
-  const filterPanel  = document.getElementById('filter-panel');
-  const clearBtn     = document.getElementById('clear-filters');
-  const filterCount  = document.getElementById('filter-count');
-  const activeChips  = document.getElementById('active-chips');
-  const countEl      = document.getElementById('count');
-  const totalEl      = document.getElementById('total');
-  const cards        = Array.from(document.querySelectorAll('.summon-card'));
-  const pills        = Array.from(document.querySelectorAll('.filter-pill'));
-  const noResults    = document.getElementById('no-results');
-
-  // Active filters by category
-  const active = { role: new Set(), link: new Set(), tag: new Set() };
-
-  totalEl.textContent = cards.length;
-
-  function activeFilterCount() {
-    return active.role.size + active.link.size + active.tag.size;
-  }
-
-  function renderChips() {
-    activeChips.innerHTML = '';
-    for (const category of ['role', 'link', 'tag']) {
-      for (const value of active[category]) {
-        const chip = document.createElement('span');
-        chip.className = 'chip';
-        chip.dataset.category = category;
-        chip.dataset.value = value;
-        chip.innerHTML = `${value} <span class="x">×</span>`;
-        chip.addEventListener('click', () => {
-          active[category].delete(value);
-          const pill = document.querySelector(
-            `.filter-pill[data-value="${value}"]`
-          );
-          if (pill && pill.parentElement.dataset.category === category) {
-            pill.classList.remove('active');
-          }
-          applyFilters();
-        });
-        activeChips.appendChild(chip);
-      }
-    }
-  }
-
-  function applyFilters() {
-    const search = searchInput.value.toLowerCase().trim();
-    let visible = 0;
-
-    cards.forEach(card => {
-      const name = card.dataset.name.toLowerCase();
-      const source = (card.dataset.source || '').toLowerCase();
-      const role = card.dataset.role;
-      const links = card.dataset.links.split(',').map(s => s.trim());
-      const tags  = card.dataset.tags.split(',').map(s => s.trim());
-
-      let match = true;
-
-      // Search matches name OR summoner (source)
-      if (search && !name.includes(search) && !source.includes(search)) {
-        match = false;
-      }
-      if (match && active.role.size > 0 && !active.role.has(role)) {
-        match = false;
-      }
-      if (match && active.link.size > 0) {
-        for (const f of active.link) {
-          if (!links.includes(f)) { match = false; break; }
-        }
-      }
-      if (match && active.tag.size > 0) {
-        for (const f of active.tag) {
-          if (!tags.includes(f)) { match = false; break; }
-        }
-      }
-
-      card.style.display = match ? '' : 'none';
-      if (match) visible++;
-    });
-
-    countEl.textContent = visible;
-    noResults.style.display = visible === 0 ? 'block' : 'none';
-
-    const n = activeFilterCount();
-    if (n > 0) {
-      filterCount.style.display = 'inline-block';
-      filterCount.textContent = n;
-    } else {
-      filterCount.style.display = 'none';
-    }
-
-    renderChips();
-  }
-
-  // Filter pill clicks
-  pills.forEach(pill => {
-    pill.addEventListener('click', () => {
-      const category = pill.parentElement.dataset.category;
-      const value = pill.dataset.value;
-      if (active[category].has(value)) {
-        active[category].delete(value);
-        pill.classList.remove('active');
-      } else {
-        active[category].add(value);
-        pill.classList.add('active');
-      }
-      applyFilters();
-    });
-  });
-
-  // Search input
-  searchInput.addEventListener('input', applyFilters);
-
-  // Filter panel toggle
-  filterToggle.addEventListener('click', () => {
-    filterPanel.classList.toggle('open');
-    filterToggle.classList.toggle('active');
-  });
-
-  // Clear all
-  clearBtn.addEventListener('click', () => {
-    searchInput.value = '';
-    for (const cat of ['role', 'link', 'tag']) active[cat].clear();
-    pills.forEach(p => p.classList.remove('active'));
-    applyFilters();
-  });
-
-  applyFilters();
-</script>
-
+</aside>
+<main class="roster-main" id="main" tabindex="-1">
+<h2 class="sr-only">All summons, in roster order</h2>
+<noscript><p class="noscript-note">Search, the filters and the spotlight need JavaScript. Every card opens its summon’s sheet.</p></noscript>
+<div class="active-chips" id="active-chips"></div>
+<div class="roster-body"><div class="flat-grid card-grid" id="flat-grid">
+<div class="card-cell" style="--accent:#f5b921" data-id="champion-mimic" data-name="Champion Mimic" data-by="The Summoner" data-champion="the-summoner" data-role="Adaptive" data-dur="Persistent" data-uni="multiversal" data-tags="Mobile|Copy"><a class="champion-card" href="summons/champion-mimic.html" data-role="Adaptive" aria-label="Champion Mimic, Adaptive, summoned by The Summoner" style="--accent:#f5b921"><div class="champion-image"><img alt="" src="images/summon-images/champion-mimic.jpg"></div><div class="champion-overlay"></div><span class="card-uni is-letter" aria-hidden="true" title="Multiversal" style="--uc:#a78bfa">M</span><div class="role-badge" data-role="Adaptive">Adaptive</div><div class="champion-name"><span class="nm-main">Champion Mimic</span><span class="nm-sub">The Summoner</span></div><div class="accent-bar"></div></a></div>
+<div class="card-cell" style="--accent:#22c55e" data-id="loki-clone" data-name="Loki Clone" data-by="Loki" data-champion="loki" data-role="Blaster" data-dur="Persistent" data-uni="marvel" data-tags="Mobile|RES Down|Affliction Boost|Area of Effect|Death Explosion|Decoy|Resource Refill"><a class="champion-card" href="summons/loki-clone.html" data-role="Blaster" aria-label="Loki Clone, Blaster, summoned by Loki" style="--accent:#22c55e"><div class="champion-image"><img alt="" src="images/summon-images/loki-clones.jpg"></div><div class="champion-overlay"></div><span class="card-uni" aria-hidden="true" title="Marvel" style="--uc:#e23636"><img loading="lazy" decoding="async" alt="" src="images/lore/logos/marvel.png"></span><div class="role-badge" data-role="Blaster">Blaster</div><div class="champion-name"><span class="nm-main">Loki Clone</span><span class="nm-sub">Loki</span></div><div class="accent-bar"></div></a></div>
+<div class="card-cell" style="--accent:#e5383b" data-id="dark-rider" data-name="Dark Rider" data-by="Shadow" data-champion="shadow" data-role="Booster" data-dur="Temporary" data-uni="sonic-the-hedgehog" data-tags="Mobile|Mount|Cover|Death Explosion"><a class="champion-card" href="summons/dark-rider.html" data-role="Booster" aria-label="Dark Rider, Booster, summoned by Shadow" style="--accent:#e5383b"><div class="champion-image"><img alt="" src="images/summon-images/dark-rider.jpg"></div><div class="champion-overlay"></div><span class="card-uni" aria-hidden="true" title="Sonic the Hedgehog" style="--uc:#3b63e0"><img loading="lazy" decoding="async" alt="" src="images/lore/logos/sonic-the-hedgehog.png"></span><div class="role-badge" data-role="Booster">Booster</div><div class="champion-name"><span class="nm-main">Dark Rider</span><span class="nm-sub">Shadow</span></div><div class="accent-bar"></div></a></div>
+<div class="card-cell" style="--accent:#e8341c" data-id="speedster-afterimage" data-name="Speedster Afterimage" data-by="The Flash" data-champion="the-flash" data-role="Breaker" data-dur="Temporary" data-uni="dc" data-tags="Stationary|ACC Down|Death Explosion|Decoy"><a class="champion-card" href="summons/speedster-afterimage.html" data-role="Breaker" aria-label="Speedster Afterimage, Breaker, summoned by The Flash" style="--accent:#e8341c"><div class="champion-image"><img alt="" src="images/summon-images/speedster-afterimage.jpg"></div><div class="champion-overlay"></div><span class="card-uni" aria-hidden="true" title="DC" style="--uc:#2f9be0"><img loading="lazy" decoding="async" alt="" src="images/lore/logos/dc.png"></span><div class="role-badge" data-role="Breaker">Breaker</div><div class="champion-name"><span class="nm-main">Speedster Afterimage</span><span class="nm-sub">The Flash</span></div><div class="accent-bar"></div></a></div>
+<div class="card-cell" style="--accent:#22d3ee" data-id="boom-tube" data-name="Boom Tube" data-by="Cyborg" data-champion="cyborg" data-role="Booster" data-dur="Temporary" data-uni="dc" data-tags="Stationary|Ally Reposition|Enemy Reposition|Damage Reduction"><a class="champion-card" href="summons/boom-tube.html" data-role="Booster" aria-label="Boom Tube, Booster, summoned by Cyborg" style="--accent:#22d3ee"><div class="champion-image"><img alt="" src="images/summon-images/boom-tube.jpg"></div><div class="champion-overlay"></div><span class="card-uni" aria-hidden="true" title="DC" style="--uc:#2f9be0"><img loading="lazy" decoding="async" alt="" src="images/lore/logos/dc.png"></span><div class="role-badge" data-role="Booster">Booster</div><div class="champion-name"><span class="nm-main">Boom Tube</span><span class="nm-sub">Cyborg</span></div><div class="accent-bar"></div></a></div>
+<div class="card-cell" style="--accent:#a855f7" data-id="hover-pod" data-name="Hover Pod" data-by="Frieza" data-champion="frieza" data-role="Booster" data-dur="Temporary" data-uni="dragon-ball" data-tags="Mobile|Mount|Airborne|Cover"><a class="champion-card" href="summons/hover-pod.html" data-role="Booster" aria-label="Hover Pod, Booster, summoned by Frieza" style="--accent:#a855f7"><div class="champion-image"><img alt="" src="images/summon-images/hover-pod.jpg"></div><div class="champion-overlay"></div><span class="card-uni" aria-hidden="true" title="Dragon Ball" style="--uc:#f7941d"><img loading="lazy" decoding="async" alt="" src="images/lore/logos/dragon-ball.png"></span><div class="role-badge" data-role="Booster">Booster</div><div class="champion-name"><span class="nm-main">Hover Pod</span><span class="nm-sub">Frieza</span></div><div class="accent-bar"></div></a></div>
+<div class="card-cell" style="--accent:#a855f7" data-id="frieza-force-soldier" data-name="Frieza Force Soldier" data-by="Frieza" data-champion="frieza" data-role="Blaster" data-dur="Persistent" data-uni="dragon-ball" data-tags="Mobile|Taunt|RES Down|ATK Up|MAG Up|ACC Up"><a class="champion-card" href="summons/frieza-force-soldier.html" data-role="Blaster" aria-label="Frieza Force Soldier, Blaster, summoned by Frieza" style="--accent:#a855f7"><div class="champion-image"><img alt="" src="images/summon-images/frieza-force-soldier.jpg"></div><div class="champion-overlay"></div><span class="card-uni" aria-hidden="true" title="Dragon Ball" style="--uc:#f7941d"><img loading="lazy" decoding="async" alt="" src="images/lore/logos/dragon-ball.png"></span><div class="role-badge" data-role="Blaster">Blaster</div><div class="champion-name"><span class="nm-main">Frieza Force Soldier</span><span class="nm-sub">Frieza</span></div><div class="accent-bar"></div></a></div>
+<div class="card-cell" style="--accent:#e5484d" data-id="patronus(potter)" data-name="Patronus (Potter)" data-by="Harry Potter" data-champion="harry-potter" data-role="Booster" data-dur="Temporary" data-uni="wizarding-world" data-tags="Mobile|Damage Reduction|ATK Down|MAG Down|RES Down|ATK Up|MAG Up|STA Support"><a class="champion-card" href="summons/patronus(potter).html" data-role="Booster" aria-label="Patronus (Potter), Booster, summoned by Harry Potter" style="--accent:#e5484d"><div class="champion-image"><img alt="" src="images/summon-images/potter-patronus.jpg"></div><div class="champion-overlay"></div><span class="card-uni" aria-hidden="true" title="The Wizarding World" style="--uc:#d8a93a"><img loading="lazy" decoding="async" alt="" src="images/lore/logos/wizarding-world.png"></span><div class="role-badge" data-role="Booster">Booster</div><div class="champion-name"><span class="nm-main">Patronus (Potter)</span><span class="nm-sub">Harry Potter</span></div><div class="accent-bar"></div></a></div>
+<div class="card-cell" style="--accent:#10b981" data-id="patronus(malfoy)" data-name="Patronus (Malfoy)" data-by="Dracaena Malfoy" data-champion="dracaena-malfoy" data-role="Booster" data-dur="Temporary" data-uni="wizarding-world" data-tags="Mobile|Airborne|Damage Reduction|ATK Down|MAG Down|ACC Down|HEAL Up|Cooldown Reduction"><a class="champion-card" href="summons/patronus(malfoy).html" data-role="Booster" aria-label="Patronus (Malfoy), Booster, summoned by Dracaena Malfoy" style="--accent:#10b981"><div class="champion-image"><img alt="" src="images/summon-images/malfoy-patronus.jpg"></div><div class="champion-overlay"></div><span class="card-uni" aria-hidden="true" title="The Wizarding World" style="--uc:#d8a93a"><img loading="lazy" decoding="async" alt="" src="images/lore/logos/wizarding-world.png"></span><div class="role-badge" data-role="Booster">Booster</div><div class="champion-name"><span class="nm-main">Patronus (Malfoy)</span><span class="nm-sub">Dracaena Malfoy</span></div><div class="accent-bar"></div></a></div>
+<div class="card-cell" style="--accent:#22c55e" data-id="nagini" data-name="Nagini" data-by="Lord Voldemort" data-champion="lord-voldemort" data-role="Striker" data-dur="Persistent" data-uni="wizarding-world" data-tags="Mobile|Enemy Reposition|DEF Down|RES Down|Damage Over Time|EVA Up"><a class="champion-card" href="summons/nagini.html" data-role="Striker" aria-label="Nagini, Striker, summoned by Lord Voldemort" style="--accent:#22c55e"><div class="champion-image"><img alt="" src="images/summon-images/nagini.jpg"></div><div class="champion-overlay"></div><span class="card-uni" aria-hidden="true" title="The Wizarding World" style="--uc:#d8a93a"><img loading="lazy" decoding="async" alt="" src="images/lore/logos/wizarding-world.png"></span><div class="role-badge" data-role="Striker">Striker</div><div class="champion-name"><span class="nm-main">Nagini</span><span class="nm-sub">Lord Voldemort</span></div><div class="accent-bar"></div></a></div>
+<div class="card-cell" style="--accent:#ec4899" data-id="bar-counter" data-name="Bar Counter" data-by="Femme Soule" data-champion="femme-soule" data-role="Booster" data-dur="Persistent" data-uni="drunken-goddess-reflux" data-tags="Stationary|ACC Down|Healing|STA Support"><a class="champion-card" href="summons/bar-counter.html" data-role="Booster" aria-label="Bar Counter, Booster, summoned by Femme Soule" style="--accent:#ec4899"><div class="champion-image"><img alt="" src="images/summon-images/bar-counter.jpg"></div><div class="champion-overlay"></div><span class="card-uni" aria-hidden="true" title="Drunken Goddess Reflux" style="--uc:#ec4899"><img loading="lazy" decoding="async" alt="" src="images/lore/logos/drunken-goddess-reflux.png"></span><div class="role-badge" data-role="Booster">Booster</div><div class="champion-name"><span class="nm-main">Bar Counter</span><span class="nm-sub">Femme Soule</span></div><div class="accent-bar"></div></a></div>
+</div></div>
+<div class="no-results" id="no-results" hidden><strong>No summons match</strong>Try removing a filter or clearing the search.<button type="button" class="no-results-clear" id="clear-everything">Clear search and filters</button></div>
+</main>
+<aside class="spotlight-col is-sheet" id="spotlight" aria-label="Summon spotlight" style="--ac:#f5b921">
+<i class="sp-at" id="champion-mimic" hidden></i>
+<article class="sp-panel is-first" data-id="champion-mimic" style="--ac:#f5b921">
+<div class="sp-art"><img src="images/summon-images/champion-mimic.jpg" alt="Champion Mimic"><p class="sp-credit"><span class="cr-none sp-uncredited">Artist uncredited</span></p></div>
+<button type="button" class="sp-close" aria-label="Close the spotlight">×</button>
+<p class="sp-hint">Click a summon to see it here.</p>
+<div class="sp-body">
+<h2 class="sp-name" tabindex="-1"><span class="nm-main">Champion Mimic</span></h2>
+<p class="sp-real">Prismatic Echo</p>
+<div class="sp-badges"><span class="sp-badge sp-role" data-role="Adaptive">Adaptive</span><span class="sp-badge sp-uni" style="--uc:#a78bfa"><span class="sp-uni-l" aria-hidden="true">M</span>Multiversal</span><span class="sp-badge si-dur">Persistent</span></div>
+<div class="sp-actions"><a class="sp-open" href="summons/champion-mimic.html">Open sheet <span aria-hidden="true">→</span></a></div>
+<p class="sp-tagline">Becomes a copy of an ally or enemy The Summoner chooses, with 3,000 MAX HP.</p>
+<div class="sp-sec"><h3 class="sp-h">Summoned by</h3><a class="si-by" href="champions/the-summoner.html"><img src="images/champion-images/the-summoner.jpg" alt="" loading="lazy"><span class="si-by-t"><b>The Summoner</b><i>Special 4 · Portal to an Alternate Reality</i></span><span class="si-by-go" aria-hidden="true">→</span></a></div>
+<div class="sp-sec"><h3 class="sp-h">Stats</h3><dl class="si-stats"><div><dt>MAX HP</dt><dd>3,000</dd></div><div><dt>SIZE</dt><dd>1×1</dd></div></dl></div>
+<div class="sp-sec"><h3 class="sp-h">Tags</h3><div class="sp-links"><span class="sp-link" style="--tc:#2dd4bf" title="Moves around the battlefield, by itself or carrying its rider.">Mobile</span><span class="sp-link" style="--tc:#a78bfa" title="Takes on another Champion&#x27;s form and kit.">Copy</span></div></div>
+</div>
+</article>
+<i class="sp-at" id="loki-clone" hidden></i>
+<article class="sp-panel" data-id="loki-clone" style="--ac:#22c55e">
+<div class="sp-art"><img src="images/summon-images/loki-clones.jpg" alt="Loki Clone" loading="lazy"><p class="sp-credit">Art by <span class="cr-n">Doug Braithwaite</span>, colors by <span class="cr-n">Diego Rodriguez</span> &middot; <span class="cr-w">Marvel Comics #1000, “The Journey” (Marvel, 2019)</span></p></div>
+<button type="button" class="sp-close" aria-label="Close the spotlight">×</button>
+<p class="sp-hint">Click a summon to see it here.</p>
+<div class="sp-body">
+<h2 class="sp-name" tabindex="-1"><span class="nm-main">Loki Clone</span></h2>
+<p class="sp-real">Trickery of Loki Laufeyson</p>
+<div class="sp-badges"><span class="sp-badge sp-role" data-role="Blaster">Blaster</span><span class="sp-badge sp-uni" style="--uc:#e23636"><img decoding="async" alt="" src="images/lore/logos/marvel.png">Marvel</span><span class="sp-badge si-dur">Persistent</span></div>
+<div class="sp-actions"><a class="sp-open" href="summons/loki-clone.html">Open sheet <span aria-hidden="true">→</span></a></div>
+<p class="sp-tagline">Disguised as Loki; explodes when defeated.</p>
+<div class="sp-sec"><h3 class="sp-h">Summoned by</h3><a class="si-by" href="champions/loki.html"><img src="images/champion-images/loki.jpg" alt="" loading="lazy"><span class="si-by-t"><b>Loki</b><i>Special 1 · Doppelganger</i></span><span class="si-by-go" aria-hidden="true">→</span></a></div>
+<div class="sp-sec"><h3 class="sp-h">Stats</h3><dl class="si-stats"><div><dt>MAX HP</dt><dd>5,000</dd></div><div><dt>ATK</dt><dd>190</dd></div><div><dt>MAG</dt><dd>380</dd></div><div><dt>HEAL</dt><dd>0</dd></div><div><dt>DEF</dt><dd>60</dd></div><div><dt>RES</dt><dd>120</dd></div><div><dt>ACC</dt><dd>97%</dd></div><div><dt>CRIT</dt><dd>150%</dd></div><div><dt>CRIT RATE</dt><dd>25%</dd></div><div><dt>SPD</dt><dd>116</dd></div><div><dt>EVA</dt><dd>0%</dd></div><div><dt>SIZE</dt><dd>1×1</dd></div><div><dt>MAX EN</dt><dd>120</dd></div><div><dt>MAX STA</dt><dd>6</dd></div><div><dt>REGEN</dt><dd>3%</dd></div></dl></div>
+<div class="sp-sec"><h3 class="sp-h">Tags</h3><div class="sp-links"><span class="sp-link" style="--tc:#2dd4bf" title="Moves around the battlefield, by itself or carrying its rider.">Mobile</span><span class="sp-link" style="--tc:#f87171" title="Lowers an enemy&#x27;s RES.">RES Down</span><span class="sp-link" style="--tc:#fbbf24" title="Raises the chance, or the strength, of the statuses it inflicts.">Affliction Boost</span><span class="sp-link" style="--tc:#fb923c" title="Hits every unit in an area.">Area of Effect</span><span class="sp-link" style="--tc:#fb923c" title="Damages or afflicts the units around it when it is defeated, destroyed or runs out of time.">Death Explosion</span><span class="sp-link" style="--tc:#a78bfa" title="Passes for its summoner, or draws enemies away from them.">Decoy</span><span class="sp-link" style="--tc:#a78bfa" title="Restores its own EN or STA.">Resource Refill</span></div></div>
+</div>
+</article>
+<i class="sp-at" id="dark-rider" hidden></i>
+<article class="sp-panel" data-id="dark-rider" style="--ac:#e5383b">
+<div class="sp-art"><img src="images/summon-images/dark-rider.jpg" alt="Dark Rider" loading="lazy"><p class="sp-credit">Art by <a href="https://www.deviantart.com/raseinn" target="_blank" rel="noopener">raseinn</a></p></div>
+<button type="button" class="sp-close" aria-label="Close the spotlight">×</button>
+<p class="sp-hint">Click a summon to see it here.</p>
+<div class="sp-body">
+<h2 class="sp-name" tabindex="-1"><span class="nm-main">Dark Rider</span></h2>
+<p class="sp-real">Shadow's Motorcycle</p>
+<div class="sp-badges"><span class="sp-badge sp-role" data-role="Booster">Booster</span><span class="sp-badge sp-uni" style="--uc:#3b63e0"><img decoding="async" alt="" src="images/lore/logos/sonic-the-hedgehog.png">Sonic the Hedgehog</span><span class="sp-badge si-dur">Temporary</span><span class="sp-badge si-mount">Mount</span></div>
+<div class="sp-actions"><a class="sp-open" href="summons/dark-rider.html">Open sheet <span aria-hidden="true">→</span></a></div>
+<p class="sp-tagline">Mount that soaks damage aimed at Shadow; explodes if destroyed; lasts 2 turns.</p>
+<div class="sp-sec"><h3 class="sp-h">Summoned by</h3><a class="si-by" href="champions/shadow.html"><img src="images/champion-images/shadow.jpg" alt="" loading="lazy"><span class="si-by-t"><b>Shadow</b><i>Special — Reserve · Motorcycle</i></span><span class="si-by-go" aria-hidden="true">→</span></a></div>
+<div class="sp-sec"><h3 class="sp-h">Stats</h3><dl class="si-stats"><div><dt>MAX HP</dt><dd>3,200</dd></div><div><dt>ATK</dt><dd>300</dd></div><div><dt>DEF</dt><dd>180</dd></div><div><dt>RES</dt><dd>20</dd></div><div><dt>SIZE</dt><dd>1×1</dd></div><div><dt>MAX STA</dt><dd>10</dd></div></dl></div>
+<div class="sp-sec"><h3 class="sp-h">Tags</h3><div class="sp-links"><span class="sp-link" style="--tc:#2dd4bf" title="Moves around the battlefield, by itself or carrying its rider.">Mobile</span><span class="sp-link" style="--tc:#2dd4bf" title="Can be ridden by its summoner. See Mounting in The Catechism.">Mount</span><span class="sp-link" style="--tc:#60a5fa" title="Takes damage in an ally&#x27;s place.">Cover</span><span class="sp-link" style="--tc:#fb923c" title="Damages or afflicts the units around it when it is defeated, destroyed or runs out of time.">Death Explosion</span></div></div>
+</div>
+</article>
+<i class="sp-at" id="speedster-afterimage" hidden></i>
+<article class="sp-panel" data-id="speedster-afterimage" style="--ac:#e8341c">
+<div class="sp-art"><img src="images/summon-images/speedster-afterimage.jpg" alt="Speedster Afterimage" loading="lazy"><p class="sp-credit">Art by <span class="cr-n">Carmine Infantino</span>, inks by <span class="cr-n">Joe Giella</span> &middot; <span class="cr-w">The Flash (Vol. 1), Silver Age (DC)</span></p></div>
+<button type="button" class="sp-close" aria-label="Close the spotlight">×</button>
+<p class="sp-hint">Click a summon to see it here.</p>
+<div class="sp-body">
+<h2 class="sp-name" tabindex="-1"><span class="nm-main">Speedster Afterimage</span></h2>
+<p class="sp-real">Remnant of the Past</p>
+<div class="sp-badges"><span class="sp-badge sp-role" data-role="Breaker">Breaker</span><span class="sp-badge sp-uni" style="--uc:#2f9be0"><img decoding="async" alt="" src="images/lore/logos/dc.png">DC</span><span class="sp-badge si-dur">Temporary</span></div>
+<div class="sp-actions"><a class="sp-open" href="summons/speedster-afterimage.html">Open sheet <span aria-hidden="true">→</span></a></div>
+<p class="sp-tagline">Disguised as The Flash; inflicts "Disorient" when it falls; lasts 2 turns.</p>
+<div class="sp-sec"><h3 class="sp-h">Summoned by</h3><a class="si-by" href="champions/the-flash.html"><img src="images/champion-images/the-flash.jpg" alt="" loading="lazy"><span class="si-by-t"><b>The Flash</b><i>Passive — Reserve · Afterimage</i></span><span class="si-by-go" aria-hidden="true">→</span></a></div>
+<div class="sp-sec"><h3 class="sp-h">Stats</h3><dl class="si-stats"><div><dt>MAX HP</dt><dd>1</dd></div><div><dt>DEF</dt><dd>0</dd></div><div><dt>RES</dt><dd>0</dd></div><div><dt>SIZE</dt><dd>1×1</dd></div></dl></div>
+<div class="sp-sec"><h3 class="sp-h">Tags</h3><div class="sp-links"><span class="sp-link" style="--tc:#2dd4bf" title="Stays on the panels it was summoned onto.">Stationary</span><span class="sp-link" style="--tc:#f87171" title="Lowers an enemy&#x27;s ACC.">ACC Down</span><span class="sp-link" style="--tc:#fb923c" title="Damages or afflicts the units around it when it is defeated, destroyed or runs out of time.">Death Explosion</span><span class="sp-link" style="--tc:#a78bfa" title="Passes for its summoner, or draws enemies away from them.">Decoy</span></div></div>
+</div>
+</article>
+<i class="sp-at" id="boom-tube" hidden></i>
+<article class="sp-panel" data-id="boom-tube" style="--ac:#22d3ee">
+<div class="sp-art"><img src="images/summon-images/boom-tube.jpg" alt="Boom Tube" loading="lazy"><p class="sp-credit">Screenshot: <span class="cr-n" title="© Warner Bros.">Superman: The Animated Series</span> &middot; <span class="cr-w">“Apokolips… Now!”</span></p></div>
+<button type="button" class="sp-close" aria-label="Close the spotlight">×</button>
+<p class="sp-hint">Click a summon to see it here.</p>
+<div class="sp-body">
+<h2 class="sp-name" tabindex="-1"><span class="nm-main">Boom Tube</span></h2>
+<p class="sp-real">Wormhole</p>
+<div class="sp-badges"><span class="sp-badge sp-role" data-role="Booster">Booster</span><span class="sp-badge sp-uni" style="--uc:#2f9be0"><img decoding="async" alt="" src="images/lore/logos/dc.png">DC</span><span class="sp-badge si-dur">Temporary</span></div>
+<div class="sp-actions"><a class="sp-open" href="summons/boom-tube.html">Open sheet <span aria-hidden="true">→</span></a></div>
+<p class="sp-tagline">Paired wormhole that teleports units to the other Tube; lasts 2 turns.</p>
+<div class="sp-sec"><h3 class="sp-h">Summoned by</h3><a class="si-by" href="champions/cyborg.html"><img src="images/champion-images/cyborg.jpg" alt="" loading="lazy"><span class="si-by-t"><b>Cyborg</b><i>ULTIMATUM 1 · Boom Tube</i></span><span class="si-by-go" aria-hidden="true">→</span></a></div>
+<div class="sp-sec"><h3 class="sp-h">Stats</h3><dl class="si-stats"><div><dt>MAX HP</dt><dd>20,000</dd></div><div><dt>SIZE</dt><dd>2×2</dd></div></dl></div>
+<div class="sp-sec"><h3 class="sp-h">Tags</h3><div class="sp-links"><span class="sp-link" style="--tc:#2dd4bf" title="Stays on the panels it was summoned onto.">Stationary</span><span class="sp-link" style="--tc:#2dd4bf" title="Moves an ally to another panel.">Ally Reposition</span><span class="sp-link" style="--tc:#2dd4bf" title="Moves an enemy to another panel: knockbacks, pulls and throws.">Enemy Reposition</span><span class="sp-link" style="--tc:#60a5fa" title="Reduces or negates incoming damage.">Damage Reduction</span></div></div>
+</div>
+</article>
+<i class="sp-at" id="hover-pod" hidden></i>
+<article class="sp-panel" data-id="hover-pod" style="--ac:#a855f7">
+<div class="sp-art"><img src="images/summon-images/hover-pod.jpg" alt="Hover Pod" loading="lazy"><p class="sp-credit">Screenshot: <a href="https://en.dragon-ball-official.com/" target="_blank" rel="noopener" title="©BIRD STUDIO/SHUEISHA, TOEI ANIMATION">Dragon Ball Super</a> &middot; <span class="cr-w">episode 131</span></p></div>
+<button type="button" class="sp-close" aria-label="Close the spotlight">×</button>
+<p class="sp-hint">Click a summon to see it here.</p>
+<div class="sp-body">
+<h2 class="sp-name" tabindex="-1"><span class="nm-main">Hover Pod</span></h2>
+<p class="sp-real">Frieza's Hover Pod</p>
+<div class="sp-badges"><span class="sp-badge sp-role" data-role="Booster">Booster</span><span class="sp-badge sp-uni" style="--uc:#f7941d"><img decoding="async" alt="" src="images/lore/logos/dragon-ball.png">Dragon Ball</span><span class="sp-badge si-dur">Temporary</span><span class="sp-badge si-mount">Mount</span></div>
+<div class="sp-actions"><a class="sp-open" href="summons/hover-pod.html">Open sheet <span aria-hidden="true">→</span></a></div>
+<p class="sp-tagline">Airborne mount that takes 70% of the damage aimed at Frieza; lasts 3 turns.</p>
+<div class="sp-sec"><h3 class="sp-h">Summoned by</h3><a class="si-by" href="champions/frieza.html"><img src="images/champion-images/frieza.jpg" alt="" loading="lazy"><span class="si-by-t"><b>Frieza</b><i>Special 3 · Hover Pod</i></span><span class="si-by-go" aria-hidden="true">→</span></a></div>
+<div class="sp-sec"><h3 class="sp-h">Stats</h3><dl class="si-stats"><div><dt>MAX HP</dt><dd>5,000</dd></div><div><dt>DEF</dt><dd>100</dd></div><div><dt>RES</dt><dd>100</dd></div><div><dt>SIZE</dt><dd>1×1</dd></div><div><dt>MAX STA</dt><dd>5</dd></div></dl></div>
+<div class="sp-sec"><h3 class="sp-h">Tags</h3><div class="sp-links"><span class="sp-link" style="--tc:#2dd4bf" title="Moves around the battlefield, by itself or carrying its rider.">Mobile</span><span class="sp-link" style="--tc:#2dd4bf" title="Can be ridden by its summoner. See Mounting in The Catechism.">Mount</span><span class="sp-link" style="--tc:#2dd4bf" title="Can take to the air, flying above the battlefield.">Airborne</span><span class="sp-link" style="--tc:#60a5fa" title="Takes damage in an ally&#x27;s place.">Cover</span></div></div>
+</div>
+</article>
+<i class="sp-at" id="frieza-force-soldier" hidden></i>
+<article class="sp-panel" data-id="frieza-force-soldier" style="--ac:#a855f7">
+<div class="sp-art"><img src="images/summon-images/frieza-force-soldier.jpg" alt="Frieza Force Soldier" loading="lazy"><p class="sp-credit">Screenshot: <a href="https://en.dragon-ball-official.com/" target="_blank" rel="noopener" title="©BIRD STUDIO/SHUEISHA, TOEI ANIMATION">Dragon Ball Z: Resurrection ‘F’</a> &middot; <span class="cr-w">film (2015)</span></p></div>
+<button type="button" class="sp-close" aria-label="Close the spotlight">×</button>
+<p class="sp-hint">Click a summon to see it here.</p>
+<div class="sp-body">
+<h2 class="sp-name" tabindex="-1"><span class="nm-main">Frieza Force Soldier</span></h2>
+<p class="sp-real">Loyal Follower of Frieza</p>
+<div class="sp-badges"><span class="sp-badge sp-role" data-role="Blaster">Blaster</span><span class="sp-badge sp-uni" style="--uc:#f7941d"><img decoding="async" alt="" src="images/lore/logos/dragon-ball.png">Dragon Ball</span><span class="sp-badge si-dur">Persistent</span></div>
+<div class="sp-actions"><a class="sp-open" href="summons/frieza-force-soldier.html">Open sheet <span aria-hidden="true">→</span></a></div>
+<p class="sp-tagline">Gains "Taunt" when summoned; Frieza gains "Focus" when it dies.</p>
+<div class="sp-sec"><h3 class="sp-h">Summoned by</h3><a class="si-by" href="champions/frieza.html"><img src="images/champion-images/frieza.jpg" alt="" loading="lazy"><span class="si-by-t"><b>Frieza</b><i>Special 4 · Army of Loyal Subjects</i></span><span class="si-by-go" aria-hidden="true">→</span></a></div>
+<div class="sp-sec"><h3 class="sp-h">Stats</h3><dl class="si-stats"><div><dt>MAX HP</dt><dd>1,800</dd></div><div><dt>ATK</dt><dd>50</dd></div><div><dt>MAG</dt><dd>120</dd></div><div><dt>HEAL</dt><dd>0</dd></div><div><dt>DEF</dt><dd>10</dd></div><div><dt>RES</dt><dd>20</dd></div><div><dt>ACC</dt><dd>85%</dd></div><div><dt>CRIT</dt><dd>110%</dd></div><div><dt>CRIT RATE</dt><dd>5%</dd></div><div><dt>SPD</dt><dd>119</dd></div><div><dt>EVA</dt><dd>0%</dd></div><div><dt>SIZE</dt><dd>1×1</dd></div><div><dt>MAX EN</dt><dd>120</dd></div><div><dt>MAX STA</dt><dd>12</dd></div><div><dt>REGEN</dt><dd>0%</dd></div></dl></div>
+<div class="sp-sec"><h3 class="sp-h">Tags</h3><div class="sp-links"><span class="sp-link" style="--tc:#2dd4bf" title="Moves around the battlefield, by itself or carrying its rider.">Mobile</span><span class="sp-link" style="--tc:#60a5fa" title="Gains &quot;Taunt&quot;, drawing nearby enemies&#x27; attacks onto itself.">Taunt</span><span class="sp-link" style="--tc:#f87171" title="Lowers an enemy&#x27;s RES.">RES Down</span><span class="sp-link" style="--tc:#fbbf24" title="Raises ATK for itself or allies.">ATK Up</span><span class="sp-link" style="--tc:#fbbf24" title="Raises MAG for itself or allies.">MAG Up</span><span class="sp-link" style="--tc:#fbbf24" title="Raises ACC for itself or allies.">ACC Up</span></div></div>
+</div>
+</article>
+<i class="sp-at" id="patronus(potter)" hidden></i>
+<article class="sp-panel" data-id="patronus(potter)" style="--ac:#e5484d">
+<div class="sp-art"><img src="images/summon-images/potter-patronus.jpg" alt="Patronus (Potter)" loading="lazy"><p class="sp-credit">Art by <a href="https://www.deviantart.com/maryquize" target="_blank" rel="noopener">maryquiZe</a></p></div>
+<button type="button" class="sp-close" aria-label="Close the spotlight">×</button>
+<p class="sp-hint">Click a summon to see it here.</p>
+<div class="sp-body">
+<h2 class="sp-name" tabindex="-1"><span class="nm-main">Patronus (Potter)</span></h2>
+<p class="sp-real">Stag Patronus</p>
+<div class="sp-badges"><span class="sp-badge sp-role" data-role="Booster">Booster</span><span class="sp-badge sp-uni" style="--uc:#d8a93a"><img decoding="async" alt="" src="images/lore/logos/wizarding-world.png">The Wizarding World</span><span class="sp-badge si-dur">Temporary</span></div>
+<div class="sp-actions"><a class="sp-open" href="summons/patronus(potter).html">Open sheet <span aria-hidden="true">→</span></a></div>
+<p class="sp-tagline">Can't be damaged; -30% ATK and MAG to enemies within 5 panels.</p>
+<div class="sp-sec"><h3 class="sp-h">Summoned by</h3><a class="si-by" href="champions/harry-potter.html"><img src="images/champion-images/harry-potter.jpg" alt="" loading="lazy"><span class="si-by-t"><b>Harry Potter</b><i>ULTIMATUM 1 · Expecto Patronum</i></span><span class="si-by-go" aria-hidden="true">→</span></a></div>
+<div class="sp-sec"><h3 class="sp-h">Stats</h3><dl class="si-stats"><div><dt>ACC</dt><dd>100%</dd></div><div><dt>SPD</dt><dd>130</dd></div><div><dt>SIZE</dt><dd>1×1</dd></div><div><dt>MAX EN</dt><dd>100</dd></div><div><dt>MAX STA</dt><dd>3</dd></div><div><dt>REGEN</dt><dd>0%</dd></div></dl></div>
+<div class="sp-sec"><h3 class="sp-h">Tags</h3><div class="sp-links"><span class="sp-link" style="--tc:#2dd4bf" title="Moves around the battlefield, by itself or carrying its rider.">Mobile</span><span class="sp-link" style="--tc:#60a5fa" title="Reduces or negates incoming damage.">Damage Reduction</span><span class="sp-link" style="--tc:#f87171" title="Lowers an enemy&#x27;s ATK.">ATK Down</span><span class="sp-link" style="--tc:#f87171" title="Lowers an enemy&#x27;s MAG.">MAG Down</span><span class="sp-link" style="--tc:#f87171" title="Lowers an enemy&#x27;s RES.">RES Down</span><span class="sp-link" style="--tc:#fbbf24" title="Raises ATK for itself or allies.">ATK Up</span><span class="sp-link" style="--tc:#fbbf24" title="Raises MAG for itself or allies.">MAG Up</span><span class="sp-link" style="--tc:#a78bfa" title="Gives STA to allies.">STA Support</span></div></div>
+</div>
+</article>
+<i class="sp-at" id="patronus(malfoy)" hidden></i>
+<article class="sp-panel" data-id="patronus(malfoy)" style="--ac:#10b981">
+<div class="sp-art"><img src="images/summon-images/malfoy-patronus.jpg" alt="Patronus (Malfoy)" loading="lazy"><p class="sp-credit">Art by <a href="https://x.com/MaroonR19" target="_blank" rel="noopener">@MaroonR19</a></p></div>
+<button type="button" class="sp-close" aria-label="Close the spotlight">×</button>
+<p class="sp-hint">Click a summon to see it here.</p>
+<div class="sp-body">
+<h2 class="sp-name" tabindex="-1"><span class="nm-main">Patronus (Malfoy)</span></h2>
+<p class="sp-real">Peacock Patronus</p>
+<div class="sp-badges"><span class="sp-badge sp-role" data-role="Booster">Booster</span><span class="sp-badge sp-uni" style="--uc:#d8a93a"><img decoding="async" alt="" src="images/lore/logos/wizarding-world.png">The Wizarding World</span><span class="sp-badge si-dur">Temporary</span></div>
+<div class="sp-actions"><a class="sp-open" href="summons/patronus(malfoy).html">Open sheet <span aria-hidden="true">→</span></a></div>
+<p class="sp-tagline">Airborne and can't be damaged; -30% ATK and MAG to enemies within 5 panels.</p>
+<div class="sp-sec"><h3 class="sp-h">Summoned by</h3><a class="si-by" href="champions/dracaena-malfoy.html"><img src="images/champion-images/dracaena-malfoy.jpg" alt="" loading="lazy"><span class="si-by-t"><b>Dracaena Malfoy</b><i>ULTIMATUM 1 · Expecto Patronum</i></span><span class="si-by-go" aria-hidden="true">→</span></a></div>
+<div class="sp-sec"><h3 class="sp-h">Stats</h3><dl class="si-stats"><div><dt>ACC</dt><dd>100%</dd></div><div><dt>SPD</dt><dd>130</dd></div><div><dt>SIZE</dt><dd>1×1</dd></div><div><dt>MAX EN</dt><dd>100</dd></div><div><dt>MAX STA</dt><dd>3</dd></div><div><dt>REGEN</dt><dd>0%</dd></div></dl></div>
+<div class="sp-sec"><h3 class="sp-h">Tags</h3><div class="sp-links"><span class="sp-link" style="--tc:#2dd4bf" title="Moves around the battlefield, by itself or carrying its rider.">Mobile</span><span class="sp-link" style="--tc:#2dd4bf" title="Can take to the air, flying above the battlefield.">Airborne</span><span class="sp-link" style="--tc:#60a5fa" title="Reduces or negates incoming damage.">Damage Reduction</span><span class="sp-link" style="--tc:#f87171" title="Lowers an enemy&#x27;s ATK.">ATK Down</span><span class="sp-link" style="--tc:#f87171" title="Lowers an enemy&#x27;s MAG.">MAG Down</span><span class="sp-link" style="--tc:#f87171" title="Lowers an enemy&#x27;s ACC.">ACC Down</span><span class="sp-link" style="--tc:#fbbf24" title="Raises HEAL for itself or allies, so their healing restores more.">HEAL Up</span><span class="sp-link" style="--tc:#a78bfa" title="Shortens cooldowns for itself or allies.">Cooldown Reduction</span></div></div>
+</div>
+</article>
+<i class="sp-at" id="nagini" hidden></i>
+<article class="sp-panel" data-id="nagini" style="--ac:#22c55e">
+<div class="sp-art"><img src="images/summon-images/nagini.jpg" alt="Nagini" loading="lazy"><p class="sp-credit">Official art: <a href="https://www.harrypotter.com" target="_blank" rel="noopener" title="© Warner Bros. Entertainment Inc. Harry Potter Publishing Rights © J.K. Rowling">Wizarding World</a> &middot; <span class="cr-w">Deathly Hallows – Part 2 promo render</span></p></div>
+<button type="button" class="sp-close" aria-label="Close the spotlight">×</button>
+<p class="sp-hint">Click a summon to see it here.</p>
+<div class="sp-body">
+<h2 class="sp-name" tabindex="-1"><span class="nm-main">Nagini</span></h2>
+<p class="sp-real">Cursed Witch</p>
+<div class="sp-badges"><span class="sp-badge sp-role" data-role="Striker">Striker</span><span class="sp-badge sp-uni" style="--uc:#d8a93a"><img decoding="async" alt="" src="images/lore/logos/wizarding-world.png">The Wizarding World</span><span class="sp-badge si-dur">Persistent</span></div>
+<div class="sp-actions"><a class="sp-open" href="summons/nagini.html">Open sheet <span aria-hidden="true">→</span></a></div>
+<p class="sp-tagline">Carries "Horcrux" for Voldemort for 10 turns; lures enemies in.</p>
+<div class="sp-sec"><h3 class="sp-h">Summoned by</h3><a class="si-by" href="champions/lord-voldemort.html"><img src="images/champion-images/lord-voldemort.jpg" alt="" loading="lazy"><span class="si-by-t"><b>Lord Voldemort</b><i>Core Passive · The Dark Lord</i></span><span class="si-by-go" aria-hidden="true">→</span></a></div>
+<div class="sp-sec"><h3 class="sp-h">Stats</h3><dl class="si-stats"><div><dt>MAX HP</dt><dd>3,500</dd></div><div><dt>ATK</dt><dd>300</dd></div><div><dt>MAG</dt><dd>200</dd></div><div><dt>HEAL</dt><dd>0</dd></div><div><dt>DEF</dt><dd>40</dd></div><div><dt>RES</dt><dd>40</dd></div><div><dt>ACC</dt><dd>85%</dd></div><div><dt>CRIT</dt><dd>150%</dd></div><div><dt>CRIT RATE</dt><dd>25%</dd></div><div><dt>SPD</dt><dd>117</dd></div><div><dt>EVA</dt><dd>0%</dd></div><div><dt>SIZE</dt><dd>1×1</dd></div><div><dt>MAX EN</dt><dd>80</dd></div><div><dt>MAX STA</dt><dd>10</dd></div><div><dt>REGEN</dt><dd>0%</dd></div></dl></div>
+<div class="sp-sec"><h3 class="sp-h">Tags</h3><div class="sp-links"><span class="sp-link" style="--tc:#2dd4bf" title="Moves around the battlefield, by itself or carrying its rider.">Mobile</span><span class="sp-link" style="--tc:#2dd4bf" title="Moves an enemy to another panel: knockbacks, pulls and throws.">Enemy Reposition</span><span class="sp-link" style="--tc:#f87171" title="Lowers an enemy&#x27;s DEF.">DEF Down</span><span class="sp-link" style="--tc:#f87171" title="Lowers an enemy&#x27;s RES.">RES Down</span><span class="sp-link" style="--tc:#f87171" title="Inflicts statuses that deal damage every turn: &quot;Bleed&quot;, &quot;Burn&quot;, &quot;Shock&quot;, &quot;Frost&quot; and the like.">Damage Over Time</span><span class="sp-link" style="--tc:#fbbf24" title="Raises EVA for itself or allies.">EVA Up</span></div></div>
+</div>
+</article>
+<i class="sp-at" id="bar-counter" hidden></i>
+<article class="sp-panel" data-id="bar-counter" style="--ac:#ec4899">
+<div class="sp-art"><img src="images/summon-images/bar-counter.jpg" alt="Bar Counter" loading="lazy"><p class="sp-credit">Screenshot: <span class="cr-n" title="© Alliance Arts / WHO YOU, 2026">Drunken Goddess Reflux</span></p></div>
+<button type="button" class="sp-close" aria-label="Close the spotlight">×</button>
+<p class="sp-hint">Click a summon to see it here.</p>
+<div class="sp-body">
+<h2 class="sp-name" tabindex="-1"><span class="nm-main">Bar Counter</span></h2>
+<p class="sp-real">The Counter of Pandemonium</p>
+<div class="sp-badges"><span class="sp-badge sp-role" data-role="Booster">Booster</span><span class="sp-badge sp-uni" style="--uc:#ec4899"><img decoding="async" alt="" src="images/lore/logos/drunken-goddess-reflux.png">Drunken Goddess Reflux</span><span class="sp-badge si-dur">Persistent</span></div>
+<div class="sp-actions"><a class="sp-open" href="summons/bar-counter.html">Open sheet <span aria-hidden="true">→</span></a></div>
+<p class="sp-tagline">Half obstacle that allies drink from; Femme Soule can't Move while it stands.</p>
+<div class="sp-sec"><h3 class="sp-h">Summoned by</h3><a class="si-by" href="champions/femme-soule.html"><img src="images/champion-images/femme-soule.jpg" alt="" loading="lazy"><span class="si-by-t"><b>Femme Soule</b><i>Special 1 · Portable Pandemonium</i></span><span class="si-by-go" aria-hidden="true">→</span></a></div>
+<div class="sp-sec"><h3 class="sp-h">Stats</h3><dl class="si-stats"><div><dt>MAX HP</dt><dd>3,000</dd></div><div><dt>DEF</dt><dd>0</dd></div><div><dt>RES</dt><dd>500</dd></div><div><dt>SIZE</dt><dd>3×1</dd></div></dl></div>
+<div class="sp-sec"><h3 class="sp-h">Tags</h3><div class="sp-links"><span class="sp-link" style="--tc:#2dd4bf" title="Stays on the panels it was summoned onto.">Stationary</span><span class="sp-link" style="--tc:#f87171" title="Lowers an enemy&#x27;s ACC.">ACC Down</span><span class="sp-link" style="--tc:#fbbf24" title="Restores HP to itself or allies, by a share of MAX HP or a HEAL-based amount. REGEN changes don&#x27;t count.">Healing</span><span class="sp-link" style="--tc:#a78bfa" title="Gives STA to allies.">STA Support</span></div></div>
+</div>
+</article>
+</aside>
+</div>
+<div class="scrim" id="scrim" hidden></div>
+<div class="sr-only" id="summons-status" role="status"></div>
+<script src="js/summons-index.js"></script>
+<script src="js/site-page.js"></script>
+<script src="lore/archive-shell.js"></script>
 </body>
 </html>

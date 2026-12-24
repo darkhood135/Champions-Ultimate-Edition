@@ -6,683 +6,101 @@
 <title>Speedster Afterimage — Champions Ultimate Edition</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background: #0d0e11;
-    color: #f0f1f3;
-    line-height: 1.55;
-    padding: 36px 28px;
-    min-height: 100vh;
-  }
-
-  .sheet {
-    max-width: 1320px;
-    margin: 0 auto;
-  }
-
-  /* ====================== BACK LINK ====================== */
-  .back-link {
-    color: #a3a8b3;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: 0.5px;
-    margin-bottom: 20px;
-    display: inline-block;
-    transition: color 0.15s ease;
-  }
-
-  .back-link:hover { color: #e8341c; }
-
-  /* ====================== HERO BAR ====================== */
-  .hero-bar {
-    display: grid;
-    grid-template-columns: 340px 1fr;
-    gap: 18px;
-    margin-bottom: 18px;
-  }
-
-  .character-image {
-    background: #17181c;
-    border-radius: 14px;
-    aspect-ratio: 1 / 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #4f535c;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 2.5px;
-    border: 1px solid #2c3038;
-    overflow: hidden;
-  }
-
-  .character-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .identity {
-    background: #14161a;
-    border-radius: 14px;
-    padding: 28px 32px;
-    border: 1px solid #2c3038;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-
-  .name {
-    font-size: 40px;
-    font-weight: 800;
-    color: #e8341c;
-    letter-spacing: -0.5px;
-    line-height: 1.1;
-    margin-bottom: 4px;
-  }
-
-  .subtitle {
-    font-size: 15px;
-    color: #a3a8b3;
-    font-weight: 500;
-    font-style: italic;
-    margin-bottom: 14px;
-  }
-
-  .role-badge {
-    display: inline-block;
-    background: rgba(232, 52, 28, 0.12);
-    color: #ff8b6e;
-    font-size: 12px;
-    font-weight: 700;
-    padding: 4px 12px;
-    border-radius: 999px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    margin-bottom: 18px;
-    border: 1px solid rgba(232, 52, 28, 0.35);
-    align-self: flex-start;
-  }
-
-  .description {
-    color: #c5c8d0;
-    font-size: 15px;
-    line-height: 1.6;
-    margin-bottom: 16px;
-  }
-
-  .quote {
-    font-style: italic;
-    color: #f0f1f3;
-    font-size: 15px;
-    font-weight: 600;
-    border-left: 3px solid #e8341c;
-    padding-left: 14px;
-    line-height: 1.5;
-  }
-
-  /* ====================== MAIN GRID ====================== */
-  .main-grid {
-    display: grid;
-    grid-template-columns: 340px 1fr;
-    gap: 18px;
-  }
-
-  .left-col, .right-col {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  /* ====================== SIDE PANELS ====================== */
-  .panel {
-    background: #14161a;
-    border-radius: 14px;
-    padding: 18px 22px;
-    border: 1px solid #2c3038;
-  }
-
-  .panel-title {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
-    color: #6b7280;
-    margin-bottom: 12px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #2c3038;
-  }
-
-  .stat-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 5px 0;
-    font-size: 14px;
-  }
-
-  .stat-row .label { color: #a3a8b3; font-weight: 500; }
-  .stat-row .value { color: #f0f1f3; font-weight: 600; }
-
-  .pill-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .pill {
-    background: rgba(255, 255, 255, 0.06);
-    color: #d0d3da;
-    font-size: 12px;
-    font-weight: 500;
-    padding: 4px 11px;
-    border-radius: 6px;
-    border: 1px solid #2c3038;
-  }
-
-  a.pill {
-    text-decoration: none;
-    cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-  }
-
-  a.pill:hover {
-    background: rgba(232, 52, 28, 0.1);
-    border-color: #e8341c;
-    color: #f0f1f3;
-  }
-
-  /* ====================== SPAWNED BY ====================== */
-  .summoner-card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-decoration: none;
-    color: #f0f1f3;
-    padding: 6px 0 2px;
-    transition: transform 0.15s ease;
-  }
-
-  .summoner-card:hover {
-    transform: translateY(-2px);
-  }
-
-  .summoner-portrait {
-    width: 100%;
-    max-width: 220px;
-    aspect-ratio: 1 / 1;
-    border-radius: 50%;
-    background: #1c1d20;
-    border: 3px solid #2c3038;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
-    margin-bottom: 16px;
-    color: #6b7280;
-    font-size: 20px;
-    font-weight: 800;
-    letter-spacing: 2px;
-  }
-
-  .summoner-card:hover .summoner-portrait {
-    border-color: #e8341c;
-    transform: scale(1.03);
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
-  }
-
-  .summoner-portrait img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .summoner-name {
-    font-size: 20px;
-    font-weight: 800;
-    color: #f0f1f3;
-    text-align: center;
-    letter-spacing: -0.3px;
-    margin-bottom: 4px;
-  }
-
-  .summoner-realname {
-    font-size: 13px;
-    color: #a3a8b3;
-    font-style: italic;
-    text-align: center;
-    margin-bottom: 8px;
-  }
-
-  .summoner-role-line {
-    font-size: 11px;
-    color: #ff8b6e;
-    text-align: center;
-    letter-spacing: 1.4px;
-    text-transform: uppercase;
-    font-weight: 700;
-    padding-top: 8px;
-    border-top: 1px solid #2c3038;
-    width: 100%;
-    margin-top: 2px;
-  }
-
-  /* ====================== ABILITY CARDS ====================== */
-  .right-col-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    padding: 4px 6px 0;
-  }
-
-  .right-col-header h2 {
-    font-size: 22px;
-    font-weight: 700;
-  }
-
-  .stack-note {
-    font-size: 12px;
-    color: #6b7280;
-    font-weight: 500;
-  }
-
-  .section-divider {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin: 14px 6px 0;
-    color: #6b7280;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
-  }
-
-  .section-divider::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: #2c3038;
-  }
-
-  .ability {
-    border-radius: 14px;
-    padding: 20px 24px;
-    border: 1px solid transparent;
-  }
-
-  .ability-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: 6px;
-    gap: 12px;
-  }
-
-  .ability-name {
-    font-size: 17px;
-    font-weight: 700;
-    letter-spacing: -0.2px;
-  }
-
-  .ability-tag {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    opacity: 0.65;
-    white-space: nowrap;
-  }
-
-  .ability-meta {
-    font-size: 13px;
-    font-style: italic;
-    font-weight: 500;
-    margin-bottom: 12px;
-    opacity: 0.85;
-  }
-
-  .ability ul {
-    list-style: none;
-    padding: 0;
-  }
-
-  .ability ul li {
-    position: relative;
-    padding-left: 18px;
-    font-size: 14px;
-    margin-bottom: 6px;
-    line-height: 1.5;
-  }
-
-  .ability ul li::before {
-    content: '•';
-    position: absolute;
-    left: 4px;
-    font-weight: 700;
-  }
-
-  em.kw { font-style: normal; font-weight: 700; }
-
-  /* ====================== ABILITY COLOR VARIANTS ======================
-     Speedster Afterimage theme — The Flash's palette; the afterimage wears its runner's colors.
-       Dark crimson = the Speed Force light it is made of (Illusion of Light).
-       Emblem white = the fading trace left behind (Temporary Remnant).
-     Unused variant slots keep The Flash's scarlet / lightning gold / Speed Force orange. */
-
-  .ability--basic {
-    background: #170b09;          /* near-black scarlet */
-    border: 1px solid #6b1d12;
-    color: #f0f1f3;
-  }
-  .ability--basic .ability-name { color: #ff8b6e; }
-  .ability--basic .ability-tag  { color: #e0573a; }
-  .ability--basic .ability-meta { color: #e0573a; }
-
-  .ability--special-1 { background: #facc15; color: #3a2c02; } /* lightning yellow */
-  .ability--special-2 { background: #c2410c; color: #ffedd5; } /* burnt Speed Force orange */
-
-  .ability--core-passive {
-    background: #4c0f0b;          /* dark crimson — Illusion of Light, Speed Force made visible */
-    color: #ffd4c7;
-  }
-
-  .ability--passive {
-    background: #f4ede4;          /* emblem white — Temporary Remnant */
-    color: #2a0d08;
-  }
-
-  .ability--ultimatum {
-    background: #b4140b;          /* deep scarlet */
-    color: #ffe2dc;
-  }
-
-  /* ====================== CHANGELOG ====================== */
-  .changelog-section {
-    margin-top: 18px;
-    background: #14161a;
-    border-radius: 14px;
-    padding: 28px 32px;
-    border: 1px solid #2c3038;
-  }
-
-  .changelog-section .section-divider {
-    margin: 0 0 20px;
-  }
-
-  .changelog-intro {
-    font-size: 13px;
-    color: #6b7280;
-    font-style: italic;
-    margin-bottom: 22px;
-  }
-
-  .changelog-entries {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .changelog-entry {
-    background: #1c1d20;
-    border-radius: 10px;
-    padding: 16px 20px 18px;
-    border-left: 3px solid #2c3038;
-  }
-
-  .changelog-entry.release { border-left-color: #e8341c; }
-
-  .entry-meta {
-    display: flex;
-    align-items: baseline;
-    gap: 14px;
-    margin-bottom: 12px;
-  }
-
-  .entry-meta .version {
-    font-size: 15px;
-    font-weight: 700;
-    color: #f0f1f3;
-  }
-
-  .entry-meta .date {
-    font-size: 12px;
-    color: #6b7280;
-    font-style: italic;
-  }
-
-  .changes {
-    list-style: none;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-bottom: 0;
-  }
-
-  .changes li {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    font-size: 13.5px;
-    line-height: 1.55;
-    color: #c5c8d0;
-  }
-
-  .change-tag {
-    flex-shrink: 0;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1.2px;
-    padding: 3px 8px;
-    border-radius: 4px;
-    text-transform: uppercase;
-    line-height: 1.4;
-    min-width: 64px;
-    text-align: center;
-  }
-
-  .changes li.buff    .change-tag { background: rgba(63, 177, 108, 0.15); color: #5fd189; border: 1px solid rgba(63, 177, 108, 0.4); }
-  .changes li.nerf    .change-tag { background: rgba(214, 58, 58, 0.15);  color: #ff7878; border: 1px solid rgba(214, 58, 58, 0.4); }
-  .changes li.rework  .change-tag { background: rgba(139, 63, 219, 0.15); color: #b378f0; border: 1px solid rgba(139, 63, 219, 0.4); }
-  .changes li.release .change-tag { background: rgba(232, 52, 28, 0.15); color: #ff8b6e; border: 1px solid rgba(232, 52, 28, 0.4); }
-
-  .rationale {
-    font-size: 12.5px;
-    color: #a3a8b3;
-    font-style: italic;
-    line-height: 1.55;
-    margin-top: 12px;
-    padding: 10px 14px;
-    background: rgba(255, 255, 255, 0.025);
-    border-left: 2px solid #3c4047;
-    border-radius: 4px;
-  }
-
-  .rationale::before {
-    content: 'Rationale: ';
-    color: #6b7280;
-    font-weight: 700;
-    font-style: normal;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    font-size: 10px;
-    margin-right: 4px;
-  }
-
-  /* ====================== RESPONSIVE ====================== */
-  @media (max-width: 1000px) {
-    .hero-bar, .main-grid {
-      grid-template-columns: 1fr;
-    }
-    .character-image {
-      max-width: 400px;
-      margin: 0 auto;
-    }
-  }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site-bar.css">
+<link rel="stylesheet" href="../css/champion-sheet.css">
+<link rel="stylesheet" href="../css/summon-sheet.css">
 </head>
-<body>
-<div class="sheet">
-
-  <a href="../summons.html" class="back-link">← Back to Summons</a>
-
-  <!-- =============================================
-       HERO BAR — Summon image and identity
-       ============================================= -->
-  <div class="hero-bar">
-    <div class="character-image">
-      <!-- <img src="../images/summon-images/loki-clones.jpg" alt="Loki Clone"> -->
-      <img src="../images/summon-images/speedster-afterimage.jpg" alt="Speedster Afterimage">
-    </div>
-
-    <div class="identity">
-      <h1 class="name">Speedster Afterimage</h1>
-      <p class="subtitle">Remnant of the Past</p>
-      <span class="role-badge">Breaker</span>
-      <p class="description">
-        Run fast enough, and the world can no longer keep up. For a speedster bound to the Speed Force, there are moments when the body races so far ahead of the present that the instant it left behind refuses to let go, and an afterimage of the runner stands where they were a heartbeat ago, crackling with lightning, still caught mid-stride. Most speedsters leave them as nothing more than a blur on the air, gone the moment they’re seen. The Flash learned to give them weight. Doubling back through his own last few seconds, he pins a version of himself out of the immediate past onto the present: a remnant of who he was a moment ago, wearing the same face and crackling with the same lightning. It throws no punches of its own. It is no clone and no true illusion, only time running a step behind, and from across a battlefield there is no telling it from the man himself. Strike it and the light it is made of bursts in the attacker’s eyes; ignore it and it holds its ground, drawing fire meant for the real speedster, who is already somewhere else. Two Flashes are a problem; a Flash who might be standing in any of the places he just was is a far worse one. But the Speed Force will only hold a moment out of place for so long, and when the afterimage is struck down or its time runs out, it does not fall. It simply catches up, collapsing into a streak of lightning that races home to the runner who left it behind, as though it had only been waiting to be let go.
-      </p>
-      <p class="quote">"Keep up!"</p>
-    </div>
-  </div>
-
-  <!-- =============================================
-       MAIN GRID — Stats / Vitals / Links / Tags / Spawned By | Kit
-       ============================================= -->
-  <div class="main-grid">
-
-    <!-- LEFT COLUMN ============================ -->
-    <aside class="left-col">
-
-      <!-- Stats -->
-      <div class="panel">
-        <div class="panel-title">Stats</div>
-        <div class="stat-row"><span class="label">MAX HP</span><span class="value">1</span></div>
-        <div class="stat-row"><span class="label">ATK</span><span class="value">N/A</span></div>
-        <div class="stat-row"><span class="label">MAG</span><span class="value">N/A</span></div>
-        <div class="stat-row"><span class="label">HEAL</span><span class="value">N/A</span></div>
-        <div class="stat-row"><span class="label">DEF</span><span class="value">0</span></div>
-        <div class="stat-row"><span class="label">RES</span><span class="value">0</span></div>
-        <div class="stat-row"><span class="label">ACC</span><span class="value">N/A</span></div>
-        <div class="stat-row"><span class="label">CRIT</span><span class="value">N/A</span></div>
-        <div class="stat-row"><span class="label">CRIT RATE</span><span class="value">N/A</span></div>
-        <div class="stat-row"><span class="label">SPD</span><span class="value">N/A</span></div>
-        <div class="stat-row"><span class="label">EVA</span><span class="value">N/A</span></div>
-        <div class="stat-row"><span class="label">SIZE</span><span class="value">1x1</span></div>
-      </div>
-
-      <!-- Vitals -->
-      <div class="panel">
-        <div class="panel-title">Vitals</div>
-        <div class="stat-row"><span class="label">MAX EN</span><span class="value">N/A</span></div>
-        <div class="stat-row"><span class="label">MAX STA</span><span class="value">N/A</span></div>
-        <div class="stat-row"><span class="label">REGEN</span><span class="value">N/A</span></div>
-      </div>
-
-      <!-- Links -->
-      <div class="panel">
-        <div class="panel-title">Links</div>
-        <div class="pill-group">
-          <a href="../links/dc.html" class="pill">DC</a>
-          <a href="../summons.html" class="pill">Temporary</a>
-        </div>
-      </div>
-
-      <!-- Tags -->
-      <div class="panel">
-        <div class="panel-title">Tags</div>
-        <div class="pill-group">
-          <span class="pill">Stationary</span>
-          <span class="pill">ACC Down</span>
-          <span class="pill">Death Explosion</span>
-          <span class="pill">Decoy</span>
-        </div>
-      </div>
-
-      <!-- Spawned By — big round portrait linking to the summoning Champion -->
-      <div class="panel">
-        <div class="panel-title">Spawned By</div>
-        <a href="../champions/the-flash.html" class="summoner-card">
-          <div class="summoner-portrait">
-            <!-- <img src="../images/champion-images/the-summoner.jpg" alt="The Summoner"> -->
-            <img src="../images/champion-images/the-flash.jpg" alt="The Flash">
-          </div>
-          <div class="summoner-name">The Flash</div>
-          <p class="summoner-realname">Barry Allen</p>
-          <div class="summoner-role-line">Striker &middot; DC</div>
-        </a>
-      </div>
-
-    </aside>
-
-    <!-- RIGHT COLUMN ============================ -->
-    <main class="right-col">
-
-      <div class="right-col-header">
-        <h2>Combat Kit</h2>
-        <span class="stack-note">Fixed kit &mdash; summons don't swap abilities</span>
-      </div>
-
-      <!-- PASSIVE ABILITIES -->
-      <div class="section-divider">Passive Abilities</div>
-
-      <div class="ability ability--core-passive">
-        <div class="ability-header">
-          <span class="ability-name">Illusion of Light</span>
-          <span class="ability-tag">Passive 1</span>
-        </div>
-        <ul>
-          <li>Inflicts 2 stacks of "Disorient" on the attacker for 2 turns when defeated by an enemy's attack.</li>
-          <li>Inflicts "Disorient" for 1 turn on all enemies within 1 panel when defeated or when its duration ends.</li>
-        </ul>
-      </div>
-
-      <div class="ability ability--passive">
-        <div class="ability-header">
-          <span class="ability-name">Temporary Remnant</span>
-          <span class="ability-tag">Passive 2</span>
-        </div>
-        <ul>
-          <li>Cannot receive healing from any source.</li>
-          <li>Persists for 2 turns or until defeated, even if The Flash is defeated.</li>
-          <li>Disguised as The Flash: enemies see The Flash's stats, vitals and MAX HP instead of its own, and its current HP is shown scaled to The Flash's MAX HP.</li>
-        </ul>
-      </div>
-
-    </main>
-  </div>
-
-  <!-- =============================================
-       CHANGELOG
-       ============================================= -->
-  <section class="changelog-section">
-    <div class="section-divider">Changelog</div>
-    <p class="changelog-intro">Balance changes since this Summon's release. Newest first.</p>
-
-    <div class="changelog-entries">
-
-      <div class="changelog-entry release">
-        <div class="entry-meta">
-          <span class="version">v1.0.0</span>
-          <span class="date">April 28, 2027</span>
-        </div>
-        <ul class="changes">
-          <li class="release">
-            <span class="change-tag">Release</span>
-            <span>Speedster Afterimage enters the roster as a Summon.</span>
-          </li>
-        </ul>
-      </div>
-
-    </div>
-  </section>
+<body class="summon-sheet" data-page="summon" data-universe="dc" data-champion="the-flash" data-summon="speedster-afterimage" style="--accent:#e8341c">
+<!-- Written by tools/site/sync_summons.py from data/summons/speedster-afterimage.js. Edit the data file, not this page. -->
+<!-- SITE BAR: written by tools/site/sync_site_bar.py from data/site-nav.js -->
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="site-bar"><div class="site-bar-in">
+  <a class="site-brand wm" href="../index.html" aria-label="Champions Ultimate Edition, home"><b>CHAMPI<i class="wm-o"></i>NS</b><span>ULTIMATE EDITION</span></a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="../champions.html">Champions</a>
+    <a href="../links.html">Links</a>
+    <a href="../items.html">Items</a>
+    <a href="../summons.html" aria-current="true">Summons</a>
+    <a href="../enemies.html">Enemies</a>
+    <a href="../battlefields.html">Battlefields</a>
+    <a href="../artifacts.html">Artifacts</a>
+    <a href="../catechism.html">The Catechism</a>
+    <a href="../lore.html" data-no-swap>The Archive</a>
+  </nav>
+  <details class="site-menu"><summary>Menu</summary>
+    <nav aria-label="Site">
+      <a href="../champions.html">Champions</a>
+      <a href="../links.html">Links</a>
+      <a href="../items.html">Items</a>
+      <a href="../summons.html" aria-current="true">Summons</a>
+      <a href="../enemies.html">Enemies</a>
+      <a href="../battlefields.html">Battlefields</a>
+      <a href="../artifacts.html">Artifacts</a>
+      <a href="../catechism.html">The Catechism</a>
+      <a href="../lore.html" data-no-swap>The Archive</a>
+    </nav></details>
+</div></header>
+<!-- /SITE BAR -->
+<div class="cs-root"><div class="cs-page">
+<nav class="cs-top" aria-label="Summon navigation">
+<ol class="cs-crumbs"><li><a href="../index.html">Home</a></li><li><a href="../summons.html">Summons</a></li><li><span aria-current="page">Speedster Afterimage</span></li></ol>
+<div class="cs-pn"><a class="cs-pn-btn is-prev" rel="prev" href="../summons/dark-rider.html" aria-label="Previous summon: Dark Rider"><span class="cs-pn-arrow" aria-hidden="true">←</span><img class="cs-pn-face" src="../images/summon-images/dark-rider.jpg" alt="" loading="lazy"><span class="cs-pn-text"><span class="cs-pn-k">Previous</span><span class="cs-pn-name">Dark Rider</span></span></a><span class="cs-pn-count">4 / 11</span><a class="cs-pn-btn is-next" rel="next" href="../summons/boom-tube.html" aria-label="Next summon: Boom Tube"><span class="cs-pn-arrow" aria-hidden="true">→</span><img class="cs-pn-face" src="../images/summon-images/boom-tube.jpg" alt="" loading="lazy"><span class="cs-pn-text"><span class="cs-pn-k">Next</span><span class="cs-pn-name">Boom Tube</span></span></a></div>
+</nav>
+<div class="cs-grid">
+<aside class="cs-left">
+<div class="cs-portrait-wrap"><div class="cs-portrait character-image no-anim"><img src="../images/summon-images/speedster-afterimage.jpg" alt="Speedster Afterimage" class="is-on"></div>
+<div class="cs-credit cs-portrait-credit">Art by <span class="cr-n">Carmine Infantino</span>, inks by <span class="cr-n">Joe Giella</span> &middot; <span class="cr-w">The Flash (Vol. 1), Silver Age (DC)</span></div></div>
+<section class="cs-panel ss-by"><h2 class="cs-panel-title">Summoned by</h2>
+<a class="cs-ent" href="../champions/the-flash.html"><span class="cs-ent-icon"><img src="../images/champion-images/the-flash.jpg" alt=""></span><span class="cs-ent-text"><span class="cs-ent-name">The Flash</span><span class="cs-ent-desc">Striker · DC</span></span><span class="cs-ent-go" aria-hidden="true">→</span></a></section>
+<section class="cs-panel cs-stats"><h2 class="cs-panel-title">Stats</h2>
+<dl class="cs-stat-grid"><div class="cs-stat"><dt>MAX HP</dt><dd>1</dd></div><div class="cs-stat"><dt>DEF</dt><dd>0</dd></div><div class="cs-stat"><dt>RES</dt><dd>0</dd></div><div class="cs-stat"><dt>SIZE</dt><dd>1×1</dd></div></dl>
+<p class="ss-quiet">Has no ATK, MAG, HEAL, ACC, CRIT, CRIT RATE, SPD, EVA, MAX EN, MAX STA or REGEN.</p>
+</section>
+<section class="cs-panel"><h2 class="cs-panel-title">Links</h2><div class="cs-pills"><a class="cs-pill" style="--c:#a66ef7" href="../links/dc.html">DC</a></div></section>
+<section class="cs-panel"><h2 class="cs-panel-title">Tags</h2>
+<div class="cs-tag-group" style="--c:#2dd4bf"><div class="cs-tag-cat">Movement</div><div class="cs-pills"><span class="cs-pill" title="Stays on the panels it was summoned onto.">Stationary</span></div></div>
+<div class="cs-tag-group" style="--c:#f87171"><div class="cs-tag-cat">Affliction</div><div class="cs-pills"><span class="cs-pill" title="Lowers an enemy&#x27;s ACC.">ACC Down</span></div></div>
+<div class="cs-tag-group" style="--c:#fb923c"><div class="cs-tag-cat">Offense</div><div class="cs-pills"><span class="cs-pill" title="Damages or afflicts the units around it when it is defeated, destroyed or runs out of time.">Death Explosion</span></div></div>
+<div class="cs-tag-group" style="--c:#a78bfa"><div class="cs-tag-cat">Utility</div><div class="cs-pills"><span class="cs-pill" title="Passes for its summoner, or draws enemies away from them.">Decoy</span></div></div>
+</section>
+</aside>
+<main class="cs-right" id="main" tabindex="-1">
+<section class="cs-panel cs-identity">
+<h1 class="name cs-name">Speedster Afterimage</h1>
+<p class="cs-real">Remnant of the Past</p>
+<div class="cs-badges"><span class="cs-badge cs-role">Breaker</span><span class="cs-badge ss-duration">Temporary</span><span class="cs-badge cs-release" title="April 28, 2027">Launch · v1.0.0</span></div>
+<p class="cs-tagline">Disguised as The Flash; inflicts "Disorient" when it falls; lasts 2 turns.</p>
+<blockquote class="cs-quote">“Keep up!”</blockquote>
+<details class="ss-more"><summary class="cs-btn">Read full description</summary>
+<p>Run fast enough, and the world can no longer keep up. For a speedster bound to the Speed Force, there are moments when the body races so far ahead of the present that the instant it left behind refuses to let go, and an afterimage of the runner stands where they were a heartbeat ago, crackling with lightning, still caught mid-stride. Most speedsters leave them as nothing more than a blur on the air, gone the moment they’re seen. The Flash learned to give them weight. Doubling back through his own last few seconds, he pins a version of himself out of the immediate past onto the present: a remnant of who he was a moment ago, wearing the same face and crackling with the same lightning. It throws no punches of its own. It is no clone and no true illusion, only time running a step behind, and from across a battlefield there is no telling it from the man himself. Strike it and the light it is made of bursts in the attacker’s eyes; ignore it and it holds its ground, drawing fire meant for the real speedster, who is already somewhere else. Two Flashes are a problem; a Flash who might be standing in any of the places he just was is a far worse one. But the Speed Force will only hold a moment out of place for so long, and when the afterimage is struck down or its time runs out, it does not fall. It simply catches up, collapsing into a streak of lightning that races home to the runner who left it behind, as though it had only been waiting to be let go.</p>
+</details>
+</section>
+<div class="cs-kit"><h2 class="cs-kit-title">Combat Kit <span class="ss-kitnote">Fixed kit — summons don’t swap abilities</span></h2>
+<h3 class="cs-divider"><span>Passive Abilities</span></h3>
+<div class="cs-cards">
+<article class="cs-ab" style="--acc:#ffd4c7"><header class="cs-ab-head"><h4 class="cs-ab-name">Illusion of Light</h4><span class="cs-ab-slot">Passive 1</span></header><ul class="cs-ab-effects">
+<li>Inflicts 2 stacks of "Disorient" on the attacker for 2 turns when defeated by an enemy's attack.</li>
+<li>Inflicts "Disorient" for 1 turn on all enemies within 1 panel when defeated or when its duration ends.</li>
+</ul></article>
+<article class="cs-ab" style="--acc:#f4ede4"><header class="cs-ab-head"><h4 class="cs-ab-name">Temporary Remnant</h4><span class="cs-ab-slot">Passive 2</span></header><ul class="cs-ab-effects">
+<li>Cannot receive healing from any source.</li>
+<li>Persists for 2 turns or until defeated, even if The Flash is defeated.</li>
+<li>Disguised as The Flash: enemies see The Flash's stats, vitals and MAX HP instead of its own, and its current HP is shown scaled to The Flash's MAX HP.</li>
+</ul></article>
 </div>
+<h3 class="cs-divider"><span>In The Flash’s kit</span></h3>
+<div class="cs-cards">
+<article class="cs-ab is-full" style="--acc:#f4ede4"><header class="cs-ab-head"><h4 class="cs-ab-name">Afterimage</h4><span class="cs-ab-slot">Passive — Reserve</span></header><ul class="cs-ab-effects">
+<li>Summons a Speedster Afterimage on the panel he left <em>when relocating self with an ability</em> (only <em>if he ends on a different panel</em>).</li>
+<li>Summons a Speedster Afterimage on the panel he left <em>when spending 7 STA or more in a single use of Move</em>.</li>
+</ul></article>
+</div>
+</div>
+</main>
+</div>
+</div></div>
+<script src="../js/site-page.js"></script>
+<script src="../lore/archive-shell.js"></script>
 </body>
 </html>

@@ -18,7 +18,8 @@ import html, json, re, subprocess, sys
 from pathlib import Path
 
 # (pages, section id); later page types join here. None: a page that belongs to no section, so the bar marks nothing as current (the home page)
-PAGES = [("links/*.html", "links"), ("links.html", "links"), ("champions.html", "champions"), ("index.html", None)]
+PAGES = [("links/*.html", "links"), ("links.html", "links"), ("champions.html", "champions"), ("index.html", None), ("summons.html", "summons"), ("summons/*.html", "summons")]
+SKIP = {"summons/template.html"}    # the old hand-written starting point: no bar, and due to be deleted (summons pages rework, part 2)
 HOME = "index.html"
 
 OPEN = "<!-- SITE BAR: written by tools/site/sync_site_bar.py from data/site-nav.js -->"
@@ -59,7 +60,9 @@ def main():
     for pattern, section in PAGES:
         if section is not None and section not in ids: problems.append('PAGES: no section "%s" in data/site-nav.js' % section)
         for p in sorted(root.glob(pattern)):
-            page, raw = p.relative_to(root).as_posix(), p.read_bytes(); text = raw.decode("utf-8"); count += 1
+            page = p.relative_to(root).as_posix()
+            if page in SKIP: continue
+            raw = p.read_bytes(); text = raw.decode("utf-8"); count += 1
             if text.count("</html>") != 1 or not text.rstrip().endswith("</html>"): problems.append(page + ": doesn't end with one </html>"); continue
             if "\r" in text: problems.append(page + ": has Windows line endings"); continue
             if text.count(OPEN) != 1 or text.count(CLOSE) != 1: problems.append(page + ": no site bar markers"); continue

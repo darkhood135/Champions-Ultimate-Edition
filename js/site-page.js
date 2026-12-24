@@ -11,15 +11,21 @@
    ARCHIVE_PAGE_ENTRY which universe the page belongs to; no `track`, so the
    page's music is that universe's main theme. Nothing plays by itself: the
    player only carries on when it was already on.
+   data-champion="<sheet slug>" (a summon sheet names its summoner) shows that
+   Champion's own backdrop in place of the universe's; the music is unchanged.
    Links from here into the Archive carry data-no-swap in the HTML, because
    the shell can only swap Archive pages into Archive pages.
    Without JavaScript the page is complete, with no backdrop or player.
    ===================================================================== */
 (function () {
   'use strict';
-  var body = document.body, page = body.getAttribute('data-page'), universe = body.getAttribute('data-universe');
+  var body = document.body, page = body.getAttribute('data-page'), universe = body.getAttribute('data-universe'), champion = body.getAttribute('data-champion');
   if (page && universe) {
-    window.ARCHIVE_PAGE_ENTRY = function () { return { type: page, universe: universe }; };
+    window.ARCHIVE_PAGE_ENTRY = function () {
+      var e = { type: page, universe: universe };
+      if (champion) e.champion = champion;        // lore/archive-ambience.js: that Champion's own backdrop, when they have one
+      return e;
+    };
   }
 
   /* a rail taller than the window (css/link-page.css) can be stuck with its first links above the screen: when the

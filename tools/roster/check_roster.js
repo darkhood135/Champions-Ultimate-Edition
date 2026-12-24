@@ -29,7 +29,7 @@ const STRICT = args.includes('--strict');
 const LIST_ALL = args.includes('--list');
 const JSON_OUT = opt('--json');
 
-// The nine roles (champions.html role filter). Update here if a role is added.
+// The nine roles (champions.html role filter). Update here if a role is added. A summon may also be Adaptive (section 7f).
 const ROLES = ['Summoner', 'Striker', 'Breaker', 'Defender', 'Blaster', 'Booster', 'Berserker', 'Plunderer', 'Healer'];
 const BUDGET = { files: 150, bytes: 3 * 1024 * 1024 };
 
@@ -63,6 +63,14 @@ for (const f of dataFiles) {
   try { load(DATA_DIR + '/' + f, true); } catch (e) { loadErrors.push(f + ': ' + e.message); }
 }
 const CH = ctx.CHAMPIONS || {};
+
+// the summons' data files (data/summons/<slug>.js): kit, stats, tags. Their sheets and data/summons.js are written from them
+const SUMMON_DIR = 'data/summons';
+const summonFiles = fs.existsSync(path.join(ROOT, SUMMON_DIR)) ? fs.readdirSync(path.join(ROOT, SUMMON_DIR)).filter((f) => f.endsWith('.js') && !f.startsWith('_')) : [];
+for (const f of summonFiles) {
+  try { load(SUMMON_DIR + '/' + f, true); } catch (e) { loadErrors.push('summons/' + f + ': ' + e.message); }
+}
+const SUMMON = ctx.SUMMON_DATA || {};
 
 /* ---------- exact-case file lookup (Windows forgives case, GitHub Pages doesn't) ---------- */
 const dirCache = new Map();
@@ -298,11 +306,11 @@ const KNOWN = new Map();
       push(a, 'Synergy · w/ ' + w.name, { needs: 'With ' + w.name + ' on the team' + (w.finished ? '' : ' (not playable yet)') });
     }));
     (c.costumes || []).filter((k) => k.effect).forEach((k) => push({ name: k.effectName || k.name, effects: [k.effect] }, 'Costume · ' + k.name, { needs: 'With ' + (/^The /.test(k.name) ? '' : 'the ') + k.name + ' costume effect', img: k.img }));
-    for (const id of Object.keys(ctx.SUMMONS || {})) {
-      const s = ctx.SUMMONS[id]; if (lookup(s.href) !== 'ok') { stale.push('data/summons.js: ' + s.href + ' does not exist'); continue; }
-      const t = fs.readFileSync(path.join(ROOT, s.href), 'utf8');
-      if (one(/champions\/([^"]+)\.html" class="summoner-card"/, t) !== slug) continue;
-      t.split('class="ability-name">').slice(1).forEach((x) => push({ name: unesc(x.split('<')[0]), effects: all(/<li>([\s\S]*?)<\/li>/g, x.split('</ul>')[0]).map((m) => unesc(m[1].replace(/<\/?(?:b|strong)>/g, '**').replace(/<[^>]*>/g, '')).trim()) }, 'Summon · ' + s.name));
+    // a summon's lines count as its summoner's: the Champion whose `summons` lists it (data/summons/<slug>.js, since 2026-12-23)
+    for (const id of c.summons || []) {
+      const s = SUMMON[id]; if (!s) { stale.push('data/champions/' + slug + '.js lists the summon ' + id + ', which has no data/summons/' + id + '.js'); continue; }
+      const k = s.kit || {};
+      [k.basic].concat(k.specials || [], k.passives || []).forEach((a) => push(a, 'Summon · ' + s.name));
     }
     return out;
   };
@@ -610,6 +618,285 @@ const KNOWN = new Map();
       }
     }
   }
+  /* ---- 7f. the summons (summons pages rework, 2026-12-23): the data files, data/summons.js, every sheet and summons.html.
+          Worked out here on its own: it must never share code with tools/site/sync_summons.py ---- */
+  const sumOwner = [], sumData = [], sumIndex = [], sumFrame = [], sumSheet = [], sumArt = [], sumPageFrame = [], sumPage = [];
+  {
+    const FIXS = ' (run tools/site/sync_summons.py --apply)';
+    if (fs.existsSync(path.join(ROOT, 'data/summon-tags.js'))) load('data/summon-tags.js', true);
+    const STAGS = ctx.SUMMON_TAGS || {}, CRD = ctx.IMAGE_CREDIT;
+    const SROLES = ROLES.concat(['Adaptive']);                                   // Adaptive: a role only a summon has
+    const STAT = [['maxHp', 'MAX HP'], ['atk', 'ATK'], ['mag', 'MAG'], ['heal', 'HEAL'], ['def', 'DEF'], ['res', 'RES'], ['acc', 'ACC'], ['crit', 'CRIT'], ['critRate', 'CRIT RATE'], ['spd', 'SPD'], ['eva', 'EVA'], ['size', 'SIZE']];
+    const VITAL = [['maxEn', 'MAX EN'], ['maxSta', 'MAX STA'], ['regen', 'REGEN']], PCT = { acc: 1, crit: 1, critRate: 1, eva: 1, regen: 1 };
+    const CATS = [['Movement', '#2dd4bf'], ['Mitigation', '#60a5fa'], ['Affliction', '#f87171'], ['Empowerment', '#fbbf24'], ['Offense', '#fb923c'], ['Utility', '#a78bfa']];
+    const LCOL = { morality: '#e0524f', team: '#4a9cf0', universe: '#a66ef7', species: '#47bf77', physiology: '#e2608c', mindset: '#efb73f', powertier: '#22b4cf', force: '#7477f3' };
+    const METAF = [['type', 'Type'], ['target', 'Target'], ['energy', 'Energy'], ['cooldown', 'Cooldown'], ['range', 'Range'], ['cost', 'Cost']];
+    const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const day = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? MON[+m[2] - 1] + ' ' + (+m[3]) + ', ' + m[1] : (iso || ''); };
+    const un = (s) => unesc(s.replace(/&#x27;/g, "'").replace(/&middot;/g, '·'));
+    const txt = (h) => un(h.replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
+    const marks = (h) => un(h.replace(/<\/?strong>/g, '**').replace(/<\/?em>/g, '*').replace(/<[^>]*>/g, ''));   // a line on a sheet, back in the data's own markup
+    const bare = (t) => String(t).replace(/\*/g, '');
+    const num = (k, v) => (typeof v === 'string' ? v.replace(/x/g, '×') : Number(v).toLocaleString('en-US') + (PCT[k] ? '%' : ''));
+    const metaOf = (a) => METAF.filter((m) => a[m[0]] != null && a[m[0]] !== '').map((m) => m[1] + ': ' + a[m[0]]).join(' · ');
+    const ver = (v) => (String(v).match(/\d+/g) || []).map(Number);
+    const out = (v) => { if (!IDX.current) return true; const a = ver(v), b = ver(IDX.current); for (let i = 0; i < Math.max(a.length, b.length); i++) { if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0); } return false; };
+    const catOf = (t) => (TAGS[t] || STAGS[t] || {}).category;
+    Object.keys(STAGS).forEach((t) => {
+      if (TAGS[t]) sumData.push('data/summon-tags.js: "' + t + '" is in data/tags.js too');
+      if (!CATS.some((c) => c[0] === STAGS[t].category) || !STAGS[t].def) sumData.push('data/summon-tags.js: "' + t + '" needs one of the six categories and a definition');
+    });
+    const uniLink = {}; names.forEach((n) => { if (LINKS[n].category === 'universe' && LINKS[n].universe) uniLink[LINKS[n].universe] = n; });
+    const uniTitle = (u) => ((IDX.universes || []).concat(AMB.universes || []).find((x) => x.id === u && x.title) || {}).title || u;
+
+    // who summons what, in roster order
+    const owner = {}, sOrder = [];
+    for (const slug of order) for (const id of CH[slug].summons || []) {
+      if (owner[id]) { sumOwner.push(id + ': listed in `summons` by both ' + owner[id] + ' and ' + slug); continue; }
+      owner[id] = slug;
+      if (SUMMON[id]) sOrder.push(id);     // one without a data file is reported with the effect lines, above
+    }
+    Object.keys(SUMMON).filter((id) => !owner[id]).forEach((id) => sumOwner.push('data/summons/' + id + '.js: no finished Champion lists this summon in `summons`'));
+    summonFiles.filter((f) => !SUMMON[f.slice(0, -3)]).forEach((f) => sumOwner.push('data/summons/' + f + ': defines no SUMMON_DATA["' + f.slice(0, -3) + '"] (the key is the file\'s name)'));
+
+    // a summon's own abilities, and its summoner's Leader Ability and kit as their sheet labels and colours them
+    const ownKit = (s) => { const k = s.kit || {}, o = []; if (k.basic) o.push(['basic', 'Basic', 'basic', k.basic]);
+      (k.specials || []).forEach((a, i) => o.push(['specials', 'Special ' + (i + 1), 'special' + (i + 1), a])); (k.passives || []).forEach((a, i) => o.push(['passives', 'Passive ' + (i + 1), i ? 'passive' : 'corePassive', a])); return o; };
+    const theirKit = (c) => {
+      const o = [], col = c.colors || {}, pick = (f, k) => (f.colors && f.colors[k]) || col[k] || col.accent || '#9aa0ab';
+      if (c.leader) o.push(['Leader', col.leader || col.accent || '#9aa0ab', c.leader]);
+      (c.forms || []).forEach((f, n) => {
+        const k = f.kit || {}, lo = f.loadout || c.forms[0].loadout || {}, tail = n ? ' · ' + formName(f.name) : '';
+        const list = (arr, on, label, key, res, numbered) => { arr = arr || []; on.forEach((i, x) => o.push([label + (numbered ? ' ' + (x + 1) : '') + tail, pick(f, key(x + 1)), arr[i]]));
+          arr.forEach((a, i) => { if (!on.includes(i)) o.push([label + ' — Reserve' + tail, pick(f, res), a]); }); };
+        const sp = k.specials || [], pa = k.passives || [], ul = k.ultimatums || [];
+        if (k.basic) o.push(['Basic' + tail, pick(f, 'basic'), k.basic]);
+        list(sp, lo.specials || sp.slice(0, 4).map((_, i) => i), 'Special', (x) => 'special' + x, 'reserveSpecial', true);
+        if (k.corePassive) o.push(['Core Passive' + tail, pick(f, 'corePassive'), k.corePassive]);
+        list(pa, lo.passives || pa.slice(0, 2).map((_, i) => i), 'Passive', () => 'passive', 'reservePassive', true);
+        list(ul, lo.ultimatum != null ? [lo.ultimatum] : (ul.length ? [0] : []), 'ULTIMATUM', () => 'ultimatum', 'reserveUltimatum', ul.length > 1);
+      });
+      return o;
+    };
+    // what a card says: its line, then each effect line, then each link a line names
+    const cardWant = (full, color, name, slot, a, lines) => ['ability: ' + [full ? 'full' : 'half', color, name, slot, metaOf(a)].join(' | ')].concat(...lines.map((l) => ['  line: ' + l]
+      .concat([...l.matchAll(/"([^"]+)"/g)].filter((m) => LINKS[m[1]]).map((m) => '  link: ../' + LINKS[m[1]].href + ' | ' + m[1] + ' | ' + LCOL[LINKS[m[1]].category]))));
+
+    const wantIndex = {}, onPage = [];
+    sOrder.forEach((id, pos) => {
+      const s = SUMMON[id], slug = owner[id], r = bySlug[slug], c = CH[slug], at = 'data/summons/' + id + '.js: ', bad = (m) => sumData.push(at + m);
+      /* 1. the data file */
+      if (s.slug !== id) bad('slug should be \'' + id + '\'');
+      ['name', 'subtitle', 'role', 'duration', 'art', 'summary', 'quote'].forEach((k) => { if (typeof s[k] !== 'string' || !s[k].trim()) bad('no ' + k); });
+      if (!SROLES.includes(s.role)) bad('unknown role "' + s.role + '"');
+      if (!['Persistent', 'Temporary'].includes(s.duration)) bad('duration is Persistent or Temporary');
+      if (/\.\s*$/.test(s.summary || '')) bad('summary ends with a full stop (the sheet adds it)');
+      if (!Array.isArray(s.description) || !s.description.length) bad('description is a list of paragraphs');
+      const st = s.stats || {}, vi = s.vitals || {};
+      Object.keys(st).filter((k) => !STAT.some((x) => x[0] === k)).forEach((k) => bad('unknown stat "' + k + '"'));
+      Object.keys(vi).filter((k) => !VITAL.some((x) => x[0] === k)).forEach((k) => bad('unknown vital "' + k + '"'));
+      Object.entries(Object.assign({}, st, vi)).forEach(([k, v]) => { if (k !== 'size' && typeof v !== 'number') bad(k + ' should be a plain number'); });
+      if (!/^\d+x\d+$/.test(st.size || '')) bad('stats.size should read like \'1x1\'');
+      const tags = s.tags || [];
+      tags.filter((t) => !catOf(t)).forEach((t) => bad('the tag "' + t + '" is in neither data/tags.js nor data/summon-tags.js'));
+      if (new Set(tags).size !== tags.length) bad('a tag is listed twice');
+      if (STAGS.Mount && !!s.mount !== tags.includes('Mount')) bad('`mount: true` and the Mount tag go together');
+      const kit = ownKit(s);
+      if (!kit.length || kit.some((x) => !x[3].name || !(x[3].effects || []).length)) bad('every ability needs a name and effects, and the kit at least one ability');
+      (s.changelog || []).forEach((e) => { if (!e.version || !/^\d{4}-\d{2}-\d{2}$/.test(e.date || '')) bad('a changelog entry needs a version and a date like 2027-04-28');
+        if ((e.changes || []).some((x) => x.type === 'release')) bad('the release is not a changelog entry: it is the badge'); });
+      if (s.art && lookup(s.art) !== 'ok') bad(s.art + (lookup(s.art) === 'case' ? ' → on disk: ' + actualCase(s.art) : ' does not exist'));
+      else if (s.art && !(CRD && CRD.get(s.art))) sumArt.push(s.name + ': ' + s.art);
+      const colors = Object.assign({}, c.colors, s.colors), rel = s.release || c.release || {};
+      if (!/^#[0-9a-fA-F]{6}$/.test(colors.accent || '')) bad('no accent colour (the summoner\'s colors.accent)');
+      if (!rel.version) bad('no release (the summoner\'s `release`)');
+      const uni = r.universe || c.universe, link = uniLink[uni];
+      if (!link) bad('no Universe link in data/links.js for the summoner\'s universe (' + uni + ')');
+      const named = theirKit(c).map(([slot, color, a]) => ({ slot, color, a, lines: (a.effects || []).filter((e) => bare(e).includes(s.name)) })).filter((x) => x.lines.length);
+      if (!named.some((x) => x.lines.some((e) => /\bSummons\b/.test(bare(e))))) bad('no ability of ' + r.name + ' has a line that says it Summons "' + s.name + '"');
+
+      /* 2. its line in data/summons.js */
+      const href = 'summons/' + id + '.html';
+      wantIndex[id] = { name: s.name, img: s.art, href, source: r.name, desc: s.role + ' · ' + st.size + ' · ' + s.summary };
+      // what summons.html says of it (read further down)
+      const caller = named.find((x) => x.lines.some((e) => /\bSummons\b/.test(bare(e))));
+      onPage.push({ id, s, slug, r, uni, tags, accent: colors.accent, href, own: !!((AMB.champions || {})[slug] || {}).backdrop, ability: caller ? caller.slot + ' · ' + caller.a.name : '',
+        stats: [...STAT, ...VITAL].filter(([k]) => (k in st) || (k in vi)).map(([k, lab]) => lab + ' | ' + num(k, k in st ? st[k] : vi[k])),
+        credit: CRD && CRD.get(s.art) ? txt(CRD.html(s.art)) : 'Artist uncredited' });
+
+      /* 3. its sheet */
+      if (lookup(href) !== 'ok') { sumSheet.push(href + ' does not exist' + FIXS); return; }
+      const html = fs.readFileSync(path.join(ROOT, href), 'utf8');
+      if ((html.match(/<\/html>/g) || []).length !== 1 || !/<\/html>\s*$/.test(html) || html.includes('\r')) { sumSheet.push(href + ': does not end with one </html>, or has Windows line endings'); return; }
+      const tag = (/<body[^>]*>/.exec(html) || [''])[0], tagWant = '<body class="summon-sheet" data-page="summon" data-universe="' + uni + '" data-champion="' + slug + '" data-summon="' + id + '" style="--accent:' + colors.accent + '">';
+      if (tag !== tagWant) sumFrame.push(href + ': ' + (tag || 'no body tag') + ' · should be ' + tagWant);
+      first(href + ' stylesheets', all(/<link rel="stylesheet" href="([^"]*)">/g, html).map((m) => m[1]), ['../css/site-bar.css', '../css/champion-sheet.css', '../css/summon-sheet.css'], sumFrame);
+      first(href + ' scripts', all(/<script\b([^>]*)>/g, html).map((m) => (/src="([^"]*)"/.exec(m[1]) || ['', 'a script written in the page'])[1]), ['../js/site-page.js', '../lore/archive-shell.js'], sumFrame);
+      if (/<style\b/.test(html)) sumFrame.push(href + ': has a <style> of its own');
+      if (!/<\/script>\s*<\/body>\s*<\/html>\s*$/.test(html)) sumFrame.push(href + ': the shell should be the last thing in the body');
+      const barWant = (ctx.SITE_NAV || []).map((n) => '../' + n.href + '|' + n.label + '|' + (n.id === 'summons' ? 'current' : '') + '|' + (/^lore/.test(n.href) ? 'no-swap' : '')).join('\n');
+      const navs = all(/<nav[^>]*aria-label="Site">([\s\S]*?)<\/nav>/g, html).map((m) => all(/<a ([^>]*)>([^<]*)<\/a>/g, m[1])
+        .map((a) => (/href="([^"]*)"/.exec(a[1]) || [])[1] + '|' + unesc(a[2]) + '|' + (/aria-current=/.test(a[1]) ? 'current' : '') + '|' + (/data-no-swap/.test(a[1]) ? 'no-swap' : '')).join('\n'));
+      if (navs.length !== 2 || navs.some((n) => n !== barWant)) sumFrame.push(href + ': its site bar differs from data/site-nav.js');
+      if (!/<main class="cs-right" id="main" tabindex="-1">/.test(html) || (html.match(/<h1\b/g) || []).length !== 1) sumFrame.push(href + ': needs <main class="cs-right" id="main" tabindex="-1"> and one h1');
+
+      // what the data says the page says, top to bottom
+      const prev = SUMMON[sOrder[(pos + sOrder.length - 1) % sOrder.length]], next = SUMMON[sOrder[(pos + 1) % sOrder.length]];
+      const have1 = [...STAT, ...VITAL].filter(([k]) => (k in st) || (k in vi)), lacks = [...STAT, ...VITAL].filter(([k]) => !(k in st) && !(k in vi)).map((x) => x[1]);
+      const want = ['title: ' + s.name + ' — Champions Ultimate Edition', 'crumb: ../index.html | Home', 'crumb: ../summons.html | Summons', 'crumb: here | ' + s.name,
+        'prev: ../summons/' + prev.slug + '.html | Previous summon: ' + prev.name + ' | ../' + prev.art + ' | ' + prev.name, 'count: ' + (pos + 1) + ' / ' + sOrder.length,
+        'next: ../summons/' + next.slug + '.html | Next summon: ' + next.name + ' | ../' + next.art + ' | ' + next.name,
+        'art: ../' + s.art + ' | ' + s.name, 'credit: ' + (CRD && CRD.get(s.art) ? txt(CRD.html(s.art)) : 'Artist uncredited'),
+        'panel: Summoned by', 'by: ../champions/' + slug + '.html | ../' + r.portrait + ' | ' + r.name + ' | ' + r.role + ' · ' + uniTitle(uni), 'panel: Stats']
+        .concat(have1.map(([k, lab]) => 'stat: ' + lab + ' | ' + num(k, k in st ? st[k] : vi[k])))
+        .concat(s.copiesStats ? ['note: Every other stat and vital is the copied Champion’s.'] : lacks.length ? ['note: Has no ' + (lacks.length > 1 ? lacks.slice(0, -1).join(', ') + ' or ' + lacks[lacks.length - 1] : lacks[0]) + '.'] : [])
+        .concat(link ? ['panel: Links', 'pill: ../' + LINKS[link].href + ' | ' + link + ' | ' + LCOL.universe] : [])
+        .concat(tags.length ? ['panel: Tags'] : [], ...CATS.filter(([cat]) => tags.some((t) => catOf(t) === cat)).map(([cat, col]) => ['tags: ' + cat + ' | ' + col].concat(tags.filter((t) => catOf(t) === cat).map((t) => 'tag: ' + t + ' | ' + ((TAGS[t] || STAGS[t]).def || '')))))
+        .concat(['name: ' + s.name, 'subtitle: ' + s.subtitle, 'badge: cs-role | ' + s.role, 'badge: ss-duration | ' + s.duration], s.mount ? ['badge: ss-mount | Mount · how riding works → | ../catechism.html#mounting'] : [],
+          ['badge: cs-release' + (rel.version !== 'v1.0.0' && out(rel.version) ? ' is-upcoming' : '') + ' | ' + (rel.version === 'v1.0.0' ? 'Launch · v1.0.0' : (out(rel.version) ? 'Coming in ' : 'Added in ') + rel.version) + ' | ' + day(rel.date),
+            'summary: ' + s.summary + '.', 'quote: “' + s.quote + '”'], (s.description || []).map((p) => 'description: ' + p), ['kit: Combat Kit Fixed kit — summons don’t swap abilities'])
+        .concat(...[['basic', 'Basic Ability (Unique)'], ['specials', 'Special Abilities'], ['passives', 'Passive Abilities']].map(([g, label]) => { const mine = kit.filter((x) => x[0] === g);
+          return mine.length ? ['group: ' + label].concat(...mine.map(([, slot, ck, a]) => cardWant(mine.length === 1, colors[ck] || colors.accent, a.name, slot, a, a.effects || []))) : []; }))
+        .concat(named.length ? ['group: In ' + r.name + '’s kit'].concat(...named.map((x) => cardWant(named.length === 1, x.color, x.a.name, x.slot, x.a, x.lines))) : [])
+        .concat((s.changelog || []).length ? ['panel: Changelog'] : [], ...(s.changelog || []).map((e) => ['log: ' + e.version + ' | ' + day(e.date)]
+          .concat((e.changes || []).map((x) => 'change: ' + x.type + ' | ' + ({ buff: 'Buff', nerf: 'Nerf', rework: 'Rework' }[x.type] || x.type) + ' | ' + x.text), e.rationale ? ['why: ' + e.rationale] : [])));
+
+      // what the page says, read in the order it is written
+      const at2 = (re, s2) => (re.exec(s2) || [])[1] || '';
+      const READ = [
+        [/<title>([\s\S]*?)<\/title>/g, (m) => ['title: ' + txt(m[1])]],
+        [/<ol class="cs-crumbs">([\s\S]*?)<\/ol>/g, (m) => all(/<li>([\s\S]*?)<\/li>/g, m[1]).map((x) => 'crumb: ' + (at2(/href="([^"]*)"/, x[1]) || 'here') + ' | ' + txt(x[1]))],
+        [/<a class="cs-pn-btn is-(prev|next)" rel="(prev|next)" href="([^"]*)" aria-label="([^"]*)">[\s\S]*?<img class="cs-pn-face" src="([^"]*)"[^>]*>[\s\S]*?<span class="cs-pn-name">([^<]*)<\/span><\/span><\/a>/g,
+          (m) => [(m[1] === m[2] ? m[1] : 'prev/next mixed') + ': ' + m[3] + ' | ' + un(m[4]) + ' | ' + m[5] + ' | ' + un(m[6])]],
+        [/<span class="cs-pn-count">([^<]*)<\/span>/g, (m) => ['count: ' + m[1]]],
+        [/<div class="cs-portrait character-image no-anim"><img src="([^"]*)" alt="([^"]*)" class="is-on"><\/div>/g, (m) => ['art: ' + m[1] + ' | ' + un(m[2])]],
+        [/<div class="cs-credit cs-portrait-credit">([\s\S]*?)<\/div><\/div>/g, (m) => ['credit: ' + txt(m[1])]],
+        [/<h2 class="cs-panel-title">([^<]*)<\/h2>/g, (m) => ['panel: ' + un(m[1])]],
+        [/<a class="cs-ent" href="([^"]*)"><span class="cs-ent-icon"><img src="([^"]*)" alt=""><\/span><span class="cs-ent-text"><span class="cs-ent-name">([^<]*)<\/span>\s*<span class="cs-ent-desc">([^<]*)<\/span>/g, (m) => ['by: ' + m[1] + ' | ' + m[2] + ' | ' + un(m[3]) + ' | ' + un(m[4])]],
+        [/<div class="cs-stat"><dt>([^<]*)<\/dt><dd>([^<]*)<\/dd><\/div>/g, (m) => ['stat: ' + m[1] + ' | ' + m[2]]],
+        [/<p class="ss-quiet">([\s\S]*?)<\/p>/g, (m) => ['note: ' + txt(m[1])]],
+        [/<a class="cs-pill" style="--c:([^"]*)" href="([^"]*)">([^<]*)<\/a>/g, (m) => ['pill: ' + m[2] + ' | ' + un(m[3]) + ' | ' + m[1]]],
+        [/<div class="cs-tag-group" style="--c:([^"]*)"><div class="cs-tag-cat">([^<]*)<\/div>/g, (m) => ['tags: ' + m[2] + ' | ' + m[1]]],
+        [/<span class="cs-pill"(?: title="([^"]*)")?>([^<]*)<\/span>/g, (m) => ['tag: ' + un(m[2]) + ' | ' + un(m[1] || '')]],
+        [/<h1 class="name cs-name">([\s\S]*?)<\/h1>/g, (m) => ['name: ' + txt(m[1])]],
+        [/<p class="cs-real">([\s\S]*?)<\/p>/g, (m) => ['subtitle: ' + txt(m[1])]],
+        [/<(span|a) class="cs-badge ([^"]*)"((?: [a-z]+="[^"]*")*)>([\s\S]*?)<\/\1>/g, (m) => ['badge: ' + m[2] + ' | ' + txt(m[4]) + (/ (?:title|href)="/.test(m[3]) ? ' | ' + un(at2(/(?:title|href)="([^"]*)"/, m[3])) : m[2].startsWith('cs-release') ? ' | ' : '')]],
+        [/<p class="cs-tagline">([\s\S]*?)<\/p>/g, (m) => ['summary: ' + marks(m[1])]],
+        [/<blockquote class="cs-quote">([\s\S]*?)<\/blockquote>/g, (m) => ['quote: ' + marks(m[1])]],
+        [/<details class="ss-more"><summary class="cs-btn">Read full description<\/summary>([\s\S]*?)<\/details>/g, (m) => all(/<p>([\s\S]*?)<\/p>/g, m[1]).map((x) => 'description: ' + marks(x[1]))],
+        [/<h2 class="cs-kit-title">([\s\S]*?)<\/h2>/g, (m) => ['kit: ' + txt(m[1])]],
+        [/<h3 class="cs-divider"><span>([^<]*)<\/span><\/h3>/g, (m) => ['group: ' + un(m[1])]],
+        [/<article class="cs-ab( is-full)?" style="--acc:([^"]*)"><header class="cs-ab-head"><h4 class="cs-ab-name">([^<]*)<\/h4><span class="cs-ab-slot">([^<]*)<\/span><\/header>(?:<div class="cs-ab-meta">([^<]*)<\/div>)?\s*<ul class="cs-ab-effects">([\s\S]*?)<\/ul><\/article>/g,
+          (m) => ['ability: ' + [m[1] ? 'full' : 'half', m[2], un(m[3]), un(m[4]), un(m[5] || '')].join(' | ')].concat(...all(/<li>([\s\S]*?)<\/li>/g, m[6]).map((x) => ['  line: ' + marks(x[1])]
+            .concat(all(/<a class="cs-term cs-term--link" href="([^"]*)" style="--c:([^"]*)">([^<]*)<\/a>/g, x[1]).map((a) => '  link: ' + a[1] + ' | ' + un(a[3]) + ' | ' + a[2]))))],
+        [/<span class="cs-log-ver">([^<]*)<\/span><span class="cs-log-date">([^<]*)<\/span>/g, (m) => ['log: ' + un(m[1]) + ' | ' + un(m[2])]],
+        [/<li class="is-([a-z]+)"><span class="cs-log-tag">([^<]*)<\/span><span>([\s\S]*?)<\/span><\/li>/g, (m) => ['change: ' + m[1] + ' | ' + m[2] + ' | ' + marks(m[3])]],
+        [/<p class="cs-log-why">([\s\S]*?)<\/p>/g, (m) => ['why: ' + marks(m[1])]]
+      ];
+      const found = [];
+      READ.forEach(([re, say]) => all(re, html).forEach((m) => found.push([m.index, say(m), m[0].length])));
+      const have = [].concat(...found.sort((a, b) => a[0] - b[0]).map((x) => x[1]));
+      first(href, have, want, sumSheet);
+      // and nothing else: with every part above taken out, no words are left in the page's body
+      let rest = html; found.forEach(([i, , n]) => { rest = rest.slice(0, i) + ' '.repeat(n) + rest.slice(i + n); });
+      const left = txt(rest.slice(rest.indexOf('<div class="cs-root">'), rest.lastIndexOf('<script'))).replace(/[←→]/g, '').trim();
+      if (left) sumSheet.push(href + ': has words the data does not give: "' + left.slice(0, 80) + '"' + FIXS);
+    });
+
+    /* ---- summons.html: the index (part 2, 2026-12-23). One card and one spotlight panel per summon in roster order, and a
+            filter that holds only what a summon has, each pill with the number of summons it leaves when pressed alone ---- */
+    {
+      const PAGE = 'summons.html', html = lookup(PAGE) === 'ok' ? fs.readFileSync(path.join(ROOT, PAGE), 'utf8') : '';
+      if ((html.match(/<\/html>/g) || []).length !== 1 || !/<\/html>\s*$/.test(html) || html.includes('\r')) sumPageFrame.push(PAGE + (html ? ': does not end with one </html>, or has Windows line endings' : ': missing') + FIXS);
+      else {
+        // the frame
+        const tag = (/<body[^>]*>/.exec(html) || [''])[0];
+        if (tag !== '<body class="summons-index">') sumPageFrame.push(PAGE + ': ' + (tag || 'no body tag') + ' · should be <body class="summons-index"> (no data-page: js/summons-index.js says what the page is)');
+        first(PAGE + ' stylesheets', all(/<link rel="stylesheet" href="([^"]*)">/g, html).map((m) => m[1]), ['css/site-bar.css', 'css/champions-roster.css', 'css/summons-index.css'], sumPageFrame);
+        first(PAGE + ' scripts', all(/<script\b([^>]*)>/g, html).map((m) => (/src="([^"]*)"/.exec(m[1]) || ['', 'a script written in the page'])[1]), ['js/summons-index.js', 'js/site-page.js', 'lore/archive-shell.js'], sumPageFrame);
+        ['css/summons-index.css', 'js/summons-index.js'].forEach((f) => { if (lookup(f) !== 'ok') sumPageFrame.push(f + ' does not exist'); });
+        if (/<style\b/.test(html)) sumPageFrame.push(PAGE + ': has a <style> of its own');
+        if (!/<\/script>\s*<\/body>\s*<\/html>\s*$/.test(html)) sumPageFrame.push(PAGE + ': the shell should be the last thing in the body');
+        const barWant = (ctx.SITE_NAV || []).map((n) => n.href + '|' + n.label + '|' + (n.id === 'summons' ? 'page' : '') + '|' + (/^lore/.test(n.href) ? 'no-swap' : '')).join('\n');
+        const navs = all(/<nav[^>]*aria-label="Site">([\s\S]*?)<\/nav>/g, html).map((m) => all(/<a ([^>]*)>([^<]*)<\/a>/g, m[1])
+          .map((a) => (/href="([^"]*)"/.exec(a[1]) || [])[1] + '|' + unesc(a[2]) + '|' + ((/aria-current="([^"]*)"/.exec(a[1]) || [])[1] || '') + '|' + (/data-no-swap/.test(a[1]) ? 'no-swap' : '')).join('\n'));
+        if (navs.length !== 2 || navs.some((n) => n !== barWant)) sumPageFrame.push(PAGE + ': its site bar differs from data/site-nav.js');
+        if (all(/<a class="skip-link" href="#main">/g, html).length !== 1 || !/<main class="roster-main" id="main" tabindex="-1">/.test(html) || (html.match(/<h1\b/g) || []).length !== 1) sumPageFrame.push(PAGE + ': needs one skip link, <main class="roster-main" id="main" tabindex="-1"> and one h1');
+        ['toolbar', 'search', 'filter-toggle', 'filter-count', 'count', 'total', 'roster-layout', 'filter-panel', 'clear-filters', 'filter-close', 'filter-find', 'filter-find-none', 'active-chips', 'flat-grid', 'no-results', 'clear-everything', 'spotlight', 'scrim', 'summons-status']
+          .forEach((x) => { if (all(new RegExp(' id="' + x + '"', 'g'), html).length !== 1) sumPageFrame.push(PAGE + ': needs one id="' + x + '" (js/summons-index.js looks for it)'); });
+        const ids = all(/ id="([^"]*)"/g, html).map((m) => m[1]), twice = ids.filter((x, i) => ids.indexOf(x) !== i);
+        if (twice.length) sumPageFrame.push(PAGE + ': the id "' + twice[0] + '" is there twice (a summon\'s slug is its spotlight\'s id)');
+
+        // what the data says the page says, top to bottom
+        const RCOL = [['Striker', '#ff8585'], ['Blaster', '#f0894a'], ['Defender', '#6bb4ff'], ['Healer', '#5fd189'], ['Booster', '#c084fc'], ['Breaker', '#ffd680'], ['Summoner', '#5fe0c8'], ['Berserker', '#ff5757'], ['Plunderer', '#ff7eb3'], ['Adaptive', '#cbd5e1']];
+        const uniOf = (u) => { const a = (AMB.universes || []).find((x) => x.id === u) || {}, x = (IDX.universes || []).find((y) => y.id === u) || {}; const title = x.title || a.title || u;
+          return { title, color: x.color || a.color || '#8b919c', mark: a.emblem || x.emblem || title.replace(/^the\s+/i, '').charAt(0).toUpperCase() }; };
+        const left = (f) => onPage.filter(f).length, say = (n) => n + (n === 1 ? ' summon' : ' summons');
+        const pillWant = (k, v, label, n, col) => 'pill: ' + [k, v, label, n, col, label + ', ' + say(n)].join(' | ');
+        const unis = []; onPage.forEach((o) => { if (!unis.includes(o.uni)) unis.push(o.uni); });
+        const tagOrder = Object.keys(STAGS).concat(Object.keys(TAGS));
+        const want = ['title: Summons — Champions Ultimate Edition', 'crumb: index.html | Home', 'crumb: here | Summons', 'h1: Summons', 'count: ' + onPage.length + ' / ' + onPage.length, 'sec: role | Roles']
+          .concat(RCOL.filter(([x]) => left((o) => o.s.role === x)).map(([x, col]) => pillWant('role', x, x, left((o) => o.s.role === x), col)), ['sec: uni | Universes'],
+            unis.map((u) => pillWant('uni', u, uniOf(u).title, left((o) => o.uni === u), uniOf(u).color)), ['sec: dur | Duration'],
+            ['Persistent', 'Temporary'].filter((d) => left((o) => o.s.duration === d)).map((d) => pillWant('dur', d, d, left((o) => o.s.duration === d), '#5fd189')), ['sec: tag | Mechanic tags'],
+            ...CATS.map(([cat, col]) => { const mine = tagOrder.filter((t) => catOf(t) === cat && left((o) => o.tags.includes(t)));
+              return mine.length ? ['cat: ' + cat + ' | ' + col + ' | ' + mine.length].concat(mine.map((t) => pillWant('tag', t, t, left((o) => o.tags.includes(t)), col))) : []; }),
+            onPage.map((o) => { const u = uniOf(o.uni); return 'card: ' + [o.id, o.s.name, o.r.name, o.own ? o.slug : '', o.s.role, o.s.duration, o.uni, o.tags.join('|'), o.href, o.s.art, o.accent, u.title, u.color, u.mark,
+              o.s.name + ', ' + o.s.role + ', summoned by ' + o.r.name].join(' | '); }),
+            ...onPage.map((o, i) => { const u = uniOf(o.uni); return ['spot: ' + o.id + ' | ' + (i ? 'panel' : 'first') + ' | ' + o.accent, 'art: ' + o.s.art + ' | ' + o.s.name, 'credit: ' + o.credit, 'name: ' + o.s.name, 'subtitle: ' + o.s.subtitle,
+              'badges: ' + [o.s.role, u.title + ' ' + u.color + ' ' + u.mark, o.s.duration].concat(o.s.mount ? ['Mount'] : []).join(' | '), 'open: ' + o.href, 'summary: ' + o.s.summary + '.',
+              'by: champions/' + o.slug + '.html | ' + o.r.portrait + ' | ' + o.r.name + ' | ' + o.ability].concat(o.stats.map((x) => 'stat: ' + x),
+              ...CATS.map(([cat, col]) => o.tags.filter((t) => catOf(t) === cat).map((t) => 'tag: ' + t + ' | ' + col + ' | ' + ((TAGS[t] || STAGS[t]).def || '')))); }));
+
+        // what the page says, read in the order it is written
+        const at2 = (re, s2) => (re.exec(s2) || [])[1] || '';
+        const markOf = (h) => at2(/<img [^>]*src="([^"]*)"/, h) || txt(h);
+        const READ = [
+          [/<title>([\s\S]*?)<\/title>/g, (m) => ['title: ' + txt(m[1])]],
+          [/<nav class="crumb" aria-label="Breadcrumb">([\s\S]*?)<\/nav>/g, (m) => all(/<(a|span)( href="[^"]*"| aria-current="page")>([^<]*)<\/\1>/g, m[1]).map((x) => 'crumb: ' + (at2(/href="([^"]*)"/, x[2]) || 'here') + ' | ' + un(x[3]))],
+          [/<h1 class="page-title">([^<]*)<\/h1><p class="page-subtitle">[^<]*<\/p>/g, (m) => ['h1: ' + un(m[1])]],
+          [/<div class="count-badge"><span class="num" id="count">(\d+)<\/span> \/ <span id="total">(\d+)<\/span><span class="lg"> summons<\/span><\/div>/g, (m) => ['count: ' + m[1] + ' / ' + m[2]]],
+          [/<div class="filter-sec is-open" data-sec="([a-z]+)"[^>]*><button class="fold-head" type="button" aria-expanded="true"><span class="fold-chev"[\s\S]*?<\/span><span class="fold-label">([^<]*)<\/span><span class="fold-active"><\/span><\/button>/g, (m) => ['sec: ' + m[1] + ' | ' + un(m[2])]],
+          [/<div class="filter-cat" data-cat="([^"]*)" style="--tc:([^"]*)"><button class="fold-head" type="button" aria-expanded="(?:true|false)" aria-label="([^"]*)"><span class="fold-chev"[\s\S]*?<\/span><span class="fold-label">([^<]*)<\/span><span class="fold-count" aria-hidden="true">(\d+)<\/span><span class="fold-active"><\/span><\/button>/g,
+            (m) => ['cat: ' + (m[1] === m[4] && un(m[3]) === m[1] + ', ' + m[5] + (m[5] === '1' ? ' tag' : ' tags') ? m[1] : 'names differ') + ' | ' + m[2] + ' | ' + m[5]]],
+          [/<button class="filter-pill" type="button" data-k="([a-z]+)" data-v="([^"]*)" aria-pressed="false" aria-label="([^"]*)" style="--tc:([^"]*)"><span class="pill-label">([^<]*)<\/span><span class="pill-n" aria-hidden="true">(\d+)<\/span><\/button>/g,
+            (m) => ['pill: ' + [m[1], un(m[2]), un(m[5]), m[6], m[4], un(m[3])].join(' | ')]],
+          [/<div class="card-cell" style="--accent:([^"]*)" data-id="([^"]*)" data-name="([^"]*)" data-by="([^"]*)" data-champion="([^"]*)" data-role="([^"]*)" data-dur="([^"]*)" data-uni="([^"]*)" data-tags="([^"]*)"><a class="champion-card" href="([^"]*)" data-role="([^"]*)" aria-label="([^"]*)" style="--accent:([^"]*)"><div class="champion-image"><img alt="" src="([^"]*)"><\/div><div class="champion-overlay"><\/div><span class="card-uni( is-letter)?" aria-hidden="true" title="([^"]*)" style="--uc:([^"]*)">([\s\S]*?)<\/span><div class="role-badge" data-role="([^"]*)">([^<]*)<\/div><div class="champion-name"><span class="nm-main">([^<]*)<\/span><span class="nm-sub">([^<]*)<\/span><\/div><div class="accent-bar"><\/div><\/a><\/div>/g,
+            (m) => ['card: ' + [m[2], m[3] === m[21] ? un(m[3]) : 'two names', m[4] === m[22] ? un(m[4]) : 'two summoners', m[5], m[6] === m[11] && m[6] === m[19] && m[6] === m[20] ? m[6] : 'roles differ', m[7], m[8], un(m[9]), m[10], m[14],
+              m[1] === m[13] ? m[1] : 'accents differ', un(m[16]), m[17], markOf(m[18]), un(m[12])].join(' | ')]],
+          [/<i class="sp-at" id="([^"]*)" hidden><\/i>\s*<article class="sp-panel( is-first)?" data-id="([^"]*)" style="--ac:([^"]*)">/g, (m) => ['spot: ' + (m[1] === m[3] ? m[1] : 'ids differ') + ' | ' + (m[2] ? 'first' : 'panel') + ' | ' + m[4]]],
+          [/<div class="sp-art"><img src="([^"]*)" alt="([^"]*)"(?: loading="lazy")?><p class="sp-credit">([\s\S]*?)<\/p><\/div>/g, (m) => ['art: ' + m[1] + ' | ' + un(m[2]), 'credit: ' + txt(m[3])]],
+          [/<h2 class="sp-name" tabindex="-1"><span class="nm-main">([^<]*)<\/span><\/h2>/g, (m) => ['name: ' + un(m[1])]],
+          [/<p class="sp-real">([^<]*)<\/p>/g, (m) => ['subtitle: ' + un(m[1])]],
+          [/<div class="sp-badges"><span class="sp-badge sp-role" data-role="([^"]*)">([^<]*)<\/span><span class="sp-badge sp-uni" style="--uc:([^"]*)">([\s\S]*?)<\/span><span class="sp-badge si-dur">([^<]*)<\/span>(<span class="sp-badge si-mount">Mount<\/span>)?<\/div>/g,
+            (m) => ['badges: ' + [m[1] === m[2] ? m[1] : 'roles differ', txt(m[4].replace(/<span class="sp-uni-l"[^>]*>[^<]*<\/span>/, '')) + ' ' + m[3] + ' ' + markOf(m[4].replace(/^(<span class="sp-uni-l"[^>]*>[^<]*<\/span>)[\s\S]*$/, '$1'))
+              , m[5]].concat(m[6] ? ['Mount'] : []).join(' | ')]],
+          [/<div class="sp-actions"><a class="sp-open" href="([^"]*)">Open sheet <span aria-hidden="true">→<\/span><\/a><\/div>/g, (m) => ['open: ' + m[1]]],
+          [/<p class="sp-tagline">([\s\S]*?)<\/p>/g, (m) => ['summary: ' + marks(m[1])]],
+          [/<a class="si-by" href="([^"]*)"><img src="([^"]*)" alt="" loading="lazy"><span class="si-by-t"><b>([^<]*)<\/b><i>([^<]*)<\/i><\/span><span class="si-by-go" aria-hidden="true">→<\/span><\/a>/g, (m) => ['by: ' + m[1] + ' | ' + m[2] + ' | ' + un(m[3]) + ' | ' + un(m[4])]],
+          [/<dl class="si-stats">([\s\S]*?)<\/dl>/g, (m) => all(/<div><dt>([^<]*)<\/dt><dd>([^<]*)<\/dd><\/div>/g, m[1]).map((x) => 'stat: ' + x[1] + ' | ' + x[2])],
+          [/<span class="sp-link" style="--tc:([^"]*)" title="([^"]*)">([^<]*)<\/span>/g, (m) => ['tag: ' + un(m[3]) + ' | ' + m[1] + ' | ' + un(m[2])]]
+        ];
+        const found = [];
+        READ.forEach(([re, sayIt]) => all(re, html).forEach((m) => found.push([m.index, sayIt(m), m[0].length])));
+        first(PAGE, [].concat(...found.sort((a, b) => a[0] - b[0]).map((x) => x[1])), want, sumPage);
+        // every spotlight is closed where it should be, and nothing else in the page has words the data does not give
+        if (all(/<article class="sp-panel/g, html).length !== onPage.length || all(/<\/article>/g, html).length !== onPage.length) sumPage.push(PAGE + ': should hold ' + onPage.length + ' spotlight panels, one per summon' + FIXS);
+        let rest = html; found.forEach(([i, , n]) => { rest = rest.slice(0, i) + ' '.repeat(n) + rest.slice(i + n); });
+        const FIXED = ['Skip to the content', 'Allied entities called into battle by Champion abilities.', 'Filters', 'Clear all', '×', 'No roles, universes, durations or tags match.', 'All summons, in roster order',
+          'Search, the filters and the spotlight need JavaScript. Every card opens its summon’s sheet.', 'No summons match', 'Try removing a filter or clearing the search.', 'Clear search and filters', 'Click a summon to see it here.', 'Summoned by', 'Stats', 'Tags'];
+        let over = txt(rest.slice(rest.indexOf('<header class="page-header">'), rest.lastIndexOf('<div class="scrim"')).replace(/<(nav|h1)\b[\s\S]*?<\/\1>/g, ' '));
+        FIXED.forEach((w) => { over = over.split(w).join(' '); });
+        if (over.replace(/\s+/g, '')) sumPage.push(PAGE + ': has words the data does not give: "' + over.replace(/\s+/g, ' ').trim().slice(0, 80) + '"' + FIXS);
+      }
+    }
+    (entries(path.join(ROOT, 'summons')) || []).filter((f) => f.endsWith('.html') && f !== 'template.html' && !sOrder.includes(f.slice(0, -5))).forEach((f) => sumSheet.push('summons/' + f + ': no data file and no summoner (a sheet is written from data/summons/<slug>.js)'));
+    const haveIndex = ctx.SUMMONS || {};
+    if (JSON.stringify(haveIndex) !== JSON.stringify(wantIndex)) {
+      const ids = [...new Set(Object.keys(wantIndex).concat(Object.keys(haveIndex)))], off = ids.filter((id) => JSON.stringify(haveIndex[id]) !== JSON.stringify(wantIndex[id]));
+      (off.length ? off : ['the order']).forEach((id) => sumIndex.push('data/summons.js: ' + id + ' differs from the data files and the summons lists' + FIXS));
+    }
+  }
   check('ERROR', 'Effect lines that name a link and no rule can place (answer them in ' + EXC + ', with a reason)', place);
   check('ERROR', 'Access lines not in the usual words: ' + usual, access);
   check('ERROR', 'Exceptions and summons that match nothing any more', stale);
@@ -627,6 +914,14 @@ const KNOWN = new Map();
   check('ERROR', 'links.html differs from the data: categories, order, counts, portraits or Leaders' + FIX, index);
   check('ERROR', 'index.html (the home page) with the wrong frame: body tag, stylesheets, scripts or site bar (run tools/site/sync_home.py --apply)', homeFrame);
   check('ERROR', 'index.html (the home page) differs from the data: menu, counts, featured Champion, Archive pages or credits (run tools/site/sync_home.py --apply)', home);
+  check('ERROR', 'Summons with no summoner, two summoners or no data file (a summon belongs to the Champion whose `summons` lists it)', sumOwner);
+  check('ERROR', 'Summon data files with a missing or unknown field, role, stat or tag, or that no ability of their summoner summons', sumData);
+  check('ERROR', 'data/summons.js out of step with the summon data files', sumIndex);
+  check('ERROR', 'Summon sheets with the wrong frame: body tag, stylesheets, scripts or site bar (run tools/site/sync_summons.py --apply)', sumFrame);
+  check('ERROR', 'Summon sheets that differ from the data: any name, number, line, tag, colour, credit or link', sumSheet);
+  check('ERROR', 'summons.html with the wrong frame: body tag, stylesheets, scripts, site bar or an id its script needs (run tools/site/sync_summons.py --apply)', sumPageFrame);
+  check('ERROR', 'summons.html differs from the data: a card, its order, a filter pill or its count, or a spotlight (run tools/site/sync_summons.py --apply)', sumPage);
+  check('WARN', 'Summon art with no entry in data/image-credits.js (the sheet says "Artist uncredited")', sumArt);
 }
 
 /* 8. size budget for the data files (Decision 4) */

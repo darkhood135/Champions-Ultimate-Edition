@@ -1,0 +1,83 @@
+/* =====================================================================
+   summon-sheet.css — what a summon sheet adds to the Champion sheet (2026-12-23)
+   Plan: Project doc claude/summons-pages-plan.md (direction A, "Twin").
+
+   A summon sheet (summons/<slug>.html) is written whole by tools/site/sync_summons.py
+   and takes the Champion sheet's layout: css/site-bar.css, css/champion-sheet.css,
+   then this file. Everything here is scoped to <body class="summon-sheet">, so a
+   Champion sheet is never touched. The page has no script of its own.
+   ===================================================================== */
+
+/* the page's accent is the summoner's, set on <body style="--accent: …"> */
+.summon-sheet { --dim: #8b919c; }                        /* small grey text at 4.5:1 on the panels and over the backdrop */
+
+/* Text never sits on the backdrop itself. What a Champion sheet writes straight onto it (the breadcrumb, the count, the
+   art credit, the kit's title and its group names) gets a solid surface here, so it reads at 4.5:1 over any backdrop */
+.summon-sheet .cs-crumbs, .summon-sheet .cs-pn-count, .summon-sheet .cs-portrait-credit, .summon-sheet .cs-kit-title, .summon-sheet .cs-divider span {
+  background: #14161a; border: 1px solid var(--line); text-shadow: none; }
+.summon-sheet .cs-crumbs { border-radius: 999px; padding: 0 16px; min-height: 44px; color: #a3a8b3; }
+.summon-sheet .cs-crumbs li + li::before { color: #8b919c; }
+.summon-sheet .cs-pn-btn { background: #14161a; }
+.summon-sheet .cs-pn-k, .summon-sheet .cs-pn-arrow { color: #a3a8b3; }
+.summon-sheet .cs-pn-count { border-radius: 999px; padding: 7px 12px; color: #a3a8b3; }
+.summon-sheet .cs-portrait-credit { margin-top: 8px; border-radius: 10px; padding: 8px 12px; color: #a3a8b3; }
+.summon-sheet .cs-credit a { color: #c5c8d0; }
+.summon-sheet .cs-kit-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; border-radius: 12px; padding: 12px 18px; }
+.summon-sheet .cs-divider span { border-radius: 999px; padding: 5px 12px; color: #a3a8b3; }
+.summon-sheet .cs-ent-go { color: #8b919c; }
+
+/* the last panel ends above the music pill and the backdrop's credit button, which stay at the bottom of the window */
+.summon-sheet .cs-page { padding-bottom: 84px; }
+
+/* previous / next: the label is 10px here (9.5px on Champion sheets) */
+.summon-sheet .cs-pn-k { font-size: 10px; }
+.summon-sheet .cs-pn-btn:focus-visible, .summon-sheet .cs-crumbs a:focus-visible, .summon-sheet .cs-ent:focus-visible,
+.summon-sheet .cs-credit a:focus-visible, .summon-sheet a.cs-pill:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
+
+/* side column */
+.summon-sheet .cs-ent-desc { color: #a3a8b3; }
+.summon-sheet .ss-quiet { margin: 12px 0 0; font-size: 12px; line-height: 1.5; color: #8b919c; }
+.summon-sheet span.cs-pill { cursor: default; }           /* tags have no tooltip here: their definition is the title */
+
+/* identity: no tier box, so the text has the panel's whole width */
+.summon-sheet .cs-identity { padding-right: 30px; min-height: 0; }
+.summon-sheet .ss-duration { color: #c5c8d0; }
+.summon-sheet a.ss-mount { text-decoration: none; color: #f0f1f3; border-color: var(--accent); }
+.summon-sheet a.ss-mount:hover { background: color-mix(in srgb, var(--accent) 22%, #14161a); }
+.summon-sheet a.ss-mount:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
+.summon-sheet .cs-release { color: #a3a8b3; }
+.summon-sheet .cs-release.is-upcoming { color: #f5c46a; }
+/* the full description opens without a script */
+.summon-sheet .ss-more { margin-top: 16px; }
+.summon-sheet .ss-more summary { display: inline-flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; }
+.summon-sheet .ss-more summary::-webkit-details-marker { display: none; }
+.summon-sheet .ss-more summary::after { content: "\25BE"; }
+.summon-sheet .ss-more[open] summary::after { content: "\25B4"; }
+.summon-sheet .ss-more p { margin: 14px 0 0; font-size: 15px; line-height: 1.65; color: #c5c8d0; max-width: 100ch; }
+
+/* kit */
+.summon-sheet .ss-kitnote { font-size: 12px; font-weight: 500; color: #a3a8b3; letter-spacing: 0; }
+.summon-sheet h3.cs-divider { font: inherit; }           /* kit groups are headings; the look is the span's */
+.summon-sheet .cs-term--link { text-decoration: none; }
+
+/* changelog: every entry is shown (there is no "earlier versions" button) */
+.summon-sheet .cs-log-date { color: #a3a8b3; }
+
+@media (max-width: 999px) {
+  /* a summon's kit is short: on a phone it comes before the stats, links and tags */
+  .summon-sheet .cs-left > .cs-panel { order: 6; align-self: stretch; }
+  .summon-sheet .cs-left > .ss-by { order: 3; }
+  .summon-sheet .cs-kit { order: 4; }
+  .summon-sheet .cs-identity { padding-right: 20px; }
+  .summon-sheet .ss-kitnote { flex-basis: 100%; }
+  /* a long ability name beside a long slot label ("Passive — Reserve") was wider than a 320px phone */
+  .summon-sheet .cs-ab-head { flex-wrap: wrap; }
+  .summon-sheet .cs-kit, .summon-sheet .cs-identity { min-width: 0; }
+  /* 40px targets */
+  .summon-sheet .cs-crumbs a { display: inline-flex; align-items: center; min-height: 40px; }
+  .summon-sheet a.ss-mount, .summon-sheet a.cs-pill, .summon-sheet .ss-more summary { min-height: 40px; display: inline-flex; align-items: center; }
+  /* a link inside a sentence (an artist in the credit, a link named in an effect line) keeps its line's height: the
+     40px is a touch area around it, not a taller line */
+  .summon-sheet .cs-credit a, .summon-sheet .cs-term--link { position: relative; }
+  .summon-sheet .cs-credit a::after, .summon-sheet .cs-term--link::after { content: ""; position: absolute; left: -10px; right: -10px; top: -13px; bottom: -13px; }
+}

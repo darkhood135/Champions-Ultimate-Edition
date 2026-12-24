@@ -12,7 +12,8 @@ It never writes to the site. sync_link_pages.py draws the pages from build().
 
 Where things come from
   Members, honorary members, effect rows   data/champions/*.js, in the order of data/roster.js
-  Effects of summons                       the sheets in summons/*.html (data/summons.js has no effect text)
+  Effects of summons                       data/summons/<slug>.js (since 2026-12-23; before, the sheets' markup). A summon
+                                           belongs to the Champion whose `summons` lists it
   Category, description, universe          data/links.js
   Lines the rules can't decide             tools/roster/link_effects_exceptions.json, each with a reason
 
@@ -29,7 +30,7 @@ Rules (Tyler, 2026-10-21 and 2026-12-21), for a line that names link "X" in quot
 Exit code: 0 all decided, 2 something needs a decision (listed under PROBLEMS).
 Needs Node, to read the data files.
 """
-import html, json, re, subprocess, sys
+import json, re, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -40,10 +41,11 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = process.argv[process.argv.length - 1];
 const ctx = {}; ctx.window = ctx; vm.createContext(ctx);
 const load = (f) => vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
-['data/roster.js', 'data/links.js', 'data/summons.js', 'lore/data/ambience.js'].forEach(load);
-fs.readdirSync(path.join(root, 'data/champions')).filter((f) => f.endsWith('.js') && !f.startsWith('_'))
-  .forEach((f) => load('data/champions/' + f));
-process.stdout.write(JSON.stringify({ roster: ctx.ROSTER, champions: ctx.CHAMPIONS, summons: ctx.SUMMONS,
+['data/roster.js', 'data/links.js', 'lore/data/ambience.js'].forEach(load);
+const each = (dir) => (fs.existsSync(path.join(root, dir)) ? fs.readdirSync(path.join(root, dir)) : [])
+  .filter((f) => f.endsWith('.js') && !f.startsWith('_')).forEach((f) => load(dir + '/' + f));
+each('data/champions'); each('data/summons');
+process.stdout.write(JSON.stringify({ roster: ctx.ROSTER, champions: ctx.CHAMPIONS, summons: ctx.SUMMON_DATA || {},
   links: Object.keys(ctx.LINKS).map((n) => Object.assign({ name: n }, ctx.LINKS[n])),
   universes: (ctx.ARCHIVE_AMBIENCE || {}).universes || [] }));
 """
@@ -91,19 +93,23 @@ def effects_of(slug, c, by_slug):
             d = w("costume", "Costume", via=k["name"]); d["img"] = k.get("img")
             yield d, k.get("effectName") or k["name"], [k["effect"]]
 
-def summon_effects(root, summons, by_name, problems):
-    """The same for summons, read from their sheets; the slug is the summoning Champion's."""
-    for sid, s in summons.items():
-        page = root / s["href"]
-        if not page.is_file(): problems.append("%s: the sheet for %s doesn't exist" % (s["href"], s["name"])); continue
-        t = page.read_text(encoding="utf-8")
-        owner = re.search(r'<a href="\.\./champions/([^"]+)\.html" class="summoner-card">', t)
-        blocks = re.findall(r'<span class="ability-name">(.*?)</span>\s*<span class="ability-tag">(.*?)</span>.*?<ul>(.*?)</ul>', t, re.S)
-        if not owner or len(blocks) != len(re.findall(r'<span class="ability-name">', t)):
-            problems.append("%s: can't read its summoner and abilities in the usual form" % s["href"]); continue
-        for name, tag, ul in blocks:
-            lines = [html.unescape(re.sub(r"<[^>]+>", "", re.sub(r"</?(?:strong|b)>", "**", li))).strip() for li in re.findall(r"<li>(.*?)</li>", ul, re.S)]
-            yield owner.group(1), dict(kind="summon", slot=html.unescape(tag), via=s["name"], form=None, href=s["href"]), html.unescape(name), lines
+def summon_effects(order, champions, summons, problems):
+    """The same for summons, from data/summons/<slug>.js; the slug is the summoning Champion's: the one whose `summons` lists it.
+    Slots are named as on the summon's sheet: Basic, Special 1…, Passive 1… (a summon's kit is fixed, so nothing is in reserve)."""
+    owner = {}
+    for slug in order:
+        for sid in champions[slug].get("summons") or []:
+            if sid in owner: problems.append("data/summons/%s.js: listed in `summons` by both %s and %s" % (sid, owner[sid], slug)); continue
+            owner[sid] = slug
+            s = summons.get(sid)
+            if not s: problems.append("data/champions/%s.js lists the summon %s, which has no data/summons/%s.js" % (slug, sid, sid)); continue
+            k = s.get("kit") or {}
+            kit = ([("Basic", k["basic"])] if k.get("basic") else []) + [("Special %d" % (i + 1), a) for i, a in enumerate(k.get("specials") or [])] \
+                + [("Passive %d" % (i + 1), a) for i, a in enumerate(k.get("passives") or [])]
+            for slot_, a in kit:
+                yield slug, dict(kind="summon", slot=slot_, via=s["name"], form=None, href="summons/%s.html" % sid), a["name"], a.get("effects") or []
+    for sid in summons:
+        if sid not in owner: problems.append("data/summons/%s.js: no Champion lists this summon in `summons`" % sid)
 
 # ---------- the rules ----------
 ACCESS_TAIL = r'can receive buffs granted to "([^"]+)" allies \(including Leader Abilities\)\.?$'
@@ -144,7 +150,7 @@ def build(root):
     root = Path(root).resolve()
     data, problems = read_data(root), []
     roster, champions, links = data["roster"], data["champions"], data["links"]
-    by_slug, by_name = {r["slug"]: r for r in roster}, {r["name"]: r for r in roster}
+    by_slug = {r["slug"]: r for r in roster}
     known = {l["name"] for l in links}
     order = [r["slug"] for r in roster if r["slug"] in champions]
     raw = json.loads((root / EXCEPTIONS).read_text(encoding="utf-8")) if (root / EXCEPTIONS).is_file() else {"lines": [], "context": []}
@@ -158,7 +164,7 @@ def build(root):
 
     # every line that names a link, in roster order; a summon's lines follow its summoner's own
     summoned = {}
-    for slug, where, ability, lines in summon_effects(root, data["summons"], by_name, problems):
+    for slug, where, ability, lines in summon_effects(order, champions, data["summons"], problems):
         summoned.setdefault(slug, []).append((where, ability, lines))
     stats = dict(lines=0, pairs=0, excepted=0)
 

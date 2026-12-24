@@ -6,690 +6,105 @@
 <title>Dark Rider — Champions Ultimate Edition</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background: #0d0e11;
-    color: #f0f1f3;
-    line-height: 1.55;
-    padding: 36px 28px;
-    min-height: 100vh;
-  }
-
-  .sheet {
-    max-width: 1320px;
-    margin: 0 auto;
-  }
-
-  /* ====================== BACK LINK ====================== */
-  .back-link {
-    color: #a3a8b3;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: 0.5px;
-    margin-bottom: 20px;
-    display: inline-block;
-    transition: color 0.15s ease;
-  }
-
-  .back-link:hover { color: #e5383b; }
-
-  /* ====================== HERO BAR ====================== */
-  .hero-bar {
-    display: grid;
-    grid-template-columns: 340px 1fr;
-    gap: 18px;
-    margin-bottom: 18px;
-  }
-
-  .character-image {
-    background: #17181c;
-    border-radius: 14px;
-    aspect-ratio: 1 / 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #4f535c;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 2.5px;
-    border: 1px solid #2c3038;
-    overflow: hidden;
-  }
-
-  .character-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .identity {
-    background: #14161a;
-    border-radius: 14px;
-    padding: 28px 32px;
-    border: 1px solid #2c3038;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-
-  .name {
-    font-size: 40px;
-    font-weight: 800;
-    color: #e5383b;
-    letter-spacing: -0.5px;
-    line-height: 1.1;
-    margin-bottom: 4px;
-  }
-
-  .subtitle {
-    font-size: 15px;
-    color: #a3a8b3;
-    font-weight: 500;
-    font-style: italic;
-    margin-bottom: 14px;
-  }
-
-  .role-badge {
-    display: inline-block;
-    background: rgba(229, 56, 59, 0.12);
-    color: #fc8181;
-    font-size: 12px;
-    font-weight: 700;
-    padding: 4px 12px;
-    border-radius: 999px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    margin-bottom: 18px;
-    border: 1px solid rgba(229, 56, 59, 0.3);
-    align-self: flex-start;
-  }
-
-  .description {
-    color: #c5c8d0;
-    font-size: 15px;
-    line-height: 1.6;
-    margin-bottom: 16px;
-  }
-
-  .quote {
-    font-style: italic;
-    color: #f0f1f3;
-    font-size: 15px;
-    font-weight: 600;
-    border-left: 3px solid #e5383b;
-    padding-left: 14px;
-    line-height: 1.5;
-  }
-
-  /* ====================== MAIN GRID ====================== */
-  .main-grid {
-    display: grid;
-    grid-template-columns: 340px 1fr;
-    gap: 18px;
-  }
-
-  .left-col, .right-col {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  /* ====================== SIDE PANELS ====================== */
-  .panel {
-    background: #14161a;
-    border-radius: 14px;
-    padding: 18px 22px;
-    border: 1px solid #2c3038;
-  }
-
-  .panel-title {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
-    color: #6b7280;
-    margin-bottom: 12px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #2c3038;
-  }
-
-  .stat-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 5px 0;
-    font-size: 14px;
-  }
-
-  .stat-row .label { color: #a3a8b3; font-weight: 500; }
-  .stat-row .value { color: #f0f1f3; font-weight: 600; }
-
-  .pill-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .pill {
-    background: rgba(255, 255, 255, 0.06);
-    color: #d0d3da;
-    font-size: 12px;
-    font-weight: 500;
-    padding: 4px 11px;
-    border-radius: 6px;
-    border: 1px solid #2c3038;
-  }
-
-  a.pill {
-    text-decoration: none;
-    cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-  }
-
-  a.pill:hover {
-    background: rgba(229, 56, 59, 0.1);
-    border-color: #e5383b;
-    color: #f0f1f3;
-  }
-
-  /* ====================== SPAWNED BY ====================== */
-  .summoner-card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-decoration: none;
-    color: #f0f1f3;
-    padding: 6px 0 2px;
-    transition: transform 0.15s ease;
-  }
-
-  .summoner-card:hover {
-    transform: translateY(-2px);
-  }
-
-  .summoner-portrait {
-    width: 100%;
-    max-width: 220px;
-    aspect-ratio: 1 / 1;
-    border-radius: 50%;
-    background: #1c1d20;
-    border: 3px solid #2c3038;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
-    margin-bottom: 16px;
-    color: #6b7280;
-    font-size: 20px;
-    font-weight: 800;
-    letter-spacing: 2px;
-  }
-
-  .summoner-card:hover .summoner-portrait {
-    border-color: #e5383b;
-    transform: scale(1.03);
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
-  }
-
-  .summoner-portrait img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .summoner-name {
-    font-size: 20px;
-    font-weight: 800;
-    color: #f0f1f3;
-    text-align: center;
-    letter-spacing: -0.3px;
-    margin-bottom: 4px;
-  }
-
-  .summoner-realname {
-    font-size: 13px;
-    color: #a3a8b3;
-    font-style: italic;
-    text-align: center;
-    margin-bottom: 8px;
-  }
-
-  .summoner-role-line {
-    font-size: 11px;
-    color: #fc8181;
-    text-align: center;
-    letter-spacing: 1.4px;
-    text-transform: uppercase;
-    font-weight: 700;
-    padding-top: 8px;
-    border-top: 1px solid #2c3038;
-    width: 100%;
-    margin-top: 2px;
-  }
-
-  /* ====================== ABILITY CARDS ====================== */
-  .right-col-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    padding: 4px 6px 0;
-  }
-
-  .right-col-header h2 {
-    font-size: 22px;
-    font-weight: 700;
-  }
-
-  .stack-note {
-    font-size: 12px;
-    color: #6b7280;
-    font-weight: 500;
-  }
-
-  .section-divider {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin: 14px 6px 0;
-    color: #6b7280;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
-  }
-
-  .section-divider::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: #2c3038;
-  }
-
-  .ability {
-    border-radius: 14px;
-    padding: 20px 24px;
-    border: 1px solid transparent;
-  }
-
-  .ability-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: 6px;
-    gap: 12px;
-  }
-
-  .ability-name {
-    font-size: 17px;
-    font-weight: 700;
-    letter-spacing: -0.2px;
-  }
-
-  .ability-tag {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    opacity: 0.65;
-    white-space: nowrap;
-  }
-
-  .ability-meta {
-    font-size: 13px;
-    font-style: italic;
-    font-weight: 500;
-    margin-bottom: 12px;
-    opacity: 0.85;
-  }
-
-  .ability ul {
-    list-style: none;
-    padding: 0;
-  }
-
-  .ability ul li {
-    position: relative;
-    padding-left: 18px;
-    font-size: 14px;
-    margin-bottom: 6px;
-    line-height: 1.5;
-  }
-
-  .ability ul li::before {
-    content: '•';
-    position: absolute;
-    left: 4px;
-    font-weight: 700;
-  }
-
-  em.kw { font-style: normal; font-weight: 700; }
-
-  /* ====================== ABILITY COLOR VARIANTS ======================
-     Shadow theme — Crimson / Black / White palette.
-       Crimson = his stripes and eyes, the Dark Rider's paint.
-       Black = the Ultimate Life Form, the bike's armored frame.
-       White = his chest fur, the chrome.
-     Matches Shadow's own sheet — the summon wears its master's colors. */
-
-  .ability--basic {
-    background: #170a0b;          /* near-black crimson */
-    border: 1px solid #7f1d1d;
-    color: #f0f1f3;
-  }
-  .ability--basic .ability-name { color: #fc8181; }
-  .ability--basic .ability-tag  { color: #e5383b; }
-  .ability--basic .ability-meta { color: #e5383b; }
-
-  .ability--special-1 { background: #dc2626; color: #fee2e2; } /* crimson */
-  .ability--special-2 { background: #3f3f46; color: #fafafa; } /* gunmetal */
-
-  .ability--core-passive {
-    background: #120708;          /* deep crimson-black */
-    color: #fecaca;
-  }
-
-  .ability--passive {
-    background: #e5e7eb;          /* white chest fur */
-    color: #1c1012;
-  }
-
-  .ability--ultimatum {
-    background: #7f1d1d;          /* chaos red */
-    color: #fee2e2;
-  }
-
-  /* ====================== CHANGELOG ====================== */
-  .changelog-section {
-    margin-top: 18px;
-    background: #14161a;
-    border-radius: 14px;
-    padding: 28px 32px;
-    border: 1px solid #2c3038;
-  }
-
-  .changelog-section .section-divider {
-    margin: 0 0 20px;
-  }
-
-  .changelog-intro {
-    font-size: 13px;
-    color: #6b7280;
-    font-style: italic;
-    margin-bottom: 22px;
-  }
-
-  .changelog-entries {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .changelog-entry {
-    background: #1c1d20;
-    border-radius: 10px;
-    padding: 16px 20px 18px;
-    border-left: 3px solid #2c3038;
-  }
-
-  .changelog-entry.release { border-left-color: #e5383b; }
-
-  .entry-meta {
-    display: flex;
-    align-items: baseline;
-    gap: 14px;
-    margin-bottom: 12px;
-  }
-
-  .entry-meta .version {
-    font-size: 15px;
-    font-weight: 700;
-    color: #f0f1f3;
-  }
-
-  .entry-meta .date {
-    font-size: 12px;
-    color: #6b7280;
-    font-style: italic;
-  }
-
-  .changes {
-    list-style: none;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-bottom: 0;
-  }
-
-  .changes li {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    font-size: 13.5px;
-    line-height: 1.55;
-    color: #c5c8d0;
-  }
-
-  .change-tag {
-    flex-shrink: 0;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1.2px;
-    padding: 3px 8px;
-    border-radius: 4px;
-    text-transform: uppercase;
-    line-height: 1.4;
-    min-width: 64px;
-    text-align: center;
-  }
-
-  .changes li.buff    .change-tag { background: rgba(63, 177, 108, 0.15); color: #5fd189; border: 1px solid rgba(63, 177, 108, 0.4); }
-  .changes li.nerf    .change-tag { background: rgba(214, 58, 58, 0.15);  color: #ff7878; border: 1px solid rgba(214, 58, 58, 0.4); }
-  .changes li.rework  .change-tag { background: rgba(139, 63, 219, 0.15); color: #b378f0; border: 1px solid rgba(139, 63, 219, 0.4); }
-  .changes li.release .change-tag { background: rgba(229, 56, 59, 0.15); color: #fc8181; border: 1px solid rgba(229, 56, 59, 0.4); }
-
-  .rationale {
-    font-size: 12.5px;
-    color: #a3a8b3;
-    font-style: italic;
-    line-height: 1.55;
-    margin-top: 12px;
-    padding: 10px 14px;
-    background: rgba(255, 255, 255, 0.025);
-    border-left: 2px solid #3c4047;
-    border-radius: 4px;
-  }
-
-  .rationale::before {
-    content: 'Rationale: ';
-    color: #6b7280;
-    font-weight: 700;
-    font-style: normal;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    font-size: 10px;
-    margin-right: 4px;
-  }
-
-  /* ====================== RESPONSIVE ====================== */
-  @media (max-width: 1000px) {
-    .hero-bar, .main-grid {
-      grid-template-columns: 1fr;
-    }
-    .character-image {
-      max-width: 400px;
-      margin: 0 auto;
-    }
-  }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site-bar.css">
+<link rel="stylesheet" href="../css/champion-sheet.css">
+<link rel="stylesheet" href="../css/summon-sheet.css">
 </head>
-<body>
-<div class="sheet">
-
-  <a href="../summons.html" class="back-link">← Back to Summons</a>
-
-  <!-- =============================================
-       HERO BAR — Summon image and identity
-       ============================================= -->
-  <div class="hero-bar">
-    <div class="character-image">
-      <!-- <img src="../images/summon-images/boom-tube.jpg" alt="Boom Tube"> -->
-      <img src="../images/summon-images/dark-rider.jpg" alt="Dark Rider">
-    </div>
-
-    <div class="identity">
-      <h1 class="name">Dark Rider</h1>
-      <p class="subtitle">Shadow's Motorcycle</p>
-      <span class="role-badge">Booster</span>
-      <p class="description">
-        With a snarl of its engine, the Dark Rider tears onto the battlefield, black and crimson as its master: a heavy, low-slung motorcycle that Shadow has never once needed and rides anyway. The Ultimate Life Form could leave it in the dust on his own two feet, but speed was never the point. The machine lets him fight on the move, hands free for a Chaos Spear or a weapon, its armored frame taking the punishment that would otherwise land on him while he carves through the enemy line at full throttle. There is a cold, deliberate style to it, too: the roar that announces him long before he arrives, the skid that stops him exactly where he means to be, the unhurried way he swings down from the seat once the fight is done. Shadow would deny it has anything to do with image. Everyone else knows better.
-      </p>
-      <p class="quote">"Where's that damn fourth Chaos Emerald?"</p>
-    </div>
-  </div>
-
-  <!-- =============================================
-       MAIN GRID — Stats / Vitals / Links / Tags / Spawned By | Kit
-       ============================================= -->
-  <div class="main-grid">
-
-    <!-- LEFT COLUMN ============================ -->
-    <aside class="left-col">
-
-      <!-- Stats -->
-      <div class="panel">
-        <div class="panel-title">Stats</div>
-        <div class="stat-row"><span class="label">MAX HP</span><span class="value">3,200</span></div>
-        <div class="stat-row"><span class="label">ATK</span><span class="value">300</span></div>
-        <div class="stat-row"><span class="label">MAG</span><span class="value">N/A</span></div>
-        <div class="stat-row"><span class="label">HEAL</span><span class="value">N/A</span></div>
-        <div class="stat-row"><span class="label">DEF</span><span class="value">180</span></div>
-        <div class="stat-row"><span class="label">RES</span><span class="value">20</span></div>
-        <div class="stat-row"><span class="label">ACC</span><span class="value">N/A</span></div>
-        <div class="stat-row"><span class="label">CRIT</span><span class="value">N/A</span></div>
-        <div class="stat-row"><span class="label">CRIT RATE</span><span class="value">N/A</span></div>
-        <div class="stat-row"><span class="label">SPD</span><span class="value">N/A</span></div>
-        <div class="stat-row"><span class="label">EVA</span><span class="value">N/A</span></div>
-        <div class="stat-row"><span class="label">SIZE</span><span class="value">1x1</span></div>
-      </div>
-
-      <!-- Vitals -->
-      <div class="panel">
-        <div class="panel-title">Vitals</div>
-        <div class="stat-row"><span class="label">MAX EN</span><span class="value">N/A</span></div>
-        <div class="stat-row"><span class="label">MAX STA</span><span class="value">10</span></div>
-        <div class="stat-row"><span class="label">REGEN</span><span class="value">N/A</span></div>
-      </div>
-
-      <!-- Links -->
-      <div class="panel">
-        <div class="panel-title">Links</div>
-        <div class="pill-group">
-          <a href="../links/sonic-the-hedgehog.html" class="pill">Sonic the Hedgehog</a>
-          <a href="../summons.html" class="pill">Temporary</a>
-        </div>
-      </div>
-
-      <!-- Tags -->
-      <div class="panel">
-        <div class="panel-title">Tags</div>
-        <div class="pill-group">
-          <span class="pill">Mobile</span>
-          <span class="pill">Mount</span>
-          <span class="pill">Cover</span>
-          <span class="pill">Death Explosion</span>
-        </div>
-      </div>
-
-      <!-- Spawned By — big round portrait linking to the summoning Champion -->
-      <div class="panel">
-        <div class="panel-title">Spawned By</div>
-        <a href="../champions/shadow.html" class="summoner-card">
-          <div class="summoner-portrait">
-            <!-- <img src="../images/champion-images/the-summoner.jpg" alt="The Summoner"> -->
-            <img src="../images/champion-images/shadow.jpg" alt="Shadow">
-          </div>
-          <div class="summoner-name">Shadow</div>
-          <p class="summoner-realname">Shadow the Hedgehog</p>
-          <div class="summoner-role-line">Blaster &middot; Sonic the Hedgehog</div>
-        </a>
-      </div>
-
-    </aside>
-
-    <!-- RIGHT COLUMN ============================ -->
-    <main class="right-col">
-
-      <div class="right-col-header">
-        <h2>Combat Kit</h2>
-        <span class="stack-note">Fixed kit &mdash; summons don't swap abilities</span>
-      </div>
-
-      <!-- PASSIVE ABILITIES -->
-      <div class="section-divider">Passive Abilities</div>
-
-      <div class="ability ability--core-passive">
-        <div class="ability-header">
-          <span class="ability-name">Riding in Style</span>
-          <span class="ability-tag">Passive 1</span>
-        </div>
-        <ul>
-          <li>The summoner can ride and dismount from this summon at will.</li>
-          <li>The rider cannot perform attacks while riding (excluding Pistol Fire).</li>
-          <li>The rider of this summon, when moving, will consume the summon's STA first (until depleted).</li>
-          <li>The rider dismounts automatically upon transforming.</li>
-        </ul>
-      </div>
-
-      <div class="ability ability--passive">
-        <div class="ability-header">
-          <span class="ability-name">Metal Exterior</span>
-          <span class="ability-tag">Passive 2</span>
-        </div>
-        <ul>
-          <li>60% of ATK damage directed at the rider will instead be directed at this summon.</li>
-          <li>30% of MAG damage directed at the rider will instead be directed at this summon.</li>
-          <li>This summon restores 5 STA per turn.</li>
-          <li>Cannot receive healing or buffs from any source.</li>
-          <li>Expires after 2 turns.</li>
-          <li>Deals 200% ATK damage to any ally or enemy within 1 panel of this mount if it is destroyed prior to expiration.</li>
-          <li>The damage upon destruction does not affect Shadow.</li>
-        </ul>
-      </div>
-
-    </main>
-  </div>
-
-  <!-- =============================================
-       CHANGELOG
-       ============================================= -->
-  <section class="changelog-section">
-    <div class="section-divider">Changelog</div>
-    <p class="changelog-intro">Balance changes since this Summon's release. Newest first.</p>
-
-    <div class="changelog-entries">
-
-      <div class="changelog-entry release">
-        <div class="entry-meta">
-          <span class="version">v1.5.0</span>
-          <span class="date">September 28th, 2027</span>
-        </div>
-        <ul class="changes">
-          <li class="release">
-            <span class="change-tag">Release</span>
-            <span>Dark Rider enters the roster as a Summon.</span>
-          </li>
-        </ul>
-      </div>
-
-    </div>
-  </section>
+<body class="summon-sheet" data-page="summon" data-universe="sonic-the-hedgehog" data-champion="shadow" data-summon="dark-rider" style="--accent:#e5383b">
+<!-- Written by tools/site/sync_summons.py from data/summons/dark-rider.js. Edit the data file, not this page. -->
+<!-- SITE BAR: written by tools/site/sync_site_bar.py from data/site-nav.js -->
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="site-bar"><div class="site-bar-in">
+  <a class="site-brand wm" href="../index.html" aria-label="Champions Ultimate Edition, home"><b>CHAMPI<i class="wm-o"></i>NS</b><span>ULTIMATE EDITION</span></a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="../champions.html">Champions</a>
+    <a href="../links.html">Links</a>
+    <a href="../items.html">Items</a>
+    <a href="../summons.html" aria-current="true">Summons</a>
+    <a href="../enemies.html">Enemies</a>
+    <a href="../battlefields.html">Battlefields</a>
+    <a href="../artifacts.html">Artifacts</a>
+    <a href="../catechism.html">The Catechism</a>
+    <a href="../lore.html" data-no-swap>The Archive</a>
+  </nav>
+  <details class="site-menu"><summary>Menu</summary>
+    <nav aria-label="Site">
+      <a href="../champions.html">Champions</a>
+      <a href="../links.html">Links</a>
+      <a href="../items.html">Items</a>
+      <a href="../summons.html" aria-current="true">Summons</a>
+      <a href="../enemies.html">Enemies</a>
+      <a href="../battlefields.html">Battlefields</a>
+      <a href="../artifacts.html">Artifacts</a>
+      <a href="../catechism.html">The Catechism</a>
+      <a href="../lore.html" data-no-swap>The Archive</a>
+    </nav></details>
+</div></header>
+<!-- /SITE BAR -->
+<div class="cs-root"><div class="cs-page">
+<nav class="cs-top" aria-label="Summon navigation">
+<ol class="cs-crumbs"><li><a href="../index.html">Home</a></li><li><a href="../summons.html">Summons</a></li><li><span aria-current="page">Dark Rider</span></li></ol>
+<div class="cs-pn"><a class="cs-pn-btn is-prev" rel="prev" href="../summons/loki-clone.html" aria-label="Previous summon: Loki Clone"><span class="cs-pn-arrow" aria-hidden="true">←</span><img class="cs-pn-face" src="../images/summon-images/loki-clones.jpg" alt="" loading="lazy"><span class="cs-pn-text"><span class="cs-pn-k">Previous</span><span class="cs-pn-name">Loki Clone</span></span></a><span class="cs-pn-count">3 / 11</span><a class="cs-pn-btn is-next" rel="next" href="../summons/speedster-afterimage.html" aria-label="Next summon: Speedster Afterimage"><span class="cs-pn-arrow" aria-hidden="true">→</span><img class="cs-pn-face" src="../images/summon-images/speedster-afterimage.jpg" alt="" loading="lazy"><span class="cs-pn-text"><span class="cs-pn-k">Next</span><span class="cs-pn-name">Speedster Afterimage</span></span></a></div>
+</nav>
+<div class="cs-grid">
+<aside class="cs-left">
+<div class="cs-portrait-wrap"><div class="cs-portrait character-image no-anim"><img src="../images/summon-images/dark-rider.jpg" alt="Dark Rider" class="is-on"></div>
+<div class="cs-credit cs-portrait-credit">Art by <a href="https://www.deviantart.com/raseinn" target="_blank" rel="noopener">raseinn</a></div></div>
+<section class="cs-panel ss-by"><h2 class="cs-panel-title">Summoned by</h2>
+<a class="cs-ent" href="../champions/shadow.html"><span class="cs-ent-icon"><img src="../images/champion-images/shadow.jpg" alt=""></span><span class="cs-ent-text"><span class="cs-ent-name">Shadow</span><span class="cs-ent-desc">Blaster · Sonic the Hedgehog</span></span><span class="cs-ent-go" aria-hidden="true">→</span></a></section>
+<section class="cs-panel cs-stats"><h2 class="cs-panel-title">Stats</h2>
+<dl class="cs-stat-grid"><div class="cs-stat"><dt>MAX HP</dt><dd>3,200</dd></div><div class="cs-stat"><dt>ATK</dt><dd>300</dd></div><div class="cs-stat"><dt>DEF</dt><dd>180</dd></div><div class="cs-stat"><dt>RES</dt><dd>20</dd></div><div class="cs-stat"><dt>SIZE</dt><dd>1×1</dd></div><div class="cs-stat"><dt>MAX STA</dt><dd>10</dd></div></dl>
+<p class="ss-quiet">Has no MAG, HEAL, ACC, CRIT, CRIT RATE, SPD, EVA, MAX EN or REGEN.</p>
+</section>
+<section class="cs-panel"><h2 class="cs-panel-title">Links</h2><div class="cs-pills"><a class="cs-pill" style="--c:#a66ef7" href="../links/sonic-the-hedgehog.html">Sonic the Hedgehog</a></div></section>
+<section class="cs-panel"><h2 class="cs-panel-title">Tags</h2>
+<div class="cs-tag-group" style="--c:#2dd4bf"><div class="cs-tag-cat">Movement</div><div class="cs-pills"><span class="cs-pill" title="Moves around the battlefield, by itself or carrying its rider.">Mobile</span><span class="cs-pill" title="Can be ridden by its summoner. See Mounting in The Catechism.">Mount</span></div></div>
+<div class="cs-tag-group" style="--c:#60a5fa"><div class="cs-tag-cat">Mitigation</div><div class="cs-pills"><span class="cs-pill" title="Takes damage in an ally&#x27;s place.">Cover</span></div></div>
+<div class="cs-tag-group" style="--c:#fb923c"><div class="cs-tag-cat">Offense</div><div class="cs-pills"><span class="cs-pill" title="Damages or afflicts the units around it when it is defeated, destroyed or runs out of time.">Death Explosion</span></div></div>
+</section>
+</aside>
+<main class="cs-right" id="main" tabindex="-1">
+<section class="cs-panel cs-identity">
+<h1 class="name cs-name">Dark Rider</h1>
+<p class="cs-real">Shadow's Motorcycle</p>
+<div class="cs-badges"><span class="cs-badge cs-role">Booster</span><span class="cs-badge ss-duration">Temporary</span><a class="cs-badge ss-mount" href="../catechism.html#mounting">Mount · how riding works <span aria-hidden="true">→</span></a><span class="cs-badge cs-release is-upcoming" title="September 28, 2027">Coming in v1.5.0</span></div>
+<p class="cs-tagline">Mount that soaks damage aimed at Shadow; explodes if destroyed; lasts 2 turns.</p>
+<blockquote class="cs-quote">“Where's that damn fourth Chaos Emerald?”</blockquote>
+<details class="ss-more"><summary class="cs-btn">Read full description</summary>
+<p>With a snarl of its engine, the Dark Rider tears onto the battlefield, black and crimson as its master: a heavy, low-slung motorcycle that Shadow has never once needed and rides anyway. The Ultimate Life Form could leave it in the dust on his own two feet, but speed was never the point. The machine lets him fight on the move, hands free for a Chaos Spear or a weapon, its armored frame taking the punishment that would otherwise land on him while he carves through the enemy line at full throttle. There is a cold, deliberate style to it, too: the roar that announces him long before he arrives, the skid that stops him exactly where he means to be, the unhurried way he swings down from the seat once the fight is done. Shadow would deny it has anything to do with image. Everyone else knows better.</p>
+</details>
+</section>
+<div class="cs-kit"><h2 class="cs-kit-title">Combat Kit <span class="ss-kitnote">Fixed kit — summons don’t swap abilities</span></h2>
+<h3 class="cs-divider"><span>Passive Abilities</span></h3>
+<div class="cs-cards">
+<article class="cs-ab" style="--acc:#fecaca"><header class="cs-ab-head"><h4 class="cs-ab-name">Riding in Style</h4><span class="cs-ab-slot">Passive 1</span></header><ul class="cs-ab-effects">
+<li>The summoner can ride and dismount from this summon at will.</li>
+<li>The rider cannot perform attacks while riding (excluding Pistol Fire).</li>
+<li>The rider of this summon, when moving, will consume the summon's STA first (until depleted).</li>
+<li>The rider dismounts automatically upon transforming.</li>
+</ul></article>
+<article class="cs-ab" style="--acc:#e5e7eb"><header class="cs-ab-head"><h4 class="cs-ab-name">Metal Exterior</h4><span class="cs-ab-slot">Passive 2</span></header><ul class="cs-ab-effects">
+<li>60% of ATK damage directed at the rider will instead be directed at this summon.</li>
+<li>30% of MAG damage directed at the rider will instead be directed at this summon.</li>
+<li>This summon restores 5 STA per turn.</li>
+<li>Cannot receive healing or buffs from any source.</li>
+<li>Expires after 2 turns.</li>
+<li>Deals 200% ATK damage to any ally or enemy within 1 panel of this mount if it is destroyed prior to expiration.</li>
+<li>The damage upon destruction does not affect Shadow.</li>
+</ul></article>
 </div>
+<h3 class="cs-divider"><span>In Shadow’s kit</span></h3>
+<div class="cs-cards">
+<article class="cs-ab is-full" style="--acc:#e5383b"><header class="cs-ab-head"><h4 class="cs-ab-name">Motorcycle</h4><span class="cs-ab-slot">Special — Reserve</span></header><div class="cs-ab-meta">Type: Support · Target: Self · Energy: 20 · Cooldown: 4 turns · Range: N/A</div><ul class="cs-ab-effects">
+<li>Summons Dark Rider (for <strong>2 turns</strong>) onto self (immediately mounting it).</li>
+</ul></article>
+</div>
+</div>
+</main>
+</div>
+</div></div>
+<script src="../js/site-page.js"></script>
+<script src="../lore/archive-shell.js"></script>
 </body>
 </html>
