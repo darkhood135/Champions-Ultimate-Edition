@@ -4,6 +4,7 @@
    data/items.js from this file. Who creates it is read from the Champions' kits
    and `items` lists; its release follows theirs. Fields: data/items/_template.js.
    Filled 2026-12-23 from the hand-written sheet, word for word.
+   2026-12-24, Tyler's ruling: its MAG damage is lowered by RES, as a MAG ability's is.
    ===================================================================== */
 window.ITEM_DATA = window.ITEM_DATA || {};
 window.ITEM_DATA['firework'] = {
@@ -18,7 +19,7 @@ window.ITEM_DATA['firework'] = {
   effect: { name: 'Thundering Boom', target: 'One Panel + AoE (1 panel)', range: '8',
     lines: [
       'Explodes in a 1-panel radius around the targeted panel.',
-      'All Champions in the explosion take **1,000 MAG damage**.',
+      'All Champions in the explosion take **1,000 MAG damage** (lowered by RES).',
       'Consumed on use.'
     ] },
 
