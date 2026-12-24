@@ -25,6 +25,10 @@ keys      headings, names of links, skip link, visible focus on every tab stop, 
 music     off: nothing plays. On: a Champion's sheet > the item they create > the next item > its creator keeps the music
           going: the item's universe's theme, Multiversal's for an item with no home (needs the audio files; without
           them it says so and is skipped)
+tips      a status named in quotes is a term and js/term-tips.js opens its box (sheet_tips.py): every term on every sheet
+          by hover (2000px), by keyboard (1100px) and by tap (390 and 320px) shows the status's name, tier and effect as
+          data/statuses.js has them, inside the window; a second tap and Esc close it; contrast with each box open;
+          40px press areas; without JavaScript the same words, the tier's colour and no box; both files load
 
 items.html:
 links     every link leads to a file; every card's link is its sheet, A to Z
@@ -62,7 +66,7 @@ HERE = Path(__file__).resolve().parent
 sys.dont_write_bytecode = True
 sys.path[:0] = [str(HERE.parent / 'roster'), str(HERE)]
 import phase1_common as C, a11y as A, sync_items
-import test_link_pages as L
+import test_link_pages as L, sheet_tips
 from playwright.sync_api import sync_playwright
 
 WIDTHS = [(2000, 1100), (1500, 900), (1100, 900), (1000, 900), (999, 900), (640, 900), (390, 844), (320, 568)]
@@ -454,7 +458,7 @@ def index_tests(R, S, a, root, M, context, want):
 
 def main():
     a = C.args(lambda ap: (ap.add_argument('--fonts'), ap.add_argument('--only', default=''), ap.add_argument('--pages', default='sheets,index')))
-    want = set(a.only.split(',')) if a.only else set('links nojs layout files contrast keys music filters select'.split())
+    want = set(a.only.split(',')) if a.only else set('links nojs layout files contrast keys music tips filters select'.split())
     index_want = want
     if 'sheets' not in a.pages: want = set()
     R, root = C.Report('items'), Path(a.root)
@@ -662,6 +666,7 @@ def main():
                 pg.go_back(); play('multiversal'); pg.wait_for_timeout(1500)
                 step('.it-by .cs-ent', 'champion-batman', 'Smoke Grenade > Batman\u2019s sheet, by "Created by": his theme, as on any visit', False)
                 c.close()
+        if 'tips' in want: sheet_tips.run(R, S, root, context, [(m['name'], m['href']) for m in I], 'item')
         if 'index' in a.pages: index_tests(R, S, a, root, M, context, index_want)
         b.close()
     return R.save(a.out)

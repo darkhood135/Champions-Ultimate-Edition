@@ -165,6 +165,23 @@ const bySlug = Object.fromEntries(ROSTER.map((r) => [r.slug, r]));
     }
   }
   check('ERROR', 'References whose file name differs in case from the file on disk (or a missing script/CSS)', caseRefs);
+
+  // Every stub loads js/term-tips.js (the box a term opens, shared with the item and summon sheets since 2026-12-24) once,
+  // after data/statuses.js, which it reads, and before js/champion-sheet.js, which hands it what the other terms say.
+  const noTips = [];
+  for (const r of finished) {
+    const s = 'champions/' + r.slug + '.html';
+    if (lookup(s) === 'missing') continue;
+    const html = fs.readFileSync(path.join(ROOT, actualCase(s)), 'utf8');
+    const srcs = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]*)"/g)].map((m) => m[1]);
+    const tips = srcs.indexOf('../js/term-tips.js'), sheet = srcs.indexOf('../js/champion-sheet.js'), data = srcs.indexOf('../data/statuses.js');
+    if (tips < 0) noTips.push(s + ': no <script src="../js/term-tips.js"></script> (its terms open no box)');
+    else if (srcs.lastIndexOf('../js/term-tips.js') !== tips) noTips.push(s + ': loads js/term-tips.js twice');
+    else if (sheet >= 0 && tips > sheet) noTips.push(s + ': loads js/term-tips.js after js/champion-sheet.js (it goes on the line before)');
+    else if (data < 0 || data > tips) noTips.push(s + ': loads js/term-tips.js before data/statuses.js');
+    if ((html.match(/<\/html>/g) || []).length !== 1 || !/<\/html>\s*$/.test(html)) noTips.push(s + ': does not end with one </html> (cut short, or badly merged)');
+  }
+  check('ERROR', 'Champion stubs that do not load js/term-tips.js on the line before js/champion-sheet.js, or are cut short', noTips);
 }
 
 /* 2. role, name, realName, universe, portrait agree between roster.js and the data files */
@@ -629,7 +646,7 @@ const KNOWN = new Map();
   }
   /* ---- 7f. the summons (summons pages rework, 2026-12-23): the data files, data/summons.js, every sheet and summons.html.
           Worked out here on its own: it must never share code with tools/site/sync_summons.py ---- */
-  const sumOwner = [], sumData = [], sumIndex = [], sumFrame = [], sumSheet = [], sumArt = [], sumPageFrame = [], sumPage = [];
+  const sumOwner = [], sumData = [], sumIndex = [], sumFrame = [], sumSheet = [], sumArt = [], sumPageFrame = [], sumPage = [], tipsFrame = [];
   const itemData = [], itemMakers = [], itemElsewhere = [], itemFields = [], itemIndex = [], itemFrame = [], itemSheet = [], itemArt = [], itemCase = [], itemPageFrame = [], itemPage = [];
   {
     const FIXS = ' (run tools/site/sync_summons.py --apply)';
@@ -647,6 +664,34 @@ const KNOWN = new Map();
     const txt = (h) => un(h.replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
     const marks = (h) => un(h.replace(/<\/?strong>/g, '**').replace(/<\/?em>/g, '*').replace(/<[^>]*>/g, ''));   // a line on a sheet, back in the data's own markup
     const bare = (t) => String(t).replace(/\*/g, '');
+    /* A status named in quotes on a summon or item sheet is the term a Champion sheet draws (sheet tooltips, 2026-12-24):
+       js/term-tips.js opens its box from data/statuses.js. The page holds only the name and its tier's colour, so a status
+       that is added, renamed or changes tier asks for a sync. The tier colours are js/term-tips.js's. */
+    try { load('data/statuses.js', true); } catch (e) { tipsFrame.push('data/statuses.js: ' + e.message); }
+    const STATUS = ctx.STATUSES || {};
+    const TIERS = (() => {
+      const read = (rel, re, parse) => { if (lookup(rel) !== 'ok') { tipsFrame.push(rel + ' does not exist'); return null; }
+        const m = re.exec(fs.readFileSync(path.join(ROOT, rel), 'utf8')); if (!m) { tipsFrame.push(rel + ': its table of tier colours was not found'); return null; }
+        try { return parse(m[1]); } catch (e) { tipsFrame.push(rel + ': its table of tier colours could not be read'); return null; } };
+      const js = read('js/term-tips.js', /\bvar TIERS = (\{[^}]*\});/, (t) => vm.runInNewContext('(' + t + ')')), py = read('tools/site/sync_summons.py', /^TIER_COLORS = (\{[^}]*\})/m, JSON.parse);
+      const flat = (o) => Object.keys(o).sort().map((k) => k + ' ' + o[k]).join(', ');
+      if (js && py && flat(js) !== flat(py)) tipsFrame.push('tools/site/sync_summons.py: TIER_COLORS (' + flat(py) + ') differs from js/term-tips.js (' + flat(js) + ')');
+      if (js) [...new Set(Object.keys(STATUS).map((n) => STATUS[n].tier))].filter((t) => !/^#[0-9a-f]{6}$/i.test(js[t] || '')).forEach((t) => tipsFrame.push('js/term-tips.js: no colour for the tier "' + t + '"'));
+      if (js) { const t = fs.readFileSync(path.join(ROOT, 'js/term-tips.js'), 'utf8');
+        if (!/window\.TermTips = \{/.test(t) || !/builders\.status = function/.test(t) || !/\}\)\(\);\s*$/.test(t)) tipsFrame.push('js/term-tips.js: cut short, or without TermTips or its status box'); }
+      if (!Object.keys(STATUS).length) tipsFrame.push('data/statuses.js defines no statuses');
+      return js || {};
+    })();
+    // what an effect line's quoted names should be on the page, and what the page has: each status (name, the words shown,
+    // its tier's colour), then each link. A name that is both is a status, as on a Champion sheet
+    const quotedWant = (l) => { const q = [...l.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+      return q.filter((n) => STATUS[n]).map((n) => '  status: ' + n + ' | ' + n + ' | ' + (TIERS[STATUS[n].tier] || '#9aa0ab'))
+        .concat(q.filter((n) => LINKS[n] && !STATUS[n]).map((n) => '  link: ../' + LINKS[n].href + ' | ' + n + ' | ' + LCOL[LINKS[n].category])); };
+    const quotedHave = (li) => { const st = all(/<span class="cs-term cs-term--status" tabindex="0" data-term="status" data-name="([^"]*)" style="--tc:([^"]*)">([^<]*)<\/span>/g, li),
+      ln = all(/<a class="cs-term cs-term--link" href="([^"]*)" style="--c:([^"]*)">([^<]*)<\/a>/g, li), n = (li.match(/\bcs-term\b(?!-)/g) || []).length;
+      return st.map((a) => '  status: ' + un(a[1]) + ' | ' + un(a[3]) + ' | ' + a[2]).concat(ln.map((a) => '  link: ' + a[1] + ' | ' + un(a[3]) + ' | ' + a[2]),
+        n !== st.length + ln.length ? ['  a term that is not written as the script writes it'] : []); };
+    const SHEET_SCRIPTS = ['../data/statuses.js', '../js/term-tips.js', '../js/site-page.js', '../lore/archive-shell.js'];   // a summon or item sheet's, in this order
     const num = (k, v) => (typeof v === 'string' ? v.replace(/x/g, '×') : Number(v).toLocaleString('en-US') + (PCT[k] ? '%' : ''));
     const metaOf = (a) => METAF.filter((m) => a[m[0]] != null && a[m[0]] !== '').map((m) => m[1] + ': ' + a[m[0]]).join(' · ');
     const ver = (v) => (String(v).match(/\d+/g) || []).map(Number);
@@ -690,7 +735,7 @@ const KNOWN = new Map();
     };
     // what a card says: its line, then each effect line, then each link a line names
     const cardWant = (full, color, name, slot, a, lines) => ['ability: ' + [full ? 'full' : 'half', color, name, slot, metaOf(a)].join(' | ')].concat(...lines.map((l) => ['  line: ' + l]
-      .concat([...l.matchAll(/"([^"]+)"/g)].filter((m) => LINKS[m[1]]).map((m) => '  link: ../' + LINKS[m[1]].href + ' | ' + m[1] + ' | ' + LCOL[LINKS[m[1]].category]))));
+      .concat(quotedWant(l))));
 
     const wantIndex = {}, onPage = [];
     sOrder.forEach((id, pos) => {
@@ -741,7 +786,7 @@ const KNOWN = new Map();
       const tag = (/<body[^>]*>/.exec(html) || [''])[0], tagWant = '<body class="entity-sheet summon-sheet" data-page="summon" data-universe="' + uni + '" data-champion="' + slug + '" data-summon="' + id + '" style="--accent:' + colors.accent + '">';
       if (tag !== tagWant) sumFrame.push(href + ': ' + (tag || 'no body tag') + ' · should be ' + tagWant);
       first(href + ' stylesheets', all(/<link rel="stylesheet" href="([^"]*)">/g, html).map((m) => m[1]), ['../css/site-bar.css', '../css/champion-sheet.css', '../css/entity-sheet.css', '../css/summon-sheet.css'], sumFrame);
-      first(href + ' scripts', all(/<script\b([^>]*)>/g, html).map((m) => (/src="([^"]*)"/.exec(m[1]) || ['', 'a script written in the page'])[1]), ['../js/site-page.js', '../lore/archive-shell.js'], sumFrame);
+      first(href + ' scripts', all(/<script\b([^>]*)>/g, html).map((m) => (/src="([^"]*)"/.exec(m[1]) || ['', 'a script written in the page'])[1]), SHEET_SCRIPTS, sumFrame);
       if (/<style\b/.test(html)) sumFrame.push(href + ': has a <style> of its own');
       if (!/<\/script>\s*<\/body>\s*<\/html>\s*$/.test(html)) sumFrame.push(href + ': the shell should be the last thing in the body');
       const barWant = (ctx.SITE_NAV || []).map((n) => '../' + n.href + '|' + n.label + '|' + (n.id === 'summons' ? 'current' : '') + '|' + (/^lore/.test(n.href) ? 'no-swap' : '')).join('\n');
@@ -798,7 +843,7 @@ const KNOWN = new Map();
         [/<h3 class="cs-divider"><span>([^<]*)<\/span><\/h3>/g, (m) => ['group: ' + un(m[1])]],
         [/<article class="cs-ab( is-full)?" style="--acc:([^"]*)"><header class="cs-ab-head"><h4 class="cs-ab-name">([^<]*)<\/h4><span class="cs-ab-slot">([^<]*)<\/span><\/header>(?:<div class="cs-ab-meta">([^<]*)<\/div>)?\s*<ul class="cs-ab-effects">([\s\S]*?)<\/ul><\/article>/g,
           (m) => ['ability: ' + [m[1] ? 'full' : 'half', m[2], un(m[3]), un(m[4]), un(m[5] || '')].join(' | ')].concat(...all(/<li>([\s\S]*?)<\/li>/g, m[6]).map((x) => ['  line: ' + marks(x[1])]
-            .concat(all(/<a class="cs-term cs-term--link" href="([^"]*)" style="--c:([^"]*)">([^<]*)<\/a>/g, x[1]).map((a) => '  link: ' + a[1] + ' | ' + un(a[3]) + ' | ' + a[2]))))],
+            .concat(quotedHave(x[1]))))],
         [/<span class="cs-log-ver">([^<]*)<\/span><span class="cs-log-date">([^<]*)<\/span>/g, (m) => ['log: ' + un(m[1]) + ' | ' + un(m[2])]],
         [/<li class="is-([a-z]+)"><span class="cs-log-tag">([^<]*)<\/span><span>([\s\S]*?)<\/span><\/li>/g, (m) => ['change: ' + m[1] + ' | ' + m[2] + ' | ' + marks(m[3])]],
         [/<p class="cs-log-why">([\s\S]*?)<\/p>/g, (m) => ['why: ' + marks(m[1])]]
@@ -1030,7 +1075,7 @@ const KNOWN = new Map();
         const tag = (/<body[^>]*>/.exec(html) || [''])[0], tagWant = '<body class="entity-sheet item-sheet" data-page="item" data-universe="' + uni + '" data-item="' + id + '" style="--accent:' + tcol + '">';
         if (tag !== tagWant) itemFrame.push(href + ': ' + (tag || 'no body tag') + ' · should be ' + tagWant);
         first(href + ' stylesheets', all(/<link rel="stylesheet" href="([^"]*)">/g, html).map((m) => m[1]), ['../css/site-bar.css', '../css/champion-sheet.css', '../css/entity-sheet.css', '../css/item-sheet.css'], itemFrame);
-        first(href + ' scripts', all(/<script\b([^>]*)>/g, html).map((m) => (/src="([^"]*)"/.exec(m[1]) || ['', 'a script written in the page'])[1]), ['../js/site-page.js', '../lore/archive-shell.js'], itemFrame);
+        first(href + ' scripts', all(/<script\b([^>]*)>/g, html).map((m) => (/src="([^"]*)"/.exec(m[1]) || ['', 'a script written in the page'])[1]), SHEET_SCRIPTS, itemFrame);
         if (/<style\b/.test(html)) itemFrame.push(href + ': has a <style> of its own');
         if (!/<\/script>\s*<\/body>\s*<\/html>\s*$/.test(html)) itemFrame.push(href + ': the shell should be the last thing in the body');
         const barWant = (ctx.SITE_NAV || []).map((n) => '../' + n.href + '|' + n.label + '|' + (n.id === 'items' ? 'true' : '') + '|' + (/^lore/.test(n.href) ? 'no-swap' : '')).join('\n');
@@ -1043,7 +1088,7 @@ const KNOWN = new Map();
         const prev = ITEM[iOrder[(pos + iOrder.length - 1) % iOrder.length]], next = ITEM[iOrder[(pos + 1) % iOrder.length]];
         const typeHref = '../catechism.html#' + (catId(anchor) ? anchor : 'items'), upcoming = rel.version !== 'v1.0.0' && out(rel.version);
         const cardOf = (level, color, name, slot, meta, ls) => ['ability: ' + [level, color, name, slot, meta].join(' | ')].concat(...ls.map((l) => ['  line: ' + l]
-          .concat([...l.matchAll(/"([^"]+)"/g)].filter((m) => LINKS[m[1]]).map((m) => '  link: ../' + LINKS[m[1]].href + ' | ' + m[1] + ' | ' + LCOL[LINKS[m[1]].category]))));
+          .concat(quotedWant(l))));
         const none = [makers.length ? '' : 'No Champion creates it', found.length ? '' : 'No battlefield spawns it'].filter(Boolean);
         const want = ['title: ' + s.name + ' — Champions Ultimate Edition', 'crumb: ../index.html | Home', 'crumb: ../items.html | Items', 'crumb: here | ' + s.name,
           'prev: ../items/' + prev.slug + '.html | Previous item: ' + prev.name + ' | ' + faceOf(prev) + ' | ' + prev.name, 'count: ' + (pos + 1) + ' / ' + iOrder.length,
@@ -1093,7 +1138,7 @@ const KNOWN = new Map();
           [/<h3 class="cs-divider"><span>([^<]*)<\/span><\/h3>/g, (m) => ['group: ' + un(m[1])]],
           [/<article class="cs-ab is-full(?: it-effect)?" style="--acc:([^"]*)"><header class="cs-ab-head"><(h3|h4) class="cs-ab-name">([^<]*)<\/\2><span class="cs-ab-slot">([^<]*)<\/span><\/header>(?:<div class="cs-ab-meta">([^<]*)<\/div>)?<ul class="cs-ab-effects">([\s\S]*?)<\/ul><\/article>/g,
             (m) => ['ability: ' + [m[2], m[1], un(m[3]), un(m[4]), un(m[5] || '')].join(' | ')].concat(...all(/<li>([\s\S]*?)<\/li>/g, m[6]).map((x) => ['  line: ' + marks(x[1])]
-              .concat(all(/<a class="cs-term cs-term--link" href="([^"]*)" style="--c:([^"]*)">([^<]*)<\/a>/g, x[1]).map((a) => '  link: ' + a[1] + ' | ' + un(a[3]) + ' | ' + a[2]))))],
+              .concat(quotedHave(x[1]))))],
           [/<span class="cs-log-ver">([^<]*)<\/span><span class="cs-log-date">([^<]*)<\/span>/g, (m) => ['log: ' + un(m[1]) + ' | ' + un(m[2])]],
           [/<li class="is-([a-z]+)"><span class="cs-log-tag">([^<]*)<\/span><span>([\s\S]*?)<\/span><\/li>/g, (m) => ['change: ' + m[1] + ' | ' + m[2] + ' | ' + marks(m[3])]],
           [/<p class="cs-log-why">([\s\S]*?)<\/p>/g, (m) => ['why: ' + marks(m[1])]]
@@ -1258,8 +1303,9 @@ const KNOWN = new Map();
   check('ERROR', 'Summons with no summoner, two summoners or no data file (a summon belongs to the Champion whose `summons` lists it)', sumOwner);
   check('ERROR', 'Summon data files with a missing or unknown field, role, stat or tag, or that no ability of their summoner summons', sumData);
   check('ERROR', 'data/summons.js out of step with the summon data files', sumIndex);
+  check('ERROR', 'The box a status name opens on item and summon sheets: js/term-tips.js, its tier colours or data/statuses.js', tipsFrame);
   check('ERROR', 'Summon sheets with the wrong frame: body tag, stylesheets, scripts or site bar (run tools/site/sync_summons.py --apply)', sumFrame);
-  check('ERROR', 'Summon sheets that differ from the data: any name, number, line, tag, colour, credit or link', sumSheet);
+  check('ERROR', 'Summon sheets that differ from the data: any name, number, line, tag, colour, credit, status or link', sumSheet);
   check('ERROR', 'summons.html with the wrong frame: body tag, stylesheets, scripts, site bar or an id its script needs (run tools/site/sync_summons.py --apply)', sumPageFrame);
   check('ERROR', 'summons.html differs from the data: a card, its order, a filter pill or its count, or a spotlight (run tools/site/sync_summons.py --apply)', sumPage);
   check('WARN', 'Summon art with no entry in data/image-credits.js (the sheet says "Artist uncredited")', sumArt);
@@ -1268,7 +1314,7 @@ const KNOWN = new Map();
   check('ERROR', 'Items whose `foundOn` and the battlefield pages\' "Items on Map" disagree (the battlefield, or its spawn text)', itemFields);
   check('ERROR', 'data/items.js out of step with the item data files, or not A to Z (run tools/site/sync_items.py --apply)', itemIndex);
   check('ERROR', 'Item sheets with the wrong frame: body tag, stylesheets, scripts or site bar (run tools/site/sync_items.py --apply)', itemFrame);
-  check('ERROR', 'Item sheets that differ from the data: any name, line, tag, colour, credit, creator, battlefield or link', itemSheet);
+  check('ERROR', 'Item sheets that differ from the data: any name, line, tag, colour, credit, creator, battlefield, status or link', itemSheet);
   check('ERROR', 'items.html with the wrong frame: body tag, stylesheets, scripts, site bar or an id its script needs (run tools/site/sync_items.py --apply)', itemPageFrame);
   check('ERROR', 'items.html differs from the data: a card, its order, a filter pill or its count, or a spotlight (run tools/site/sync_items.py --apply)', itemPage);
   check('ERROR', 'Links to an item page whose file name differs in case, or that does not exist', itemCase);

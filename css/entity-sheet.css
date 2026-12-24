@@ -8,7 +8,8 @@
    (css/summon-sheet.css, css/item-sheet.css). Everything here is scoped to <body class="entity-sheet …">,
    so a Champion sheet is never touched. These rules came out of css/summon-sheet.css unchanged
    (the summon sheets' renders are the proof: 0 pixels differ); that is why some classes still
-   start with ss- (.ss-by, .ss-quiet, .ss-kitnote). The pages have no script of their own.
+   start with ss- (.ss-by, .ss-quiet, .ss-kitnote). The pages have no script of their own; the box a status name opens
+   is js/term-tips.js, with css/champion-sheet.css's styles (.cs-term--status, .cs-term-tip).
    ===================================================================== */
 
 /* the page's accent is set on <body style="--accent: …">: a summon's is its summoner's, an item's its type's */
@@ -68,7 +69,7 @@
   .entity-sheet .cs-crumbs a { display: inline-flex; align-items: center; min-height: 40px; }
   .entity-sheet a.cs-pill { min-height: 40px; display: inline-flex; align-items: center; }
   /* a link inside a sentence (an artist in the credit, a link named in an effect line) keeps its line's height: the
-     40px is a touch area around it, not a taller line */
-  .entity-sheet .cs-credit a, .entity-sheet .cs-term--link { position: relative; }
-  .entity-sheet .cs-credit a::after, .entity-sheet .cs-term--link::after { content: ""; position: absolute; left: -10px; right: -10px; top: -13px; bottom: -13px; }
+     40px is a touch area around it, not a taller line. A status named in an effect line is pressed too (its box) */
+  .entity-sheet .cs-credit a, .entity-sheet .cs-term--link, .entity-sheet .cs-term--status { position: relative; }
+  .entity-sheet .cs-credit a::after, .entity-sheet .cs-term--link::after, .entity-sheet .cs-term--status::after { content: ""; position: absolute; left: -10px; right: -10px; top: -13px; bottom: -13px; }
 }

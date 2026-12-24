@@ -25,7 +25,8 @@ It writes, in this order:
   data/summons.js          name, img, href, source and desc ("Role · SIZE · summary") for every summon, as Champion sheets,
                            the home page's count and the checks read it
   summons/<slug>.html      css/site-bar.css + css/champion-sheet.css + css/entity-sheet.css + css/summon-sheet.css; the site bar
-                           as sync_site_bar.py stamps it; js/site-page.js and the Archive's shell last. No script of its own.
+                           as sync_site_bar.py stamps it; then data/statuses.js and js/term-tips.js (the box a status
+                           name opens), js/site-page.js and the Archive's shell last. No script of its own.
   summons.html             css/site-bar.css + css/champions-roster.css (the Champions page's frame: toolbar, filter rail,
                            cards, spotlight) + css/entity-index.css + css/summons-index.css; one card per summon in roster
                            order, and one spotlight panel per summon, each after an empty element with the summon's slug as
@@ -38,7 +39,9 @@ The entity-* files are shared with the item pages (tools/site/sync_items.py): cs
 js/entity-index.js hold what the two kinds of page have in common; css/summon-sheet.css and css/summons-index.css what is a summon's.
 
 Effect lines are the data's, word for word: **bold** and *italic* as on Champion sheets, and a link's name in "quotes" is a link
-to its page. Status names stay plain words for now: their tooltips live inside js/champion-sheet.js.
+to its page. A status's name in "quotes" (a name in data/statuses.js) is the term a Champion sheet draws: coloured by its tier
+(TIER_COLORS), and js/term-tips.js opens its box from data/statuses.js. Only the name and the tier's colour are in the page, so
+run this again when a status is added, renamed or changes tier. Other quoted names stay plain words.
 If a summon has no summoner (or two), a file it needs is missing or cut short, a tag, role or stat is unknown, or no ability of
 the summoner names it, the problems are listed and nothing is written. --only writes sheets alone.
 Exit code: 0 in step (or written), 1 changes waiting (report only), 2 problems.
@@ -56,7 +59,7 @@ INDEX = "data/summons.js"
 PAGE = "summons.html"
 FONTS = "https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&amp;display=swap"
 STYLES = ["css/site-bar.css", "css/champion-sheet.css", "css/entity-sheet.css", "css/summon-sheet.css"]      # entity-*: shared with the item pages
-SCRIPTS = ["js/site-page.js", "lore/archive-shell.js"]
+SCRIPTS = ["data/statuses.js", "js/term-tips.js", "js/site-page.js", "lore/archive-shell.js"]       # the first two: the box a status name opens
 PAGE_STYLES = ["css/site-bar.css", "css/champions-roster.css", "css/entity-index.css", "css/summons-index.css"]
 PAGE_SCRIPTS = ["js/entity-index.js", "js/site-page.js", "lore/archive-shell.js"]
 # the filter's role pills: the Champions page's order and colours (js/champions-roster.js); Adaptive is the summons' own
@@ -75,6 +78,7 @@ META = [("type", "Type"), ("target", "Target"), ("energy", "Energy"), ("cooldown
 TAG_CATS = [("Movement", "#2dd4bf"), ("Mitigation", "#60a5fa"), ("Affliction", "#f87171"), ("Empowerment", "#fbbf24"), ("Offense", "#fb923c"), ("Utility", "#a78bfa")]
 LINK_COLORS = {"morality": "#e0524f", "team": "#4a9cf0", "universe": "#a66ef7", "species": "#47bf77", "physiology": "#e2608c", "mindset": "#efb73f",
                "powertier": "#22b4cf", "force": "#7477f3"}                       # as js/champion-sheet.js
+TIER_COLORS = {"common": "#b8bdc8", "uncommon": "#5fd189", "rare": "#5fb0ff", "epic": "#b378f0", "legendary": "#ffb070", "mythic": "#ffd680"}   # as js/term-tips.js
 MONTHS = "January February March April May June July August September October November December".split()
 
 # ---- the fixed words ----
@@ -94,7 +98,7 @@ ctx.document = { addEventListener() {}, querySelector() { return null; }, queryS
 vm.createContext(ctx);
 const load = (rel) => vm.runInContext(fs.readFileSync(path.join(root, rel), 'utf8'), ctx, { filename: rel });
 const has = (rel) => fs.existsSync(path.join(root, rel));
-['data/roster.js', 'data/links.js', 'data/tags.js', 'lore/data/ambience.js', 'lore/data/archive-index.js', 'data/image-credits.js'].forEach(load);
+['data/roster.js', 'data/links.js', 'data/tags.js', 'data/statuses.js', 'lore/data/ambience.js', 'lore/data/archive-index.js', 'data/image-credits.js'].forEach(load);
 if (has('data/summon-tags.js')) load('data/summon-tags.js');
 if (has('data/summons.js')) load('data/summons.js');
 const each = (dir) => (has(dir) ? fs.readdirSync(path.join(root, dir)) : []).filter((f) => f.endsWith('.js') && !f.startsWith('_')).sort();
@@ -108,12 +112,13 @@ Object.keys(C).forEach((s) => {
     forms: (c.forms || []).map((f) => ({ name: f.name, kind: f.kind, colors: f.colors || {}, loadout: f.loadout || null, kit: f.kit || {} })) };
 });
 const amb = ctx.ARCHIVE_AMBIENCE || {}, idx = ctx.ARCHIVE_INDEX || {}, credits = {};
+const tiers = (S) => { const o = {}; Object.keys(S || {}).forEach((n) => { o[n] = S[n].tier; }); return o; };      // a status's name > its tier
 Object.values(ctx.SUMMON_DATA || {}).forEach((s) => { if (s && typeof s.art === 'string') credits[s.art] = { html: ctx.IMAGE_CREDIT.html(s.art, { none: 'cs-uncredited' }), known: !!ctx.IMAGE_CREDIT.get(s.art) }; });
 process.stdout.write(JSON.stringify({
   roster: (ctx.ROSTER || []).map((r) => ({ slug: r.slug, name: r.name, realName: r.realName, role: r.role, universe: r.universe, portrait: r.portrait, finished: !!r.finished })),
   champions, summons: ctx.SUMMON_DATA || {}, files, index: ctx.SUMMONS || null,
   links: Object.keys(ctx.LINKS || {}).map((n) => ({ name: n, category: ctx.LINKS[n].category, href: ctx.LINKS[n].href, universe: ctx.LINKS[n].universe || null })),
-  tags: ctx.TAGS || {}, summonTags: ctx.SUMMON_TAGS || {}, current: idx.current || null,
+  tags: ctx.TAGS || {}, summonTags: ctx.SUMMON_TAGS || {}, current: idx.current || null, statuses: tiers(ctx.STATUSES),
   universes: (idx.universes || []).concat(amb.universes || []).map((u) => ({ id: u.id, title: u.title || null, color: u.color || null, emblem: u.emblem || null })),
   backdrops: Object.keys(amb.champions || {}).filter((s) => amb.champions[s] && amb.champions[s].backdrop), credits }));
 """
@@ -291,7 +296,8 @@ def build(root):
             link=dict(name=ul["name"], href=ul["href"]) if ul else None, from_kit=from_kit))
     for i, m in enumerate(out):
         m["pos"], m["of"], m["prev"], m["next"] = i + 1, len(out), out[i - 1]["id"], out[(i + 1) % len(out)]["id"]
-    M = dict(summons=out, links=links, old_index=D["index"], tag_order=list(D["summonTags"]) + list(D["tags"]), tag_cat=tag_cat)
+    if not D["statuses"]: problems.append("data/statuses.js defines no statuses")
+    M = dict(summons=out, links=links, statuses=D["statuses"], old_index=D["index"], tag_order=list(D["summonTags"]) + list(D["tags"]), tag_cat=tag_cat)
     M["filter"] = filter_model(M)
     return M, problems
 
@@ -328,9 +334,15 @@ window.SUMMONS = {
 
 # ---------- a sheet ----------
 def effect(text, M):
-    """One effect line: the data's words, bold and italic, and a link's name in quotes as a link to its page."""
+    """One effect line: the data's words, bold and italic; a status's name in quotes as the term a Champion sheet draws
+    (js/champion-sheet.js, quoted(): the same element, so js/term-tips.js opens its box), and a link's name as a link to its page.
+    A name that is both is a status, as there."""
     def quoted(m):
-        l = M["links"].get(html.unescape(m.group(1)))
+        n = html.unescape(m.group(1))
+        if n in M["statuses"]:
+            return '"<span class="cs-term cs-term--status" tabindex="0" data-term="status" data-name="%s" style="--tc:%s">%s</span>"' % (
+                A(n).replace("&#x27;", "&#39;"), TIER_COLORS.get(M["statuses"][n], "#9aa0ab"), m.group(1))
+        l = M["links"].get(n)
         if not l: return m.group(0)
         return '"<a class="cs-term cs-term--link" href="../%s" style="--c:%s">%s</a>"' % (A(l["href"]), LINK_COLORS.get(l["category"], "#9aa0ab"), m.group(1))
     return re.sub(r'"((?:(?!")[^<>]){1,80}?)"', quoted, md(text))

@@ -31,8 +31,9 @@ It writes, in this order:
   data/items.js            name, img, href, type and desc ("Type · summary") for every item, A to Z, as Champion sheets,
                            the home page's count and the checks read it
   items/<slug>.html        css/site-bar.css + css/champion-sheet.css + css/entity-sheet.css (shared with the summon sheets)
-                           + css/item-sheet.css; the site bar as sync_site_bar.py stamps it; js/site-page.js and the
-                           Archive's shell last. The page has no script of its own.
+                           + css/item-sheet.css; the site bar as sync_site_bar.py stamps it; then data/statuses.js and
+                           js/term-tips.js (the box a status name opens), js/site-page.js and the Archive's shell last.
+                           The page has no script of its own.
   items.html               css/site-bar.css + css/champions-roster.css (the Champions page's frame: toolbar, filter rail,
                            cards, spotlight) + css/entity-index.css (shared with summons.html) + css/items-index.css; one card
                            per item A to Z, and one spotlight panel per item, each after an empty element with the item's
@@ -45,7 +46,9 @@ It writes, in this order:
                            Without JavaScript every card is a link to its sheet.
 
 Effect lines are the data's, word for word: **bold** and *italic* as on Champion sheets, and a link's name in "quotes" is a
-link to its page. Status names stay plain words for now: their tooltips live inside js/champion-sheet.js.
+link to its page. A status's name in "quotes" (a name in data/statuses.js) is the term a Champion sheet draws, coloured by
+its tier; js/term-tips.js opens its box from data/statuses.js (sync_summons.py, effect()). Run this again when a status is
+added, renamed or changes tier. Other quoted names (the item's own, "Acid Spill", "Item") stay plain words.
 If a file an item needs is missing or cut short, a type, universe, tag or battlefield is unknown, or the creators and the
 `items` lists disagree, the problems are listed and nothing is written. A line outside a Leader Ability or a kit (a synergy,
 a costume) that names an item is reported, never used. --only writes sheets alone (never data/items.js or items.html).
@@ -65,7 +68,7 @@ E, A, md, plain, fmt_date, js_str = SS.E, SS.A, SS.md, SS.plain, SS.fmt_date, SS
 INDEX = "data/items.js"
 PAGE = "items.html"
 STYLES = ["css/site-bar.css", "css/champion-sheet.css", "css/entity-sheet.css", "css/item-sheet.css"]
-SCRIPTS = ["js/site-page.js", "lore/archive-shell.js"]
+SCRIPTS = ["data/statuses.js", "js/term-tips.js", "js/site-page.js", "lore/archive-shell.js"]       # as the summon sheets
 PAGE_STYLES = ["css/site-bar.css", "css/champions-roster.css", "css/entity-index.css", "css/items-index.css"]     # entity-index: shared with summons.html
 PAGE_SCRIPTS = ["js/entity-index.js", "js/site-page.js", "lore/archive-shell.js"]
 SECTION = "#f3a75c"                                                              # the Items section's colour (css/home.css)
@@ -98,7 +101,7 @@ ctx.document = { addEventListener() {}, querySelector() { return null; }, queryS
 vm.createContext(ctx);
 const load = (rel) => vm.runInContext(fs.readFileSync(path.join(root, rel), 'utf8'), ctx, { filename: rel });
 const has = (rel) => fs.existsSync(path.join(root, rel));
-['data/roster.js', 'data/links.js', 'data/tags.js', 'lore/data/ambience.js', 'lore/data/archive-index.js', 'data/image-credits.js'].forEach(load);
+['data/roster.js', 'data/links.js', 'data/tags.js', 'data/statuses.js', 'lore/data/ambience.js', 'lore/data/archive-index.js', 'data/image-credits.js'].forEach(load);
 if (has('data/item-tags.js')) load('data/item-tags.js');
 if (has('data/items.js')) load('data/items.js');
 const each = (dir) => (has(dir) ? fs.readdirSync(path.join(root, dir)) : []).filter((f) => f.endsWith('.js') && !f.startsWith('_')).sort();
@@ -134,6 +137,7 @@ process.stdout.write(JSON.stringify({
   champions, items: ctx.ITEM_DATA || {}, files, index: ctx.ITEMS || null,
   links: Object.keys(ctx.LINKS || {}).map((n) => ({ name: n, category: ctx.LINKS[n].category, href: ctx.LINKS[n].href, universe: ctx.LINKS[n].universe || null })),
   tags: ctx.TAGS || {}, itemTags: ctx.ITEM_TAGS || {}, current: idx.current || null,
+  statuses: Object.fromEntries(Object.keys(ctx.STATUSES || {}).map((n) => [n, ctx.STATUSES[n].tier])),      // a status's name > its tier
   universes: (idx.universes || []).concat(amb.universes || []).map((u) => ({ id: u.id, title: u.title || null, color: u.color || null, emblem: u.emblem || null, backdrop: !!u.backdrop })), credits }));
 """
 
@@ -285,7 +289,8 @@ def build(root):
             found=found, kits=kits, creators=creators, release=release, changelog=s.get("changelog") or []))
     for i, m in enumerate(out):
         m["pos"], m["of"], m["prev"], m["next"] = i + 1, len(out), out[i - 1]["id"], out[(i + 1) % len(out)]["id"]
-    M = dict(items=out, links=links, old_index=D["index"], tag_order=list(D["itemTags"]) + list(D["tags"]), tag_cat=tag_cat, elsewhere=elsewhere)
+    if not D["statuses"]: problems.append("data/statuses.js defines no statuses")
+    M = dict(items=out, links=links, statuses=D["statuses"], old_index=D["index"], tag_order=list(D["itemTags"]) + list(D["tags"]), tag_cat=tag_cat, elsewhere=elsewhere)
     M["filter"] = filter_model(M)
     return M, problems
 

@@ -12,6 +12,7 @@
      ../data/summons.js  ../data/items.js
      ../data/meta.js               tier, Best Partners, Best Teams per version (META)
      ../data/champions/<slug>.js   this Champion (CHAMPIONS[slug])
+     ../js/term-tips.js            the box a term opens, shared with the item and summon sheets (TermTips)
      ../js/champion-sheet.js       this file
      ../lore/archive-shell.js      the Archive's shell: loads its music player (the Theme box plays there)
      ../js/synergies.js (defer)    the Synergies menu
@@ -24,7 +25,8 @@
    Catechism) and quoted form names switch the form. Champion names, quoted or
    not, link to their sheet (kit, Leader and costumes only; synergies already
    link the partner). Every one of these has a tooltip.
-   Tooltips (statuses, links, tags) open on hover, keyboard focus and tap.
+   Tooltips (statuses, links, tags) open on hover, keyboard focus and tap: the box is js/term-tips.js,
+   which says what a status is; this file tells it what every other kind of term says.
    Catechism rule terms (data/terms.js, e.g. Off-Field) link to their section, quoted or not.
    Deep links: #form-<id> opens that form; #wardrobe opens the Wardrobe.
    Theme: the box hands off to the Archive's music player, so a theme keeps
@@ -61,8 +63,8 @@
   var LINK_CAT_NAMES = { powertier: 'Power Tier' };
   var TAG_COLORS = { Movement: '#2dd4bf', Mitigation: '#60a5fa', Affliction: '#f87171',
                      Empowerment: '#fbbf24', Offense: '#fb923c', Utility: '#a78bfa' };
-  var TIER_COLORS = { common: '#b8bdc8', uncommon: '#5fd189', rare: '#5fb0ff', epic: '#b378f0',   // the Catechism's tier labels
-                      legendary: '#ffb070', mythic: '#ffd680' };
+  var TT = window.TermTips || null;                 // js/term-tips.js: the box a term opens, and the six tier colours
+  var TIER_COLORS = TT ? TT.tiers : {};             // the Catechism's tier labels
   var TERM_COLORS = { item: '#f5c46b', summon: '#7dd3c0', domain: '#c4b5fd', champion: '#e5e7eb', rule: '#cbd5e1' };
   // roster names that kits only use inside ability and item names (Chaos Emerald, Hidden Blade)
   var CHAMP_STOP = { 'Chaos': 1, 'Blade': 1 };
@@ -619,151 +621,75 @@
   document.addEventListener('click', function () { $$('.tip-open').forEach(function (n) { n.classList.remove('tip-open'); }); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $$('.tip-open').forEach(function (n) { n.classList.remove('tip-open'); }); });
 
-  // term tooltips: statuses, links and tags (pills and ability text).
-  // Hover (mouse), keyboard focus and tap all open the same floating box. On touch, the
-  // first tap on a link opens its tooltip (with an "Open" link); a second tap follows it.
-  (function () {
-    var tip = $('#cs-term-tip'); if (!tip) return;
-    var cur = null, pinned = false, lastPointer = 'mouse';
-    function content(el) {
-      var kind = el.getAttribute('data-term'), n = el.getAttribute('data-name');
-      if (kind === 'status') {
-        var S = STATUSES[n]; if (!S) return '';
-        var tc = TIER_COLORS[S.tier] || '#9aa0ab';
-        tip.style.setProperty('--tt', tc);
-        return '<div class="cs-tt-head"><b>' + esc(n) + '</b><span style="color:' + tc + '">' + esc(S.tier) + '</span></div>' +
-          '<div class="cs-tt-sub">' + (S.kind === 'positive' ? 'Positive' : 'Negative') + ' effect · ' + (S.stacks ? 'Stacks' : 'Doesn’t stack') + '</div>' +
-          '<div class="cs-tt-body">' + md(S.effect) + '</div>';
-      }
-      if (kind === 'link') {
-        var L = LINKS[n] || {};
-        tip.style.setProperty('--tt', LINK_COLORS[L.category] || '#9aa0ab');
-        return '<div class="cs-tt-head"><b>' + esc(n) + '</b><span style="color:' + (LINK_COLORS[L.category] || '#9aa0ab') + '">' + esc(linkCat(L)) + ' link</span></div>' +
-          (L.desc ? '<div class="cs-tt-body">' + md(L.desc) + '</div>' : '') +
-          (pinned ? '<a class="cs-tt-go" href="' + esc(el.getAttribute('href')) + '">Open link page →</a>' : '');
-      }
-      if (kind === 'item' || kind === 'summon') {
+  // term tooltips: the box itself (where it sits, hover, keyboard focus, tap, Esc) is js/term-tips.js, shared with the
+  // item and summon sheets, and so is what a status says. This sheet adds what its other terms say, and what a form
+  // name does when pressed. On touch, the first tap on a link opens its tooltip (with an "Open" link); a second tap follows it.
+  if (TT) {
+    TT.add('link', function (n, el, box) {
+      var L = LINKS[n] || {};
+      box.color(LINK_COLORS[L.category] || '#9aa0ab');
+      return '<div class="cs-tt-head"><b>' + esc(n) + '</b><span style="color:' + (LINK_COLORS[L.category] || '#9aa0ab') + '">' + esc(linkCat(L)) + ' link</span></div>' +
+        (L.desc ? '<div class="cs-tt-body">' + md(L.desc) + '</div>' : '') +
+        (box.pinned ? '<a class="cs-tt-go" href="' + esc(el.getAttribute('href')) + '">Open link page →</a>' : '');
+    });
+    var entityTip = function (kind) {
+      return function (n, el, box) {
         var E = (kind === 'item' ? ITEMS : SUMMONS)[n] || {}, col = TERM_COLORS[kind];
-        tip.style.setProperty('--tt', col);
+        box.color(col);
         var sub = kind === 'item' ? (E.type ? E.type + ' item' : 'Item') : 'Summon' + (E.source ? ' · ' + E.source : '');
         return '<div class="cs-tt-row">' + (E.img ? '<img class="cs-tt-img" src="' + esc(src(E.img)) + '" alt="">' : '') +
           '<div><div class="cs-tt-head"><b>' + esc(E.name || n) + '</b><span style="color:' + col + '">' + esc(kind) + '</span></div>' +
           '<div class="cs-tt-sub">' + esc(sub) + '</div></div></div>' +
           (E.desc ? '<div class="cs-tt-body">' + md(kind === 'item' && E.type ? E.desc.replace(E.type + ' · ', '') : E.desc) + '</div>' : '') +
-          (pinned ? '<a class="cs-tt-go" href="' + esc(el.getAttribute('href')) + '">Open ' + kind + ' page →</a>' : '');
-      }
-      if (kind === 'domain') {
-        var D = DOMAINS[n] || {}, owner = ROSTER.filter(function (r) { return r.slug === D.source; })[0];
-        tip.style.setProperty('--tt', TERM_COLORS.domain);
-        return '<div class="cs-tt-head"><b>' + esc(n) + '</b><span style="color:' + TERM_COLORS.domain + '">' + esc(D.size ? D.size + ' domain' : 'Domain') + '</span></div>' +
-          '<div class="cs-tt-sub">' + esc([owner ? owner.name : '', (D.abilities || []).join(', ')].filter(Boolean).join(' · ')) + '</div>' +
-          (D.desc ? '<div class="cs-tt-body">' + md(D.desc) + '</div>' : '') +
-          '<div class="cs-tt-foot">A lasting area effect. ' + (pinned ? '<a class="cs-tt-go" href="' + esc(el.getAttribute('href')) + '">How domains work →</a>' : 'Click for how domains work.') + '</div>';
-      }
-      if (kind === 'rule') {
-        var RT = RULES[n] || {};
-        tip.style.setProperty('--tt', TERM_COLORS.rule);
-        return '<div class="cs-tt-head"><b>' + esc(n) + '</b><span style="color:' + TERM_COLORS.rule + '">Catechism rule</span></div>' +
-          (RT.summary ? '<div class="cs-tt-body">' + md(RT.summary) + '</div>' : '') +
-          '<div class="cs-tt-foot">' + (pinned ? '<a class="cs-tt-go" href="' + esc(el.getAttribute('href')) + '">Read the full rule →</a>' : 'Click for the full rule in the Catechism.') + '</div>';
-      }
-      if (kind === 'form') {
-        var fi = +el.getAttribute('data-form-go'), F = forms[fi] || {};
-        tip.style.setProperty('--tt', formAccent(F));
-        var canGo = !el.hasAttribute('data-no-switch');
-        return '<div class="cs-tt-head"><b>' + esc(n) + '</b><span style="color:' + formAccent(F) + '">' + (F.kind === 'base' ? 'Base form' : 'Transformation') + '</span></div>' +
-          (F.tagline ? '<div class="cs-tt-body"><i>' + md(F.tagline) + '</i></div>' : '') +
-          (canGo ? (pinned ? '<button type="button" class="cs-tt-go" data-form-go="' + fi + '">Show this form →</button>'
-                           : '<div class="cs-tt-foot">Click to show this form.</div>') : '');
-      }
-      if (kind === 'champion') {
-        var R = ROSTER_BY_NAME[n] || { name: n };
-        tip.style.setProperty('--tt', TERM_COLORS.champion);
-        return '<div class="cs-tt-row">' + (R.portrait ? '<img class="cs-tt-img is-round" src="' + esc(src(R.portrait)) + '" alt="">' : '') +
-          '<div><div class="cs-tt-head"><b>' + esc(R.name) + '</b><span style="color:#cbd0d8">' + esc(R.role || 'Champion') + '</span></div>' +
-          (R.realName ? '<div class="cs-tt-sub">' + esc(R.realName) + '</div>' : '') + '</div></div>' +
-          (R.finished ? (pinned ? '<a class="cs-tt-go" href="' + esc(el.getAttribute('href')) + '">Open ' + esc(R.name) + '’s sheet →</a>' : '')
-                      : '<div class="cs-tt-foot">Sheet not built yet.</div>');
-      }
-      if (kind === 'tag') {
-        var T = TAGS[n] || {};
-        tip.style.setProperty('--tt', TAG_COLORS[T.category] || '#9aa0ab');
-        return '<div class="cs-tt-head"><b>' + esc(n) + '</b><span style="color:' + (TAG_COLORS[T.category] || '#9aa0ab') + '">' + esc(T.category || '') + ' tag</span></div>' +
-          '<div class="cs-tt-body">' + (T.def ? md(T.def) : '<span class="cs-tt-none">Definition coming soon.</span>') + '</div>';
-      }
-      return '';
-    }
-    function place() {
-      if (!cur) return;
-      var r = cur.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight;
-      if (r.bottom < 0 || r.top > vh) { hide(); return; }
-      var w = tip.offsetWidth, hgt = tip.offsetHeight, gap = 8;
-      var left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, vw - w - 8));
-      var below = r.bottom + gap + hgt <= vh - 8 || r.top - gap - hgt < 8;
-      tip.style.left = left + 'px';
-      tip.style.top = (below ? r.bottom + gap : r.top - gap - hgt) + 'px';
-      tip.classList.toggle('is-above', !below);
-    }
-    function show(el, pin) {
-      var html = (pinned = !!pin, content(el));
-      if (!html) return hide();
-      if (cur && cur !== el) cur.removeAttribute('aria-describedby');
-      cur = el; tip.innerHTML = html; tip.hidden = false;
-      tip.classList.toggle('is-pinned', pinned);
-      el.setAttribute('aria-describedby', 'cs-term-tip');
-      place();
-    }
-    function hide() {
-      if (cur) cur.removeAttribute('aria-describedby');
-      cur = null; pinned = false; tip.hidden = true;
-    }
-    function termOf(t) { return t && t.closest ? t.closest('[data-term]') : null; }
-    document.addEventListener('pointerdown', function (e) { lastPointer = e.pointerType || 'mouse'; }, true);
-    document.addEventListener('pointerover', function (e) {
-      if (e.pointerType !== 'mouse' || pinned) return;
-      var t = termOf(e.target); if (t && t !== cur) show(t, false);
+          (box.pinned ? '<a class="cs-tt-go" href="' + esc(el.getAttribute('href')) + '">Open ' + kind + ' page →</a>' : '');
+      };
+    };
+    TT.add('item', entityTip('item'));
+    TT.add('summon', entityTip('summon'));
+    TT.add('domain', function (n, el, box) {
+      var D = DOMAINS[n] || {}, owner = ROSTER.filter(function (r) { return r.slug === D.source; })[0];
+      box.color(TERM_COLORS.domain);
+      return '<div class="cs-tt-head"><b>' + esc(n) + '</b><span style="color:' + TERM_COLORS.domain + '">' + esc(D.size ? D.size + ' domain' : 'Domain') + '</span></div>' +
+        '<div class="cs-tt-sub">' + esc([owner ? owner.name : '', (D.abilities || []).join(', ')].filter(Boolean).join(' · ')) + '</div>' +
+        (D.desc ? '<div class="cs-tt-body">' + md(D.desc) + '</div>' : '') +
+        '<div class="cs-tt-foot">A lasting area effect. ' + (box.pinned ? '<a class="cs-tt-go" href="' + esc(el.getAttribute('href')) + '">How domains work →</a>' : 'Click for how domains work.') + '</div>';
     });
-    document.addEventListener('pointerout', function (e) {
-      if (e.pointerType !== 'mouse' || pinned) return;
-      var t = termOf(e.target);
-      if (t && t === cur && !t.contains(e.relatedTarget) && document.activeElement !== t) hide();
+    TT.add('rule', function (n, el, box) {
+      var RT = RULES[n] || {};
+      box.color(TERM_COLORS.rule);
+      return '<div class="cs-tt-head"><b>' + esc(n) + '</b><span style="color:' + TERM_COLORS.rule + '">Catechism rule</span></div>' +
+        (RT.summary ? '<div class="cs-tt-body">' + md(RT.summary) + '</div>' : '') +
+        '<div class="cs-tt-foot">' + (box.pinned ? '<a class="cs-tt-go" href="' + esc(el.getAttribute('href')) + '">Read the full rule →</a>' : 'Click for the full rule in the Catechism.') + '</div>';
     });
-    document.addEventListener('focusin', function (e) {
-      var t = termOf(e.target);
-      if (t && lastPointer !== 'touch') show(t, false);
-      else if (!tip.contains(e.target) && !pinned) hide();
+    TT.add('form', function (n, el, box) {
+      var fi = +el.getAttribute('data-form-go'), F = forms[fi] || {};
+      box.color(formAccent(F));
+      var canGo = !el.hasAttribute('data-no-switch');
+      return '<div class="cs-tt-head"><b>' + esc(n) + '</b><span style="color:' + formAccent(F) + '">' + (F.kind === 'base' ? 'Base form' : 'Transformation') + '</span></div>' +
+        (F.tagline ? '<div class="cs-tt-body"><i>' + md(F.tagline) + '</i></div>' : '') +
+        (canGo ? (box.pinned ? '<button type="button" class="cs-tt-go" data-form-go="' + fi + '">Show this form →</button>'
+                             : '<div class="cs-tt-foot">Click to show this form.</div>') : '');
     });
-    document.addEventListener('focusout', function (e) {
-      if (!pinned && termOf(e.target) === cur && !(e.relatedTarget && tip.contains(e.relatedTarget))) hide();
+    TT.add('champion', function (n, el, box) {
+      var R = ROSTER_BY_NAME[n] || { name: n };
+      box.color(TERM_COLORS.champion);
+      return '<div class="cs-tt-row">' + (R.portrait ? '<img class="cs-tt-img is-round" src="' + esc(src(R.portrait)) + '" alt="">' : '') +
+        '<div><div class="cs-tt-head"><b>' + esc(R.name) + '</b><span style="color:#cbd0d8">' + esc(R.role || 'Champion') + '</span></div>' +
+        (R.realName ? '<div class="cs-tt-sub">' + esc(R.realName) + '</div>' : '') + '</div></div>' +
+        (R.finished ? (box.pinned ? '<a class="cs-tt-go" href="' + esc(el.getAttribute('href')) + '">Open ' + esc(R.name) + '’s sheet →</a>' : '')
+                    : '<div class="cs-tt-foot">Sheet not built yet.</div>');
     });
-    document.addEventListener('click', function (e) {
-      var go = e.target.closest && e.target.closest('#cs-term-tip [data-form-go]');
-      if (go) { goForm(+go.getAttribute('data-form-go')); return; }
-      if (tip.contains(e.target)) return;                    // the "Open link page" link
-      var t = termOf(e.target);
-      if (t && lastPointer !== 'mouse') {
-        if (t.tagName === 'A' && cur === t && pinned) return; // second tap on a link: follow it
-        if (t.hasAttribute('data-form-go') && !t.hasAttribute('data-no-switch') && cur === t && pinned) { e.preventDefault(); goForm(+t.getAttribute('data-form-go')); return; }
-        e.preventDefault(); e.stopPropagation();
-        if (cur === t && pinned) hide(); else show(t, true);
-        return;
-      }
-      if (t && t.hasAttribute('data-form-go') && !t.hasAttribute('data-no-switch')) { goForm(+t.getAttribute('data-form-go')); return; }
-      if (pinned) hide();
-    }, true);
-    document.addEventListener('keydown', function (e) {
-      var t = termOf(e.target);
-      if (t && (e.key === 'Enter' || e.key === ' ') && t.hasAttribute('data-form-go') && !t.hasAttribute('data-no-switch')) { e.preventDefault(); goForm(+t.getAttribute('data-form-go')); }
+    TT.add('tag', function (n, el, box) {
+      var T = TAGS[n] || {};
+      box.color(TAG_COLORS[T.category] || '#9aa0ab');
+      return '<div class="cs-tt-head"><b>' + esc(n) + '</b><span style="color:' + (TAG_COLORS[T.category] || '#9aa0ab') + '">' + esc(T.category || '') + ' tag</span></div>' +
+        '<div class="cs-tt-body">' + (T.def ? md(T.def) : '<span class="cs-tt-none">Definition coming soon.</span>') + '</div>';
     });
-    function goForm(i) {
-      hide();
+    TT.onGo(function (i) {                                // a form's name, pressed in the text or in its box
       var tab = $('.cs-form-tab[data-form="' + i + '"]'); if (tab) tab.click();
       var bar = $('.cs-formbar'); if (bar) bar.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && cur) hide(); });
-    window.addEventListener('scroll', place, true);
-    window.addEventListener('resize', place);
-  })();
+    });
+  }
 
   // ---------- theme box <-> the Archive's music player ----------
   // A form's own theme is its `theme` track; a form without one (or whose track isn't in

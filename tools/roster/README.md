@@ -7,7 +7,9 @@ Test results and renders go to `Claude outputs/` (git-ignored).
 
 **After adding or changing a Champion, or moving one in `data/roster.js`:** `python3 tools/roster/sync_link_pages.py --apply`,
 then `node tools/roster/check_roster.js --strict`. When a kit line names an item, or a Champion's `items` or `summons` changed,
-also `python3 tools/site/sync_items.py --apply` or `sync_summons.py --apply` (`tools/site/README.md`).
+also `python3 tools/site/sync_items.py --apply` or `sync_summons.py --apply` (`tools/site/README.md`). Run both after
+`data/statuses.js` is regenerated with a status added, renamed or moved to another tier: their sheets hold each status's
+name and its tier's colour.
 **Since 2026-12-23 the page has one view, roster order.** The shelves, the view switch and the backdrop strips are gone
 (`make_strips.py` with them); universes are a filter group in the rail, with each universe's theme button beside its pill.
 What each script lost and gained: "Roster order only (2026-12-23)" at the end of this file.
@@ -25,6 +27,9 @@ Checks `data/roster.js` against the 40 data files, the sheets, the images, `LINK
 - every universe id is known, and every universe has a title and colour somewhere (a universe pill needs both)
 - every file name matches its reference in exact case (portraits, form and costume images, data files, sheets, and the
   script/CSS/image references inside each sheet). Compared against directory listings, so it works on Windows too.
+- every Champion stub loads `js/term-tips.js` (the box a term opens, shared with the item and summon sheets since 2026-12-24)
+  once, after `data/statuses.js` and before `js/champion-sheet.js`, and ends with one `</html>`. A new stub copied from a
+  current sheet has the line
 - an entry has a `portrait` only if the image exists
 - every effect line that names a link is placed by the rules or answered in `link_effects_exceptions.json`, and every access
   line ("can receive buffs granted to …") is in the usual words
@@ -49,8 +54,11 @@ Checks `data/roster.js` against the 40 data files, the sheets, the images, `LINK
   - an item's creators (the Champions with a kit line that Gains or Grants it) are exactly the Champions whose `items` list it
   - `foundOn` equals the battlefield pages' "Items on Map" both ways, spawn text included
   - `data/items.js` is in step with the item files, A to Z
-  - each sheet's frame (body tag, stylesheets, scripts, site bar), and each sheet word for word: names, lines, tags, colours,
-    credits, creators, battlefields, links and bold, with no words left over. A type badge must lead to its type's own id
+  - each sheet's frame (body tag, stylesheets, its four scripts in order, site bar), and each sheet word for word: names,
+    lines, tags, colours, credits, creators, battlefields, links, statuses and bold, with no words left over.
+    A quoted status must be the term `js/term-tips.js` opens a box for, written exactly as the script writes it, with its
+    tier's colour (the summon sheets are held to the same); a status that is renamed or changes tier asks for a sync.
+    `js/term-tips.js` itself must be whole, and its tier colours the ones in `tools/site/sync_summons.py`. A type badge must lead to its type's own id
     in `catechism.html` once that id exists, so adding the id asks for a sync
   - `items.html`'s frame (what it tells `js/entity-index.js`, the ids it needs, no id twice) and the page against the data:
     every card and its order, every pill with its count, every spotlight
