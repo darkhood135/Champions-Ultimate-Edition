@@ -1,0 +1,74 @@
+/* =====================================================================
+   entity-sheet.css — what a sheet about one thing adds to the Champion sheet's layout (2026-12-23)
+   Plans: Project docs claude/summons-pages-plan.md and claude/items-pages-plan.md ("So the three pages agree").
+
+   Shared by the summon sheets (summons/<slug>.html, tools/site/sync_summons.py) and the item sheets
+   (items/<slug>.html, tools/site/sync_items.py); the enemies' sheets are expected to take it too.
+   A page loads css/site-bar.css, css/champion-sheet.css, this file, then its own
+   (css/summon-sheet.css, css/item-sheet.css). Everything here is scoped to <body class="entity-sheet …">,
+   so a Champion sheet is never touched. These rules came out of css/summon-sheet.css unchanged
+   (the summon sheets' renders are the proof: 0 pixels differ); that is why some classes still
+   start with ss- (.ss-by, .ss-quiet, .ss-kitnote). The pages have no script of their own.
+   ===================================================================== */
+
+/* the page's accent is set on <body style="--accent: …">: a summon's is its summoner's, an item's its type's */
+.entity-sheet { --dim: #8b919c; }                        /* small grey text at 4.5:1 on the panels and over the backdrop */
+
+/* Text never sits on the backdrop itself. What a Champion sheet writes straight onto it (the breadcrumb, the count, the
+   art credit, the kit's title and its group names) gets a solid surface here, so it reads at 4.5:1 over any backdrop */
+.entity-sheet .cs-crumbs, .entity-sheet .cs-pn-count, .entity-sheet .cs-portrait-credit, .entity-sheet .cs-kit-title, .entity-sheet .cs-divider span {
+  background: #14161a; border: 1px solid var(--line); text-shadow: none; }
+.entity-sheet .cs-crumbs { border-radius: 999px; padding: 0 16px; min-height: 44px; color: #a3a8b3; }
+.entity-sheet .cs-crumbs li + li::before { color: #8b919c; }
+.entity-sheet .cs-pn-btn { background: #14161a; }
+.entity-sheet .cs-pn-k, .entity-sheet .cs-pn-arrow { color: #a3a8b3; }
+.entity-sheet .cs-pn-count { border-radius: 999px; padding: 7px 12px; color: #a3a8b3; }
+.entity-sheet .cs-portrait-credit { margin-top: 8px; border-radius: 10px; padding: 8px 12px; color: #a3a8b3; }
+.entity-sheet .cs-credit a { color: #c5c8d0; }
+.entity-sheet .cs-kit-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; border-radius: 12px; padding: 12px 18px; }
+.entity-sheet .cs-divider span { border-radius: 999px; padding: 5px 12px; color: #a3a8b3; }
+.entity-sheet .cs-ent-go { color: #8b919c; }
+
+/* the last panel ends above the music pill and the backdrop's credit button, which stay at the bottom of the window */
+.entity-sheet .cs-page { padding-bottom: 84px; }
+
+/* previous / next: the label is 10px here (9.5px on Champion sheets) */
+.entity-sheet .cs-pn-k { font-size: 10px; }
+.entity-sheet .cs-pn-btn:focus-visible, .entity-sheet .cs-crumbs a:focus-visible, .entity-sheet .cs-ent:focus-visible,
+.entity-sheet .cs-credit a:focus-visible, .entity-sheet a.cs-pill:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
+
+/* side column */
+.entity-sheet .cs-ent-desc { color: #a3a8b3; }
+.entity-sheet .ss-quiet { margin: 12px 0 0; font-size: 12px; line-height: 1.5; color: #8b919c; }
+.entity-sheet span.cs-pill { cursor: default; }           /* tags have no tooltip here: their definition is the title */
+
+/* identity: no tier box, so the text has the panel's whole width */
+.entity-sheet .cs-identity { padding-right: 30px; min-height: 0; }
+.entity-sheet .cs-release { color: #a3a8b3; }
+.entity-sheet .cs-release.is-upcoming { color: #f5c46a; }
+
+/* kit */
+.entity-sheet .ss-kitnote { font-size: 12px; font-weight: 500; color: #a3a8b3; letter-spacing: 0; }
+.entity-sheet h3.cs-divider { font: inherit; }           /* kit groups are headings; the look is the span's */
+.entity-sheet .cs-term--link { text-decoration: none; }
+
+/* changelog: every entry is shown (there is no "earlier versions" button) */
+.entity-sheet .cs-log-date { color: #a3a8b3; }
+
+@media (max-width: 999px) {
+  /* the kit is short: on a phone it comes before the side column's panels (stats, links, tags) */
+  .entity-sheet .cs-left > .cs-panel { order: 6; align-self: stretch; }
+  .entity-sheet .cs-kit { order: 4; }
+  .entity-sheet .cs-identity { padding-right: 20px; }
+  .entity-sheet .ss-kitnote { flex-basis: 100%; }
+  /* a long ability name beside a long slot label ("Passive — Reserve") was wider than a 320px phone */
+  .entity-sheet .cs-ab-head { flex-wrap: wrap; }
+  .entity-sheet .cs-kit, .entity-sheet .cs-identity { min-width: 0; }
+  /* 40px targets */
+  .entity-sheet .cs-crumbs a { display: inline-flex; align-items: center; min-height: 40px; }
+  .entity-sheet a.cs-pill { min-height: 40px; display: inline-flex; align-items: center; }
+  /* a link inside a sentence (an artist in the credit, a link named in an effect line) keeps its line's height: the
+     40px is a touch area around it, not a taller line */
+  .entity-sheet .cs-credit a, .entity-sheet .cs-term--link { position: relative; }
+  .entity-sheet .cs-credit a::after, .entity-sheet .cs-term--link::after { content: ""; position: absolute; left: -10px; right: -10px; top: -13px; bottom: -13px; }
+}

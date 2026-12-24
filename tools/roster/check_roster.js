@@ -72,6 +72,15 @@ for (const f of summonFiles) {
 }
 const SUMMON = ctx.SUMMON_DATA || {};
 
+// the items' data files (data/items/<slug>.js): type, universe, effect, tags, found on. Their sheets and data/items.js are written from them
+const ITEM_DIR = 'data/items';
+const itemFiles = fs.existsSync(path.join(ROOT, ITEM_DIR)) ? fs.readdirSync(path.join(ROOT, ITEM_DIR)).filter((f) => f.endsWith('.js') && !f.startsWith('_')) : [];
+for (const f of itemFiles) {
+  try { load(ITEM_DIR + '/' + f, true); } catch (e) { loadErrors.push('items/' + f + ': ' + e.message); }
+}
+if (fs.existsSync(path.join(ROOT, 'data/item-tags.js'))) { try { load('data/item-tags.js', true); } catch (e) { loadErrors.push('item-tags.js: ' + e.message); } }
+const ITEM = ctx.ITEM_DATA || {};
+
 /* ---------- exact-case file lookup (Windows forgives case, GitHub Pages doesn't) ---------- */
 const dirCache = new Map();
 function entries(absDir) {
@@ -621,6 +630,7 @@ const KNOWN = new Map();
   /* ---- 7f. the summons (summons pages rework, 2026-12-23): the data files, data/summons.js, every sheet and summons.html.
           Worked out here on its own: it must never share code with tools/site/sync_summons.py ---- */
   const sumOwner = [], sumData = [], sumIndex = [], sumFrame = [], sumSheet = [], sumArt = [], sumPageFrame = [], sumPage = [];
+  const itemData = [], itemMakers = [], itemElsewhere = [], itemFields = [], itemIndex = [], itemFrame = [], itemSheet = [], itemArt = [], itemCase = [];
   {
     const FIXS = ' (run tools/site/sync_summons.py --apply)';
     if (fs.existsSync(path.join(ROOT, 'data/summon-tags.js'))) load('data/summon-tags.js', true);
@@ -728,9 +738,9 @@ const KNOWN = new Map();
       if (lookup(href) !== 'ok') { sumSheet.push(href + ' does not exist' + FIXS); return; }
       const html = fs.readFileSync(path.join(ROOT, href), 'utf8');
       if ((html.match(/<\/html>/g) || []).length !== 1 || !/<\/html>\s*$/.test(html) || html.includes('\r')) { sumSheet.push(href + ': does not end with one </html>, or has Windows line endings'); return; }
-      const tag = (/<body[^>]*>/.exec(html) || [''])[0], tagWant = '<body class="summon-sheet" data-page="summon" data-universe="' + uni + '" data-champion="' + slug + '" data-summon="' + id + '" style="--accent:' + colors.accent + '">';
+      const tag = (/<body[^>]*>/.exec(html) || [''])[0], tagWant = '<body class="entity-sheet summon-sheet" data-page="summon" data-universe="' + uni + '" data-champion="' + slug + '" data-summon="' + id + '" style="--accent:' + colors.accent + '">';
       if (tag !== tagWant) sumFrame.push(href + ': ' + (tag || 'no body tag') + ' · should be ' + tagWant);
-      first(href + ' stylesheets', all(/<link rel="stylesheet" href="([^"]*)">/g, html).map((m) => m[1]), ['../css/site-bar.css', '../css/champion-sheet.css', '../css/summon-sheet.css'], sumFrame);
+      first(href + ' stylesheets', all(/<link rel="stylesheet" href="([^"]*)">/g, html).map((m) => m[1]), ['../css/site-bar.css', '../css/champion-sheet.css', '../css/entity-sheet.css', '../css/summon-sheet.css'], sumFrame);
       first(href + ' scripts', all(/<script\b([^>]*)>/g, html).map((m) => (/src="([^"]*)"/.exec(m[1]) || ['', 'a script written in the page'])[1]), ['../js/site-page.js', '../lore/archive-shell.js'], sumFrame);
       if (/<style\b/.test(html)) sumFrame.push(href + ': has a <style> of its own');
       if (!/<\/script>\s*<\/body>\s*<\/html>\s*$/.test(html)) sumFrame.push(href + ': the shell should be the last thing in the body');
@@ -811,10 +821,15 @@ const KNOWN = new Map();
       else {
         // the frame
         const tag = (/<body[^>]*>/.exec(html) || [''])[0];
-        if (tag !== '<body class="summons-index">') sumPageFrame.push(PAGE + ': ' + (tag || 'no body tag') + ' · should be <body class="summons-index"> (no data-page: js/summons-index.js says what the page is)');
-        first(PAGE + ' stylesheets', all(/<link rel="stylesheet" href="([^"]*)">/g, html).map((m) => m[1]), ['css/site-bar.css', 'css/champions-roster.css', 'css/summons-index.css'], sumPageFrame);
-        first(PAGE + ' scripts', all(/<script\b([^>]*)>/g, html).map((m) => (/src="([^"]*)"/.exec(m[1]) || ['', 'a script written in the page'])[1]), ['js/summons-index.js', 'js/site-page.js', 'lore/archive-shell.js'], sumPageFrame);
-        ['css/summons-index.css', 'js/summons-index.js'].forEach((f) => { if (lookup(f) !== 'ok') sumPageFrame.push(f + ' does not exist'); });
+        if (tag !== '<body class="entity-index summons-index">') sumPageFrame.push(PAGE + ': ' + (tag || 'no body tag') + ' · should be <body class="entity-index summons-index"> (no data-page: js/entity-index.js says what the page is)');
+        first(PAGE + ' stylesheets', all(/<link rel="stylesheet" href="([^"]*)">/g, html).map((m) => m[1]), ['css/site-bar.css', 'css/champions-roster.css', 'css/entity-index.css', 'css/summons-index.css'], sumPageFrame);
+        first(PAGE + ' scripts', all(/<script\b([^>]*)>/g, html).map((m) => (/src="([^"]*)"/.exec(m[1]) || ['', 'a script written in the page'])[1]), ['js/entity-index.js', 'js/site-page.js', 'lore/archive-shell.js'], sumPageFrame);
+        ['css/entity-index.css', 'css/summons-index.css', 'js/entity-index.js'].forEach((f) => { if (lookup(f) !== 'ok') sumPageFrame.push(f + ' does not exist'); });
+        // what js/entity-index.js reads from the page: what it is, its nouns, what the search looks in, and how each filter group matches
+        if (!/<div class="roster-layout" id="roster-layout" data-entity="summons" data-noun="summon" data-nouns="summons">/.test(html)) sumPageFrame.push(PAGE + ': #roster-layout should carry data-entity="summons" data-noun="summon" data-nouns="summons" (js/entity-index.js reads them)');
+        if (!/<div class="flat-grid card-grid" id="flat-grid" data-search="name by">/.test(html)) sumPageFrame.push(PAGE + ': #flat-grid should carry data-search="name by" (the search looks in the cards\' data-name and data-by)');
+        first(PAGE + ' filter groups', all(/<div class="filter-sec is-open" data-sec="([a-z]+)" data-match="([a-z]*)"( data-attr="[a-z]*")?/g, html).map((m) => m[1] + ' ' + m[2] + (m[3] || '')),
+          ['role any', 'uni any', 'dur any', 'tag all data-attr="tags"'], sumPageFrame);
         if (/<style\b/.test(html)) sumPageFrame.push(PAGE + ': has a <style> of its own');
         if (!/<\/script>\s*<\/body>\s*<\/html>\s*$/.test(html)) sumPageFrame.push(PAGE + ': the shell should be the last thing in the body');
         const barWant = (ctx.SITE_NAV || []).map((n) => n.href + '|' + n.label + '|' + (n.id === 'summons' ? 'page' : '') + '|' + (/^lore/.test(n.href) ? 'no-swap' : '')).join('\n');
@@ -823,7 +838,7 @@ const KNOWN = new Map();
         if (navs.length !== 2 || navs.some((n) => n !== barWant)) sumPageFrame.push(PAGE + ': its site bar differs from data/site-nav.js');
         if (all(/<a class="skip-link" href="#main">/g, html).length !== 1 || !/<main class="roster-main" id="main" tabindex="-1">/.test(html) || (html.match(/<h1\b/g) || []).length !== 1) sumPageFrame.push(PAGE + ': needs one skip link, <main class="roster-main" id="main" tabindex="-1"> and one h1');
         ['toolbar', 'search', 'filter-toggle', 'filter-count', 'count', 'total', 'roster-layout', 'filter-panel', 'clear-filters', 'filter-close', 'filter-find', 'filter-find-none', 'active-chips', 'flat-grid', 'no-results', 'clear-everything', 'spotlight', 'scrim', 'summons-status']
-          .forEach((x) => { if (all(new RegExp(' id="' + x + '"', 'g'), html).length !== 1) sumPageFrame.push(PAGE + ': needs one id="' + x + '" (js/summons-index.js looks for it)'); });
+          .forEach((x) => { if (all(new RegExp(' id="' + x + '"', 'g'), html).length !== 1) sumPageFrame.push(PAGE + ': needs one id="' + x + '" (js/entity-index.js looks for it)'); });
         const ids = all(/ id="([^"]*)"/g, html).map((m) => m[1]), twice = ids.filter((x, i) => ids.indexOf(x) !== i);
         if (twice.length) sumPageFrame.push(PAGE + ': the id "' + twice[0] + '" is there twice (a summon\'s slug is its spotlight\'s id)');
 
@@ -896,6 +911,218 @@ const KNOWN = new Map();
       const ids = [...new Set(Object.keys(wantIndex).concat(Object.keys(haveIndex)))], off = ids.filter((id) => JSON.stringify(haveIndex[id]) !== JSON.stringify(wantIndex[id]));
       (off.length ? off : ['the order']).forEach((id) => sumIndex.push('data/summons.js: ' + id + ' differs from the data files and the summons lists' + FIXS));
     }
+
+    /* ---- 7g. the items (items pages rework, part 1, 2026-12-23): the data files, data/items.js and every sheet (items.html joins in part 2).
+            Worked out here on its own: it must never share code with tools/site/sync_items.py ---- */
+    {
+      const FIXI = ' (run tools/site/sync_items.py --apply)';
+      const ITAGS = ctx.ITEM_TAGS || {};
+      // type: colour, held (works while held, never used), the note beside "Effect", the id of its definition in The Catechism
+      const ITYPES = { Consumable: ['#6ad896', false, 'Used with the Item action', 'consumable'], Throwable: ['#ff8a5d', false, 'Used with the Item action', 'throwable'],
+        Deployable: ['#6bb4ff', false, 'Used with the Item action', 'deployable'], Trinket: ['#ffd680', true, 'Works while held — never used with the Item action', 'trinket'] };
+      const catHtml = lookup('catechism.html') === 'ok' ? fs.readFileSync(path.join(ROOT, 'catechism.html'), 'utf8') : '';
+      const catId = (id) => new RegExp('\\bid="' + id + '"').test(catHtml);
+      const icat = (t) => (TAGS[t] || ITAGS[t] || {}).category;
+      const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const namesItem = (line, name) => { const t = bare(line); return new RegExp('"' + esc(name) + '"').test(t) || new RegExp('(?<![\\w"])' + esc(name) + '(?=\\s+items?\\b)').test(t); };
+      const grantsIt = (line) => /\b(?:[Gg]ains?|[Gg]rants?)\b/.test(bare(line));
+      const az = (n) => String(n).replace(/^the\s+/i, '').toLowerCase();
+      const initials = (n) => String(n).replace(/^the\s+/i, '').split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+      const uniOf = (u) => { const o = {}; (IDX.universes || []).concat(AMB.universes || []).filter((x) => x.id === u).forEach((x) => ['title', 'color', 'emblem'].forEach((k) => { if (x[k] && !o[k]) o[k] = x[k]; })); return o; };
+      const launch = Object.keys(CH).map((s) => CH[s].release).filter((r) => r && r.version === 'v1.0.0' && r.date).map((r) => r.date).sort()[0] || '';
+
+      Object.keys(ITAGS).forEach((t) => {
+        if (TAGS[t]) itemData.push('data/item-tags.js: "' + t + '" is in data/tags.js too');
+        if (!CATS.some((c) => c[0] === ITAGS[t].category) || !ITAGS[t].def) itemData.push('data/item-tags.js: "' + t + '" needs one of the six categories and a definition');
+      });
+      itemFiles.filter((f) => !ITEM[f.slice(0, -3)]).forEach((f) => itemData.push('data/items/' + f + ': defines no ITEM_DATA["' + f.slice(0, -3) + '"] (the key is the file\'s name)'));
+      if (!catId('items')) itemData.push('catechism.html has no id="items" (where a type badge leads until its own definition is written)');
+
+      // the battlefield pages: title, and "Items on Map" (hand-written until the battlefields' own rework)
+      const fields = {}, onMap = {};
+      (entries(path.join(ROOT, 'battlefields')) || []).filter((f) => f.endsWith('.html')).forEach((f) => {
+        const h = fs.readFileSync(path.join(ROOT, 'battlefields', f), 'utf8'), slug = f.slice(0, -5);
+        fields[slug] = { name: txt((/<h1 class="name">([\s\S]*?)<\/h1>/.exec(h) || ['', ''])[1]), whole: (h.match(/<\/html>/g) || []).length === 1 };
+        all(/<a href="\.\.\/items\/([^"]+)\.html" class="item-card">[\s\S]*?<span class="item-meta">([\s\S]*?)<\/span>/g, h).forEach((m) => { (onMap[slug] = onMap[slug] || {})[m[1]] = txt(m[2]).replace(/^Spawns: /, ''); });
+      });
+
+      // every string of a Champion file that is not an effect line of the Leader Ability or of a kit
+      const outside = (c) => { const o = [], walk = (v, at) => { if (typeof v === 'string') o.push([at, v]); else if (Array.isArray(v)) v.forEach((x, i) => walk(x, at + '[' + i + ']')); else if (v && typeof v === 'object') Object.keys(v).forEach((k) => walk(v[k], at ? at + '.' + k : k)); };
+        const sans = (a, at) => { if (!a) return; const b = Object.assign({}, a); delete b.effects; walk(b, at); };
+        Object.keys(c).forEach((k) => { if (k === 'leader') sans(c.leader, 'leader'); else if (k === 'forms') (c.forms || []).forEach((f, i) => { const g = Object.assign({}, f), kit = f.kit || {}, at = 'forms[' + i + ']'; delete g.kit; walk(g, at);
+          sans(kit.basic, at + '.kit.basic'); sans(kit.corePassive, at + '.kit.corePassive'); ['specials', 'passives', 'ultimatums'].forEach((g2) => (kit[g2] || []).forEach((a, j) => sans(a, at + '.kit.' + g2 + '[' + j + ']'))); }); else walk(c[k], k); });
+        return o; };
+
+      const iOrder = Object.keys(ITEM).sort((a, b) => { const x = [az(ITEM[a].name || a), a], y = [az(ITEM[b].name || b), b]; return x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] < y[1] ? -1 : 1; });
+      const shown = (s) => !!(s.art && CRD && CRD.get(s.art) && lookup(s.art) === 'ok');
+      const faceOf = (s) => (shown(s) ? '../' + s.art : 'letter ' + initials(s.name)[0] + ' ' + (ITYPES[s.type] || ['#6ad896'])[0]);
+      for (const slug of order) (CH[slug].items || []).forEach((id) => { if (!ITEM[id]) itemMakers.push('data/champions/' + slug + '.js lists the item ' + id + ', which has no data/items/' + id + '.js'); });
+      const wantItems = {};
+      iOrder.forEach((id, pos) => {
+        const s = ITEM[id], at = 'data/items/' + id + '.js: ', bad = (m) => itemData.push(at + m), href = 'items/' + id + '.html';
+        /* 1. the data file */
+        if (s.slug !== id) bad('slug should be \'' + id + '\'');
+        ['name', 'type', 'art', 'summary', 'description'].forEach((k) => { if (typeof s[k] !== 'string' || !s[k].trim()) bad('no ' + k); });
+        const T = ITYPES[s.type];
+        if (!T) { bad('unknown type "' + s.type + '" (Consumable, Throwable, Deployable or Trinket)'); return; }
+        const [tcol, held, note, anchor] = T;
+        if (/\.\s*$/.test(s.summary || '')) bad('summary ends with a full stop (the sheet adds it)');
+        const uni = s.universe || 'multiversal', U = uniOf(uni), link = uniLink[uni];
+        if (s.universe === 'multiversal') bad('leave `universe` out for Multiversal');
+        if (!U.title || !U.color) bad('unknown universe "' + uni + '"');
+        if (!link) bad('no Universe link in data/links.js for the universe ' + uni);
+        if (s.art && CRD && CRD.get(s.art) && lookup(s.art) !== 'ok') bad(s.art + ' has a credit in data/image-credits.js but the file is ' + lookup(s.art));
+        if (s.art && !(CRD && CRD.get(s.art))) itemArt.push(s.name + ': ' + s.art);
+        const e = s.effect || {}, lines = Array.isArray(e.lines) ? e.lines : [];
+        if (typeof e.name !== 'string' || !e.name.trim()) bad('the effect has no name');
+        if (!lines.length || lines.some((l) => typeof l !== 'string' || !l.trim())) bad('effect.lines is a list of lines');
+        if (held && ('target' in e || 'range' in e)) bad('a ' + s.type + ' is held, never used: leave out effect.target and effect.range');
+        if (!held && (typeof e.target !== 'string' || !e.target.trim())) bad('the effect has no target');
+        if ('range' in e && (typeof e.range !== 'string' || !e.range.trim() || e.range === 'N/A')) bad('effect.range is left out when the item has none');
+        Object.keys(e).forEach((k) => { if (!['name', 'target', 'range', 'lines'].includes(k)) bad('unknown effect field "' + k + '"'); });
+        const tags = s.tags || [];
+        tags.forEach((t) => { if (!icat(t)) bad('the tag "' + t + '" is in neither data/tags.js nor data/item-tags.js'); });
+        if (new Set(tags).size !== tags.length) bad('a tag is listed twice');
+        if (!Array.isArray(s.changelog)) bad('changelog is a list');
+        (s.changelog || []).forEach((x) => { if (!x.version || !/^\d{4}-\d{2}-\d{2}$/.test(x.date || '')) bad('a changelog entry needs a version and a date like 2027-04-28');
+          if ((x.changes || []).some((c) => c.type === 'release')) bad('the release is not a changelog entry: it is the badge'); });
+        if (s.release != null && !(/^v\d+\.\d+\.\d+$/.test(s.release.version || '') && /^\d{4}-\d{2}-\d{2}$/.test(s.release.date || ''))) bad('release reads { version: \'v1.12.0\', date: \'2028-04-28\' }');
+
+        /* 2. found on: the file and the battlefield pages agree, both ways, spawn text included */
+        if (!Array.isArray(s.foundOn)) bad('foundOn is a list');
+        const found = (s.foundOn || []).filter((x) => x && fields[x.battlefield] && fields[x.battlefield].whole && fields[x.battlefield].name);
+        (s.foundOn || []).forEach((x) => {
+          if (!found.includes(x)) { itemFields.push(at + 'foundOn names battlefields/' + (x && x.battlefield) + '.html, which does not exist, is cut short or has no title'); return; }
+          const there = (onMap[x.battlefield] || {})[id];
+          if (there == null) itemFields.push(id + ': the file says it is found on ' + x.battlefield + ', but battlefields/' + x.battlefield + '.html does not list it under "Items on Map"');
+          else if (there !== x.spawn) itemFields.push(id + ' on ' + x.battlefield + ': the file says "' + x.spawn + '", the battlefield page says "' + there + '"');
+          if (lookup('images/battlefields/' + x.battlefield + '.jpg') !== 'ok') itemFields.push(id + ': images/battlefields/' + x.battlefield + '.jpg is ' + lookup('images/battlefields/' + x.battlefield + '.jpg'));
+        });
+        if (new Set(found.map((x) => x.battlefield)).size !== found.length) bad('foundOn lists a battlefield twice');
+        Object.keys(onMap).forEach((b) => { if (id in onMap[b] && !(s.foundOn || []).some((x) => x.battlefield === b)) itemFields.push(id + ': battlefields/' + b + '.html lists it under "Items on Map", but the file\'s foundOn does not name ' + b); });
+
+        /* 3. who creates it: the kits and the `items` lists agree, both ways */
+        const kits = [];
+        for (const slug of order) {
+          const c = CH[slug], cards = theirKit(c).map(([slot, color, a]) => ({ slot, color, a, lines: (a.effects || []).filter((l) => typeof l === 'string' && namesItem(l, s.name)) })).filter((x) => x.lines.length);
+          cards.forEach((x) => { x.grants = x.lines.some(grantsIt); });
+          const creator = cards.some((x) => x.grants), listed = (c.items || []).includes(id);
+          if (creator && !listed) itemMakers.push(id + ': ' + bySlug[slug].name + ' has a line that grants it but does not list it in `items` (data/champions/' + slug + '.js)');
+          if (!creator && listed) itemMakers.push(id + ': ' + bySlug[slug].name + ' lists it in `items`, but no line of their Leader Ability or kit Gains or Grants it');
+          outside(c).forEach(([where, t]) => { if (namesItem(t, s.name)) itemElsewhere.push('data/champions/' + slug + '.js, ' + where + ': ' + bare(t).slice(0, 90)); });
+          if (cards.length) kits.push({ slug, r: bySlug[slug], c, cards, creator });
+        }
+        const makers = kits.filter((k) => k.creator);
+        const rels = makers.map((k) => k.c.release).filter((r) => r && r.version).sort((a, b) => { const x = ver(a.version), y = ver(b.version); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; });
+        const rel = s.release || rels[0] || { version: 'v1.0.0', date: launch };
+        wantItems[id] = { name: s.name, img: s.art, href, type: s.type, desc: s.type + ' · ' + s.summary };
+
+        /* 4. its sheet */
+        if (lookup(href) !== 'ok') { itemSheet.push(href + ' does not exist' + FIXI); return; }
+        const html = fs.readFileSync(path.join(ROOT, href), 'utf8');
+        if ((html.match(/<\/html>/g) || []).length !== 1 || !/<\/html>\s*$/.test(html) || html.includes('\r')) { itemSheet.push(href + ': does not end with one </html>, or has Windows line endings'); return; }
+        const tag = (/<body[^>]*>/.exec(html) || [''])[0], tagWant = '<body class="entity-sheet item-sheet" data-page="item" data-universe="' + uni + '" data-item="' + id + '" style="--accent:' + tcol + '">';
+        if (tag !== tagWant) itemFrame.push(href + ': ' + (tag || 'no body tag') + ' · should be ' + tagWant);
+        first(href + ' stylesheets', all(/<link rel="stylesheet" href="([^"]*)">/g, html).map((m) => m[1]), ['../css/site-bar.css', '../css/champion-sheet.css', '../css/entity-sheet.css', '../css/item-sheet.css'], itemFrame);
+        first(href + ' scripts', all(/<script\b([^>]*)>/g, html).map((m) => (/src="([^"]*)"/.exec(m[1]) || ['', 'a script written in the page'])[1]), ['../js/site-page.js', '../lore/archive-shell.js'], itemFrame);
+        if (/<style\b/.test(html)) itemFrame.push(href + ': has a <style> of its own');
+        if (!/<\/script>\s*<\/body>\s*<\/html>\s*$/.test(html)) itemFrame.push(href + ': the shell should be the last thing in the body');
+        const barWant = (ctx.SITE_NAV || []).map((n) => '../' + n.href + '|' + n.label + '|' + (n.id === 'items' ? 'true' : '') + '|' + (/^lore/.test(n.href) ? 'no-swap' : '')).join('\n');
+        const navs = all(/<nav[^>]*aria-label="Site">([\s\S]*?)<\/nav>/g, html).map((m) => all(/<a ([^>]*)>([^<]*)<\/a>/g, m[1])
+          .map((a) => (/href="([^"]*)"/.exec(a[1]) || [])[1] + '|' + unesc(a[2]) + '|' + ((/aria-current="([^"]*)"/.exec(a[1]) || [])[1] || '') + '|' + (/data-no-swap/.test(a[1]) ? 'no-swap' : '')).join('\n'));
+        if (navs.length !== 2 || navs.some((n) => n !== barWant)) itemFrame.push(href + ': its site bar differs from data/site-nav.js');
+        if (all(/<a class="skip-link" href="#main">/g, html).length !== 1 || !/<main class="cs-right" id="main" tabindex="-1">/.test(html) || (html.match(/<h1\b/g) || []).length !== 1) itemFrame.push(href + ': needs one skip link, <main class="cs-right" id="main" tabindex="-1"> and one h1');
+
+        // what the data says the page says, top to bottom
+        const prev = ITEM[iOrder[(pos + iOrder.length - 1) % iOrder.length]], next = ITEM[iOrder[(pos + 1) % iOrder.length]];
+        const typeHref = '../catechism.html#' + (catId(anchor) ? anchor : 'items'), upcoming = rel.version !== 'v1.0.0' && out(rel.version);
+        const cardOf = (level, color, name, slot, meta, ls) => ['ability: ' + [level, color, name, slot, meta].join(' | ')].concat(...ls.map((l) => ['  line: ' + l]
+          .concat([...l.matchAll(/"([^"]+)"/g)].filter((m) => LINKS[m[1]]).map((m) => '  link: ../' + LINKS[m[1]].href + ' | ' + m[1] + ' | ' + LCOL[LINKS[m[1]].category]))));
+        const none = [makers.length ? '' : 'No Champion creates it', found.length ? '' : 'No battlefield spawns it'].filter(Boolean);
+        const want = ['title: ' + s.name + ' — Champions Ultimate Edition', 'crumb: ../index.html | Home', 'crumb: ../items.html | Items', 'crumb: here | ' + s.name,
+          'prev: ../items/' + prev.slug + '.html | Previous item: ' + prev.name + ' | ' + faceOf(prev) + ' | ' + prev.name, 'count: ' + (pos + 1) + ' / ' + iOrder.length,
+          'next: ../items/' + next.slug + '.html | Next item: ' + next.name + ' | ' + faceOf(next) + ' | ' + next.name]
+          .concat(shown(s) ? ['art: ../' + s.art + ' | ' + s.name + ' | ' + (s.focus || ''), 'credit: ' + txt(CRD.html(s.art))] : ['tile: ' + initials(s.name) + ' | ' + s.name, 'credit: No picture yet'])
+          .concat(makers.length ? ['panel: Created by'].concat(makers.map((k) => { const g = k.cards.filter((x) => x.grants).map((x) => x.slot + ' · ' + x.a.name), n = g.length - 1;
+            return 'by: ../champions/' + k.slug + '.html | ../' + k.r.portrait + ' | ' + k.r.name + ' | ' + g.join('; ') + ' | ' + (n ? k.r.name + ': ' + g[0] + ' and ' + n + ' more ' + (n === 1 ? 'ability' : 'abilities') : ''); })) : [])
+          .concat(found.length ? ['panel: Found on'].concat(found.map((x) => 'on: ../battlefields/' + x.battlefield + '.html | ../images/battlefields/' + x.battlefield + '.jpg | ' + fields[x.battlefield].name + ' | ' + x.spawn + ' | ')) : [])
+          .concat(none.length ? ['note: ' + none.join('. ') + '.'] : [])
+          .concat(link ? ['panel: Links', 'pill: ../' + LINKS[link].href + ' | ' + link + ' | ' + LCOL.universe] : [])
+          .concat(tags.length ? ['panel: Tags'] : [], ...CATS.filter(([cat]) => tags.some((t) => icat(t) === cat)).map(([cat, col]) => ['tags: ' + cat + ' | ' + col].concat(tags.filter((t) => icat(t) === cat).map((t) => 'tag: ' + t + ' | ' + ((TAGS[t] || ITAGS[t]).def || '')))))
+          .concat(['name: ' + s.name, 'type: ' + s.type + ' → | ' + typeHref + ' | ' + s.type + ': how this type of item works, in The Catechism',
+            'universe: ' + U.title + ' | ' + U.color + ' | ' + (U.emblem ? '../' + U.emblem : 'letter ' + String(U.title).replace(/^the\s+/i, '')[0].toUpperCase()),
+            'release: cs-release' + (upcoming ? ' is-upcoming' : '') + ' | ' + (rel.version === 'v1.0.0' ? 'Launch · v1.0.0' : (out(rel.version) ? 'Coming in ' : 'Added in ') + rel.version) + ' | ' + day(rel.date),
+            'summary: ' + s.summary + '.', 'description: ' + s.description, 'kit: Effect ' + note])
+          .concat(cardOf('h3', tcol, e.name, s.type, held ? 'Held' : ['Target: ' + e.target].concat(e.range ? ['Range: ' + e.range] : []).join(' · '), lines))
+          .concat(...kits.map((k) => ['group: In ' + k.r.name + '’s kit'].concat(...k.cards.map((x) => cardOf('h4', x.color, x.a.name, x.slot, '', x.lines)))))
+          .concat(['panel: About', 'description: ' + s.description])
+          .concat((s.changelog || []).length ? ['panel: Changelog'] : [], ...(s.changelog || []).map((x) => ['log: ' + x.version + ' | ' + day(x.date)]
+            .concat((x.changes || []).map((c) => 'change: ' + c.type + ' | ' + ({ buff: 'Buff', nerf: 'Nerf', rework: 'Rework' }[c.type] || c.type) + ' | ' + c.text), x.rationale ? ['why: ' + x.rationale] : [])));
+
+        // what the page says, read in the order it is written
+        const at2 = (re, s2) => (re.exec(s2) || [])[1] || '';
+        const READ = [
+          [/<title>([\s\S]*?)<\/title>/g, (m) => ['title: ' + txt(m[1])]],
+          [/<ol class="cs-crumbs">([\s\S]*?)<\/ol>/g, (m) => all(/<li>([\s\S]*?)<\/li>/g, m[1]).map((x) => 'crumb: ' + (at2(/href="([^"]*)"/, x[1]) || 'here') + ' | ' + txt(x[1]))],
+          [/<a class="cs-pn-btn is-(prev|next)" rel="(prev|next)" href="([^"]*)" aria-label="([^"]*)"><span class="cs-pn-arrow" aria-hidden="true">[←→]<\/span>(?:<img class="cs-pn-face" src="([^"]*)" alt="" loading="lazy">|<span class="cs-pn-face it-pn-letter" aria-hidden="true" style="--acc:([^"]*)">([^<]*)<\/span>)<span class="cs-pn-text"><span class="cs-pn-k">(?:Previous|Next)<\/span><span class="cs-pn-name">([^<]*)<\/span><\/span><\/a>/g,
+            (m) => [(m[1] === m[2] ? m[1] : 'prev/next mixed') + ': ' + m[3] + ' | ' + un(m[4]) + ' | ' + (m[5] != null ? m[5] : 'letter ' + m[7] + ' ' + m[6]) + ' | ' + un(m[8])]],
+          [/<span class="cs-pn-count">([^<]*)<\/span>/g, (m) => ['count: ' + m[1]]],
+          [/<div class="cs-portrait character-image no-anim"><img src="([^"]*)" alt="([^"]*)" class="is-on"(?: style="object-position:([^"]*)")?><\/div>/g, (m) => ['art: ' + m[1] + ' | ' + un(m[2]) + ' | ' + (m[3] || '')]],
+          [/<div class="cs-portrait character-image no-anim it-tile" role="img" aria-label="([^"]*)"><span aria-hidden="true">([^<]*)<\/span><\/div>/g, (m) => ['tile: ' + m[2] + ' | ' + un(m[1])]],
+          [/<div class="cs-credit cs-portrait-credit">([\s\S]*?)<\/div><\/div>/g, (m) => ['credit: ' + txt(m[1])]],
+          [/<h2 class="cs-panel-title">([^<]*)<\/h2>/g, (m) => ['panel: ' + un(m[1])]],
+          [/<a class="cs-ent (is-round|it-field)" href="([^"]*)"(?: aria-label="([^"]*)")?><span class="cs-ent-icon"><img src="([^"]*)" alt=""><\/span><span class="cs-ent-text"><span class="cs-ent-name">([^<]*)<\/span><span class="cs-ent-desc">([^<]*)<\/span><\/span><span class="cs-ent-go" aria-hidden="true">→<\/span><\/a>/g,
+            (m) => [(m[1] === 'is-round' ? 'by: ' : 'on: ') + m[2] + ' | ' + m[4] + ' | ' + un(m[5]) + ' | ' + un(m[6]) + ' | ' + un(m[3] || '')]],
+          [/<p class="it-quiet">([\s\S]*?)<\/p>/g, (m) => ['note: ' + txt(m[1])]],
+          [/<a class="cs-pill" style="--c:([^"]*)" href="([^"]*)">([^<]*)<\/a>/g, (m) => ['pill: ' + m[2] + ' | ' + un(m[3]) + ' | ' + m[1]]],
+          [/<div class="cs-tag-group" style="--c:([^"]*)"><div class="cs-tag-cat">([^<]*)<\/div>/g, (m) => ['tags: ' + m[2] + ' | ' + m[1]]],
+          [/<span class="cs-pill"(?: title="([^"]*)")?>([^<]*)<\/span>/g, (m) => ['tag: ' + un(m[2]) + ' | ' + un(m[1] || '')]],
+          [/<h1 class="name cs-name">([\s\S]*?)<\/h1>/g, (m) => ['name: ' + txt(m[1])]],
+          [/<a class="cs-badge cs-role it-type" href="([^"]*)" aria-label="([^"]*)">([\s\S]*?)<\/a>/g, (m) => ['type: ' + txt(m[3]) + ' | ' + m[1] + ' | ' + un(m[2])]],
+          [/<span class="cs-badge it-uni" style="--uc:([^"]*)">(?:<img alt="" src="([^"]*)">|<span class="it-uni-l" aria-hidden="true">([^<]*)<\/span>)([^<]*)<\/span>/g, (m) => ['universe: ' + un(m[4]) + ' | ' + m[1] + ' | ' + (m[2] != null ? m[2] : 'letter ' + m[3])]],
+          [/<span class="cs-badge (cs-release(?: is-upcoming)?)"(?: title="([^"]*)")?>([^<]*)<\/span>/g, (m) => ['release: ' + m[1] + ' | ' + un(m[3]) + ' | ' + un(m[2] || '')]],
+          [/<p class="cs-tagline">([\s\S]*?)<\/p>/g, (m) => ['summary: ' + marks(m[1])]],
+          [/<p class="it-desc">([\s\S]*?)<\/p>/g, (m) => ['description: ' + marks(m[1])]],
+          [/<h2 class="cs-kit-title">([\s\S]*?)<\/h2>/g, (m) => ['kit: ' + txt(m[1])]],
+          [/<h3 class="cs-divider"><span>([^<]*)<\/span><\/h3>/g, (m) => ['group: ' + un(m[1])]],
+          [/<article class="cs-ab is-full(?: it-effect)?" style="--acc:([^"]*)"><header class="cs-ab-head"><(h3|h4) class="cs-ab-name">([^<]*)<\/\2><span class="cs-ab-slot">([^<]*)<\/span><\/header>(?:<div class="cs-ab-meta">([^<]*)<\/div>)?<ul class="cs-ab-effects">([\s\S]*?)<\/ul><\/article>/g,
+            (m) => ['ability: ' + [m[2], m[1], un(m[3]), un(m[4]), un(m[5] || '')].join(' | ')].concat(...all(/<li>([\s\S]*?)<\/li>/g, m[6]).map((x) => ['  line: ' + marks(x[1])]
+              .concat(all(/<a class="cs-term cs-term--link" href="([^"]*)" style="--c:([^"]*)">([^<]*)<\/a>/g, x[1]).map((a) => '  link: ' + a[1] + ' | ' + un(a[3]) + ' | ' + a[2]))))],
+          [/<span class="cs-log-ver">([^<]*)<\/span><span class="cs-log-date">([^<]*)<\/span>/g, (m) => ['log: ' + un(m[1]) + ' | ' + un(m[2])]],
+          [/<li class="is-([a-z]+)"><span class="cs-log-tag">([^<]*)<\/span><span>([\s\S]*?)<\/span><\/li>/g, (m) => ['change: ' + m[1] + ' | ' + m[2] + ' | ' + marks(m[3])]],
+          [/<p class="cs-log-why">([\s\S]*?)<\/p>/g, (m) => ['why: ' + marks(m[1])]]
+        ];
+        const got = [];
+        READ.forEach(([re, say]) => all(re, html).forEach((m) => got.push([m.index, say(m), m[0].length])));
+        const have = [].concat(...got.sort((a, b) => a[0] - b[0]).map((x) => x[1]));
+        first(href, have, want, itemSheet);
+        // the effect card is the one marked it-effect, and it is the first card
+        if (all(/<article class="cs-ab is-full it-effect"/g, html).length !== 1 || html.indexOf('<article class="cs-ab is-full it-effect"') !== html.indexOf('<article class="cs-ab')) itemSheet.push(href + ': the effect card should be the first card, marked it-effect' + FIXI);
+        // and nothing else: with every part above taken out, no words are left in the page's body
+        let rest = html; got.forEach(([i, , n]) => { rest = rest.slice(0, i) + ' '.repeat(n) + rest.slice(i + n); });
+        const left = txt(rest.slice(rest.indexOf('<div class="cs-root">'), rest.lastIndexOf('<script'))).replace(/[←→]/g, '').trim();
+        if (left) itemSheet.push(href + ': has words the data does not give: "' + left.slice(0, 80) + '"' + FIXI);
+      });
+      (entries(path.join(ROOT, 'items')) || []).filter((f) => f.endsWith('.html') && !iOrder.includes(f.slice(0, -5))).forEach((f) => itemSheet.push('items/' + f + ': no data file (a sheet is written from data/items/<slug>.js)'));
+
+      // data/items.js: the same five fields, A to Z
+      const haveItems = ctx.ITEMS || {};
+      if (JSON.stringify(haveItems) !== JSON.stringify(wantItems)) {
+        const ids = [...new Set(Object.keys(wantItems).concat(Object.keys(haveItems)))], off = ids.filter((id) => JSON.stringify(haveItems[id]) !== JSON.stringify(wantItems[id]));
+        (off.length ? off : ['the order (A to Z by name)']).forEach((id) => itemIndex.push('data/items.js: ' + id + ' differs from the data files' + FIXI));
+      }
+
+      // every link to an item page, anywhere on the site, has the file's exact case (Windows forgives case, GitHub Pages doesn't)
+      const SKIPDIR = new Set(['.git', '_backups', 'Claude outputs', 'images', 'audio', 'tools', 'analysis', 'node_modules']);
+      const scan = (dir, rel) => (entries(dir) || []).forEach((f) => {
+        const abs = path.join(dir, f), r = rel ? rel + '/' + f : f; let st; try { st = fs.statSync(abs); } catch (err) { return; }
+        if (st.isDirectory()) { if (!SKIPDIR.has(f)) scan(abs, r); return; }
+        if (!/\.(html|js)$/.test(f)) return;
+        all(/(?:^|["'(\/\s=])items\/([A-Za-z0-9()._-]+\.html)/g, fs.readFileSync(abs, 'utf8')).forEach((m) => { const k = lookup('items/' + m[1]);
+          if (k !== 'ok') itemCase.push(r + ' links to items/' + m[1] + (k === 'case' ? ', but the file is items/' + actualCase('items/' + m[1]).split('/')[1] : ', which does not exist')); });
+      });
+      scan(ROOT, '');
+    }
   }
   check('ERROR', 'Effect lines that name a link and no rule can place (answer them in ' + EXC + ', with a reason)', place);
   check('ERROR', 'Access lines not in the usual words: ' + usual, access);
@@ -922,6 +1149,15 @@ const KNOWN = new Map();
   check('ERROR', 'summons.html with the wrong frame: body tag, stylesheets, scripts, site bar or an id its script needs (run tools/site/sync_summons.py --apply)', sumPageFrame);
   check('ERROR', 'summons.html differs from the data: a card, its order, a filter pill or its count, or a spotlight (run tools/site/sync_summons.py --apply)', sumPage);
   check('WARN', 'Summon art with no entry in data/image-credits.js (the sheet says "Artist uncredited")', sumArt);
+  check('ERROR', 'Item data files with a missing or unknown field, type, universe or tag', itemData);
+  check('ERROR', 'Items whose creators and the Champions\' `items` lists disagree (a creator has a kit line that Gains or Grants the item)', itemMakers);
+  check('ERROR', 'Items whose `foundOn` and the battlefield pages\' "Items on Map" disagree (the battlefield, or its spawn text)', itemFields);
+  check('ERROR', 'data/items.js out of step with the item data files, or not A to Z (run tools/site/sync_items.py --apply)', itemIndex);
+  check('ERROR', 'Item sheets with the wrong frame: body tag, stylesheets, scripts or site bar (run tools/site/sync_items.py --apply)', itemFrame);
+  check('ERROR', 'Item sheets that differ from the data: any name, line, tag, colour, credit, creator, battlefield or link', itemSheet);
+  check('ERROR', 'Links to an item page whose file name differs in case, or that does not exist', itemCase);
+  check('WARN', 'Lines outside a Leader Ability or a kit (a synergy, a costume, a description) that name an item: no sheet shows them', itemElsewhere);
+  check('WARN', 'Item pictures with no entry in data/image-credits.js (not shown: the sheet draws a lettered tile)', itemArt);
 }
 
 /* 8. size budget for the data files (Decision 4) */

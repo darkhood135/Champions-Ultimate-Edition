@@ -1,0 +1,59 @@
+/* =====================================================================
+   item-sheet.css — what only an item sheet has (2026-12-23)
+   Plan: Project doc claude/items-pages-plan.md (direction A, "Twin").
+
+   An item sheet (items/<slug>.html) is written whole by tools/site/sync_items.py
+   and takes the Champion sheet's layout: css/site-bar.css, css/champion-sheet.css,
+   css/entity-sheet.css (what it shares with the summon sheets: solid chips over the
+   backdrop, the wide identity panel, the phone's order, 40px targets), then this file.
+   Everything here is scoped to <body class="entity-sheet item-sheet">.
+   The page's accent is its type's colour, set on <body style="--accent: …">.
+   ===================================================================== */
+
+/* ---------- the picture: an object sits in the middle of its picture (a Champion's face sits high) ---------- */
+.item-sheet .cs-portrait img { object-position: center; }
+/* a picture with no credit is not shown: a lettered tile in the type's colour stands in for it */
+.item-sheet .it-tile { display: grid; place-items: center; background: #1a1c21;
+  background-image: radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--accent) 30%, #1a1c21), #16181c 72%); }
+.item-sheet .it-tile span { font-size: 112px; font-weight: 800; letter-spacing: -3px; line-height: 1; color: color-mix(in srgb, var(--accent) 78%, #fff); }
+.item-sheet .it-nopic { font-style: normal; color: #a3a8b3; }
+.item-sheet .it-pn-letter { display: inline-grid; place-items: center; background: color-mix(in srgb, var(--acc) 22%, #14161a); color: color-mix(in srgb, var(--acc) 78%, #fff);
+  font-size: 13px; font-weight: 800; border-color: color-mix(in srgb, var(--acc) 45%, #2c3038); }
+
+/* ---------- side column: who creates it, where it is found ---------- */
+.item-sheet .cs-ent-icon img { object-position: center top; }                 /* a Champion's face */
+.item-sheet .it-field .cs-ent-icon { border-radius: 10px; }
+.item-sheet .it-field .cs-ent-icon img { object-position: center; }           /* a battlefield */
+.item-sheet .it-none { padding-top: 14px; padding-bottom: 14px; }
+.item-sheet .it-quiet { margin: 0; font-size: 12px; line-height: 1.5; color: #8b919c; }
+
+/* ---------- identity ---------- */
+/* the type badge is a link to the Catechism's definition of that type, as a Mount badge is on a summon sheet */
+.item-sheet a.it-type { text-decoration: none; }
+.item-sheet a.it-type:hover { background: color-mix(in srgb, var(--accent) 24%, #14161a); }
+.item-sheet a.it-type:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
+.item-sheet .cs-badge.it-uni { display: inline-flex; align-items: center; gap: 6px; padding-top: 5px; padding-bottom: 5px;
+  color: color-mix(in srgb, var(--uc) 70%, #fff); border-color: color-mix(in srgb, var(--uc) 40%, #2c3038); }
+.item-sheet .it-uni img { height: 14px; width: auto; max-width: 34px; object-fit: contain; }
+/* the lettered mark of a universe with no emblem: the spotlight's on the index pages (css/champions-roster.css, .sp-uni-l) */
+.item-sheet .it-uni-l { width: 18px; height: 18px; margin: -2px 0; border-radius: 50%; display: inline-grid; place-items: center;
+  background: color-mix(in srgb, var(--uc) 80%, #fff); color: #14161a; font-size: 10px; line-height: 1; font-weight: 800; letter-spacing: 0; }
+.item-sheet .it-desc { margin: 14px 0 0; font-size: 15px; line-height: 1.65; color: #c5c8d0; max-width: 100ch; }
+
+/* ---------- the effect: one card in the type's colour ---------- */
+.item-sheet .cs-kit-title + .cs-cards { margin-top: 4px; }
+
+/* The description is in the HTML twice and one copy shows: inside the identity panel on wide screens; on a phone in a
+   panel of its own after the effect and the kit cards, so the rule comes first there. */
+@media (min-width: 1000px) { .item-sheet .it-about { display: none; } }
+@media (max-width: 999px) {
+  .item-sheet .cs-portrait { aspect-ratio: 4 / 3; }           /* a square would push the effect further down than the old sheets had it */
+  .item-sheet .it-tile span { font-size: 96px; }
+  .item-sheet .cs-identity .it-desc { display: none; }
+  .item-sheet .it-about { order: 5; align-self: stretch; }    /* after the effect and the kit cards (order 4), before the side column's panels (6) */
+  .item-sheet .it-about .it-desc { margin-top: 0; }
+  .item-sheet .cs-kit, .item-sheet .cs-identity { align-self: stretch; }     /* a short effect or rule would otherwise shrink to its words */
+  .item-sheet .cs-crumbs a { min-width: 40px; justify-content: center; }      /* "Items" is a short word: 40px wide as well as tall */
+  .item-sheet a.it-type { min-height: 40px; display: inline-flex; align-items: center; gap: 6px; }
+  .item-sheet .cs-badges { align-items: center; }
+}

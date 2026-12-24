@@ -24,14 +24,18 @@ Everything is written whole, in LF; nothing on summons.html or a summon sheet is
 It writes, in this order:
   data/summons.js          name, img, href, source and desc ("Role · SIZE · summary") for every summon, as Champion sheets,
                            the home page's count and the checks read it
-  summons/<slug>.html      css/site-bar.css + css/champion-sheet.css + css/summon-sheet.css; the site bar as sync_site_bar.py
-                           stamps it; js/site-page.js and the Archive's shell last. The page has no script of its own.
+  summons/<slug>.html      css/site-bar.css + css/champion-sheet.css + css/entity-sheet.css + css/summon-sheet.css; the site bar
+                           as sync_site_bar.py stamps it; js/site-page.js and the Archive's shell last. No script of its own.
   summons.html             css/site-bar.css + css/champions-roster.css (the Champions page's frame: toolbar, filter rail,
-                           cards, spotlight) + css/summons-index.css; one card per summon in roster order, and one spotlight
-                           panel per summon, each after an empty element with the summon's slug as its id: CSS shows the panel
-                           whose element is the page's :target (summons.html#nagini). js/summons-index.js adds search, the
-                           filters, pressing a card, Esc, focus, the filter drawer and the phone's bottom sheet. Without
-                           JavaScript every card is a link to its sheet.
+                           cards, spotlight) + css/entity-index.css + css/summons-index.css; one card per summon in roster
+                           order, and one spotlight panel per summon, each after an empty element with the summon's slug as
+                           its id: CSS shows the panel whose element is the page's :target (summons.html#nagini).
+                           js/entity-index.js adds search, the filters, pressing a card, Esc, focus, the filter drawer and
+                           the phone's bottom sheet; it reads its filter groups, its nouns and what the search looks in from
+                           the page (data-entity, data-noun, data-search, data-match). Without JavaScript every card is a
+                           link to its sheet.
+The entity-* files are shared with the item pages (tools/site/sync_items.py): css/entity-sheet.css, css/entity-index.css and
+js/entity-index.js hold what the two kinds of page have in common; css/summon-sheet.css and css/summons-index.css what is a summon's.
 
 Effect lines are the data's, word for word: **bold** and *italic* as on Champion sheets, and a link's name in "quotes" is a link
 to its page. Status names stay plain words for now: their tooltips live inside js/champion-sheet.js.
@@ -51,10 +55,10 @@ import sync_site_bar
 INDEX = "data/summons.js"
 PAGE = "summons.html"
 FONTS = "https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&amp;display=swap"
-STYLES = ["css/site-bar.css", "css/champion-sheet.css", "css/summon-sheet.css"]
+STYLES = ["css/site-bar.css", "css/champion-sheet.css", "css/entity-sheet.css", "css/summon-sheet.css"]      # entity-*: shared with the item pages
 SCRIPTS = ["js/site-page.js", "lore/archive-shell.js"]
-PAGE_STYLES = ["css/site-bar.css", "css/champions-roster.css", "css/summons-index.css"]
-PAGE_SCRIPTS = ["js/summons-index.js", "js/site-page.js", "lore/archive-shell.js"]
+PAGE_STYLES = ["css/site-bar.css", "css/champions-roster.css", "css/entity-index.css", "css/summons-index.css"]
+PAGE_SCRIPTS = ["js/entity-index.js", "js/site-page.js", "lore/archive-shell.js"]
 # the filter's role pills: the Champions page's order and colours (js/champions-roster.js); Adaptive is the summons' own
 ROLE_PILLS = [("Striker", "#ff8585"), ("Blaster", "#f0894a"), ("Defender", "#6bb4ff"), ("Healer", "#5fd189"), ("Booster", "#c084fc"), ("Breaker", "#ffd680"),
               ("Summoner", "#5fe0c8"), ("Berserker", "#ff5757"), ("Plunderer", "#ff7eb3"), ("Adaptive", "#cbd5e1")]
@@ -349,7 +353,7 @@ def sheet(m, M, nav):
          '<title>%s \u2014 Champions Ultimate Edition</title>' % E(m["name"]),
          '<link rel="preconnect" href="https://fonts.googleapis.com">', '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>', '<link href="%s" rel="stylesheet">' % FONTS]
     L += ['<link rel="stylesheet" href="%s%s">' % (up, c) for c in STYLES]
-    L += ['</head>', '<body class="summon-sheet" data-page="summon" data-universe="%s" data-champion="%s" data-summon="%s" style="--accent:%s">' % (A(by["universe"]), A(by["slug"]), A(m["id"]), m["accent"]),
+    L += ['</head>', '<body class="entity-sheet summon-sheet" data-page="summon" data-universe="%s" data-champion="%s" data-summon="%s" style="--accent:%s">' % (A(by["universe"]), A(by["slug"]), A(m["id"]), m["accent"]),
           '<!-- Written by tools/site/sync_summons.py from data/summons/%s.js. Edit the data file, not this page. -->' % m["id"],
           sync_site_bar.bar(nav, "summons", m["href"]),
           '<div class="cs-root"><div class="cs-page">',
@@ -413,9 +417,10 @@ def page(M, nav):
     def pill(k, v, label, n, color):
         return ('<button class="filter-pill" type="button" data-k="%s" data-v="%s" aria-pressed="false" aria-label="%s, %s" style="--tc:%s"><span class="pill-label">%s</span>'
                 '<span class="pill-n" aria-hidden="true">%d</span></button>') % (k, A(v), A(label), count_words(n), color, E(label), n)
-    def sec(key, label, body, color=""):
-        return ('<div class="filter-sec is-open" data-sec="%s"%s><button class="fold-head" type="button" aria-expanded="true">%s<span class="fold-label">%s</span><span class="fold-active"></span></button>\n'
-                '<div class="filter-sec-body">%s</div></div>') % (key, ' style="--tc:%s"' % color if color else "", CHEV, label, body)
+    def sec(key, label, body, color="", match="any", attr=""):
+        # data-match and data-attr tell js/entity-index.js how the group filters and which card attribute holds its values
+        return ('<div class="filter-sec is-open" data-sec="%s" data-match="%s"%s%s><button class="fold-head" type="button" aria-expanded="true">%s<span class="fold-label">%s</span><span class="fold-active"></span></button>\n'
+                '<div class="filter-sec-body">%s</div></div>') % (key, match, ' data-attr="%s"' % attr if attr else "", ' style="--tc:%s"' % color if color else "", CHEV, label, body)
     pills = lambda items, shut=False: '<div class="filter-pills"%s>%s</div>' % (" hidden" if shut else "", "".join(items))
     have = [c for c in F["cats"] if c[2]]
     # the first category is open and the rest are folded, so the rail fits a laptop's screen; the find box opens them all
@@ -426,7 +431,7 @@ def page(M, nav):
     rail = [sec("role", "Roles", pills(pill("role", r, r, n, c) for r, c, n in F["roles"])),
             sec("uni", "Universes", pills(pill("uni", u, t, n, c) for u, t, c, n in F["universes"])),
             sec("dur", "Duration", pills(pill("dur", d, d, n, SECTION) for d, n in F["durations"])),
-            sec("tag", "Mechanic tags", cats, "#fbbf24")]
+            sec("tag", "Mechanic tags", cats, "#fbbf24", match="all", attr="tags")]
 
     def mark(by, cls, tag="span"):
         if by["emblem"]: return '<img loading="lazy" decoding="async" alt="" src="%s">' % A(by["emblem"])
@@ -464,7 +469,7 @@ def page(M, nav):
          '<title>Summons \u2014 Champions Ultimate Edition</title>',
          '<link rel="preconnect" href="https://fonts.googleapis.com">', '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>', '<link href="%s" rel="stylesheet">' % FONTS]
     L += ['<link rel="stylesheet" href="%s">' % c for c in PAGE_STYLES]
-    L += ['</head>', '<body class="summons-index">',
+    L += ['</head>', '<body class="entity-index summons-index">',
           '<!-- Written by tools/site/sync_summons.py from data/summons/*.js and the Champions\u2019 `summons` lists, in roster order. Edit the data, not this page. -->',
           sync_site_bar.bar(nav, "summons", PAGE),
           '<header class="page-header"><div class="header-inner">',
@@ -477,7 +482,7 @@ def page(M, nav):
           '<span class="toolbar-spacer"></span>',
           '<div class="count-badge"><span class="num" id="count">%d</span> / <span id="total">%d</span><span class="lg"> summons</span></div>' % (len(S), len(S)),
           '</div></div>',
-          '<div class="roster-layout" id="roster-layout">',
+          '<div class="roster-layout" id="roster-layout" data-entity="summons" data-noun="summon" data-nouns="summons">',
           '<aside class="filter-rail" id="filter-panel" aria-labelledby="filters-title">',
           '<div class="rail-head"><h2 class="rail-title" id="filters-title">Filters</h2><button type="button" class="rail-clear" id="clear-filters">Clear all</button>'
           '<button type="button" class="sheet-close" id="filter-close" aria-label="Close filters">\u00d7</button></div>',
@@ -487,7 +492,7 @@ def page(M, nav):
           '<main class="roster-main" id="main" tabindex="-1">', '<h2 class="sr-only">All summons, in roster order</h2>',
           '<noscript><p class="noscript-note">%s</p></noscript>' % E(NOJS),
           '<div class="active-chips" id="active-chips"></div>',
-          '<div class="roster-body"><div class="flat-grid card-grid" id="flat-grid">', *[card(m) for m in S], '</div></div>',
+          '<div class="roster-body"><div class="flat-grid card-grid" id="flat-grid" data-search="name by">', *[card(m) for m in S], '</div></div>',
           '<div class="no-results" id="no-results" hidden><strong>No summons match</strong>Try removing a filter or clearing the search.'
           '<button type="button" class="no-results-clear" id="clear-everything">Clear search and filters</button></div>',
           '</main>',

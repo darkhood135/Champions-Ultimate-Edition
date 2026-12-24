@@ -6,713 +6,100 @@
 <title>Explosive Gel — Champions Ultimate Edition</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background: #0d0e11;
-    color: #f0f1f3;
-    line-height: 1.55;
-    padding: 36px 28px;
-    min-height: 100vh;
-  }
-
-  .sheet {
-    max-width: 1320px;
-    margin: 0 auto;
-  }
-
-  /* ====================== BACK LINK ====================== */
-  .back-link {
-    color: #a3a8b3;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: 0.5px;
-    margin-bottom: 20px;
-    display: inline-block;
-    transition: color 0.15s ease;
-  }
-
-  .back-link:hover { color: #1c4e97; }
-
-  /* ====================== HERO BAR ====================== */
-  .hero-bar {
-    display: grid;
-    grid-template-columns: 340px 1fr;
-    gap: 18px;
-    margin-bottom: 18px;
-  }
-
-  .item-portrait {
-    background: #17181c;
-    border-radius: 14px;
-    aspect-ratio: 1 / 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #4f535c;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 2.5px;
-    border: 1px solid #2c3038;
-    overflow: hidden;
-  }
-
-  .item-portrait img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .identity {
-    background: #14161a;
-    border-radius: 14px;
-    padding: 28px 32px;
-    border: 1px solid #2c3038;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-
-  .name {
-    font-size: 40px;
-    font-weight: 800;
-    color: #1c4e97;
-    letter-spacing: -0.5px;
-    line-height: 1.1;
-    margin-bottom: 14px;
-  }
-
-  .type-badge {
-    display: inline-block;
-    background: #13233a;
-    color: #1c4e97;
-    font-size: 12px;
-    font-weight: 700;
-    padding: 4px 12px;
-    border-radius: 999px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    margin-bottom: 18px;
-    border: 1px solid #1c4e97;
-    align-self: flex-start;
-  }
-
-  .description {
-    color: #c5c8d0;
-    font-size: 15px;
-    line-height: 1.6;
-  }
-
-  /* ====================== MAIN GRID ====================== */
-  .main-grid {
-    display: grid;
-    grid-template-columns: 340px 1fr;
-    gap: 18px;
-  }
-
-  .left-col, .right-col {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  /* ====================== SIDE PANELS ====================== */
-  .panel {
-    background: #14161a;
-    border-radius: 14px;
-    padding: 18px 22px;
-    border: 1px solid #2c3038;
-  }
-
-  .panel-title {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
-    color: #6b7280;
-    margin-bottom: 12px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #2c3038;
-  }
-
-  .pill-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .pill {
-    background: rgba(255, 255, 255, 0.06);
-    color: #d0d3da;
-    font-size: 12px;
-    font-weight: 500;
-    padding: 4px 11px;
-    border-radius: 6px;
-    border: 1px solid #2c3038;
-  }
-
-  /* ====================== ABILITY CARD (the one Item Ability) ====================== */
-  .right-col-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    padding: 4px 6px 0;
-  }
-
-  .right-col-header h2 {
-    font-size: 22px;
-    font-weight: 700;
-  }
-
-  .section-divider {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin: 14px 6px 0;
-    color: #6b7280;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
-  }
-
-  .section-divider::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: #2c3038;
-  }
-
-  .ability {
-    border-radius: 14px;
-    padding: 20px 24px;
-    border: 1px solid transparent;
-  }
-
-  .ability-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: 6px;
-    gap: 12px;
-  }
-
-  .ability-name {
-    font-size: 17px;
-    font-weight: 700;
-    letter-spacing: -0.2px;
-  }
-
-  .ability-tag {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    opacity: 0.7;
-    white-space: nowrap;
-  }
-
-  .ability-meta {
-    font-size: 13px;
-    font-style: italic;
-    font-weight: 500;
-    margin-bottom: 12px;
-    opacity: 0.85;
-  }
-
-  .ability ul {
-    list-style: none;
-    padding: 0;
-  }
-
-  .ability ul li {
-    position: relative;
-    padding-left: 18px;
-    font-size: 14px;
-    margin-bottom: 6px;
-    line-height: 1.5;
-  }
-
-  .ability ul li::before {
-    content: '•';
-    position: absolute;
-    left: 4px;
-    font-weight: 700;
-  }
-
-  .ability--item {
-    background: #1c4e97;
-    color: #2a1808;
-  }
-
-  /* ====================== USERS SECTION (square icons, bottom) ====================== */
-  .users-section,
-  .battlefields-section {
-    margin-top: 18px;
-    background: #14161a;
-    border-radius: 14px;
-    padding: 24px 28px 28px;
-    border: 1px solid #2c3038;
-  }
-
-  .users-section .section-divider,
-  .battlefields-section .section-divider {
-    margin: 0 0 8px;
-  }
-
-  .section-intro {
-    font-size: 13px;
-    color: #6b7280;
-    font-style: italic;
-    margin-bottom: 18px;
-  }
-
-  .users-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 14px;
-  }
-
-  .user-card {
-    position: relative;
-    aspect-ratio: 1 / 1;
-    border-radius: 10px;
-    background: #1c1d20;
-    border: 1px solid #2c3038;
-    overflow: hidden;
-    text-decoration: none;
-    color: #f0f1f3;
-    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    display: block;
-  }
-
-  .user-card:hover {
-    transform: translateY(-3px);
-    border-color: #1c4e97;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
-  }
-
-  .user-image {
-    position: absolute;
-    inset: 0;
-    background-size: cover;
-    background-position: center top;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(160deg, #1c1d22 0%, #14161a 100%);
-    color: #4f535c;
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: 2px;
-  }
-
-  .user-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .user-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, transparent 40%, rgba(13, 14, 17, 0.6) 70%, rgba(13, 14, 17, 0.98) 100%);
-    pointer-events: none;
-  }
-
-  .user-source {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    background: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(4px);
-    color: #1c4e97;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    padding: 4px 7px;
-    border-radius: 4px;
-    z-index: 2;
-  }
-
-  .user-name {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    padding: 8px 10px 12px;
-    font-size: 13px;
-    font-weight: 700;
-    text-align: center;
-    z-index: 2;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 1);
-    line-height: 1.2;
-  }
-
-  /* ====================== BATTLEFIELDS SECTION ====================== */
-  .battlefields-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    gap: 14px;
-  }
-
-  .battlefield-card {
-    position: relative;
-    aspect-ratio: 1 / 1;
-    border-radius: 10px;
-    background: #1c1d20;
-    border: 1px solid #2c3038;
-    overflow: hidden;
-    text-decoration: none;
-    color: #f0f1f3;
-    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    display: block;
-  }
-
-  .battlefield-card:hover {
-    transform: translateY(-3px);
-    border-color: #4aa3ff;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
-  }
-
-  .battlefield-image {
-    position: absolute;
-    inset: 0;
-    background-size: cover;
-    background-position: center;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(160deg, #1c2438 0%, #141a28 100%);
-    color: #4f6480;
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: 2px;
-  }
-
-  .battlefield-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .battlefield-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, transparent 40%, rgba(13, 14, 17, 0.6) 70%, rgba(13, 14, 17, 0.98) 100%);
-    pointer-events: none;
-  }
-
-  .battlefield-name {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    padding: 8px 10px 12px;
-    font-size: 13px;
-    font-weight: 700;
-    text-align: center;
-    z-index: 2;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 1);
-    line-height: 1.2;
-  }
-
-  /* ====================== EMPTY STATE ====================== */
-  .empty {
-    text-align: center;
-    padding: 28px 20px;
-    color: #6b7280;
-    font-size: 13px;
-    font-style: italic;
-    background: rgba(255, 255, 255, 0.02);
-    border-radius: 8px;
-    border: 1px dashed #2c3038;
-  }
-
-  /* ====================== CHANGELOG ====================== */
-  .changelog-section {
-    margin-top: 18px;
-    background: #14161a;
-    border-radius: 14px;
-    padding: 28px 32px;
-    border: 1px solid #2c3038;
-  }
-
-  .changelog-section .section-divider { margin: 0 0 20px; }
-
-  .changelog-intro {
-    font-size: 13px;
-    color: #6b7280;
-    font-style: italic;
-    margin-bottom: 22px;
-  }
-
-  .changelog-entries {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .changelog-entry {
-    background: #1c1d20;
-    border-radius: 10px;
-    padding: 16px 20px 18px;
-    border-left: 3px solid #2c3038;
-  }
-
-  .changelog-entry.release { border-left-color: #f0a85d; }
-
-  .entry-meta {
-    display: flex;
-    align-items: baseline;
-    gap: 14px;
-    margin-bottom: 12px;
-  }
-
-  .entry-meta .version {
-    font-size: 15px;
-    font-weight: 700;
-    color: #f0f1f3;
-  }
-
-  .entry-meta .date {
-    font-size: 12px;
-    color: #6b7280;
-    font-style: italic;
-  }
-
-  .changes {
-    list-style: none;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-bottom: 0;
-  }
-
-  .changes li {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    font-size: 13.5px;
-    line-height: 1.55;
-    color: #c5c8d0;
-  }
-
-  .change-tag {
-    flex-shrink: 0;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1.2px;
-    padding: 3px 8px;
-    border-radius: 4px;
-    text-transform: uppercase;
-    line-height: 1.4;
-    min-width: 64px;
-    text-align: center;
-  }
-
-  .changes li.buff    .change-tag { background: rgba(63, 177, 108, 0.15); color: #5fd189; border: 1px solid rgba(63, 177, 108, 0.4); }
-  .changes li.nerf    .change-tag { background: rgba(214, 58, 58, 0.15);  color: #ff7878; border: 1px solid rgba(214, 58, 58, 0.4); }
-  .changes li.rework  .change-tag { background: rgba(139, 63, 219, 0.15); color: #b378f0; border: 1px solid rgba(139, 63, 219, 0.4); }
-  .changes li.release .change-tag { background: rgba(212, 132, 58, 0.15); color: #f0a85d; border: 1px solid rgba(212, 132, 58, 0.4); }
-
-  .rationale {
-    font-size: 12.5px;
-    color: #a3a8b3;
-    font-style: italic;
-    line-height: 1.55;
-    margin-top: 12px;
-    padding: 10px 14px;
-    background: rgba(255, 255, 255, 0.025);
-    border-left: 2px solid #3c4047;
-    border-radius: 4px;
-  }
-
-  .rationale::before {
-    content: 'Rationale: ';
-    color: #6b7280;
-    font-weight: 700;
-    font-style: normal;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    font-size: 10px;
-    margin-right: 4px;
-  }
-
-  /* ====================== RESPONSIVE ====================== */
-  @media (max-width: 1000px) {
-    .hero-bar, .main-grid {
-      grid-template-columns: 1fr;
-    }
-    .item-portrait {
-      max-width: 400px;
-      margin: 0 auto;
-    }
-  }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site-bar.css">
+<link rel="stylesheet" href="../css/champion-sheet.css">
+<link rel="stylesheet" href="../css/entity-sheet.css">
+<link rel="stylesheet" href="../css/item-sheet.css">
 </head>
-<body>
-<div class="sheet">
-
-  <a href="../items.html" class="back-link">← Back to Items</a>
-
-  <!-- =============================================
-       HERO BAR — Item icon and identity
-       ============================================= -->
-  <div class="hero-bar">
-    <div class="item-portrait">
-      <!-- Replace this span with: <img src="path/to/icon.jpg" alt="Smoke Grenade"> -->
-      <img src="../images/item-images/explosive-gel.png" alt="Explosive Gel">
-    </div>
-
-    <div class="identity">
-      <h1 class="name">Explosive Gel</h1>
-      <span class="type-badge">Deployable</span>
-      <p class="description">
-        The Explosive Gel is a gadget and occasional weapon. The user can spray the gel on weak structures and detonate it at will. When triggered, any enemy in the blast radius is knocked to the ground.
-      </p>
-    </div>
-  </div>
-
-  <!-- =============================================
-       MAIN GRID — Tags | Item Ability
-       ============================================= -->
-  <div class="main-grid">
-
-    <!-- LEFT COLUMN ============================ -->
-    <aside class="left-col">
-
-      <!-- Tags -->
-      <div class="panel">
-        <div class="panel-title">Tags</div>
-        <div class="pill-group">
-          <span class="pill">Direct Damage</span>
-          <span class="pill">EN Drain</span>
-          <span class="pill">STA Drain</span>
-          <span class="pill">Area of Effect</span>
-        </div>
-      </div>
-    </aside>
-
-    <!-- RIGHT COLUMN ============================ -->
-    <main class="right-col">
-
-      <div class="right-col-header">
-        <h2>Effect</h2>
-      </div>
-
-      <div class="section-divider">Item Ability</div>
-
-      <div class="ability ability--item">
-        <div class="ability-header">
-          <span class="ability-name">Detonate</span>
-          <span class="ability-tag">Deployable</span>
-        </div>
-        <div class="ability-meta">Type: Deployable · Target: One Panel + AoE (3 panels) · Range: 2</div>
-        <ul>
-          <li>When used for the first time, places explosive gel on the targeted panel.</li>
-          <li>When used again, detonates the explosive gel and damages any obstacle, ally or enemy within a 3-panel radius around the targeted panel for 500 damage.</li>
-          <li>Deals an additional 800 damage to obstacles.</li>
-          <li>Any allies or enemies damaged by the explosive gel lose 50 EN and 4 STA.</li>
-          <li>Consumed on second usage (when gel is activated).</li>
-        </ul>
-      </div>
-    </main>
-  </div>
-
-  <!-- =============================================
-       USERS — Champions whose kits generate this item
-       ============================================= -->
-  <section class="users-section">
-    <div class="section-divider">Users</div>
-    <p class="section-intro">Champions whose kits can generate, grant or call in this item during battle.</p>
-
-    <div class="users-grid">
-
-      <a href="../champions/robin.html" class="user-card">
-        <div class="user-image">
-          <img src="../images/champion-images/robin.jpg" alt="Robin">
-        </div>
-        <div class="user-overlay"></div>
-        <div class="user-source">Special 3</div>
-        <div class="user-name">Robin</div>
-      </a>
-      <a href="../champions/batgirl.html" class="user-card">
-        <div class="user-image">
-          <img src="../images/champion-images/batgirl.jpg" alt="Batgirl">
-        </div>
-        <div class="user-overlay"></div>
-        <div class="user-source">Special 2 - Reserve</div>
-        <div class="user-name">Batgirl</div>
-      </a>
-
-    </div>
-  </section>
-
-  <!-- =============================================
-       BATTLEFIELDS — Stages where this item spawns
-       ============================================= -->
-  <section class="battlefields-section">
-    <div class="section-divider">Found On</div>
-    <p class="section-intro">Battlefields where this item naturally spawns during combat.</p>
-
-    <div class="battlefields-grid">
-      <a href="../battlefields/ace-chemicals.html" class="battlefield-card">
-        <div class="battlefield-image">
-          <img src="../images/battlefields/ace-chemicals.jpg" alt="ACE Chemicals">
-        </div>
-        <div class="battlefield-overlay"></div>
-        <div class="battlefield-name">ACE Chemicals</div>
-      </a>
-    </div>
-
-    <!-- Example battlefield card (uncomment when there's data):
-
-    <div class="battlefields-grid">
-      <a href="../battlefields/queens-rooftop.html" class="battlefield-card">
-        <div class="battlefield-image">
-          <img src="../images/battlefield-images/queens-rooftop.jpg" alt="Queens Rooftop">
-        </div>
-        <div class="battlefield-overlay"></div>
-        <div class="battlefield-name">Queens Rooftop</div>
-      </a>
-    </div>
-
-    -->
-  </section>
-
-  <!-- =============================================
-       CHANGELOG — Balance history for this Item
-       Tag classes on each <li>: buff | nerf | rework | release
-       ============================================= -->
-  <section class="changelog-section">
-    <div class="section-divider">Changelog</div>
-    <p class="changelog-intro">Balance changes since this Item's release. Newest first.</p>
-
-    <div class="changelog-entries">
-
-      <div class="changelog-entry release">
-        <div class="entry-meta">
-          <span class="version">v1.0.0</span>
-          <span class="date">May 20, 2026</span>
-        </div>
-        <ul class="changes">
-          <li class="release">
-            <span class="change-tag">Release</span>
-            <span>Explosive Gel added to the item pool.</span>
-          </li>
-        </ul>
-      </div>
-
-    </div>
-  </section>
-
+<body class="entity-sheet item-sheet" data-page="item" data-universe="dc" data-item="explosive-gel" style="--accent:#6bb4ff">
+<!-- Written by tools/site/sync_items.py from data/items/explosive-gel.js. Edit the data file, not this page. -->
+<!-- SITE BAR: written by tools/site/sync_site_bar.py from data/site-nav.js -->
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="site-bar"><div class="site-bar-in">
+  <a class="site-brand wm" href="../index.html" aria-label="Champions Ultimate Edition, home"><b>CHAMPI<i class="wm-o"></i>NS</b><span>ULTIMATE EDITION</span></a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="../champions.html">Champions</a>
+    <a href="../links.html">Links</a>
+    <a href="../items.html" aria-current="true">Items</a>
+    <a href="../summons.html">Summons</a>
+    <a href="../enemies.html">Enemies</a>
+    <a href="../battlefields.html">Battlefields</a>
+    <a href="../artifacts.html">Artifacts</a>
+    <a href="../catechism.html">The Catechism</a>
+    <a href="../lore.html" data-no-swap>The Archive</a>
+  </nav>
+  <details class="site-menu"><summary>Menu</summary>
+    <nav aria-label="Site">
+      <a href="../champions.html">Champions</a>
+      <a href="../links.html">Links</a>
+      <a href="../items.html" aria-current="true">Items</a>
+      <a href="../summons.html">Summons</a>
+      <a href="../enemies.html">Enemies</a>
+      <a href="../battlefields.html">Battlefields</a>
+      <a href="../artifacts.html">Artifacts</a>
+      <a href="../catechism.html">The Catechism</a>
+      <a href="../lore.html" data-no-swap>The Archive</a>
+    </nav></details>
+</div></header>
+<!-- /SITE BAR -->
+<div class="cs-root"><div class="cs-page">
+<nav class="cs-top" aria-label="Item navigation">
+<ol class="cs-crumbs"><li><a href="../index.html">Home</a></li><li><a href="../items.html">Items</a></li><li><span aria-current="page">Explosive Gel</span></li></ol>
+<div class="cs-pn"><a class="cs-pn-btn is-prev" rel="prev" href="../items/chemical-canister.html" aria-label="Previous item: Chemical Canister"><span class="cs-pn-arrow" aria-hidden="true">←</span><img class="cs-pn-face" src="../images/item-images/chemical-canister.png" alt="" loading="lazy"><span class="cs-pn-text"><span class="cs-pn-k">Previous</span><span class="cs-pn-name">Chemical Canister</span></span></a><span class="cs-pn-count">3 / 9</span><a class="cs-pn-btn is-next" rel="next" href="../items/firework.html" aria-label="Next item: Firework"><span class="cs-pn-arrow" aria-hidden="true">→</span><img class="cs-pn-face" src="../images/item-images/firework.png" alt="" loading="lazy"><span class="cs-pn-text"><span class="cs-pn-k">Next</span><span class="cs-pn-name">Firework</span></span></a></div>
+</nav>
+<div class="cs-grid">
+<aside class="cs-left">
+<div class="cs-portrait-wrap"><div class="cs-portrait character-image no-anim"><img src="../images/item-images/explosive-gel.png" alt="Explosive Gel" class="is-on"></div>
+<div class="cs-credit cs-portrait-credit">Art by <span class="cr-n">Shrikant Kokate</span> &middot; <span class="cr-w">Batman Arkham Series – Explosive Gel Gun (ArtStation)</span></div></div>
+<section class="cs-panel it-by"><h2 class="cs-panel-title">Created by</h2>
+<a class="cs-ent is-round" href="../champions/robin.html"><span class="cs-ent-icon"><img src="../images/champion-images/robin.jpg" alt=""></span><span class="cs-ent-text"><span class="cs-ent-name">Robin</span><span class="cs-ent-desc">Special 3 · Utility Belt</span></span><span class="cs-ent-go" aria-hidden="true">→</span></a>
+<a class="cs-ent is-round" href="../champions/batgirl.html"><span class="cs-ent-icon"><img src="../images/champion-images/batgirl.jpg" alt=""></span><span class="cs-ent-text"><span class="cs-ent-name">Batgirl</span><span class="cs-ent-desc">Special — Reserve · Assistance from Oracle</span></span><span class="cs-ent-go" aria-hidden="true">→</span></a>
+</section>
+<section class="cs-panel it-found"><h2 class="cs-panel-title">Found on</h2>
+<a class="cs-ent it-field" href="../battlefields/ace-chemicals.html"><span class="cs-ent-icon"><img src="../images/battlefields/ace-chemicals.jpg" alt=""></span><span class="cs-ent-text"><span class="cs-ent-name">ACE Chemicals</span><span class="cs-ent-desc">2 tiles</span></span><span class="cs-ent-go" aria-hidden="true">→</span></a>
+</section>
+<section class="cs-panel"><h2 class="cs-panel-title">Links</h2><div class="cs-pills"><a class="cs-pill" style="--c:#a66ef7" href="../links/dc.html">DC</a></div></section>
+<section class="cs-panel"><h2 class="cs-panel-title">Tags</h2>
+<div class="cs-tag-group" style="--c:#f87171"><div class="cs-tag-cat">Affliction</div><div class="cs-pills"><span class="cs-pill" title="Removes an enemy&#x27;s EN.">EN Drain</span><span class="cs-pill" title="Removes an enemy&#x27;s STA.">STA Drain</span></div></div>
+<div class="cs-tag-group" style="--c:#fb923c"><div class="cs-tag-cat">Offense</div><div class="cs-pills"><span class="cs-pill" title="Deals damage when it is used.">Direct Damage</span><span class="cs-pill" title="Hits every unit in an area.">Area of Effect</span></div></div>
+</section>
+</aside>
+<main class="cs-right" id="main" tabindex="-1">
+<section class="cs-panel cs-identity">
+<h1 class="name cs-name">Explosive Gel</h1>
+<div class="cs-badges"><a class="cs-badge cs-role it-type" href="../catechism.html#items" aria-label="Deployable: how this type of item works, in The Catechism">Deployable <span aria-hidden="true">→</span></a><span class="cs-badge it-uni" style="--uc:#2f9be0"><img alt="" src="../images/lore/logos/dc.png">DC</span><span class="cs-badge cs-release" title="April 28, 2027">Launch · v1.0.0</span></div>
+<p class="cs-tagline">Place it, then detonate: 500 damage within 3 panels (+800 to obstacles).</p>
+<p class="it-desc">The Explosive Gel is a gadget and occasional weapon. The user can spray the gel on weak structures and detonate it at will. When triggered, any enemy in the blast radius is knocked to the ground.</p>
+</section>
+<div class="cs-kit"><h2 class="cs-kit-title">Effect <span class="ss-kitnote">Used with the Item action</span></h2>
+<div class="cs-cards">
+<article class="cs-ab is-full it-effect" style="--acc:#6bb4ff"><header class="cs-ab-head"><h3 class="cs-ab-name">Detonate</h3><span class="cs-ab-slot">Deployable</span></header><div class="cs-ab-meta">Target: One Panel + AoE (3 panels) · Range: 2</div><ul class="cs-ab-effects">
+<li>When used for the first time, places explosive gel on the targeted panel.</li>
+<li>When used again, detonates the explosive gel and damages any obstacle, ally or enemy within a 3-panel radius around the targeted panel for 500 damage.</li>
+<li>Deals an additional 800 damage to obstacles.</li>
+<li>Any allies or enemies damaged by the explosive gel lose 50 EN and 4 STA.</li>
+<li>Consumed on second usage (when gel is activated).</li>
+</ul></article>
 </div>
+<h3 class="cs-divider"><span>In Robin’s kit</span></h3>
+<div class="cs-cards">
+<article class="cs-ab is-full" style="--acc:#ca8a04"><header class="cs-ab-head"><h4 class="cs-ab-name">Utility Belt</h4><span class="cs-ab-slot">Special 3</span></header><ul class="cs-ab-effects">
+<li>Gains an "Explosive Gel" item.</li>
+</ul></article>
+</div>
+<h3 class="cs-divider"><span>In Batgirl’s kit</span></h3>
+<div class="cs-cards">
+<article class="cs-ab is-full" style="--acc:#fbbf24"><header class="cs-ab-head"><h4 class="cs-ab-name">Assistance from Oracle</h4><span class="cs-ab-slot">Special — Reserve</span></header><ul class="cs-ab-effects">
+<li>All allies in range gain either a "Smoke Grenade" or "Explosive Gel" item (<strong>50%</strong> chance each).</li>
+</ul></article>
+</div>
+</div>
+<section class="cs-panel it-about"><h2 class="cs-panel-title">About</h2><p class="it-desc">The Explosive Gel is a gadget and occasional weapon. The user can spray the gel on weak structures and detonate it at will. When triggered, any enemy in the blast radius is knocked to the ground.</p></section>
+</main>
+</div>
+</div></div>
+<script src="../js/site-page.js"></script>
+<script src="../lore/archive-shell.js"></script>
 </body>
 </html>

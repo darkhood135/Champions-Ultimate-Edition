@@ -6,697 +6,83 @@
 <title>Lantern — Champions Ultimate Edition</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background: #0d0e11;
-    color: #f0f1f3;
-    line-height: 1.55;
-    padding: 36px 28px;
-    min-height: 100vh;
-  }
-
-  .sheet {
-    max-width: 1320px;
-    margin: 0 auto;
-  }
-
-  /* ====================== BACK LINK ====================== */
-  .back-link {
-    color: #a3a8b3;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: 0.5px;
-    margin-bottom: 20px;
-    display: inline-block;
-    transition: color 0.15s ease;
-  }
-
-  .back-link:hover { color: #d4843a; }
-
-  /* ====================== HERO BAR ====================== */
-  .hero-bar {
-    display: grid;
-    grid-template-columns: 340px 1fr;
-    gap: 18px;
-    margin-bottom: 18px;
-  }
-
-  .item-portrait {
-    background: #17181c;
-    border-radius: 14px;
-    aspect-ratio: 1 / 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #4f535c;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 2.5px;
-    border: 1px solid #2c3038;
-    overflow: hidden;
-  }
-
-  .item-portrait img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .identity {
-    background: #14161a;
-    border-radius: 14px;
-    padding: 28px 32px;
-    border: 1px solid #2c3038;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-
-  .name {
-    font-size: 40px;
-    font-weight: 800;
-    color: #d4843a;
-    letter-spacing: -0.5px;
-    line-height: 1.1;
-    margin-bottom: 14px;
-  }
-
-  .type-badge {
-    display: inline-block;
-    background: rgba(255, 138, 93, 0.12);
-    color: #ff8a5d;
-    font-size: 12px;
-    font-weight: 700;
-    padding: 4px 12px;
-    border-radius: 999px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    margin-bottom: 18px;
-    border: 1px solid rgba(255, 138, 93, 0.35);
-    align-self: flex-start;
-  }
-
-  .description {
-    color: #c5c8d0;
-    font-size: 15px;
-    line-height: 1.6;
-  }
-
-  /* ====================== MAIN GRID ====================== */
-  .main-grid {
-    display: grid;
-    grid-template-columns: 340px 1fr;
-    gap: 18px;
-  }
-
-  .left-col, .right-col {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  /* ====================== SIDE PANELS ====================== */
-  .panel {
-    background: #14161a;
-    border-radius: 14px;
-    padding: 18px 22px;
-    border: 1px solid #2c3038;
-  }
-
-  .panel-title {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
-    color: #6b7280;
-    margin-bottom: 12px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #2c3038;
-  }
-
-  .pill-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .pill {
-    background: rgba(255, 255, 255, 0.06);
-    color: #d0d3da;
-    font-size: 12px;
-    font-weight: 500;
-    padding: 4px 11px;
-    border-radius: 6px;
-    border: 1px solid #2c3038;
-  }
-
-  /* ====================== ABILITY CARD (the one Item Ability) ====================== */
-  .right-col-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    padding: 4px 6px 0;
-  }
-
-  .right-col-header h2 {
-    font-size: 22px;
-    font-weight: 700;
-  }
-
-  .section-divider {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin: 14px 6px 0;
-    color: #6b7280;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
-  }
-
-  .section-divider::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: #2c3038;
-  }
-
-  .ability {
-    border-radius: 14px;
-    padding: 20px 24px;
-    border: 1px solid transparent;
-  }
-
-  .ability-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: 6px;
-    gap: 12px;
-  }
-
-  .ability-name {
-    font-size: 17px;
-    font-weight: 700;
-    letter-spacing: -0.2px;
-  }
-
-  .ability-tag {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    opacity: 0.7;
-    white-space: nowrap;
-  }
-
-  .ability-meta {
-    font-size: 13px;
-    font-style: italic;
-    font-weight: 500;
-    margin-bottom: 12px;
-    opacity: 0.85;
-  }
-
-  .ability ul {
-    list-style: none;
-    padding: 0;
-  }
-
-  .ability ul li {
-    position: relative;
-    padding-left: 18px;
-    font-size: 14px;
-    margin-bottom: 6px;
-    line-height: 1.5;
-  }
-
-  .ability ul li::before {
-    content: '•';
-    position: absolute;
-    left: 4px;
-    font-weight: 700;
-  }
-
-  .ability--item {
-    background: #c2782e;
-    color: #2a1808;
-  }
-
-  /* ====================== USERS SECTION (square icons, bottom) ====================== */
-  .users-section,
-  .battlefields-section {
-    margin-top: 18px;
-    background: #14161a;
-    border-radius: 14px;
-    padding: 24px 28px 28px;
-    border: 1px solid #2c3038;
-  }
-
-  .users-section .section-divider,
-  .battlefields-section .section-divider {
-    margin: 0 0 8px;
-  }
-
-  .section-intro {
-    font-size: 13px;
-    color: #6b7280;
-    font-style: italic;
-    margin-bottom: 18px;
-  }
-
-  .users-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 14px;
-  }
-
-  .user-card {
-    position: relative;
-    aspect-ratio: 1 / 1;
-    border-radius: 10px;
-    background: #1c1d20;
-    border: 1px solid #2c3038;
-    overflow: hidden;
-    text-decoration: none;
-    color: #f0f1f3;
-    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    display: block;
-  }
-
-  .user-card:hover {
-    transform: translateY(-3px);
-    border-color: #d4843a;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
-  }
-
-  .user-image {
-    position: absolute;
-    inset: 0;
-    background-size: cover;
-    background-position: center top;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(160deg, #1c1d22 0%, #14161a 100%);
-    color: #4f535c;
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: 2px;
-  }
-
-  .user-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .user-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, transparent 40%, rgba(13, 14, 17, 0.6) 70%, rgba(13, 14, 17, 0.98) 100%);
-    pointer-events: none;
-  }
-
-  .user-source {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    background: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(4px);
-    color: #ffb070;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    padding: 4px 7px;
-    border-radius: 4px;
-    z-index: 2;
-  }
-
-  .user-name {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    padding: 8px 10px 12px;
-    font-size: 13px;
-    font-weight: 700;
-    text-align: center;
-    z-index: 2;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 1);
-    line-height: 1.2;
-  }
-
-  /* ====================== BATTLEFIELDS SECTION ====================== */
-  .battlefields-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    gap: 14px;
-  }
-
-  .battlefield-card {
-    position: relative;
-    aspect-ratio: 1 / 1;
-    border-radius: 10px;
-    background: #1c1d20;
-    border: 1px solid #2c3038;
-    overflow: hidden;
-    text-decoration: none;
-    color: #f0f1f3;
-    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    display: block;
-  }
-
-  .battlefield-card:hover {
-    transform: translateY(-3px);
-    border-color: #4aa3ff;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
-  }
-
-  .battlefield-image {
-    position: absolute;
-    inset: 0;
-    background-size: cover;
-    background-position: center;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(160deg, #1c2438 0%, #141a28 100%);
-    color: #4f6480;
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: 2px;
-  }
-
-  .battlefield-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .battlefield-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, transparent 40%, rgba(13, 14, 17, 0.6) 70%, rgba(13, 14, 17, 0.98) 100%);
-    pointer-events: none;
-  }
-
-  .battlefield-name {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    padding: 8px 10px 12px;
-    font-size: 13px;
-    font-weight: 700;
-    text-align: center;
-    z-index: 2;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 1);
-    line-height: 1.2;
-  }
-
-  /* ====================== EMPTY STATE ====================== */
-  .empty {
-    text-align: center;
-    padding: 28px 20px;
-    color: #6b7280;
-    font-size: 13px;
-    font-style: italic;
-    background: rgba(255, 255, 255, 0.02);
-    border-radius: 8px;
-    border: 1px dashed #2c3038;
-  }
-
-  /* ====================== CHANGELOG ====================== */
-  .changelog-section {
-    margin-top: 18px;
-    background: #14161a;
-    border-radius: 14px;
-    padding: 28px 32px;
-    border: 1px solid #2c3038;
-  }
-
-  .changelog-section .section-divider { margin: 0 0 20px; }
-
-  .changelog-intro {
-    font-size: 13px;
-    color: #6b7280;
-    font-style: italic;
-    margin-bottom: 22px;
-  }
-
-  .changelog-entries {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .changelog-entry {
-    background: #1c1d20;
-    border-radius: 10px;
-    padding: 16px 20px 18px;
-    border-left: 3px solid #2c3038;
-  }
-
-  .changelog-entry.release { border-left-color: #d4843a; }
-
-  .entry-meta {
-    display: flex;
-    align-items: baseline;
-    gap: 14px;
-    margin-bottom: 12px;
-  }
-
-  .entry-meta .version {
-    font-size: 15px;
-    font-weight: 700;
-    color: #f0f1f3;
-  }
-
-  .entry-meta .date {
-    font-size: 12px;
-    color: #6b7280;
-    font-style: italic;
-  }
-
-  .changes {
-    list-style: none;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-bottom: 0;
-  }
-
-  .changes li {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    font-size: 13.5px;
-    line-height: 1.55;
-    color: #c5c8d0;
-  }
-
-  .change-tag {
-    flex-shrink: 0;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1.2px;
-    padding: 3px 8px;
-    border-radius: 4px;
-    text-transform: uppercase;
-    line-height: 1.4;
-    min-width: 64px;
-    text-align: center;
-  }
-
-  .changes li.buff    .change-tag { background: rgba(63, 177, 108, 0.15); color: #5fd189; border: 1px solid rgba(63, 177, 108, 0.4); }
-  .changes li.nerf    .change-tag { background: rgba(214, 58, 58, 0.15);  color: #ff7878; border: 1px solid rgba(214, 58, 58, 0.4); }
-  .changes li.rework  .change-tag { background: rgba(139, 63, 219, 0.15); color: #b378f0; border: 1px solid rgba(139, 63, 219, 0.4); }
-  .changes li.release .change-tag { background: rgba(212, 132, 58, 0.15); color: #f0a85d; border: 1px solid rgba(212, 132, 58, 0.4); }
-
-  .rationale {
-    font-size: 12.5px;
-    color: #a3a8b3;
-    font-style: italic;
-    line-height: 1.55;
-    margin-top: 12px;
-    padding: 10px 14px;
-    background: rgba(255, 255, 255, 0.025);
-    border-left: 2px solid #3c4047;
-    border-radius: 4px;
-  }
-
-  .rationale::before {
-    content: 'Rationale: ';
-    color: #6b7280;
-    font-weight: 700;
-    font-style: normal;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    font-size: 10px;
-    margin-right: 4px;
-  }
-
-  /* ====================== RESPONSIVE ====================== */
-  @media (max-width: 1000px) {
-    .hero-bar, .main-grid {
-      grid-template-columns: 1fr;
-    }
-    .item-portrait {
-      max-width: 400px;
-      margin: 0 auto;
-    }
-  }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site-bar.css">
+<link rel="stylesheet" href="../css/champion-sheet.css">
+<link rel="stylesheet" href="../css/entity-sheet.css">
+<link rel="stylesheet" href="../css/item-sheet.css">
 </head>
-<body>
-<div class="sheet">
-
-  <a href="../items.html" class="back-link">← Back to Items</a>
-
-  <!-- =============================================
-       HERO BAR — Item icon and identity
-       ============================================= -->
-  <div class="hero-bar">
-    <div class="item-portrait">
-      <!-- Replace this span with: <img src="path/to/icon.jpg" alt="Smoke Grenade"> -->
-      <img src="../images/item-images/lantern.png" alt="Lantern">
-    </div>
-
-    <div class="identity">
-      <h1 class="name">Lantern</h1>
-      <span class="type-badge">Throwable</span>
-      <p class="description">
-        A light source which serves as an easy fire-starter in a tough situation.
-      </p>
-    </div>
-  </div>
-
-  <!-- =============================================
-       MAIN GRID — Tags | Item Ability
-       ============================================= -->
-  <div class="main-grid">
-
-    <!-- LEFT COLUMN ============================ -->
-    <aside class="left-col">
-
-      <!-- Tags -->
-      <div class="panel">
-        <div class="panel-title">Tags</div>
-        <div class="pill-group">
-          <span class="pill">Infliction</span>
-          <span class="pill">Area of Effect</span>
-        </div>
-      </div>
-    </aside>
-
-    <!-- RIGHT COLUMN ============================ -->
-    <main class="right-col">
-
-      <div class="right-col-header">
-        <h2>Effect</h2>
-      </div>
-
-      <div class="section-divider">Item Ability</div>
-
-      <div class="ability ability--item">
-        <div class="ability-header">
-          <span class="ability-name">Break into Flames</span>
-          <span class="ability-tag">Throwable</span>
-        </div>
-        <div class="ability-meta">Type: Throwable · Target: One Panel + AoE (1 panel) · Range: 6</div>
-        <ul>
-          <li>Sets flames in a 1-panel radius around the targeted panel.</li>
-          <li>All Champions in the flames are inflicted with "Burn" for 2 turns, using a fixed MAG of 200 in place of the inflictor's stat (up to once per panel per turn).</li>
-          <li>Consumed on use.</li>
-        </ul>
-      </div>
-    </main>
-  </div>
-
-  <!-- =============================================
-       USERS — Champions whose kits generate this item
-       ============================================= -->
-  <section class="users-section">
-    <div class="section-divider">Users</div>
-    <p class="section-intro">Champions whose kits can generate, grant or call in this item during battle.</p>
-
-    <div class="users-grid">
-
-    </div>
-  </section>
-
-  <!-- =============================================
-       BATTLEFIELDS — Stages where this item spawns
-       ============================================= -->
-  <section class="battlefields-section">
-    <div class="section-divider">Found On</div>
-    <p class="section-intro">Battlefields where this item naturally spawns during combat.</p>
-
-    <div class="battlefields-grid">
-      <a href="../battlefields/brooklyn-rooftops.html" class="battlefield-card">
-        <div class="battlefield-image">
-          <img src="../images/battlefields/brooklyn-rooftops.jpg" alt="Brooklyn Rooftop">
-        </div>
-        <div class="battlefield-overlay"></div>
-        <div class="battlefield-name">Brooklyn Rooftop</div>
-      </a>
-    </div>
-
-  </section>
-
-  <!-- =============================================
-       CHANGELOG — Balance history for this Item
-       Tag classes on each <li>: buff | nerf | rework | release
-       ============================================= -->
-  <section class="changelog-section">
-    <div class="section-divider">Changelog</div>
-    <p class="changelog-intro">Balance changes since this Item's release. Newest first.</p>
-
-    <div class="changelog-entries">
-
-      <div class="changelog-entry">
-        <div class="entry-meta">
-          <span class="version">v1.1.0</span>
-          <span class="date">May 29, 2026</span>
-        </div>
-        <ul class="changes">
-          <li class="nerf">
-            <span class="change-tag">Nerf</span>
-            <span><em>Break into Flames</em> — AoE radius reduced from 2 panels to 1 panel.</span>
-          </li>
-          <li class="rework">
-            <span class="change-tag">Rework</span>
-            <span><em>Break into Flames</em> — Burn now uses a fixed MAG of 200 in place of the inflictor's stat.</span>
-          </li>
-        </ul>
-        <p class="rationale">Radius reduced: on narrow maps, a 2-panel radius covers most of the vertical width from the center row, reliably tagging nearly every Champion in the corridor on a single throw. Fixed MAG added: since items have no user-attached stats, Burn damage would vary wildly depending on who picks up the Lantern — a MAG-stacked Champion vs. a pure ATK Champion would produce completely different results. A fixed value of 200 MAG gives the item a consistent and predictable damage profile regardless of who uses it.</p>
-      </div>
-
-      <div class="changelog-entry release">
-        <div class="entry-meta">
-          <span class="version">v1.0.0</span>
-          <span class="date">May 5, 2026</span>
-        </div>
-        <ul class="changes">
-          <li class="release">
-            <span class="change-tag">Release</span>
-            <span>Lantern added to the item pool.</span>
-          </li>
-        </ul>
-      </div>
-
-    </div>
-  </section>
-
+<body class="entity-sheet item-sheet" data-page="item" data-universe="multiversal" data-item="lantern" style="--accent:#ff8a5d">
+<!-- Written by tools/site/sync_items.py from data/items/lantern.js. Edit the data file, not this page. -->
+<!-- SITE BAR: written by tools/site/sync_site_bar.py from data/site-nav.js -->
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="site-bar"><div class="site-bar-in">
+  <a class="site-brand wm" href="../index.html" aria-label="Champions Ultimate Edition, home"><b>CHAMPI<i class="wm-o"></i>NS</b><span>ULTIMATE EDITION</span></a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="../champions.html">Champions</a>
+    <a href="../links.html">Links</a>
+    <a href="../items.html" aria-current="true">Items</a>
+    <a href="../summons.html">Summons</a>
+    <a href="../enemies.html">Enemies</a>
+    <a href="../battlefields.html">Battlefields</a>
+    <a href="../artifacts.html">Artifacts</a>
+    <a href="../catechism.html">The Catechism</a>
+    <a href="../lore.html" data-no-swap>The Archive</a>
+  </nav>
+  <details class="site-menu"><summary>Menu</summary>
+    <nav aria-label="Site">
+      <a href="../champions.html">Champions</a>
+      <a href="../links.html">Links</a>
+      <a href="../items.html" aria-current="true">Items</a>
+      <a href="../summons.html">Summons</a>
+      <a href="../enemies.html">Enemies</a>
+      <a href="../battlefields.html">Battlefields</a>
+      <a href="../artifacts.html">Artifacts</a>
+      <a href="../catechism.html">The Catechism</a>
+      <a href="../lore.html" data-no-swap>The Archive</a>
+    </nav></details>
+</div></header>
+<!-- /SITE BAR -->
+<div class="cs-root"><div class="cs-page">
+<nav class="cs-top" aria-label="Item navigation">
+<ol class="cs-crumbs"><li><a href="../index.html">Home</a></li><li><a href="../items.html">Items</a></li><li><span aria-current="page">Lantern</span></li></ol>
+<div class="cs-pn"><a class="cs-pn-btn is-prev" rel="prev" href="../items/hazmat-suit.html" aria-label="Previous item: Hazmat Suit"><span class="cs-pn-arrow" aria-hidden="true">←</span><span class="cs-pn-face it-pn-letter" aria-hidden="true" style="--acc:#ffd680">H</span><span class="cs-pn-text"><span class="cs-pn-k">Previous</span><span class="cs-pn-name">Hazmat Suit</span></span></a><span class="cs-pn-count">6 / 9</span><a class="cs-pn-btn is-next" rel="next" href="../items/medkit.html" aria-label="Next item: Medkit"><span class="cs-pn-arrow" aria-hidden="true">→</span><img class="cs-pn-face" src="../images/item-images/medkit.png" alt="" loading="lazy"><span class="cs-pn-text"><span class="cs-pn-k">Next</span><span class="cs-pn-name">Medkit</span></span></a></div>
+</nav>
+<div class="cs-grid">
+<aside class="cs-left">
+<div class="cs-portrait-wrap"><div class="cs-portrait character-image no-anim it-tile" role="img" aria-label="Lantern"><span aria-hidden="true">L</span></div>
+<div class="cs-credit cs-portrait-credit"><span class="cr-none it-nopic">No picture yet</span></div></div>
+<section class="cs-panel it-found"><h2 class="cs-panel-title">Found on</h2>
+<a class="cs-ent it-field" href="../battlefields/brooklyn-rooftops.html"><span class="cs-ent-icon"><img src="../images/battlefields/brooklyn-rooftops.jpg" alt=""></span><span class="cs-ent-text"><span class="cs-ent-name">Brooklyn Rooftops</span><span class="cs-ent-desc">1 tile</span></span><span class="cs-ent-go" aria-hidden="true">→</span></a>
+</section>
+<section class="cs-panel it-none"><p class="it-quiet">No Champion creates it.</p></section>
+<section class="cs-panel"><h2 class="cs-panel-title">Links</h2><div class="cs-pills"><a class="cs-pill" style="--c:#a66ef7" href="../links/multiversal.html">Multiversal</a></div></section>
+<section class="cs-panel"><h2 class="cs-panel-title">Tags</h2>
+<div class="cs-tag-group" style="--c:#f87171"><div class="cs-tag-cat">Affliction</div><div class="cs-pills"><span class="cs-pill" title="Inflicts a status effect.">Infliction</span></div></div>
+<div class="cs-tag-group" style="--c:#fb923c"><div class="cs-tag-cat">Offense</div><div class="cs-pills"><span class="cs-pill" title="Hits every unit in an area.">Area of Effect</span></div></div>
+</section>
+</aside>
+<main class="cs-right" id="main" tabindex="-1">
+<section class="cs-panel cs-identity">
+<h1 class="name cs-name">Lantern</h1>
+<div class="cs-badges"><a class="cs-badge cs-role it-type" href="../catechism.html#items" aria-label="Throwable: how this type of item works, in The Catechism">Throwable <span aria-hidden="true">→</span></a><span class="cs-badge it-uni" style="--uc:#a78bfa"><span class="it-uni-l" aria-hidden="true">M</span>Multiversal</span><span class="cs-badge cs-release" title="April 28, 2027">Launch · v1.0.0</span></div>
+<p class="cs-tagline">Sets panels alight, inflicting "Burn" for 2 turns.</p>
+<p class="it-desc">A light source which serves as an easy fire-starter in a tough situation.</p>
+</section>
+<div class="cs-kit"><h2 class="cs-kit-title">Effect <span class="ss-kitnote">Used with the Item action</span></h2>
+<div class="cs-cards">
+<article class="cs-ab is-full it-effect" style="--acc:#ff8a5d"><header class="cs-ab-head"><h3 class="cs-ab-name">Break into Flames</h3><span class="cs-ab-slot">Throwable</span></header><div class="cs-ab-meta">Target: One Panel + AoE (1 panel) · Range: 6</div><ul class="cs-ab-effects">
+<li>Sets flames in a 1-panel radius around the targeted panel.</li>
+<li>All Champions in the flames are inflicted with "Burn" for 2 turns, using a fixed MAG of 200 in place of the inflictor's stat (up to once per panel per turn).</li>
+<li>Consumed on use.</li>
+</ul></article>
 </div>
+</div>
+<section class="cs-panel it-about"><h2 class="cs-panel-title">About</h2><p class="it-desc">A light source which serves as an easy fire-starter in a tough situation.</p></section>
+</main>
+</div>
+</div></div>
+<script src="../js/site-page.js"></script>
+<script src="../lore/archive-shell.js"></script>
 </body>
 </html>
