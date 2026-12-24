@@ -1,0 +1,68 @@
+/* =====================================================================
+   items-index.css — what only items.html has (2026-12-23)
+   Plan: Project doc claude/items-pages-plan.md (direction A, "Twin").
+
+   items.html is written whole by tools/site/sync_items.py and loads css/site-bar.css,
+   css/champions-roster.css (header, toolbar, filter rail, cards, spotlight), css/entity-index.css
+   (what it shares with summons.html: the layout by width, one spotlight panel per entry shown by
+   :target, the phone's bottom sheet, the page without JavaScript) and then this file.
+   Everything here is scoped to <body class="entity-index items-index">.
+   ===================================================================== */
+
+/* the Items section's colour where the Champions page uses its red: title, focus rings, the rail's top edge */
+.items-index { --red: #f3a75c; }
+.items-index .toolbar-btn[aria-expanded="true"] { color: #f6bd84; background: rgba(243, 167, 92, 0.10); }
+.items-index .toolbar-btn .count-pill { color: #2b1503; }
+.items-index .rail-clear:hover { color: #f6bd84; }
+
+/* ---------- the type: a badge in its own colour, as a role is on the Champions page ---------- */
+.items-index [data-type="Consumable"] { --ty: #6ad896; }
+.items-index [data-type="Throwable"]  { --ty: #ff8a5d; }
+.items-index [data-type="Deployable"] { --ty: #6bb4ff; }
+.items-index [data-type="Trinket"]    { --ty: #ffd680; }
+.items-index .role-badge[data-type], .items-index .sp-role[data-type] { color: var(--ty); }
+
+/* ---------- the picture: an object sits in the middle of its picture (a Champion's face sits high) ---------- */
+.items-index .champion-image img, .items-index .sp-art img { object-position: center; }
+/* a picture with no credit is not shown: a lettered tile in the type's colour stands in for it, as on the sheet */
+.items-index .it-tile { background: #1a1c21; background-image: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--accent, var(--ac)) 30%, #1a1c21), #16181c 72%); }
+.items-index .champion-image.it-tile { align-items: flex-start; padding-top: 34%; }
+.items-index .champion-image.it-tile span { font-size: 40px; font-weight: 800; letter-spacing: -1px; line-height: 1; color: color-mix(in srgb, var(--accent) 78%, #fff); }
+.items-index .sp-art.it-tile .it-tile-l { font-size: 84px; font-weight: 800; letter-spacing: -2px; line-height: 1; color: color-mix(in srgb, var(--ac) 78%, #fff); }
+.items-index .sp-credit .it-nopic { font-style: normal; color: #c5c8d0; }
+
+/* ---------- a card: where the item comes from, in one line under its name ----------
+   the creators' faces (up to three), then a pin and the battlefield's name, or "2 battlefields" */
+.items-index .champion-name .nm-sub.it-src { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 22px; margin-top: 3px; font-size: 10.5px; }
+.it-faces { display: inline-flex; align-items: center; flex: none; padding-left: 6px; }
+.it-face { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; object-position: center top; margin-left: -6px;
+  border: 1.5px solid #14161a; box-shadow: 0 0 0 1px var(--fc, #3c4047); background: #1c1d22; }
+.it-more { margin-left: 3px; font-weight: 700; }
+.it-map { display: inline-flex; align-items: center; gap: 3px; min-width: 0; text-align: left; }      /* a long name takes a second line; nothing is cut */
+.it-map svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.4; flex: none; }
+.it-map-l { min-width: 0; line-height: 1.15; }
+.it-map-n { display: none; }
+
+/* ---------- the spotlight ---------- */
+.it-rows { display: grid; gap: 6px; }
+.si-by.it-bf img { border-radius: 8px; object-position: center; }      /* a battlefield: a rounded square, not a face */
+.it-facts { grid-template-columns: 1fr; }
+.it-facts dd { text-align: right; }
+
+/* ---------- phones: three cards a row ----------
+   A type's name is longer than a role's, so the badge is tighter and the universe mark smaller; a battlefield is a pin
+   and a number when a creator's face shares the line. Under 364px two cards a row, so the mark and the badge never touch. */
+@media (max-width: 999px) {
+  .items-index .role-badge { letter-spacing: 0; padding: 2px 4px; right: 5px; }
+  .items-index .card-uni { left: 5px; }
+  .items-index .card-uni img { max-width: 16px; height: 16px; }
+  .items-index .card-uni.is-letter { width: 16px; height: 16px; }
+  .items-index .champion-image.it-tile span { font-size: 32px; }
+  .items-index .it-faces + .it-map .it-map-l { display: none; }
+  .items-index .it-faces + .it-map .it-map-n { display: inline; }
+  .it-facts div { gap: 14px; }
+}
+@media (max-width: 363px) {
+  .items-index .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .items-index .role-badge { padding: 2px 5px; right: 5px; }
+}

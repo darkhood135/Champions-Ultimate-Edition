@@ -564,7 +564,7 @@
           statsPanel('Stats', STAT_ROWS) + statsPanel('Vitals', VITAL_ROWS) +
           linksPanel() + tagsPanel() +
           entityPanel('Summons', C.summons, SUMMONS, 'summons', false) +
-          entityPanel('Items', C.items, ITEMS, 'items', true) +
+          entityPanel('Items', C.items, ITEMS, 'items', false) +
           '<button type="button" class="syn-open-btn cs-syn-btn" data-syn-open><span class="syn-open-label">Synergies</span>' +
             '<span class="syn-open-count" data-syn-count></span><span class="syn-open-faces" data-syn-faces></span>' +
             '<span class="syn-open-arrow">→</span></button>' +

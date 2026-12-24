@@ -630,7 +630,7 @@ const KNOWN = new Map();
   /* ---- 7f. the summons (summons pages rework, 2026-12-23): the data files, data/summons.js, every sheet and summons.html.
           Worked out here on its own: it must never share code with tools/site/sync_summons.py ---- */
   const sumOwner = [], sumData = [], sumIndex = [], sumFrame = [], sumSheet = [], sumArt = [], sumPageFrame = [], sumPage = [];
-  const itemData = [], itemMakers = [], itemElsewhere = [], itemFields = [], itemIndex = [], itemFrame = [], itemSheet = [], itemArt = [], itemCase = [];
+  const itemData = [], itemMakers = [], itemElsewhere = [], itemFields = [], itemIndex = [], itemFrame = [], itemSheet = [], itemArt = [], itemCase = [], itemPageFrame = [], itemPage = [];
   {
     const FIXS = ' (run tools/site/sync_summons.py --apply)';
     if (fs.existsSync(path.join(ROOT, 'data/summon-tags.js'))) load('data/summon-tags.js', true);
@@ -912,7 +912,7 @@ const KNOWN = new Map();
       (off.length ? off : ['the order']).forEach((id) => sumIndex.push('data/summons.js: ' + id + ' differs from the data files and the summons lists' + FIXS));
     }
 
-    /* ---- 7g. the items (items pages rework, part 1, 2026-12-23): the data files, data/items.js and every sheet (items.html joins in part 2).
+    /* ---- 7g. the items (items pages rework, 2026-12-23): the data files, data/items.js, every sheet and items.html.
             Worked out here on its own: it must never share code with tools/site/sync_items.py ---- */
     {
       const FIXI = ' (run tools/site/sync_items.py --apply)';
@@ -957,7 +957,7 @@ const KNOWN = new Map();
       const shown = (s) => !!(s.art && CRD && CRD.get(s.art) && lookup(s.art) === 'ok');
       const faceOf = (s) => (shown(s) ? '../' + s.art : 'letter ' + initials(s.name)[0] + ' ' + (ITYPES[s.type] || ['#6ad896'])[0]);
       for (const slug of order) (CH[slug].items || []).forEach((id) => { if (!ITEM[id]) itemMakers.push('data/champions/' + slug + '.js lists the item ' + id + ', which has no data/items/' + id + '.js'); });
-      const wantItems = {};
+      const wantItems = {}, onItemPage = [];
       iOrder.forEach((id, pos) => {
         const s = ITEM[id], at = 'data/items/' + id + '.js: ', bad = (m) => itemData.push(at + m), href = 'items/' + id + '.html';
         /* 1. the data file */
@@ -1016,6 +1016,12 @@ const KNOWN = new Map();
         const rels = makers.map((k) => k.c.release).filter((r) => r && r.version).sort((a, b) => { const x = ver(a.version), y = ver(b.version); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; });
         const rel = s.release || rels[0] || { version: 'v1.0.0', date: launch };
         wantItems[id] = { name: s.name, img: s.art, href, type: s.type, desc: s.type + ' · ' + s.summary };
+        // what items.html says of it (read further down)
+        onItemPage.push({ id, s, tcol, held, uni, U, tags, href, e, pic: shown(s), credit: shown(s) ? txt(CRD.html(s.art)) : 'No picture yet',
+          backdrop: uni !== 'multiversal' && (IDX.universes || []).concat(AMB.universes || []).some((x) => x.id === uni && x.backdrop) ? uni : '',
+          makers: makers.map((k) => ({ slug: k.slug, name: k.r.name, portrait: k.r.portrait || '', accent: ((k.c.colors || {}).accent) || '#9aa0ab', grants: k.cards.filter((x) => x.grants).map((x) => x.slot + ' · ' + x.a.name) })),
+          found: found.map((x) => ({ slug: x.battlefield, name: fields[x.battlefield].name, spawn: x.spawn })),
+          rel: { cls: 'sp-release' + (rel.version !== 'v1.0.0' && out(rel.version) ? ' is-upcoming' : ''), text: rel.version === 'v1.0.0' ? 'Launch · v1.0.0' : (out(rel.version) ? 'Coming in ' : 'Added in ') + rel.version, date: day(rel.date) } });
 
         /* 4. its sheet */
         if (lookup(href) !== 'ok') { itemSheet.push(href + ' does not exist' + FIXI); return; }
@@ -1105,6 +1111,114 @@ const KNOWN = new Map();
       });
       (entries(path.join(ROOT, 'items')) || []).filter((f) => f.endsWith('.html') && !iOrder.includes(f.slice(0, -5))).forEach((f) => itemSheet.push('items/' + f + ': no data file (a sheet is written from data/items/<slug>.js)'));
 
+      /* ---- items.html: the index (part 2, 2026-12-23). One card and one spotlight panel per item, A to Z, and a filter that
+              holds only what an item has, each pill with the number of items it leaves when pressed alone ---- */
+      {
+        const PAGE = 'items.html', html = lookup(PAGE) === 'ok' ? fs.readFileSync(path.join(ROOT, PAGE), 'utf8') : '';
+        if ((html.match(/<\/html>/g) || []).length !== 1 || !/<\/html>\s*$/.test(html) || html.includes('\r')) itemPageFrame.push(PAGE + (html ? ': does not end with one </html>, or has Windows line endings' : ': missing') + FIXI);
+        else {
+          // the frame
+          const tag = (/<body[^>]*>/.exec(html) || [''])[0];
+          if (tag !== '<body class="entity-index items-index">') itemPageFrame.push(PAGE + ': ' + (tag || 'no body tag') + ' · should be <body class="entity-index items-index"> (no data-page: js/entity-index.js says what the page is)');
+          first(PAGE + ' stylesheets', all(/<link rel="stylesheet" href="([^"]*)">/g, html).map((m) => m[1]), ['css/site-bar.css', 'css/champions-roster.css', 'css/entity-index.css', 'css/items-index.css'], itemPageFrame);
+          first(PAGE + ' scripts', all(/<script\b([^>]*)>/g, html).map((m) => (/src="([^"]*)"/.exec(m[1]) || ['', 'a script written in the page'])[1]), ['js/entity-index.js', 'js/site-page.js', 'lore/archive-shell.js'], itemPageFrame);
+          ['css/entity-index.css', 'css/items-index.css', 'js/entity-index.js'].forEach((f) => { if (lookup(f) !== 'ok') itemPageFrame.push(f + ' does not exist'); });
+          // what js/entity-index.js reads from the page: what it is, its nouns, what the search looks in, and how each filter group matches
+          if (!/<div class="roster-layout" id="roster-layout" data-entity="items" data-noun="item" data-nouns="items">/.test(html)) itemPageFrame.push(PAGE + ': #roster-layout should carry data-entity="items" data-noun="item" data-nouns="items" (js/entity-index.js reads them)');
+          if (!/<div class="flat-grid card-grid" id="flat-grid" data-search="name by on">/.test(html)) itemPageFrame.push(PAGE + ': #flat-grid should carry data-search="name by on" (the search looks in the cards\' data-name, data-by and data-on)');
+          first(PAGE + ' filter groups', all(/<div class="filter-sec is-open" data-sec="([a-z]+)" data-match="([a-z]*)"( data-attr="[a-z]*")?/g, html).map((m) => m[1] + ' ' + m[2] + (m[3] || '')),
+            ['type any', 'src any', 'uni any', 'tag all data-attr="tags"'], itemPageFrame);
+          if (/<style\b/.test(html)) itemPageFrame.push(PAGE + ': has a <style> of its own');
+          if (!/<\/script>\s*<\/body>\s*<\/html>\s*$/.test(html)) itemPageFrame.push(PAGE + ': the shell should be the last thing in the body');
+          const barWant = (ctx.SITE_NAV || []).map((n) => n.href + '|' + n.label + '|' + (n.id === 'items' ? 'page' : '') + '|' + (/^lore/.test(n.href) ? 'no-swap' : '')).join('\n');
+          const navs = all(/<nav[^>]*aria-label="Site">([\s\S]*?)<\/nav>/g, html).map((m) => all(/<a ([^>]*)>([^<]*)<\/a>/g, m[1])
+            .map((a) => (/href="([^"]*)"/.exec(a[1]) || [])[1] + '|' + unesc(a[2]) + '|' + ((/aria-current="([^"]*)"/.exec(a[1]) || [])[1] || '') + '|' + (/data-no-swap/.test(a[1]) ? 'no-swap' : '')).join('\n'));
+          if (navs.length !== 2 || navs.some((n) => n !== barWant)) itemPageFrame.push(PAGE + ': its site bar differs from data/site-nav.js');
+          if (all(/<a class="skip-link" href="#main">/g, html).length !== 1 || !/<main class="roster-main" id="main" tabindex="-1">/.test(html) || (html.match(/<h1\b/g) || []).length !== 1) itemPageFrame.push(PAGE + ': needs one skip link, <main class="roster-main" id="main" tabindex="-1"> and one h1');
+          ['toolbar', 'search', 'filter-toggle', 'filter-count', 'count', 'total', 'roster-layout', 'filter-panel', 'clear-filters', 'filter-close', 'filter-find', 'filter-find-none', 'active-chips', 'flat-grid', 'no-results', 'clear-everything', 'spotlight', 'scrim', 'items-status']
+            .forEach((x) => { if (all(new RegExp(' id="' + x + '"', 'g'), html).length !== 1) itemPageFrame.push(PAGE + ': needs one id="' + x + '" (js/entity-index.js looks for it)'); });
+          const ids = all(/ id="([^"]*)"/g, html).map((m) => m[1]), twice = ids.filter((x, i) => ids.indexOf(x) !== i);
+          if (twice.length) itemPageFrame.push(PAGE + ': the id "' + twice[0] + '" is there twice (an item\'s slug is its spotlight\'s id)');
+
+          // what the data says the page says, top to bottom
+          const P = onItemPage, left = (f) => P.filter(f).length, say = (n) => n + (n === 1 ? ' item' : ' items');
+          const pillWant = (k, v, label, n, col) => 'pill: ' + [k, v, label, n, col, label + ', ' + say(n)].join(' | ');
+          const srcOf = (o) => [o.makers.length ? 'champion' : '', o.found.length ? 'battlefield' : ''].filter(Boolean);
+          const list = (a) => (a.length === 1 ? a[0] : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+          const markU = (U2) => U2.emblem || 'letter ' + String(U2.title).replace(/^the\s+/i, '')[0].toUpperCase();
+          // Multiversal first (the page's own universe), then A to Z by title, a leading "The" ignored
+          const unis = [...new Set(P.map((o) => o.uni))].sort((a, b) => { const x = [a !== 'multiversal', az(uniOf(a).title)], y = [b !== 'multiversal', az(uniOf(b).title)]; return x[0] !== y[0] ? (x[0] ? 1 : -1) : x[1] < y[1] ? -1 : x[1] > y[1] ? 1 : 0; });
+          const tagOrder = Object.keys(ITAGS).concat(Object.keys(TAGS));
+          const byLine = (k) => 'by: champions/' + k.slug + '.html | ' + k.portrait + ' | ' + k.name + ' | ' + k.grants[0] + (k.grants.length > 1 ? ' +' + (k.grants.length - 1) : '') + ' | '
+            + (k.grants.length > 1 ? k.name + ': ' + k.grants[0] + ' and ' + (k.grants.length - 1) + ' more ' + (k.grants.length === 2 ? 'ability' : 'abilities') : '');
+          const want = ['title: Items — Champions Ultimate Edition', 'crumb: index.html | Home', 'crumb: here | Items', 'h1: Items', 'count: ' + P.length + ' / ' + P.length, 'sec: type | Types']
+            .concat(Object.keys(ITYPES).filter((x) => left((o) => o.s.type === x)).map((x) => pillWant('type', x, x, left((o) => o.s.type === x), ITYPES[x][0])), ['sec: src | Source'],
+              [['champion', 'Created by a Champion'], ['battlefield', 'Found on a battlefield']].filter(([k]) => left((o) => srcOf(o).includes(k))).map(([k, lab]) => pillWant('src', k, lab, left((o) => srcOf(o).includes(k)), '#f3a75c')), ['sec: uni | Universes'],
+              unis.map((u) => pillWant('uni', u, uniOf(u).title, left((o) => o.uni === u), uniOf(u).color)), ['sec: tag | Mechanic tags'],
+              ...CATS.map(([cat, col]) => { const mine = tagOrder.filter((x) => icat(x) === cat && left((o) => o.tags.includes(x)));
+                return mine.length ? ['cat: ' + cat + ' | ' + col + ' | ' + mine.length].concat(mine.map((x) => pillWant('tag', x, x, left((o) => o.tags.includes(x)), col))) : []; }),
+              ...P.map((o) => ['card: ' + [o.id, o.s.name, o.makers.map((k) => k.name).join('|'), o.found.map((b) => b.name).join('|'), o.backdrop, o.s.type, srcOf(o).join('|'), o.uni, o.tags.join('|'), o.href,
+                o.pic ? o.s.art : 'letters ' + initials(o.s.name), o.tcol, o.U.title, o.U.color, markU(o.U),
+                [o.s.name, o.s.type].concat(o.makers.length ? ['created by ' + list(o.makers.map((k) => k.name))] : [], o.found.length ? ['found on ' + list(o.found.map((b) => b.name))] : []).join(', ')].join(' | '),
+                'from: ' + o.makers.slice(0, 3).map((k) => k.portrait + ' ' + k.accent).join('; ') + ' | ' + (o.makers.length > 3 ? '+' + (o.makers.length - 3) : '') + ' | '
+                  + (o.found.length ? (o.found.length === 1 ? o.found[0].name : o.found.length + ' battlefields') + ' | ' + o.found.length : ' | ')]),
+              ...P.map((o, i) => ['spot: ' + o.id + ' | ' + (i ? 'panel' : 'first') + ' | ' + o.tcol].concat(o.pic ? ['art: ' + o.s.art + ' | ' + o.s.name] : ['tile: ' + initials(o.s.name)], ['credit: ' + o.credit, 'name: ' + o.s.name,
+                'badges: ' + [o.s.type, o.U.title + ' ' + o.U.color + ' ' + markU(o.U), o.rel.cls, o.rel.text, o.rel.date].join(' | '), 'open: ' + o.href, 'summary: ' + o.s.summary + '.', 'h: Effect · ' + o.e.name],
+                o.held ? ['fact: USE | Held, not used'] : ['fact: TARGET | ' + o.e.target].concat(o.e.range ? ['fact: RANGE | ' + o.e.range] : []),
+                o.makers.length ? ['h: Created by'].concat(o.makers.map(byLine)) : [],
+                o.found.length ? ['h: Found on'].concat(o.found.map((b) => 'on: battlefields/' + b.slug + '.html | images/battlefields/' + b.slug + '.jpg | ' + b.name + ' | ' + b.spawn + ' | ')) : [],
+                o.tags.length ? ['h: Tags'] : [], ...CATS.map(([cat, col]) => o.tags.filter((x) => icat(x) === cat).map((x) => 'tag: ' + x + ' | ' + col + ' | ' + ((TAGS[x] || ITAGS[x]).def || ''))))));
+
+          // what the page says, read in the order it is written
+          const at2 = (re, s2) => (re.exec(s2) || [])[1] || '';
+          const markOf = (h) => at2(/<img [^>]*src="([^"]*)"/, h) || 'letter ' + txt(h);
+          const fromOf = (h) => {      // the line under a card's name: faces, "+N", then the pin and the battlefield; anything else is said
+            let rest = h; const faces = all(/<img class="it-face" src="([^"]*)" alt="" style="--fc:([^"]*)">/g, h).map((m) => m[1] + ' ' + m[2]), more = at2(/<span class="it-more">([^<]*)<\/span>/, h);
+            const map = /<span class="it-map"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="[^"]*"\/><circle [^>]*\/><\/svg><span class="it-map-l">([^<]*)<\/span><span class="it-map-n">(\d+)<\/span><\/span>/.exec(h);
+            rest = rest.replace(/<span class="it-faces">(?:<img class="it-face" src="[^"]*" alt="" style="--fc:[^"]*">)+(?:<span class="it-more">[^<]*<\/span>)?<\/span>/, '').replace(map ? map[0] : '\u0000', '');
+            return 'from: ' + faces.join('; ') + ' | ' + more + ' | ' + (map ? un(map[1]) + ' | ' + map[2] : ' | ') + (rest ? ' | and more markup: ' + rest.slice(0, 40) : '');
+          };
+          const READ = [
+            [/<title>([\s\S]*?)<\/title>/g, (m) => ['title: ' + txt(m[1])]],
+            [/<nav class="crumb" aria-label="Breadcrumb">([\s\S]*?)<\/nav>/g, (m) => all(/<(a|span)( href="[^"]*"| aria-current="page")>([^<]*)<\/\1>/g, m[1]).map((x) => 'crumb: ' + (at2(/href="([^"]*)"/, x[2]) || 'here') + ' | ' + un(x[3]))],
+            [/<h1 class="page-title">([^<]*)<\/h1><p class="page-subtitle">[^<]*<\/p>/g, (m) => ['h1: ' + un(m[1])]],
+            [/<div class="count-badge"><span class="num" id="count">(\d+)<\/span> \/ <span id="total">(\d+)<\/span><span class="lg"> items<\/span><\/div>/g, (m) => ['count: ' + m[1] + ' / ' + m[2]]],
+            [/<div class="filter-sec is-open" data-sec="([a-z]+)"[^>]*><button class="fold-head" type="button" aria-expanded="true"><span class="fold-chev"[\s\S]*?<\/span><span class="fold-label">([^<]*)<\/span><span class="fold-active"><\/span><\/button>/g, (m) => ['sec: ' + m[1] + ' | ' + un(m[2])]],
+            [/<div class="filter-cat" data-cat="([^"]*)" style="--tc:([^"]*)"><button class="fold-head" type="button" aria-expanded="(?:true|false)" aria-label="([^"]*)"><span class="fold-chev"[\s\S]*?<\/span><span class="fold-label">([^<]*)<\/span><span class="fold-count" aria-hidden="true">(\d+)<\/span><span class="fold-active"><\/span><\/button>/g,
+              (m) => ['cat: ' + (m[1] === m[4] && un(m[3]) === m[1] + ', ' + m[5] + (m[5] === '1' ? ' tag' : ' tags') ? m[1] : 'names differ') + ' | ' + m[2] + ' | ' + m[5]]],
+            [/<button class="filter-pill" type="button" data-k="([a-z]+)" data-v="([^"]*)" aria-pressed="false" aria-label="([^"]*)" style="--tc:([^"]*)"><span class="pill-label">([^<]*)<\/span><span class="pill-n" aria-hidden="true">(\d+)<\/span><\/button>/g,
+              (m) => ['pill: ' + [m[1], un(m[2]), un(m[5]), m[6], m[4], un(m[3])].join(' | ')]],
+            [/<div class="card-cell" style="--accent:([^"]*)" data-id="([^"]*)" data-name="([^"]*)" data-by="([^"]*)" data-on="([^"]*)" data-backdrop="([^"]*)" data-type="([^"]*)" data-src="([^"]*)" data-uni="([^"]*)" data-tags="([^"]*)"><a class="champion-card" href="([^"]*)" data-type="([^"]*)" aria-label="([^"]*)" style="--accent:([^"]*)">(?:<div class="champion-image"><img alt="" src="([^"]*)"><\/div>|<div class="champion-image it-tile"><span aria-hidden="true">([^<]*)<\/span><\/div>)<div class="champion-overlay"><\/div><span class="card-uni( is-letter)?" aria-hidden="true" title="([^"]*)" style="--uc:([^"]*)">([\s\S]*?)<\/span><div class="role-badge" data-type="([^"]*)">([^<]*)<\/div><div class="champion-name"><span class="nm-main">([^<]*)<\/span><span class="nm-sub it-src">([\s\S]*?)<\/span><\/div><div class="accent-bar"><\/div><\/a><\/div>/g,
+              (m) => ['card: ' + [m[2], m[3] === m[23] ? un(m[3]) : 'two names', un(m[4]), un(m[5]), m[6], m[7] === m[12] && m[7] === m[21] && m[7] === m[22] ? m[7] : 'types differ', m[8], m[9], un(m[10]), m[11],
+                m[15] != null ? m[15] : 'letters ' + m[16], m[1] === m[14] ? m[1] : 'accents differ', un(m[18]), m[19], m[17] ? 'letter ' + txt(m[20]) : markOf(m[20]), un(m[13])].join(' | '), fromOf(m[24])]],
+            [/<i class="sp-at" id="([^"]*)" hidden><\/i>\s*<article class="sp-panel( is-first)?" data-id="([^"]*)" style="--ac:([^"]*)">/g, (m) => ['spot: ' + (m[1] === m[3] ? m[1] : 'ids differ') + ' | ' + (m[2] ? 'first' : 'panel') + ' | ' + m[4]]],
+            [/<div class="sp-art"><img src="([^"]*)" alt="([^"]*)"(?: loading="lazy")?><p class="sp-credit">([\s\S]*?)<\/p><\/div>/g, (m) => ['art: ' + m[1] + ' | ' + un(m[2]), 'credit: ' + txt(m[3])]],
+            [/<div class="sp-art it-tile"><span class="it-tile-l" aria-hidden="true">([^<]*)<\/span><p class="sp-credit"><span class="cr-none it-nopic">([^<]*)<\/span><\/p><\/div>/g, (m) => ['tile: ' + m[1], 'credit: ' + un(m[2])]],
+            [/<h2 class="sp-name" tabindex="-1"><span class="nm-main">([^<]*)<\/span><\/h2>/g, (m) => ['name: ' + un(m[1])]],
+            [/<div class="sp-badges"><span class="sp-badge sp-role" data-type="([^"]*)">([^<]*)<\/span><span class="sp-badge sp-uni" style="--uc:([^"]*)">(<img alt="" src="[^"]*">|<span class="sp-uni-l" aria-hidden="true">[^<]*<\/span>)([^<]*)<\/span><span class="sp-badge (sp-release(?: is-upcoming)?)"(?: title="([^"]*)")?>([^<]*)<\/span><\/div>/g,
+              (m) => ['badges: ' + [m[1] === m[2] ? m[1] : 'types differ', un(m[5]) + ' ' + m[3] + ' ' + markOf(m[4]), m[6], un(m[8]), un(m[7] || '')].join(' | ')]],
+            [/<div class="sp-actions"><a class="sp-open" href="([^"]*)">Open sheet <span aria-hidden="true">→<\/span><\/a><\/div>/g, (m) => ['open: ' + m[1]]],
+            [/<p class="sp-tagline">([\s\S]*?)<\/p>/g, (m) => ['summary: ' + marks(m[1])]],
+            [/<h3 class="sp-h">([^<]*)<\/h3>/g, (m) => ['h: ' + un(m[1])]],
+            [/<dl class="si-stats it-facts">([\s\S]*?)<\/dl>/g, (m) => all(/<div><dt>([^<]*)<\/dt><dd>([^<]*)<\/dd><\/div>/g, m[1]).map((x) => 'fact: ' + x[1] + ' | ' + un(x[2]))],
+            [/<a class="si-by( it-bf)?" href="([^"]*)"(?: aria-label="([^"]*)")?><img src="([^"]*)" alt="" loading="lazy"><span class="si-by-t"><b>([^<]*)<\/b><i>([^<]*)<\/i><\/span><span class="si-by-go" aria-hidden="true">→<\/span><\/a>/g,
+              (m) => [(m[1] ? 'on: ' : 'by: ') + m[2] + ' | ' + m[4] + ' | ' + un(m[5]) + ' | ' + un(m[6]) + ' | ' + un(m[3] || '')]],
+            [/<span class="sp-link" style="--tc:([^"]*)" title="([^"]*)">([^<]*)<\/span>/g, (m) => ['tag: ' + un(m[3]) + ' | ' + m[1] + ' | ' + un(m[2])]]
+          ];
+          const got = [];
+          READ.forEach(([re, sayIt]) => all(re, html).forEach((m) => got.push([m.index, sayIt(m), m[0].length])));
+          first(PAGE, [].concat(...got.sort((a, b) => a[0] - b[0]).map((x) => x[1])), want, itemPage);
+          // every spotlight is closed where it should be, and nothing else in the page has words the data does not give
+          if (all(/<article class="sp-panel/g, html).length !== P.length || all(/<\/article>/g, html).length !== P.length) itemPage.push(PAGE + ': should hold ' + P.length + ' spotlight panels, one per item' + FIXI);
+          let rest = html; got.forEach(([i, , n]) => { rest = rest.slice(0, i) + ' '.repeat(n) + rest.slice(i + n); });
+          const FIXED = ['Skip to the content', 'Things a Champion can pick up, be handed, throw or hold in battle.', 'Filters', 'Clear all', '×', 'No types, sources, universes or tags match.', 'All items, A to Z',
+            'Search, the filters and the spotlight need JavaScript. Every card opens its item’s sheet.', 'No items match', 'Try removing a filter or clearing the search.', 'Clear search and filters', 'Click an item to see it here.'];
+          let over = txt(rest.slice(rest.indexOf('<header class="page-header">'), rest.lastIndexOf('<div class="scrim"')).replace(/<(nav|h1)\b[\s\S]*?<\/\1>/g, ' '));
+          FIXED.forEach((w) => { over = over.split(w).join(' '); });
+          if (over.replace(/\s+/g, '')) itemPage.push(PAGE + ': has words the data does not give: "' + over.replace(/\s+/g, ' ').trim().slice(0, 80) + '"' + FIXI);
+        }
+      }
+
       // data/items.js: the same five fields, A to Z
       const haveItems = ctx.ITEMS || {};
       if (JSON.stringify(haveItems) !== JSON.stringify(wantItems)) {
@@ -1155,6 +1269,8 @@ const KNOWN = new Map();
   check('ERROR', 'data/items.js out of step with the item data files, or not A to Z (run tools/site/sync_items.py --apply)', itemIndex);
   check('ERROR', 'Item sheets with the wrong frame: body tag, stylesheets, scripts or site bar (run tools/site/sync_items.py --apply)', itemFrame);
   check('ERROR', 'Item sheets that differ from the data: any name, line, tag, colour, credit, creator, battlefield or link', itemSheet);
+  check('ERROR', 'items.html with the wrong frame: body tag, stylesheets, scripts, site bar or an id its script needs (run tools/site/sync_items.py --apply)', itemPageFrame);
+  check('ERROR', 'items.html differs from the data: a card, its order, a filter pill or its count, or a spotlight (run tools/site/sync_items.py --apply)', itemPage);
   check('ERROR', 'Links to an item page whose file name differs in case, or that does not exist', itemCase);
   check('WARN', 'Lines outside a Leader Ability or a kit (a synergy, a costume, a description) that name an item: no sheet shows them', itemElsewhere);
   check('WARN', 'Item pictures with no entry in data/image-credits.js (not shown: the sheet draws a lettered tile)', itemArt);

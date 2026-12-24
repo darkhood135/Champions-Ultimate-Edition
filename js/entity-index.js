@@ -15,7 +15,7 @@
                       data-match="any"|"all"  a card stays when it has any of the pressed pills, or all of them
                       data-attr="tags"        the card attribute that holds its values, "|" between several
                                               (when left out: the group's own name, data-role)
-     .card-cell       data-id, data-name, the attributes above, and data-champion for a backdrop (below)
+     .card-cell       data-id, data-name, the attributes above, and data-champion or data-backdrop for a backdrop (below)
      #spotlight       aria-label              its name; the selected entry's name is added to it
 
    Filters    Each pill shows how many entries it would leave, given the others.
@@ -26,8 +26,11 @@
               so the browser has nothing to scroll to and the page stays where it is.
               Esc, × or a second press clears it. Ctrl-click or middle-click opens the sheet.
               Under 1000px the spotlight is a modal bottom sheet.
-   Backdrop   the selected card's data-champion: that Champion's own backdrop (as their sheet shows),
-              else Multiversal. The music is Multiversal's throughout: these pages have no themes.
+   Backdrop   the selected card's data-champion: that Champion's own backdrop (as their sheet shows);
+              or its data-backdrop: that universe's backdrop (an item's home universe); else Multiversal.
+              Both are things lore/archive-ambience.js already reads from a page's entry (`champion`, and
+              `backdrop`, the per-page override of lore/data/ambience.js). The page's universe is never
+              changed, so the music is Multiversal's throughout: these pages have no themes.
    ===================================================================== */
 (function () {
   'use strict';
@@ -53,7 +56,7 @@
     var d = cell.dataset, a = cell.querySelector('a.champion-card');
     a.setAttribute('role', 'button'); a.setAttribute('aria-pressed', 'false'); a.draggable = false;    // a plain press selects; the link is for new tabs
     var v = {}; GROUPS.forEach(function (g) { v[g.key] = d[g.attr] ? d[g.attr].split('|') : []; });
-    return { id: d.id, cell: cell, a: a, panel: panels[i], v: v, champion: d.champion || null, accent: cell.style.getPropertyValue('--accent'),
+    return { id: d.id, cell: cell, a: a, panel: panels[i], v: v, champion: d.champion || null, backdrop: d.backdrop || null, accent: cell.style.getPropertyValue('--accent'),
              text: SEARCH.map(function (k) { return d[k] || ''; }).join('\n').toLowerCase(), shown: true };
   });
   var byId = {}; list.forEach(function (s) { byId[s.id] = s; });
@@ -288,10 +291,12 @@
     else if (!ev.shiftKey && (at === last || !box.contains(at))) { ev.preventDefault(); first.focus(); }
   });
 
-  // ---------- backdrop: the selected card's Champion's own; the music stays Multiversal's ----------
+  // ---------- backdrop: the selected card's Champion's own, or its universe's; the music stays Multiversal's ----------
   window.ARCHIVE_PAGE_ENTRY = function (rel) {
     if (rel !== PAGE) return null;
-    return { type: ENTITY, id: ENTITY, title: TITLE, universe: 'multiversal', champion: sel ? sel.champion : null };
+    var e = { type: ENTITY, id: ENTITY, title: TITLE, universe: 'multiversal', champion: sel ? sel.champion : null };
+    if (sel && sel.backdrop) e.backdrop = sel.backdrop;      // a universe id: that universe's backdrop, and nothing else of it
+    return e;
   };
   function ambience() { var A = window.ArchiveAmbience; if (A && A.refresh) A.refresh(null); }
 

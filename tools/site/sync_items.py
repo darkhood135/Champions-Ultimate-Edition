@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-sync_items.py - writes the item sheets and data/items.js from the data (2026-12-23)
-Plan: Project doc claude/items-pages-plan.md. (items.html joins in part 2.)
+sync_items.py - writes items.html, the item sheets and data/items.js from the data (2026-12-23)
+Plan: Project doc claude/items-pages-plan.md.
 
   python3 tools/site/sync_items.py                 report only; writes nothing
   python3 tools/site/sync_items.py --apply         write
   python3 tools/site/sync_items.py --only medkit   just these sheets (or several: medkit,lantern); never data/items.js
   --root SITE                                      work on another copy of the site
 
-Everything is written whole, in LF; nothing on an item sheet is written by hand. To change one, change the data:
+Everything is written whole, in LF; nothing on items.html or an item sheet is written by hand. To change one, change the data:
   name, type, universe, art, summary, description,
   the effect, tags, foundOn, changelog           data/items/<slug>.js (new ones start from data/items/_template.js)
   the order of the sheets                        A to Z by name, a leading "The" ignored
@@ -21,6 +21,8 @@ Everything is written whole, in LF; nothing on an item sheet is written by hand.
                                                  it; else the launch
   a type's colour, how it is used, its address   TYPES below
   the backdrop, the music, the universe link     the item's `universe`, else Multiversal (lore/data/ambience.js, data/links.js)
+  the index's filter pills                       the types, sources, universes and tags the items have: a pill that would
+                                                 match nothing is not written, and every count is worked out here
   a battlefield's name and picture               the battlefield page's title and images/battlefields/<slug>.jpg
   tag categories and definitions                 data/tags.js, and data/item-tags.js for tags only an item carries
   the art credit                                 data/image-credits.js. A picture with no entry there is NOT shown: the sheet
@@ -31,12 +33,22 @@ It writes, in this order:
   items/<slug>.html        css/site-bar.css + css/champion-sheet.css + css/entity-sheet.css (shared with the summon sheets)
                            + css/item-sheet.css; the site bar as sync_site_bar.py stamps it; js/site-page.js and the
                            Archive's shell last. The page has no script of its own.
+  items.html               css/site-bar.css + css/champions-roster.css (the Champions page's frame: toolbar, filter rail,
+                           cards, spotlight) + css/entity-index.css (shared with summons.html) + css/items-index.css; one card
+                           per item A to Z, and one spotlight panel per item, each after an empty element with the item's
+                           slug as its id: CSS shows the panel whose element is the page's :target (items.html#medkit).
+                           js/entity-index.js (shared with summons.html) adds search, the filters, pressing a card, Esc,
+                           focus, the filter drawer and the phone's bottom sheet; it reads its four filter groups (type,
+                           src, uni: any of the pressed pills; tag: all of them), its nouns and what the search looks in
+                           (name, creators, battlefields) from the page. A card with a home universe carries
+                           data-backdrop: selected, the page shows that universe's backdrop; the music stays Multiversal's.
+                           Without JavaScript every card is a link to its sheet.
 
 Effect lines are the data's, word for word: **bold** and *italic* as on Champion sheets, and a link's name in "quotes" is a
 link to its page. Status names stay plain words for now: their tooltips live inside js/champion-sheet.js.
 If a file an item needs is missing or cut short, a type, universe, tag or battlefield is unknown, or the creators and the
 `items` lists disagree, the problems are listed and nothing is written. A line outside a Leader Ability or a kit (a synergy,
-a costume) that names an item is reported, never used. --only writes sheets alone.
+a costume) that names an item is reported, never used. --only writes sheets alone (never data/items.js or items.html).
 Exit code: 0 in step (or written), 1 changes waiting (report only), 2 problems.
 Needs Node, to read the data files.
 """
@@ -51,8 +63,11 @@ import sync_summons as SS        # the helpers that are not about summons: md, e
 
 E, A, md, plain, fmt_date, js_str = SS.E, SS.A, SS.md, SS.plain, SS.fmt_date, SS.js_str
 INDEX = "data/items.js"
+PAGE = "items.html"
 STYLES = ["css/site-bar.css", "css/champion-sheet.css", "css/entity-sheet.css", "css/item-sheet.css"]
 SCRIPTS = ["js/site-page.js", "lore/archive-shell.js"]
+PAGE_STYLES = ["css/site-bar.css", "css/champions-roster.css", "css/entity-index.css", "css/items-index.css"]     # entity-index: shared with summons.html
+PAGE_SCRIPTS = ["js/entity-index.js", "js/site-page.js", "lore/archive-shell.js"]
 SECTION = "#f3a75c"                                                              # the Items section's colour (css/home.css)
 # The types: colour (the item's accent on its card, its spotlight and its sheet), whether it is held and not used, the note
 # beside the sheet's "Effect" title, and the id of its definition in The Catechism. Until catechism.html has that id the
@@ -69,6 +84,12 @@ GRANTS = r"\b(?:[Gg]ains?|[Gg]rants?)\b"
 # ---- the fixed words ----
 NO_CREATOR, NO_FIELD = "No Champion creates it", "No battlefield spawns it"
 NO_PICTURE = "No picture yet"
+SUBTITLE = "Things a Champion can pick up, be handed, throw or hold in battle."
+NOJS = "Search, the filters and the spotlight need JavaScript. Every card opens its item\u2019s sheet."
+HINT = "Click an item to see it here."
+SOURCES = [("champion", "Created by a Champion"), ("battlefield", "Found on a battlefield")]        # the filter's Source group: an item can be both
+HELD_FACT = "Held, not used"
+PIN = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 14.5s4.5-4.2 4.5-8A4.5 4.5 0 0 0 3.5 6.5c0 3.8 4.5 8 4.5 8z"/><circle cx="8" cy="6.5" r="1.6"/></svg>'
 
 READ = r"""
 const fs = require('fs'), path = require('path'), vm = require('vm'), root = process.argv[1];
@@ -113,7 +134,7 @@ process.stdout.write(JSON.stringify({
   champions, items: ctx.ITEM_DATA || {}, files, index: ctx.ITEMS || null,
   links: Object.keys(ctx.LINKS || {}).map((n) => ({ name: n, category: ctx.LINKS[n].category, href: ctx.LINKS[n].href, universe: ctx.LINKS[n].universe || null })),
   tags: ctx.TAGS || {}, itemTags: ctx.ITEM_TAGS || {}, current: idx.current || null,
-  universes: (idx.universes || []).concat(amb.universes || []).map((u) => ({ id: u.id, title: u.title || null, color: u.color || null, emblem: u.emblem || null })), credits }));
+  universes: (idx.universes || []).concat(amb.universes || []).map((u) => ({ id: u.id, title: u.title || null, color: u.color || null, emblem: u.emblem || null, backdrop: !!u.backdrop })), credits }));
 """
 
 
@@ -140,6 +161,7 @@ def build(root):
     for u in D["universes"]:
         for k, into in (("title", title), ("color", ucolor), ("emblem", emblem)):
             if u.get(k) and u["id"] not in into: into[u["id"]] = u[k]
+    backdrops = {u["id"] for u in D["universes"] if u.get("backdrop")}
     uni_link = {l["universe"]: l for l in D["links"] if l["category"] == "universe" and l["universe"]}
     links = {l["name"]: l for l in D["links"]}
     tag_cat = {n: t.get("category") for n, t in D["tags"].items()}
@@ -255,7 +277,7 @@ def build(root):
         if not isinstance(s.get("changelog"), list): bad("changelog is a list ([] when there is nothing besides the release)")
         out.append(dict(
             id=sid, href="items/%s.html" % sid, name=name, type=tname, color=tcolor, held=held, note=note, type_href="%s#%s" % (CATECHISM, anchor if anchor in cat_ids else CATECHISM_ITEMS),
-            type_defined=anchor in cat_ids, universe=u, universe_title=title.get(u) or u, universe_color=ucolor.get(u) or "#8b919c", emblem=emblem.get(u) or "",
+            type_defined=anchor in cat_ids, universe=u, backdrop=u if u != "multiversal" and u in backdrops else "", universe_title=title.get(u) or u, universe_color=ucolor.get(u) or "#8b919c", emblem=emblem.get(u) or "",
             link=dict(name=ul["name"], href=ul["href"]) if ul else None, art=art, shown=bool(cred["known"] and there), credit=cred["html"], credited=cred["known"], letters=letters(name),
             focus=s.get("focus") or "", summary=s.get("summary", ""), description=s.get("description", ""),
             effect=dict(name=e.get("name", ""), target=e.get("target") or "", range=e.get("range") or "", lines=lines),
@@ -263,7 +285,25 @@ def build(root):
             found=found, kits=kits, creators=creators, release=release, changelog=s.get("changelog") or []))
     for i, m in enumerate(out):
         m["pos"], m["of"], m["prev"], m["next"] = i + 1, len(out), out[i - 1]["id"], out[(i + 1) % len(out)]["id"]
-    return dict(items=out, links=links, old_index=D["index"], tag_order=list(D["itemTags"]) + list(D["tags"]), tag_cat=tag_cat, elsewhere=elsewhere), problems
+    M = dict(items=out, links=links, old_index=D["index"], tag_order=list(D["itemTags"]) + list(D["tags"]), tag_cat=tag_cat, elsewhere=elsewhere)
+    M["filter"] = filter_model(M)
+    return M, problems
+
+def sources(m): return [k for k, have in (("champion", m["creators"]), ("battlefield", m["found"])) if have]
+
+def filter_model(M):
+    """The index's filter: only what an item has, each with the number of items it leaves when pressed alone."""
+    I = M["items"]
+    n = lambda f: sum(1 for m in I if f(m))
+    unis = {}
+    for m in I: unis.setdefault(m["universe"], (m["universe"], m["universe_title"], m["universe_color"]))
+    return dict(
+        types=[(t[0], t[1], n(lambda m: m["type"] == t[0])) for t in TYPES if n(lambda m: m["type"] == t[0])],
+        sources=[(k, label, n(lambda m: k in sources(m))) for k, label in SOURCES if n(lambda m: k in sources(m))],
+        # Multiversal first (the page's own universe), then A to Z by title, a leading "The" ignored
+        universes=[(u, t, c, n(lambda m: m["universe"] == u)) for u, t, c in sorted(unis.values(), key=lambda x: (x[0] != "multiversal", az(x[1])))],
+        # inside a category: the tags only an item carries first (data/item-tags.js), then the Champions' in the order of data/tags.js
+        cats=[(cat, col, [(t, n(lambda m: t in m["tag_names"])) for t in M["tag_order"] if M["tag_cat"].get(t) == cat and n(lambda m: t in m["tag_names"])]) for cat, col in SS.TAG_CATS])
 
 # ---------- data/items.js ----------
 def index_js(M):
@@ -378,6 +418,128 @@ def sheet(m, M, nav):
     L += ['</div></div>', *['<script src="%s%s"></script>' % (up, s) for s in SCRIPTS], '</body>', '</html>']
     return "\n".join(L) + "\n"
 
+# ---------- items.html ----------
+count_words = lambda n: "%d item%s" % (n, "" if n == 1 else "s")
+def listed(names):
+    """Sonic / Sonic and Shadow / Batman, Batgirl and Robin"""
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+def page(M, nav):
+    """items.html, whole: the Champions page's frame as summons.html has it, one card and one spotlight panel per item, A to Z."""
+    I, F, CHEV = M["items"], M["filter"], SS.CHEV
+    def pill(k, v, label, n, color):
+        return ('<button class="filter-pill" type="button" data-k="%s" data-v="%s" aria-pressed="false" aria-label="%s, %s" style="--tc:%s"><span class="pill-label">%s</span>'
+                '<span class="pill-n" aria-hidden="true">%d</span></button>') % (k, A(v), A(label), count_words(n), color, E(label), n)
+    def sec(key, label, body, color="", match="any", attr=""):
+        # data-match and data-attr tell js/entity-index.js how the group filters and which card attribute holds its values
+        return ('<div class="filter-sec is-open" data-sec="%s" data-match="%s"%s%s><button class="fold-head" type="button" aria-expanded="true">%s<span class="fold-label">%s</span><span class="fold-active"></span></button>\n'
+                '<div class="filter-sec-body">%s</div></div>') % (key, match, ' data-attr="%s"' % attr if attr else "", ' style="--tc:%s"' % color if color else "", CHEV, label, body)
+    pills = lambda items, shut=False: '<div class="filter-pills"%s>%s</div>' % (" hidden" if shut else "", "".join(items))
+    have = [c for c in F["cats"] if c[2]]
+    # the first category is open and the rest are folded, as on summons.html; the find box opens them all
+    cats = "\n".join('<div class="filter-cat" data-cat="%s" style="--tc:%s"><button class="fold-head" type="button" aria-expanded="%s" aria-label="%s, %d tag%s">%s<span class="fold-label">%s</span>'
+                     '<span class="fold-count" aria-hidden="true">%d</span><span class="fold-active"></span></button>%s</div>'
+                     % (cat, col, "false" if i else "true", cat, len(tags), "" if len(tags) == 1 else "s", CHEV, cat, len(tags), pills((pill("tag", t, t, n, col) for t, n in tags), bool(i)))
+                     for i, (cat, col, tags) in enumerate(have))
+    rail = [sec("type", "Types", pills(pill("type", t, t, n, c) for t, c, n in F["types"])),
+            sec("src", "Source", pills(pill("src", k, label, n, SECTION) for k, label, n in F["sources"])),
+            sec("uni", "Universes", pills(pill("uni", u, t, n, c) for u, t, c, n in F["universes"])),
+            sec("tag", "Mechanic tags", cats, "#fbbf24", match="all", attr="tags")]
+
+    def mark(m, cls):
+        if m["emblem"]: return '<img loading="lazy" decoding="async" alt="" src="%s">' % A(m["emblem"])
+        return '<span class="%s" aria-hidden="true">%s</span>' % (cls, E(SS.letter(m["universe_title"])))
+    def comes_from(m):
+        """Where it comes from, in one line under the name: the creators' faces (up to three), then a pin and the battlefield."""
+        out = ""
+        if m["creators"]:
+            more = len(m["creators"]) - 3
+            out += '<span class="it-faces">%s%s</span>' % ("".join('<img class="it-face" src="%s" alt="" style="--fc:%s">' % (A(k["portrait"]), k["accent"]) for k in m["creators"][:3]),
+                                                           '<span class="it-more">+%d</span>' % more if more > 0 else "")
+        if m["found"]:
+            n = len(m["found"])
+            out += '<span class="it-map">%s<span class="it-map-l">%s</span><span class="it-map-n">%d</span></span>' % (PIN, E(m["found"][0]["name"] if n == 1 else "%d battlefields" % n), n)
+        return out
+    def spoken(m):
+        return ", ".join([m["name"], m["type"]] + (["created by " + listed([k["name"] for k in m["creators"]])] if m["creators"] else [])
+                         + (["found on " + listed([b["name"] for b in m["found"]])] if m["found"] else []))
+    def card(m):
+        uni = ('<span class="card-uni" aria-hidden="true" title="%s" style="--uc:%s"><img loading="lazy" decoding="async" alt="" src="%s"></span>' % (A(m["universe_title"]), m["universe_color"], A(m["emblem"])) if m["emblem"]
+               else '<span class="card-uni is-letter" aria-hidden="true" title="%s" style="--uc:%s">%s</span>' % (A(m["universe_title"]), m["universe_color"], E(SS.letter(m["universe_title"]))))
+        # a picture with no credit is not shown (and never asked for): a lettered tile in the type's colour
+        pic = '<div class="champion-image"><img alt="" src="%s"></div>' % A(m["art"]) if m["shown"] else '<div class="champion-image it-tile"><span aria-hidden="true">%s</span></div>' % E(m["letters"])
+        return ('<div class="card-cell" style="--accent:%s" data-id="%s" data-name="%s" data-by="%s" data-on="%s" data-backdrop="%s" data-type="%s" data-src="%s" data-uni="%s" data-tags="%s">'
+                '<a class="champion-card" href="%s" data-type="%s" aria-label="%s" style="--accent:%s">%s'
+                '<div class="champion-overlay"></div>%s<div class="role-badge" data-type="%s">%s</div>'
+                '<div class="champion-name"><span class="nm-main">%s</span><span class="nm-sub it-src">%s</span></div><div class="accent-bar"></div></a></div>'
+                ) % (m["color"], A(m["id"]), A(m["name"]), A("|".join(k["name"] for k in m["creators"])), A("|".join(b["name"] for b in m["found"])), A(m["backdrop"]), A(m["type"]), "|".join(sources(m)),
+                     A(m["universe"]), A("|".join(m["tag_names"])), A(m["href"]), A(m["type"]), A(spoken(m)), m["color"], pic, uni, A(m["type"]), E(m["type"]), E(m["name"]), comes_from(m))
+    def row(href, img, name, line, cls="", label=""):
+        return ('<a class="si-by%s" href="%s"%s><img src="%s" alt="" loading="lazy"><span class="si-by-t"><b>%s</b><i>%s</i></span><span class="si-by-go" aria-hidden="true">\u2192</span></a>'
+                % (cls, A(href), ' aria-label="%s"' % A(label) if label else "", A(img), E(name), E(line)))
+    def panel(m, first):
+        uni = '<span class="sp-badge sp-uni" style="--uc:%s">%s%s</span>' % (m["universe_color"], mark(m, "sp-uni-l").replace(' loading="lazy" decoding="async"', ""), E(m["universe_title"]))
+        rel = m["release"]
+        badges = '<span class="sp-badge sp-role" data-type="%s">%s</span>%s<span class="sp-badge sp-release%s"%s>%s</span>' % (
+            A(m["type"]), E(m["type"]), uni, " is-upcoming" if rel["upcoming"] else "", ' title="%s"' % A(rel["date"]) if rel["date"] else "", E(rel["text"]))
+        e = m["effect"]
+        facts = [("USE", HELD_FACT)] if m["held"] else [("TARGET", e["target"])] + ([("RANGE", e["range"])] if e["range"] else [])
+        tags = "".join('<span class="sp-link" style="--tc:%s" title="%s">%s</span>' % (col, A(d), E(t)) for _, col, ts in m["tags"] for t, d in ts)
+        art = ('<div class="sp-art"><img src="%s" alt="%s"%s><p class="sp-credit">%s</p></div>' % (A(m["art"]), A(m["name"]), "" if first else ' loading="lazy"', m["credit"].replace("cs-uncredited", "sp-uncredited")) if m["shown"]
+               else '<div class="sp-art it-tile"><span class="it-tile-l" aria-hidden="true">%s</span><p class="sp-credit"><span class="cr-none it-nopic">%s</span></p></div>' % (E(m["letters"]), NO_PICTURE))
+        L = ['<i class="sp-at" id="%s" hidden></i>' % A(m["id"]),
+             '<article class="sp-panel%s" data-id="%s" style="--ac:%s">' % (" is-first" if first else "", A(m["id"]), m["color"]), art,
+             '<button type="button" class="sp-close" aria-label="Close the spotlight">\u00d7</button>', '<p class="sp-hint">%s</p>' % HINT, '<div class="sp-body">',
+             '<h2 class="sp-name" tabindex="-1"><span class="nm-main">%s</span></h2>' % E(m["name"]), '<div class="sp-badges">%s</div>' % badges,
+             '<div class="sp-actions"><a class="sp-open" href="%s">Open sheet <span aria-hidden="true">\u2192</span></a></div>' % A(m["href"]),
+             '<p class="sp-tagline">%s.</p>' % md(m["summary"]),
+             '<div class="sp-sec"><h3 class="sp-h">Effect \u00b7 %s</h3><dl class="si-stats it-facts">%s</dl></div>' % (E(e["name"]), "".join('<div><dt>%s</dt><dd>%s</dd></div>' % (k, E(v)) for k, v in facts))]
+        if m["creators"]:      # the first granting ability, and how many more: the sheet lists them all
+            L.append('<div class="sp-sec"><h3 class="sp-h">Created by</h3><div class="it-rows">%s</div></div>' % "".join(
+                row("champions/%s.html" % k["slug"], k["portrait"], k["name"], k["grants"][0] + (" +%d" % (len(k["grants"]) - 1) if len(k["grants"]) > 1 else ""), "", by_label(k)) for k in m["creators"]))
+        if m["found"]:
+            L.append('<div class="sp-sec"><h3 class="sp-h">Found on</h3><div class="it-rows">%s</div></div>' % "".join(row(b["href"], b["img"], b["name"], b["spawn"], " it-bf") for b in m["found"]))
+        if tags: L.append('<div class="sp-sec"><h3 class="sp-h">Tags</h3><div class="sp-links">%s</div></div>' % tags)
+        return "\n".join(L + ['</div>', '</article>'])
+
+    L = ['<!DOCTYPE html>', '<html lang="en">', '<head>', '<meta charset="UTF-8">', '<meta name="viewport" content="width=device-width, initial-scale=1.0">',
+         '<title>Items \u2014 Champions Ultimate Edition</title>',
+         '<link rel="preconnect" href="https://fonts.googleapis.com">', '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>', '<link href="%s" rel="stylesheet">' % SS.FONTS]
+    L += ['<link rel="stylesheet" href="%s">' % c for c in PAGE_STYLES]
+    L += ['</head>', '<body class="entity-index items-index">',
+          '<!-- Written by tools/site/sync_items.py from data/items/*.js and the Champions\u2019 kits, A to Z. Edit the data, not this page. -->',
+          sync_site_bar.bar(nav, "items", PAGE),
+          '<header class="page-header"><div class="header-inner">',
+          '<nav class="crumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span class="crumb-sep" aria-hidden="true">/</span><span aria-current="page">Items</span></nav>',
+          '<div class="title-row"><h1 class="page-title">Items</h1><p class="page-subtitle">%s</p></div>' % E(SUBTITLE), '</div></header>',
+          '<div class="toolbar" id="toolbar"><div class="toolbar-inner">',
+          '<div class="search-wrap"><svg class="search-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>'
+          '<input type="search" id="search" class="search-input" placeholder="Search by name, Champion or battlefield\u2026" autocomplete="off" aria-label="Search items by name, Champion or battlefield"></div>',
+          '<button type="button" class="toolbar-btn filters-btn" id="filter-toggle" aria-expanded="false" aria-controls="filter-panel">Filters<span class="count-pill" id="filter-count" hidden></span></button>',
+          '<span class="toolbar-spacer"></span>',
+          '<div class="count-badge"><span class="num" id="count">%d</span> / <span id="total">%d</span><span class="lg"> items</span></div>' % (len(I), len(I)),
+          '</div></div>',
+          '<div class="roster-layout" id="roster-layout" data-entity="items" data-noun="item" data-nouns="items">',
+          '<aside class="filter-rail" id="filter-panel" aria-labelledby="filters-title">',
+          '<div class="rail-head"><h2 class="rail-title" id="filters-title">Filters</h2><button type="button" class="rail-clear" id="clear-filters">Clear all</button>'
+          '<button type="button" class="sheet-close" id="filter-close" aria-label="Close filters">\u00d7</button></div>',
+          '<input type="search" class="filter-find" id="filter-find" placeholder="Find a filter\u2026" autocomplete="off" aria-label="Find a type, source, universe or tag">',
+          '<p class="filter-find-none" id="filter-find-none" hidden>No types, sources, universes or tags match.</p>',
+          '<div class="filter-groups">', *rail, '</div>', '</aside>',
+          '<main class="roster-main" id="main" tabindex="-1">', '<h2 class="sr-only">All items, A to Z</h2>',
+          '<noscript><p class="noscript-note">%s</p></noscript>' % E(NOJS),
+          '<div class="active-chips" id="active-chips"></div>',
+          # the search looks in the cards' data-name, data-by (the creators) and data-on (the battlefields)
+          '<div class="roster-body"><div class="flat-grid card-grid" id="flat-grid" data-search="name by on">', *[card(m) for m in I], '</div></div>',
+          '<div class="no-results" id="no-results" hidden><strong>No items match</strong>Try removing a filter or clearing the search.'
+          '<button type="button" class="no-results-clear" id="clear-everything">Clear search and filters</button></div>',
+          '</main>',
+          '<aside class="spotlight-col is-sheet" id="spotlight" aria-label="Item spotlight" style="--ac:%s">' % (I[0]["color"] if I else SECTION),
+          *[panel(m, i == 0) for i, m in enumerate(I)], '</aside>', '</div>',
+          '<div class="scrim" id="scrim" hidden></div>', '<div class="sr-only" id="items-status" role="status"></div>',
+          *['<script src="%s"></script>' % s for s in PAGE_SCRIPTS], '</body>', '</html>']
+    return "\n".join(L) + "\n"
+
 def main():
     args = sys.argv[1:]
     if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8")
@@ -389,7 +551,7 @@ def main():
     if only:
         for x in only:
             if x not in [m["id"] for m in M["items"]]: problems.append("--only: no item '%s'" % x)
-    for rel in sorted(set(STYLES + SCRIPTS)):
+    for rel in sorted(set(STYLES + SCRIPTS + PAGE_STYLES + PAGE_SCRIPTS)):
         if not (root / rel).is_file(): problems.append(rel + " doesn't exist")
     I = M["items"]
     print("sync_items \u00b7 %s\n%d items \u00b7 %d effect lines \u00b7 %d created by a Champion, %d found on a battlefield \u00b7 %d kit cards of %d Champions" % (
@@ -399,19 +561,20 @@ def main():
     if not problems:
         if not only: targets.append((INDEX, index_js(M)))
         targets += [(m["href"], sheet(m, M, nav)) for m in I if not only or m["id"] in only]
+        if not only: targets.append((PAGE, page(M, nav)))
     changes = []
     for rel, t in targets:
         if "\r" in t or (rel.endswith(".html") and t.count("</html>") != 1): problems.append(rel + ": would not be written whole")
         raw, new = SS.whole(root, rel, problems), t.encode("utf-8")
         if raw != new: changes.append((rel, raw, new))
     tiles = [m["art"] for m in I if not m["shown"]]
-    if tiles: print("Pictures with no entry in data/image-credits.js (not shown: the sheet draws a lettered tile): " + ", ".join(tiles))
+    if tiles: print("Pictures with no entry in data/image-credits.js (not shown: a lettered tile stands in for them): " + ", ".join(tiles))
     waiting = sorted({m["type"] for m in I if not m["type_defined"]})
     if waiting: print("Types with no definition in The Catechism yet (the badge leads to its Items heading): " + ", ".join(waiting))
     for x in M["elsewhere"]: print("Outside a kit: " + x)
     if problems:
         print("PROBLEMS (nothing written):"); [print("  \u00b7 " + p) for p in problems]; sys.exit(2)
-    if not changes: print("Every sheet and %s are in step with the data: 0 files changed." % INDEX); return
+    if not changes: print("%s, every sheet and %s are in step with the data: 0 files changed." % (PAGE, INDEX)); return
     if "--apply" not in args:
         [print("  %s%s" % (c[0], " (new)" if c[1] is None else "")) for c in changes]
         print("%d files would change. Run again with --apply to write them." % len(changes)); sys.exit(1)

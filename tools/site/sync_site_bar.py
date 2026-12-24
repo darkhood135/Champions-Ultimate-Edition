@@ -19,7 +19,7 @@ from pathlib import Path
 
 # (pages, section id); later page types join here. None: a page that belongs to no section, so the bar marks nothing as current (the home page)
 PAGES = [("links/*.html", "links"), ("links.html", "links"), ("champions.html", "champions"), ("index.html", None), ("summons.html", "summons"), ("summons/*.html", "summons"),
-         ("items/*.html", "items")]      # items.html joins with its rework (items pages, part 2)
+         ("items.html", "items"), ("items/*.html", "items")]
 SKIP = {"summons/template.html"}    # the old hand-written starting point: no bar, and due to be deleted (summons pages rework, part 2)
 HOME = "index.html"
 
