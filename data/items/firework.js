@@ -15,14 +15,14 @@ window.ITEM_DATA['firework'] = {
   summary: '1,000 MAG damage to everyone within 1 panel',
   description: 'An exciting explosive that\'s sure to create quite the bang.',
 
-  effect: { name: 'Thundering Boom', target: 'One Panel + AoE (1 panels)', range: '8',
+  effect: { name: 'Thundering Boom', target: 'One Panel + AoE (1 panel)', range: '8',
     lines: [
       'Explodes in a 1-panel radius around the targeted panel.',
-      'All Champions in the explosion take 1,000 MAG damage.',
+      'All Champions in the explosion take **1,000 MAG damage**.',
       'Consumed on use.'
     ] },
 
-  tags: ['Direct Damage', 'Area of Effect'],
+  tags: ['Area of Effect'],
   foundOn: [{ battlefield: 'brooklyn-rooftops', spawn: '1 tile' }],
 
   changelog: []

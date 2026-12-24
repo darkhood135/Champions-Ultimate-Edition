@@ -18,11 +18,11 @@ window.ITEM_DATA['chaos-emerald'] = {
 
   effect: { name: 'Power When Unified',
     lines: [
-      'Works passively while held; it is never used with the "Item" basic ability.',
+      'Works passively *while held*; it is never used with the "Item" basic ability.',
       'Can stack up to 7 in a single inventory (instead of the default 3).',
-      'A team cannot hold more than 7 of this item at a time (the item will simply not spawn in if the team has 7).',
-      'Cannot be stolen if the stealer\'s team has 7 of this item.',
-      'If stolen, returns to the original owner if the owner damages the one who stole it (only applies to the first owner).',
+      'A team cannot hold more than 7 of this item at a time (the item will simply not spawn in *if the team has 7*).',
+      'Cannot be stolen *if the stealer\'s team has 7 of this item*.',
+      '*If stolen*, returns to the original owner *if the owner damages the one who stole it* (only applies to the first owner).',
       'Does nothing by itself, but can be consumed by certain Champions to unleash new abilities.'
     ] },
 

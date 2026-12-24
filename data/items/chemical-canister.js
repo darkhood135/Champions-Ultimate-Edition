@@ -18,13 +18,13 @@ window.ITEM_DATA['chemical-canister'] = {
 
   effect: { name: 'Corrosive Splash', target: 'One Panel + AoE (1 panel)', range: '6',
     lines: [
-      'Shatters on the targeted panel, turning it and every panel within a 1-panel radius into "Acid Spill" for 2 battle turns.',
-      'Champions in the area (allies and enemies) immediately take 400 damage and are inflicted with "Poison" for 2 turns (using a fixed ATK and MAG of 200 in place of the inflictor’s stats). This counts as their Acid Spill entry for the turn.',
-      'Acid Spill tiles follow the rules on the ACE Chemicals battlefield page, on any battlefield. Great Vat panels are unaffected; a Corroded Catwalk panel in the area loses 1 Integrity.',
+      'Shatters on the targeted panel, turning it and every panel within a 1-panel radius into "Acid Spill" for **2 battle turns**.',
+      'Champions in the area (allies and enemies) immediately take **400 damage** and are inflicted with "Poison" for **2 turns** (using a fixed **ATK and MAG of 200** in place of the inflictor’s stats). This counts as their "Acid Spill" entry for the turn.',
+      '"Acid Spill" tiles follow the rules on the ACE Chemicals battlefield page, on any battlefield. Great Vat panels are unaffected; a Corroded Catwalk panel in the area loses 1 Integrity.',
       'Consumed on use.'
     ] },
 
-  tags: ['Terrain Creation', 'Infliction', 'Direct Damage', 'Area of Effect'],
+  tags: ['Terrain Creation', 'Damage Over Time', 'Area of Effect'],
   foundOn: [{ battlefield: 'ace-chemicals', spawn: '2 tiles' }],
 
   changelog: []

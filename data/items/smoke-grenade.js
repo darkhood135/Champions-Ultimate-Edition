@@ -18,8 +18,8 @@ window.ITEM_DATA['smoke-grenade'] = {
   effect: { name: 'Deploy Smoke', target: 'One Panel + AoE (3 panels)', range: '6',
     lines: [
       'Generates a smoke cloud in a 3-panel radius around the targeted panel.',
-      'All Champions inside the cloud (allies and enemies) are inflicted with "Disorient" for 2 turns.',
-      'The cloud blocks line of sight, preventing ranged abilities from passing through it for 2 turns.',
+      'All Champions inside the cloud (allies and enemies) are inflicted with "Disorient" for **2 turns**.',
+      'The cloud blocks line of sight, preventing ranged abilities from passing through it for **2 turns**.',
       'Consumed on use.'
     ] },
 

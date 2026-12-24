@@ -520,6 +520,7 @@
         <a href="#vitals" class="toc-link toc-sub">Vitals</a>
         <a href="#resources" class="toc-link toc-sub">Resources</a>
         <a href="#items" class="toc-link toc-sub">Items</a>
+        <a href="#item-types" class="toc-link toc-sub-sub">Item types</a>
         <a href="#links-and-tags" class="toc-link toc-sub">Links and Tags</a>
         <a href="#leader-ability" class="toc-link toc-sub">Leader Ability</a>
         <a href="#basic-abilities" class="toc-link toc-sub">Basic Abilities</a>
@@ -719,6 +720,15 @@
       <p>Some items are non-consumable and simply remain in the inventory providing an effect (almost like an extra passive ability). In order to use a consumable item, a Champion must use their "Item" basic ability during their turn.</p>
       <p>Items can be discarded freely. If an inventory is full, the player must discard an existing item to make room for a new pickup.</p>
 
+      <h4 id="item-types">Item types</h4>
+      <p>Every item has one of four types. The type says how the item is used; the item's own sheet says what it does.</p>
+      <ul>
+        <li id="consumable"><strong>Consumable</strong>: Used with the Item action on the Champion who holds it. It needs no range and no line of sight, is not subject to ACC or EVA, and is consumed on use.</li>
+        <li id="throwable"><strong>Throwable</strong>: Used with the Item action and aimed at a panel within the item's range, by the usual line-of-sight rules. The throw always lands; what it then does to Champions follows the normal rules for abilities. It is consumed on use.</li>
+        <li id="deployable"><strong>Deployable</strong>: Used with the Item action twice. The first use places it on a panel within the item's range; the second sets it off. It is consumed on the second use.</li>
+        <li id="trinket"><strong>Trinket</strong>: Works by itself while it is held. It is never used with the Item action, and holding it does not consume it; the item's own text says what uses it up or destroys it.</li>
+      </ul>
+
       <h3 id="links-and-tags">Links and Tags</h3>
       <p>All Champions have <strong>links</strong> and <strong>tags</strong> which define what teams they'll work best on. They function similarly in execution and concept.</p>
       <p><strong>Links</strong> define their personality, relationships and motivations. Examples include morality (Hero, Villain, Anti-Hero, etc.), teams (Avengers, Justice League, etc.) and mindset (Soldier of War, Road to Redemption, Pure Heart, etc.).</p>
@@ -741,7 +751,7 @@
         <li>End Turn</li>
       </ul>
       <p>The <strong>unique basic ability</strong> is an ability unique to each Champion. It's essentially a special ability that doesn't require EN or have a cooldown. It typically deals less damage and is less effective but won't cost resources (allowing it to be used in tricky positions or when being conservative). Like a special ability, it has an effective range. This ability can only be used once per turn.</p>
-      <p>The <strong>Item</strong> action lets a Champion consume a consumable from their inventory. It's the only way to actively trigger an item's effect during a turn. Not all consumable items work the same way — two broad categories exist:</p>
+      <p>The <strong>Item</strong> action lets a Champion consume a consumable from their inventory. It's the only way to actively trigger an item's effect during a turn. Not all items are used the same way: that depends on the item's type (see <a href="#item-types">Item types</a>). The two most common:</p>
       <ul>
         <li><strong>Consumable items</strong> (e.g., Medkit) target the Champion themselves. They require no range check, no line-of-sight, and are not subject to ACC or EVA rolls — their effect resolves automatically on use.</li>
         <li><strong>Throwable items</strong> (e.g., Lantern, Firework) are aimed at a target panel within the item's listed range. They follow standard line-of-sight rules for targeting. The throw itself is not subject to ACC or EVA rolls — it lands on the chosen panel regardless. Any effects the item then applies to Champions on or around that panel (damage, status inflictions, etc.) follow normal ability calculation rules, including EVA rolls for affected targets.</li>

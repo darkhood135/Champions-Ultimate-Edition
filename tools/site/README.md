@@ -2,9 +2,11 @@
 
 For the pages that use `css/site.css`, the site bar and the Archive's shell: the link pages (`links/*.html`) and their index
 (`links.html`, 2026-12-22), and the home page (`index.html`, 2026-12-22). `champions.html` has the bar and the shell with a
-stylesheet of its own (2026-12-22). Other page types join in their own reworks. Plans: Project docs
-`claude/link-pages-overhaul-plan.md`, `claude/links-index-plan.md`, `claude/home-page-plan.md` and
-`claude/champions-page-rework.md` ("Site bar").
+stylesheet of its own (2026-12-22). `summons.html`, `items.html` and their sheets (2026-12-23) have the bar and the shell on
+the Champions page's frame and the Champion sheet's layout: "An index of sheets" and "A sheet of one entry" below. Other page
+types join in their own reworks. Plans: Project docs `claude/link-pages-overhaul-plan.md`, `claude/links-index-plan.md`,
+`claude/home-page-plan.md`, `claude/champions-page-rework.md` ("Site bar"), `claude/summons-pages-plan.md` and
+`claude/items-pages-plan.md`.
 
 ## sync_site_bar.py (Python 3, Node)
 
@@ -13,7 +15,8 @@ stylesheet of its own (2026-12-22). Other page types join in their own reworks. 
 
 Stamps the site bar into every page in its `PAGES` list, between two comment markers. The sections are `data/site-nav.js`:
 change that, run this. Its styles are `css/site-bar.css`. Exit code: 0 in step or written, 1 changes waiting, 2 problems (nothing written).
-`tools/roster/check_roster.js` fails when a link page's bar, `links.html`'s, `champions.html`'s or `index.html`'s differs from the list.
+`tools/roster/check_roster.js` fails when a link page's bar, `links.html`'s, `champions.html`'s or `index.html`'s differs from the list,
+and the same for `summons.html`, `items.html` and their sheets (part of each page's frame check).
 A page whose section is `None` in `PAGES` belongs to no section: nothing is marked as current (the home page, where the brand
 itself is the current page).
 
@@ -39,6 +42,43 @@ or Memory): `check_roster.js --strict` fails when the page is out of step. A pic
 backdrop, or a counted page cut short, stops it with nothing written. Styles: `css/site.css` + `css/home.css` (the nine section
 colours live in `css/home.css` until the index pages are reworked). The page has no script of its own.
 `data/home.js` also takes `focus` and `side: 'right'`, for a backdrop whose subject sits where the card goes.
+
+## sync_items.py (Python 3, Node)
+
+    python3 tools/site/sync_items.py                 # report only
+    python3 tools/site/sync_items.py --apply         # write
+    python3 tools/site/sync_items.py --only medkit   # just these sheets (or medkit,lantern); never data/items.js or items.html
+
+Writes `data/items.js`, the item sheets (`items/<slug>.html`) and then `items.html`, whole, in LF, from one file per item
+(`data/items/<slug>.js`; a new one starts from `data/items/_template.js`). **Nothing on those pages is written by hand:** edit
+the data and run this. Plan and results: Project doc `claude/items-pages-plan.md`.
+
+- **Order:** A to Z by name, a leading "The" ignored: the cards, previous / next on the sheets, and `data/items.js`.
+- **Who creates an item** is not in its file. It is read from the Champions' data files: every ability of a Leader Ability or
+  a kit, in every form, with a line that names the item (the name in "quotes", or the name followed by "item" or "items").
+  A Champion whose line Gains or Grants it is a creator, and the creators must be exactly the Champions whose `items` list
+  holds the slug. Those abilities are the "In <Champion>'s kit" cards on the sheet, with only the lines that name the item.
+- **Release:** the item's own `release` if set, else the earliest among the Champions who create it, else the launch.
+- **Types** are the `TYPES` table at the top of the script: colour (the item's accent on its card, its spotlight and its sheet),
+  held or used, the note beside "Effect", and the id of the type's definition in `catechism.html`. A sheet's type badge leads to
+  that id once the Catechism has it, and to `#items` until then; `check_roster.js` holds the same table and asks for a sync
+  when the id appears.
+- **Universe:** the item's `universe` gives its sheet's backdrop, music and universe link; without one the sheet is
+  Multiversal. `items.html` is always Multiversal, and a card with a home universe carries `data-backdrop="<universe id>"`:
+  while that card is selected the page shows the universe's backdrop, and the music stays where it was.
+- **Tags** come from `data/tags.js`; a tag only an item can carry is in `data/item-tags.js` with a category and a definition
+  (a name may not be in both files). A filter pill that would match nothing is not written.
+- **Pictures:** a picture with no entry in `data/image-credits.js` is not shown and never requested: the card, the spotlight
+  and the sheet draw a lettered tile in the type's colour. The build does not depend on any picture file.
+- **Found on:** `foundOn` in the item's file, with the words the battlefield page shows after "Spawns: ". The battlefield
+  pages are still hand-written, so add the item to "Items on Map" there too; `check_roster.js` compares the two both ways.
+
+It stops with nothing written when a file is missing or cut short, a type, universe, tag or battlefield is unknown, or the
+creators and the `items` lists disagree. Exit code: 0 in step or written, 1 changes waiting, 2 problems. Run it after changing
+an item's file, a kit line that names an item, a Champion's `items`, `data/item-tags.js`, the credit of an item picture or the
+Catechism's type ids; then `sync_home.py` when the number of items changed. Its `build(root)` is what `test_items.py` imports.
+It borrows `md`, `effect`, `summoner_slots`, `fmt_date` and the tag and link colours from `sync_summons.py`, which writes
+`data/summons.js`, the summon sheets and `summons.html` the same way from `data/summons/<slug>.js`.
 
 ## test_link_pages.py (Python 3 + Playwright)
 
@@ -71,6 +111,31 @@ the credit button), missing files and page errors, contrast on the real pixels, 
 is in that Champion's colour (`stages`), keyboard order, headings, names, 40px targets, and the music from the roster to here
 to the featured sheet. It borrows `test_link_pages.py`'s helpers and `sync_home.py`'s model.
 
+## test_items.py (Python 3 + Playwright)
+
+    python test_items.py [--root SITE] [--fonts DIR] [--only layout,music] [--pages index|sheets]
+
+The item pages in a browser, in two halves (834 checks on 2026-12-23: 509 on the nine sheets, 325 on `items.html`).
+`--pages` runs one half; `--only` takes names from both.
+
+- **The sheets:** `links`, `nojs`, `layout` (eight widths from 2000 to 320px: the 340px side column from 1000px, one column
+  under it with the description in "About"), `files` (a picture with no credit is never requested; each sheet shows its own
+  universe's backdrop), `contrast` (every sheet top to bottom at 2000 and 390px, then one sheet of each type over each
+  universe backdrop), `keys` (headings, names, focus, the phone menu, 40px targets) and `music` (off plays nothing; on, a
+  Champion's sheet > the item they create > the next item > its creator).
+- **`items.html`:** `links`, `nojs` (nine links, the count 9 / 9, no search, filters or spotlight), `layout` (thirteen widths:
+  cards never under 148px or more than six a row, two a row under 364px, one screen at 2000 x 1100), `files` (the backdrop
+  with nothing selected and with an item selected), `contrast`, `keys` (the drawer and the phone's bottom sheet keep Tab
+  inside), `filters` (every pill alone and all pairs; Source is a set; search by item, creator and battlefield; the
+  address), `select` (a press never scrolls the page and adds no history entry) and `music`.
+
+It borrows `test_link_pages.py`'s helpers and `sync_items.py`'s model. Whether the pages say what the data says is
+`check_roster.js`'s job. `test_summons.py` is the same test for `summons.html` and the summon sheets.
+
+**A test copy needs all of `audio/champion-themes/`,** not only the tracks of the pages under test: `test_home.py` plays
+Spider-Man's theme, the roster's scripts Thor's, Goku's, Loki's and Vegeta's, and the music halves here a creator's.
+Without the files a music test says so and is skipped.
+
 ## What a page needs to join
 
 - `css/site.css`, then its own stylesheet (`css/site.css` imports the bar's, `css/site-bar.css`)
@@ -84,6 +149,39 @@ to the featured sheet. It borrows `test_link_pages.py`'s helpers and `sync_home.
   (`css/links-index.css` has the link tile) and its own search script (`js/links-index.js`)
 - `js/site-page.js`, then `lore/archive-shell.js`, as the last things in the body
 - text on solid surfaces, and no `body > .container` (the Archive's stylesheet paints it)
+
+### An index of sheets, on the Champions page's frame
+
+`summons.html` and `items.html` (the enemies page is expected to follow). Each is written whole by its own script:
+
+- `css/site-bar.css`, `css/champions-roster.css` (the frame: header, toolbar, filter rail, card, spotlight),
+  `css/entity-index.css` (what the two pages share: the layout by width, one spotlight panel per entry shown by `:target`, the
+  phone's bottom sheet, the rules for no JavaScript), then the page's own (`css/summons-index.css`, `css/items-index.css`: the
+  section's colour and what only its cards have). Never `css/site.css`
+- `<body class="entity-index <page>-index">` with no `data-page`: `js/entity-index.js` defines `ARCHIVE_PAGE_ENTRY` itself
+- the two site bar markers, an entry in `PAGES`, and `<main id="main" tabindex="-1">`
+- `js/entity-index.js`, then `js/site-page.js` and `lore/archive-shell.js` last. The script holds nothing about a page; the
+  page declares it (the script's header has the full list):
+  - `#roster-layout`: `data-entity` (the page is `<entity>.html`), `data-noun` and `data-nouns` (the count, "No item matches.")
+  - `#flat-grid`: `data-search`, the cards' `data-` attributes the search box looks in (`name by on` on `items.html`)
+  - each `.filter-sec`: `data-sec` (its pills carry `data-k`; the address is `?<sec>=`), `data-match` (`any` or `all` of the
+    pressed pills) and, when the card's attribute has another name, `data-attr`. A card can hold several values for a
+    group, with "|" between them
+  - each `.card-cell`: `data-id`, `data-name`, an attribute per group, and for the backdrop while it is selected either
+    `data-champion` (that Champion's own backdrop: a summon's summoner) or `data-backdrop` (a universe id: an item's home
+    universe; empty for none). The page's universe stays Multiversal, so a press never changes the music
+  - one spotlight panel per entry, each after `<i class="sp-at" id="<slug>" hidden>`: the address is `items.html#medkit`,
+    and because that element is hidden a press never scrolls the page
+  - the ids the script reads (`RESERVED` at the top of `sync_items.py` lists them); no entry's slug may be one of them
+- every card, pill, count and panel is in the HTML: the script loads no data, and without it every card is a link to its sheet
+
+### A sheet of one entry, on the Champion sheet's layout
+
+A summon sheet or an item sheet: `css/site-bar.css`, `css/champion-sheet.css` (the layout and the ability card),
+`css/entity-sheet.css` (shared: solid chips over the backdrop, the wide identity panel, the phone's order, 40px targets), then
+`css/summon-sheet.css` or `css/item-sheet.css`; `<body class="entity-sheet <kind>-sheet" data-page data-universe style="--accent">`
+(a summon sheet also carries `data-champion`, for its summoner's own backdrop); the site bar; `js/site-page.js` and the shell
+last. No script or style of its own.
 
 ### Only the bar, on a page that keeps its own look
 

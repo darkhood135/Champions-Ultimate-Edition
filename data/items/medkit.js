@@ -17,7 +17,7 @@ window.ITEM_DATA['medkit'] = {
 
   effect: { name: 'Patch Up', target: 'User',
     lines: [
-      'Restores 1,500 of the user\'s HP.',
+      'Restores **1,500 HP** to the user.',
       'Consumed on use.'
     ] },
 

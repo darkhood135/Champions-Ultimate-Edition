@@ -184,9 +184,9 @@ window.CHAMPIONS['shadow'] = {
           effects: [
             'Immune to "Poison" and "Bleed".',
             '**+30% EVA** *while below 35% HP*.',
-            'Gains a Chaos Emerald item *whenever one ability damages 2 or more enemies* (*once per 2 turns*; not *while transformed*).',
+            'Gains a "Chaos Emerald" item *whenever one ability damages 2 or more enemies* (*once per 2 turns*; not *while transformed*).',
             'Cannot gain ULT passively.',
-            '*If Super Shadow is slotted*, ULT equals 1/7 (≈14.3%) per Chaos Emerald item held by self and allies, reaching 100% at 7.',
+            '*If Super Shadow is slotted*, ULT equals 1/7 (≈14.3%) per "Chaos Emerald" item held by self and allies, reaching 100% at 7.',
             'Gains **6% ULT** *whenever landing an attack* (*once per ability landed*) *if Shadow Rifle is slotted*.'
           ]
         },
@@ -228,9 +228,9 @@ window.CHAMPIONS['shadow'] = {
             range: 'N/A',
             cost: '100% ULT',
             effects: [
-              'Can only be used *while self and allies hold 7 Chaos Emerald items*.',
+              'Can only be used *while self and allies hold 7 "Chaos Emerald" items*.',
               'Transforms into Super Shadow for **3 turns**.',
-              'All Chaos Emerald items held by self and allies are destroyed.'
+              'All "Chaos Emerald" items held by self and allies are destroyed.'
             ]
           },
           {

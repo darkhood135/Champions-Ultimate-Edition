@@ -5,4 +5,8 @@ window.RULE_TERMS = {
   'Off-Field': { id: 'off-field', match: ['Off-Field'], summary: 'A unit that goes Off-Field temporarily leaves the battlefield. Unlike a Standby, the unit is not on the board at all, so nothing can reach it while it is away.' },
   'Guaranteed to Land': { id: 'guaranteed-to-land', match: ['guaranteed to land'], summary: 'An ability that is guaranteed to land cannot miss and cannot be evaded: it ignores ACC and EVA and any evasion effects.' },
   'Honorary Member': { id: 'honorary-member', match: ['can receive buffs granted to'], summary: 'An Honorary Member of a link does not carry it, but can receive buffs granted to that link\'s allies, Leader Abilities included.' },
+  'Consumable': { id: 'consumable', match: ['consumable items', 'consumable item'], summary: 'Used with the Item action on the Champion who holds it. It needs no range and no line of sight, is not subject to ACC or EVA, and is consumed on use.' },
+  'Throwable': { id: 'throwable', match: ['throwable items', 'throwable item'], summary: 'Used with the Item action and aimed at a panel within the item\'s range, by the usual line-of-sight rules. The throw always lands; what it then does to Champions follows the normal rules for abilities. It is consumed on use.' },
+  'Deployable': { id: 'deployable', match: ['deployable items', 'deployable item'], summary: 'Used with the Item action twice. The first use places it on a panel within the item\'s range; the second sets it off. It is consumed on the second use.' },
+  'Trinket': { id: 'trinket', match: ['trinket items', 'trinket item'], summary: 'Works by itself while it is held. It is never used with the Item action, and holding it does not consume it; the item\'s own text says what uses it up or destroys it.' },
 };

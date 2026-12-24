@@ -6,7 +6,8 @@ How the page works: Project doc `claude/champions-page-rework.md`, top section. 
 Test results and renders go to `Claude outputs/` (git-ignored).
 
 **After adding or changing a Champion, or moving one in `data/roster.js`:** `python3 tools/roster/sync_link_pages.py --apply`,
-then `node tools/roster/check_roster.js --strict`.
+then `node tools/roster/check_roster.js --strict`. When a kit line names an item, or a Champion's `items` or `summons` changed,
+also `python3 tools/site/sync_items.py --apply` or `sync_summons.py --apply` (`tools/site/README.md`).
 **Since 2026-12-23 the page has one view, roster order.** The shelves, the view switch and the backdrop strips are gone
 (`make_strips.py` with them); universes are a filter group in the rail, with each universe's theme button beside its pill.
 What each script lost and gained: "Roster order only (2026-12-23)" at the end of this file.
@@ -42,6 +43,20 @@ Checks `data/roster.js` against the 40 data files, the sheets, the images, `LINK
   credits (or "Artist uncredited"); every Archive pick is a built page, in order; "Art on this page" has a credit for every
   picture the page shows; the name's colour reads at 4.5:1; and its frame (stylesheets, its two scripts and no other, a site
   bar with no current section). `tools/site/sync_home.py` fixes these. Worked out here without that script
+- the items (2026-12-23), worked out here without `tools/site/sync_items.py`, which fixes most of them:
+  - every item file has its fields, a known type and universe, and tags that are in `data/tags.js` or `data/item-tags.js`
+    (never both; an item-only tag needs one of the six categories and a definition); a Trinket has no target or range
+  - an item's creators (the Champions with a kit line that Gains or Grants it) are exactly the Champions whose `items` list it
+  - `foundOn` equals the battlefield pages' "Items on Map" both ways, spawn text included
+  - `data/items.js` is in step with the item files, A to Z
+  - each sheet's frame (body tag, stylesheets, scripts, site bar), and each sheet word for word: names, lines, tags, colours,
+    credits, creators, battlefields, links and bold, with no words left over. A type badge must lead to its type's own id
+    in `catechism.html` once that id exists, so adding the id asks for a sync
+  - `items.html`'s frame (what it tells `js/entity-index.js`, the ids it needs, no id twice) and the page against the data:
+    every card and its order, every pill with its count, every spotlight
+  - every link to an item page, anywhere on the site, has the file's exact case
+  - WARN: a line outside a Leader Ability or a kit (a synergy, a costume, a description) that names an item; an item
+    picture with no entry in `data/image-credits.js` (it is not shown). The second becomes an ERROR once all nine have one
 - the data files' count and size, with a warning past 150 files or 3 MB (Decision 4: time for the slim index)
 - while champions.html is still hand-written: card order, name, realName, role, links and tags against roster.js and the data files
 

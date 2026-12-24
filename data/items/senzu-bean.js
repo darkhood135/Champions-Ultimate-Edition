@@ -18,8 +18,8 @@ window.ITEM_DATA['senzu-bean'] = {
 
   effect: { name: 'Senzu Consumption', target: 'User',
     lines: [
-      'Restores all of the user\'s HP the first time they consume a Senzu Bean in a battle.',
-      'From the user\'s second Senzu Bean onward, restores up to 8,000 HP instead.',
+      'Restores all of the user\'s HP *the first time they consume a Senzu Bean in a battle*.',
+      '*From the user\'s second Senzu Bean onward*, restores up to **8,000 HP** instead.',
       'Restores all EN and STA.'
     ] },
 

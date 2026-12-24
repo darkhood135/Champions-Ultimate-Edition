@@ -186,9 +186,9 @@ window.CHAMPIONS['sonic'] = {
           effects: [
             '**+15% EVA** *while above 80% HP*.',
             'Ignores elevation differences *when moving*.',
-            'Gains a Chaos Emerald item every 3 turns in battle (not *while transformed*).',
+            'Gains a "Chaos Emerald" item every 3 turns in battle (not *while transformed*).',
             'Cannot gain ULT passively.',
-            '*If Super Sonic is slotted*, ULT equals 1/7 (≈14.3%) per Chaos Emerald item held by self and allies, reaching 100% at 7.',
+            '*If Super Sonic is slotted*, ULT equals 1/7 (≈14.3%) per "Chaos Emerald" item held by self and allies, reaching 100% at 7.',
             'Gains **6% ULT** *whenever evading an attack* (*once per ability received*) *if Gotta Go Fast is slotted*.'
           ]
         },
@@ -230,9 +230,9 @@ window.CHAMPIONS['sonic'] = {
             range: 'N/A',
             cost: '100% ULT',
             effects: [
-              'Can only be used *while self and allies hold 7 Chaos Emerald items*.',
+              'Can only be used *while self and allies hold 7 "Chaos Emerald" items*.',
               'Transforms into Super Sonic for **3 turns**.',
-              'All Chaos Emerald items held by self and allies are destroyed.'
+              'All "Chaos Emerald" items held by self and allies are destroyed.'
             ]
           },
           {

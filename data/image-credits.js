@@ -548,6 +548,16 @@
     'images/champion-images/renders/ganondorf(render-1).jpg':      { artist: 'Melissa Gabric', url: 'https://www.deviantart.com/mgabric', work: 'Link\u2019s Blacklist series (2015)' },
     'images/champion-images/renders/jimmy(render-1).jpg':          { artist: '@klerdraws', url: 'https://www.instagram.com/klerdraws' },
 
+    /* ---------- Portraits and renders added 2026-12-24 ---------- */
+    'images/champion-images/doctor-strange.jpg': { artists: [{ name: 'Marco Checchetto' }, { name: 'Richard Isanove', role: 'colors' }], work: 'Doctor Strange (2023) #1 1:50 variant cover (Marvel, 2023)' },
+    'images/champion-images/renders/doctor-strange(render-1).jpg': { artists: [{ name: 'Marco Checchetto' }, { name: 'Richard Isanove', role: 'colors' }], work: 'Doctor Strange (2023) #1 1:50 variant cover (Marvel, 2023)' },
+    'images/champion-images/john-constantine.jpg': { artists: [{ name: 'Ivan Reis', url: 'https://dc.fandom.com/wiki/Category:Ivan_Reis/Penciler_Images' }, JOE_PRADO, { name: 'Rod Reis', role: 'colors' }], work: 'Constantine #1 cover (DC, 2013)' },
+    'images/champion-images/renders/john-constantine(render-1).jpg': { artists: [{ name: 'Ivan Reis', url: 'https://dc.fandom.com/wiki/Category:Ivan_Reis/Penciler_Images' }, JOE_PRADO, { name: 'Rod Reis', role: 'colors' }], work: 'Constantine #1 cover (DC, 2013)' },
+    'images/champion-images/magik.jpg': { artist: 'Iv\u00e1n Talavera', work: 'X-Orcists #1 variant cover (Marvel, 2026)' },
+    'images/champion-images/renders/magik(render-1).jpg': { artist: 'Iv\u00e1n Talavera', work: 'X-Orcists #1 variant cover (Marvel, 2026)' },
+    'images/champion-images/zatanna.jpg': { artist: 'Jamal Campbell', work: 'Zatanna #1 cover (DC, 2025)' },
+    'images/champion-images/renders/zatanna(render-1).jpg': { artist: 'Jamal Campbell', work: 'Zatanna #1 cover (DC, 2025)' },
+
     /* ---------- Transformations ---------- */
     'images/champion-images/transformations/frieza(full-power).jpg': as(DOKKAN, { work: 'LR AGL Frieza (Full Power)' }),
     'images/champion-images/transformations/shadow(super).jpg':      { artist: '@DaffDuff_Art', url: 'https://x.com/DaffDuff_Art' },

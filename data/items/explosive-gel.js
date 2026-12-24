@@ -18,14 +18,14 @@ window.ITEM_DATA['explosive-gel'] = {
 
   effect: { name: 'Detonate', target: 'One Panel + AoE (3 panels)', range: '2',
     lines: [
-      'When used for the first time, places explosive gel on the targeted panel.',
-      'When used again, detonates the explosive gel and damages any obstacle, ally or enemy within a 3-panel radius around the targeted panel for 500 damage.',
-      'Deals an additional 800 damage to obstacles.',
-      'Any allies or enemies damaged by the explosive gel lose 50 EN and 4 STA.',
-      'Consumed on second usage (when gel is activated).'
+      '*When used for the first time*, places explosive gel on the targeted panel.',
+      '*When used again*, detonates the explosive gel and damages any obstacle, ally or enemy within a 3-panel radius around the targeted panel for **500 damage**.',
+      'Deals an additional **800 damage** to obstacles.',
+      'Any allies or enemies damaged by the explosive gel lose **50 EN** and **4 STA**.',
+      'Consumed on the second use (*when the gel is detonated*).'
     ] },
 
-  tags: ['Direct Damage', 'EN Drain', 'STA Drain', 'Area of Effect'],
+  tags: ['EN Drain', 'STA Drain', 'Area of Effect'],
   foundOn: [{ battlefield: 'ace-chemicals', spawn: '2 tiles' }],
 
   changelog: []

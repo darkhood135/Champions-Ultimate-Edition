@@ -18,11 +18,11 @@ window.ITEM_DATA['lantern'] = {
   effect: { name: 'Break into Flames', target: 'One Panel + AoE (1 panel)', range: '6',
     lines: [
       'Sets flames in a 1-panel radius around the targeted panel.',
-      'All Champions in the flames are inflicted with "Burn" for 2 turns, using a fixed MAG of 200 in place of the inflictor\'s stat (up to once per panel per turn).',
+      'All Champions in the flames are inflicted with "Burn" for **2 turns**, using a fixed **MAG of 200** in place of the inflictor\'s stat (*up to once per panel per turn*).',
       'Consumed on use.'
     ] },
 
-  tags: ['Infliction', 'Area of Effect'],
+  tags: ['Damage Over Time', 'Area of Effect'],
   foundOn: [{ battlefield: 'brooklyn-rooftops', spawn: '1 tile' }],
 
   changelog: []

@@ -18,11 +18,11 @@ window.ITEM_DATA['hazmat-suit'] = {
 
   effect: { name: 'Sealed Suit',
     lines: [
-      'Works passively while held; it is never used with the "Item" basic ability.',
+      'Works passively *while held*; it is never used with the "Item" basic ability.',
       'Negates all damage and inflictions from "Acid Spill" tiles, including flooded sectors. Each negated instance spends 1 Integrity.',
-      'If the holder is Submerged, the suit halves the damage and blocks "Vulnerable" and "Poison", then is destroyed.',
+      '*If the holder is Submerged*, the suit halves the damage and blocks "Vulnerable" and "Poison", then is destroyed.',
       'Integrity: 4. The suit is destroyed at 0 Integrity.',
-      '−1 MAX STA while held.',
+      '**−1 MAX STA** *while held*.',
       'A Champion can only hold one Hazmat Suit at a time. Found only in Hazmat Lockers, never on item spawn tiles.'
     ] },
 

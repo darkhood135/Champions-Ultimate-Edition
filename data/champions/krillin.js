@@ -126,7 +126,7 @@ window.CHAMPIONS['krillin'] = {
             cooldown: '9 turns',
             range: '5',
             effects: [
-              'Grants a Senzu Bean item to the targeted ally.'
+              'Grants a "Senzu Bean" item to the targeted ally.'
             ]
           },
           {
@@ -212,7 +212,7 @@ window.CHAMPIONS['krillin'] = {
             range: '20',
             cost: '100% ULT',
             effects: [
-              'Grants a Senzu Bean item to 2 random allies in range (cannot be the same ally twice, cannot be self).'
+              'Grants a "Senzu Bean" item to 2 random allies in range (cannot be the same ally twice, cannot be self).'
             ]
           }
         ]
