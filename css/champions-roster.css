@@ -722,6 +722,24 @@ html.ax-bd .filter-rail[data-mode="rail"] { max-height: calc(100vh - var(--tb-h)
   .finished-toggle { padding: 7px 9px; }
 }
 
+/* ---------- Phone cards: the universe mark and the badge (2026-12-25) ----------
+   One rule for every page with these cards (champions.html, summons.html, items.html): the mark (top left) and the
+   badge (top right) are never closer than 4px, whatever the badge says. As the window narrows a page takes three steps:
+     1. roomy    the phone card as above (a 20px mark, the badge with its letter-spacing)
+     2. tight    the badge loses its letter-spacing and 2px of padding a side, the mark is 16px, both sit 4px from the edge
+     3. two cards a row, and the card is roomy again
+   Where the steps fall depends only on the page's longest badge. For a role (SUMMONER is the widest, 72px roomy) step 2
+   starts under 386px and step 3 under 347px: these two rules, which summons.html takes as well, since its badge is a
+   role too (css/entity-index.css sets its two cards a row; here it is the script, js/champions-roster.js, that counts
+   the columns). An item's type is longer, so css/items-index.css has the same steps at its own widths.
+   tools/site/card_marks.py measures every label a page can show at every width from 320 to 999px. */
+@media (min-width: 347px) and (max-width: 385px) {
+  .role-badge { letter-spacing: 0; padding: 2px 3px; right: 4px; }
+  .card-uni { left: 4px; }
+  .card-uni img { max-width: 16px; height: 16px; }
+  .card-uni.is-letter { width: 16px; height: 16px; }
+}
+
 /* ====================== REDUCED MOTION ====================== */
 @media (prefers-reduced-motion: reduce) {
   .champion-card, .champion-image, .filter-rail, .fold-chev svg,

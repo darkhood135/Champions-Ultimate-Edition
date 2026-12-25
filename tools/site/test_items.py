@@ -35,7 +35,8 @@ links     every link leads to a file; every card's link is its sheet, A to Z
 nojs      with JavaScript off: the cards are links to their sheets, the page says so in one line, the count reads
           9 / 9, and the search box, the filters and the spotlight are not shown
 layout    thirteen widths from 2000 to 320px: nothing wider than the window, no name or battlefield cut off or over a
-          badge, cards never under 148px wide and never more than six a row (three a row on phones, two under 364px),
+          badge, cards never under 148px wide and never more than six a row (three a row on phones, two under 381px; the
+          universe mark and the type badge 4px or more apart at every width, for every type: card_marks.py),
           A to Z; on a phone a battlefield is a pin and a number when a creator's face shares the line; the rail from
           1500px, behind Filters under it; the spotlight 380, 350 or 300px wide and inside the window; one screen at
           2000 x 1100; the end clear of the pill
@@ -66,7 +67,7 @@ HERE = Path(__file__).resolve().parent
 sys.dont_write_bytecode = True
 sys.path[:0] = [str(HERE.parent / 'roster'), str(HERE)]
 import phase1_common as C, a11y as A, sync_items
-import test_link_pages as L, sheet_tips
+import test_link_pages as L, sheet_tips, card_marks
 from playwright.sync_api import sync_playwright
 
 WIDTHS = [(2000, 1100), (1500, 900), (1100, 900), (1000, 900), (999, 900), (640, 900), (390, 844), (320, 568)]
@@ -76,6 +77,7 @@ EAGER = "async () => { document.querySelectorAll('img[loading=lazy]').forEach(i 
 
 
 # ---------------------------------------------------------------- items.html (part 2)
+TWO_UNDER = 381          # items.html shows two cards a row in a window narrower than this (css/items-index.css; the badge is an item's type)
 IWIDTHS = [(2000, 1100), (1722, 1000), (1560, 900), (1500, 900), (1499, 900), (1280, 900), (1279, 900), (1100, 900), (1000, 900), (999, 900), (640, 900), (390, 844), (320, 568)]
 SHOWN = "() => [...document.querySelectorAll('#flat-grid .card-cell')].filter(c => !c.hidden).map(c => c.dataset.id)"
 CARD = '.card-cell[data-id="%s"] a'
@@ -162,15 +164,14 @@ def index_tests(R, S, a, root, M, context, want):
                 R.check(f['spVis'] and f['spW'] == (380 if w >= 1500 else 350 if w >= 1280 else 300) and f['spBottom'] <= g['H'] and g['spBottomEnd'] <= g['pillTop'] and g['spTopEnd'] >= g['tbBottomEnd'],
                         '%dpx index: the spotlight is %dpx wide, inside the window at the top of the page, and under the toolbar and above the music pill at its end' % (w, f['spW']), [f, g['spBottomEnd'], g['pillTop'], g['spTopEnd'], g['tbBottomEnd']])
             else:
-                cols = 3 if w >= 364 else 2
+                cols = 3 if w >= TWO_UNDER else 2
                 R.check(g['n'] == N and g['cols'] == cols and g['inOrder'] and not f['spVis'], '%dpx index: %s cards a row, A to Z, and no spotlight until a card is pressed' % (w, 'three' if cols == 3 else 'two'), g)
             R.check((f['railVis'] and not f['filtersBtn'] and f['railW'] == 268) if w >= 1500 else (not f['railVis'] and f['filtersBtn']), '%dpx index: %s' % (w, 'the filter rail, 268px, beside the cards' if w >= 1500 else 'the filters are behind the Filters button'), f)
             R.check(g['room'] >= 4 and f['search'] >= 110, '%dpx index: the last row clears the music pill and the credit button; the search box is %dpx' % (w, f['search']), [g['room'], f['search']])
             if (w, h) == (2000, 1100): R.check(f['pageH'] <= h, '2000 x 1100: the whole page is one screen (%dpx tall)' % f['pageH'], f['pageH'])
             c.close()
-        for w, h, cols in ((363, 700, 2), (364, 700, 3)):
-            c, pg = page(w, h); g = pg.evaluate("() => new Set([...document.querySelectorAll('#flat-grid .card-cell')].map(c => Math.round(c.getBoundingClientRect().left))).size")
-            R.check(g == cols, '%dpx index: %d cards a row (two under 364px, so the mark and the type badge never touch)' % (w, cols), g); c.close()
+        # the universe mark and the type badge on phone cards, at every width and for every type an item can have
+        c, pg = page(999, 800); card_marks.run(R, pg, S.base, P, [t[0] for t in sync_items.TYPES], 'type', TWO_UNDER); c.close()
         c, pg = page(2000, 700); press(pg, both['id'])
         g = pg.evaluate("() => { const s = document.getElementById('spotlight'); return [s.scrollHeight > s.clientHeight, Math.round(s.getBoundingClientRect().bottom), innerHeight]; }")
         R.check(g[0] and g[1] <= g[2], 'A short window (2000 x 700): a tall spotlight scrolls inside itself and stays in the window', g); c.close()

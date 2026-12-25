@@ -16,7 +16,11 @@ types join in their own reworks. Plans: Project docs `claude/link-pages-overhaul
 Stamps the site bar into every page in its `PAGES` list, between two comment markers. The sections are `data/site-nav.js`:
 change that, run this. Its styles are `css/site-bar.css`. Exit code: 0 in step or written, 1 changes waiting, 2 problems (nothing written).
 `tools/roster/check_roster.js` fails when a link page's bar, `links.html`'s, `champions.html`'s or `index.html`'s differs from the list,
-and the same for `summons.html`, `items.html` and their sheets (part of each page's frame check).
+and the same for `summons.html`, `items.html` and their sheets (part of each page's frame check), and for the Champion sheets
+and the battlefield pages (their own check, since 2026-12-25).
+The bar is written with the page's own line endings (15 Champion stubs have Windows ones), so a page's line endings never
+change; a page with mixed line endings stops the run. `AS` in the script names a page that is stamped as if it were somewhere
+else: `battlefield-template.html` gets the bar its copy in `battlefields/` needs, like the rest of its paths.
 A page whose section is `None` in `PAGES` belongs to no section: nothing is marked as current (the home page, where the brand
 itself is the current page).
 
@@ -42,6 +46,45 @@ or Memory): `check_roster.js --strict` fails when the page is out of step. A pic
 backdrop, or a counted page cut short, stops it with nothing written. Styles: `css/site.css` + `css/home.css` (the nine section
 colours live in `css/home.css` until the index pages are reworked). The page has no script of its own.
 `data/home.js` also takes `focus` and `side: 'right'`, for a backdrop whose subject sits where the card goes.
+
+## sync_summons.py (Python 3, Node)
+
+    python3 tools/site/sync_summons.py                 # report only
+    python3 tools/site/sync_summons.py --apply         # write
+    python3 tools/site/sync_summons.py --only nagini   # just these sheets (or nagini,hover-pod); never data/summons.js or summons.html
+
+Writes `data/summons.js`, the summon sheets (`summons/<slug>.html`) and then `summons.html`, whole, in LF, from one file per
+summon (`data/summons/<slug>.js`; a new one starts from `data/summons/_template.js`). **Nothing on those pages is written by
+hand:** edit the data and run this. Plan and results: Project doc `claude/summons-pages-plan.md`; what to hand over for a new
+summon: "What a summon needs" in `claude/champion-kit-spec.md`. The script's own header lists where every part of a page
+comes from.
+
+- **The summoner is not in the summon's file.** It is the one Champion whose `summons` list holds the slug. From that
+  Champion come the summon's place in the order (roster order of the summoners, then the order of the `summons` list), the
+  accent and the ability colours by slot, the release badge, the universe link, the music, and the backdrop: the summoner's
+  own Champion backdrop, else their universe's. A summon's own `colors` or `release` win when its file sets them.
+- **"In <summoner>'s kit"** on a sheet: every ability of the summoner's Leader Ability and kit, in every form, with a line
+  that names the summon; only the summoner's kit is read. At least one must, or the script stops.
+- **Stats:** only the rows the file has are shown, and the rest are named in one line. `size` is always there.
+- **Roles and durations:** a Champion role or Adaptive; Persistent or Temporary; `mount: true` adds the Mount badge, which
+  leads to Mounting in The Catechism.
+- **Tags** come from `data/tags.js`; a tag only a summon can carry is in `data/summon-tags.js` with a category and a
+  definition (five today: Stationary, Mobile, Mount, Death Explosion, Decoy; a name may not be in both files). A filter pill
+  that would match nothing is not written.
+- **Pictures:** a picture with no entry in `data/image-credits.js` is shown, and the sheet says "Artist uncredited" (an item
+  picture without one is not shown at all; `check_roster.js` warns about both).
+- **Effect lines** are the data's, word for word, with `**bold**` and `*italic*` as on Champion sheets. A link's name in
+  "quotes" is a link to its page; a status's name is the term `js/term-tips.js` opens a box for, in effect lines, the
+  summary and the description (see `sync_items.py` below and "A sheet of one entry"). `status_term()` here is the one place
+  that term's markup is written, for the item sheets and the link pages too.
+- **`summons.html`** is always Multiversal; a selected card shows its summoner's backdrop and the music stays where it was.
+
+It stops with nothing written when a summon has no summoner or two, a file is missing or cut short, a role, stat or tag is
+unknown, or no ability of the summoner names the summon. Exit code: 0 in step or written, 1 changes waiting, 2 problems. Run
+it after changing a summon's file, a summoner's `summons`, `colors`, `release` or a kit line that names a summon,
+`data/summon-tags.js`, or a summon picture's credit; then `tools/roster/sync_link_pages.py --apply` when a line that names a
+link changed (a summon's lines are on its summoner's row), and `sync_home.py` when the number of summons changed. Its
+`build(root)` is what `test_summons.py` imports, and `sync_items.py` borrows its helpers.
 
 ## sync_items.py (Python 3, Node)
 
@@ -143,18 +186,69 @@ The item pages in a browser, in two halves (888 checks on 2026-12-25: 563 on the
   copy hidden at that width (the description's second copy) must have a twin that shows, the same status in the same
   sentence, and the twin is tested. A term nothing can reach at some width fails).
 - **`items.html`:** `links`, `nojs` (nine links, the count 9 / 9, no search, filters or spotlight), `layout` (thirteen widths:
-  cards never under 148px or more than six a row, two a row under 364px, one screen at 2000 x 1100), `files` (the backdrop
+  cards never under 148px or more than six a row, three a row down to 381px and two under it, the type badge never nearer
+  than 4px to the universe mark at any width from 320 to 999px (`card_marks.py`), one screen at 2000 x 1100), `files` (the backdrop
   with nothing selected and with an item selected), `contrast`, `keys` (the drawer and the phone's bottom sheet keep Tab
   inside), `filters` (every pill alone and all pairs; Source is a set; search by item, creator and battlefield; the
   address), `select` (a press never scrolls the page and adds no history entry) and `music`.
 
 It borrows `test_link_pages.py`'s helpers and `sync_items.py`'s model. Whether the pages say what the data says is
-`check_roster.js`'s job. `test_summons.py` is the same test for `summons.html` and the summon sheets (731 checks on
-2026-12-25: 455 on the eleven sheets, 276 on `summons.html`).
+`check_roster.js`'s job.
+
+## test_summons.py (Python 3 + Playwright)
+
+    python test_summons.py [--root SITE] [--fonts DIR] [--only layout,music] [--pages index|sheets]
+
+The same test for `summons.html` and the summon sheets (731 checks on 2026-12-25: 455 on the eleven sheets, 276 on
+`summons.html`), with the same group names as `test_items.py` and `sync_summons.py`'s model. What differs:
+
+- **The sheets:** `layout` also checks that only the stats the summon has are shown; `files` that each sheet shows its
+  summoner's own backdrop (the one their Champion sheet shows), credited; `contrast` opens "Read full description" first,
+  measures every sheet over its summoner's backdrop, then one sheet over each of the ten universe backdrops, which a summoner
+  without a backdrop of their own would get; `music` goes a Champion's sheet > their summon > the next summon and back.
+- **`summons.html`:** `nojs` (eleven links, the count 11 / 11); `layout` (cards in roster order, three a row on phones down
+  to 347px and two under it, the role badge never nearer than 4px to the universe mark, tried with all nine roles
+  (`card_marks.py`)); `files` (nothing selected shows the Multiversal backdrop, a selected summon its summoner's);
+  `filters` (search by every summon's name and every summoner's name).
 
 **A test copy needs all of `audio/champion-themes/`,** not only the tracks of the pages under test: `test_home.py` plays
 Spider-Man's theme, the roster's scripts Thor's, Goku's, Loki's and Vegeta's, and the music halves here a creator's.
 Without the files a music test says so and is skipped.
+
+## test_bar_pages.py (Python 3 + Playwright)
+
+    python tools/site/test_bar_pages.py [--only bar,menu,keys,nojs] [--pages champions/goku.html,battlefields.html]
+
+The site bar on the pages that have no test of their own (2026-12-25; record: Project doc `claude/site-bar-sheets-plan.md`):
+the 40 Champion sheets and the 5 battlefield pages (`battlefields.html`, `battlefields/*.html`, `battlefield-template.html`,
+which is served as a copy in `battlefields/`, where its paths work). Setup as `test_link_pages.py`. 9 checks, 8 of them over all 45
+pages:
+
+- `bar` at 2000, 1040, 1039 and 390px: nothing fails to load, the bar is first and as wide as the window, the page starts under
+  it, its section is marked, the links are on one row down to 1040px and behind the Menu button under that
+- `menu` at 390px: every link in the open menu can be pressed (a Champion sheet's sticky form bar stays under it), Esc and a
+  press outside close it
+- `keys` at 2000 and 390px: the first Tab shows the skip link, and it leads past the bar into the content
+- `nojs`: the bar is there and its menu opens; a Champion stub says where its content lives
+
+`KNOWN_WIDE` in the script lists a page that was wider than a phone's window before it had the bar (`the-backrooms.html`:
+one obstacle tag does not wrap). It is printed as a note, not failed; the bar itself must still fit. When the page is fixed the
+test asks for the entry to be taken out.
+
+## card_marks.py (Python 3 + Playwright)
+
+Not run by itself: `test_items.py`, `test_summons.py` and `tools/roster/cardmarks.py` call it (2026-12-25; record: Project doc
+`claude/phone-cards-plan.md`). One rule for the three pages with cards: on a phone the universe mark (top left) and the badge
+(top right) are never nearer than 4px (`MIN_ROOM`), whatever the badge says.
+
+- It writes every label the page can show (the nine roles, the five item types) into every card's badge in turn, at every
+  width from 320 to 430px and every 10px from there to 999px, and measures the space between mark and badge. So a label no
+  card carries today is tested too.
+- It also checks the number of cards a row either side of the width where the page goes to two a row (`two_under`: 347px on
+  the role pages, 381px on `items.html`, whose "CONSUMABLE" is the longest badge).
+- The three steps are in the stylesheets: `css/champions-roster.css` (the tight step for the role badges),
+  `css/entity-index.css` (two a row on `summons.html`), `css/items-index.css` (both steps for the type badges) and
+  `js/champions-roster.js` (`MQ_NARROW`: the Champions page counts its columns in script).
 
 ## What a page needs to join
 
@@ -233,7 +327,19 @@ pressing a form's name does (`TermTips.onGo`). A link's name on a summon sheet i
 
 ### Only the bar, on a page that keeps its own look
 
-`champions.html` is the example:
+`champions.html` is the example. The Champion sheets and the battlefield pages took it the same way on 2026-12-25:
+
+- a Champion stub (`champions/<slug>.html`) loads `css/site-bar.css` before `css/synergies.css` and `css/champion-sheet.css`,
+  holds the bar as the first thing in the body, and loads `js/site-page.js` between `js/champion-sheet.js` and
+  `lore/archive-shell.js`. `js/champion-sheet.js` puts the sheet after the bar and writes `<main class="cs-right" id="main"
+  tabindex="-1">`. The sheet's two dialogs (Synergies, the Wardrobe) cover the bar and keep Tab inside themselves; like the
+  rest of the sheet behind them, the bar is not made inert
+- a battlefield page is hand-written with its own `<style>`: `css/site-bar.css` on the line before it, no padding on `body`
+  (the sheet's wrapper has it, so the bar runs the full width), `id="main" tabindex="-1"` on the wrapper (`.sheet`: the name
+  and description sit above `<main>`; `.container` on `battlefields.html`), `js/site-page.js` as the last script. A new
+  battlefield page is a copy of `battlefield-template.html`: run `sync_site_bar.py --apply` after copying it
+
+What any such page needs:
 
 - `css/site-bar.css`, then the page's own stylesheet. It styles nothing outside `.skip-link` and `.site-bar` and brings its own
   colours, so neither side can change the other

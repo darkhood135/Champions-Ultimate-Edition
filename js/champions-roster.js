@@ -55,6 +55,9 @@
   var SPOTLIGHT_COLUMN = true;                  // the spotlight column (on since Phase 3; tests can switch it)
 
   var CARD_MIN = 148, GAP_WIDE = 14, PHONE_COLS = 3;
+  // Two cards a row on the narrowest phones, so a card's universe mark and its role badge never touch
+  // (css/champions-roster.css, "Phone cards: the universe mark and the badge": the same width is there).
+  var MQ_NARROW = window.matchMedia('(max-width: 346px)'), NARROW_COLS = 2;
   var MQ_RAIL = window.matchMedia('(min-width: 1500px)');
   var MQ_WIDE = window.matchMedia('(min-width: 1000px)');
 
@@ -418,7 +421,7 @@
   function layoutGrid() {
     var w = body.clientWidth;
     if (!w) return;
-    var cols = MQ_WIDE.matches ? Math.max(1, Math.floor((w + GAP_WIDE) / (CARD_MIN + GAP_WIDE))) : PHONE_COLS;
+    var cols = MQ_WIDE.matches ? Math.max(1, Math.floor((w + GAP_WIDE) / (CARD_MIN + GAP_WIDE))) : (MQ_NARROW.matches ? NARROW_COLS : PHONE_COLS);
     if (cols !== lastCols) {
       body.style.setProperty('--cols', String(cols));
       lastCols = cols;
@@ -1640,6 +1643,7 @@
   if (MQ_RAIL.addEventListener) {
     MQ_RAIL.addEventListener('change', onResize);
     MQ_WIDE.addEventListener('change', onResize);
+    MQ_NARROW.addEventListener('change', onResize);
   }
   buildPanel();
   setFinished(state.fin);

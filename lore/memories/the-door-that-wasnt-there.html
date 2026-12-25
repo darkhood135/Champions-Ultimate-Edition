@@ -9,49 +9,241 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <style>
   * { box-sizing:border-box; margin:0; padding:0; }
-  :root { --bg:#0d0e11; --panel:#14161a; --border:#2c3038; --text:#f0f1f3; --muted:#c5c8d0;
-    --dim:#6b7280; --mem:#7cc0ff; --mem-bright:#a9d6ff; --mem-deep:rgba(124,192,255,0.14); }
+  :root {
+    --bg:#0d0e11; --panel:#14161a; --panel-2:#191b20; --border:#2c3038;
+    --text:#f0f1f3; --muted:#c5c8d0; --dim:#6b7280;
+    --mem:#ec4899; --mem-bright:#f9a8d4; --mem-deep:rgba(236,72,153,0.14);
+    --lore:#efb73f;
+  }
   body { font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
     background:var(--bg); color:var(--text); min-height:100vh; padding:34px 28px 90px; }
-  .container { max-width:880px; margin:0 auto; }
-  .back-link { display:inline-block; color:var(--mem); text-decoration:none; font-size:13px; font-weight:600; margin-bottom:18px; transition:color .15s ease, transform .15s ease; }
+  .container { max-width:1120px; margin:0 auto; }
+
+  .crumbs { font-size:12.5px; color:var(--dim); margin-bottom:16px; letter-spacing:0.3px; line-height:1.7; }
+  .crumbs a { color:var(--dim); text-decoration:none; transition:color .15s ease; }
+  .crumbs a:hover { color:var(--mem-bright); }
+  .crumbs .sep { margin:0 7px; opacity:0.6; }
+  .crumbs .here { color:var(--muted); }
+  .back-link { display:inline-block; color:var(--mem); text-decoration:none; font-size:13px;
+    font-weight:600; margin-bottom:22px; transition:color .15s ease, transform .15s ease; }
   .back-link:hover { color:var(--mem-bright); transform:translateX(-3px); }
-  .crumbs { font-size:12.5px; color:var(--dim); margin-bottom:22px; }
-  .crumbs a { color:var(--dim); text-decoration:none; } .crumbs a:hover { color:var(--mem-bright); }
-  .crumbs .sep { margin:0 7px; opacity:0.6; } .crumbs .here { color:var(--muted); }
-  .mem-head { display:flex; align-items:center; gap:16px; margin-bottom:20px; }
-  .portrait { width:64px; height:64px; border-radius:50%; object-fit:cover; object-position:top center; border:2px solid var(--mem); flex-shrink:0; }
-  .portrait.glyph { display:flex; align-items:center; justify-content:center; font-family:'Spectral',Georgia,serif; font-size:26px; color:var(--mem); background:linear-gradient(145deg,#1b2733,#141a22); }
-  .mem-titles .name { font-size:11px; font-weight:700; letter-spacing:2.5px; text-transform:uppercase; color:var(--dim); }
-  .mem-titles h1 { font-family:'Spectral',Georgia,serif; font-size:38px; font-weight:600; line-height:1.05; }
-  .mem-titles .sub { font-size:13px; color:var(--dim); margin-top:4px; } .mem-titles .sub b { color:var(--mem); font-weight:600; }
-  .lede { font-family:'Spectral',Georgia,serif; font-size:17px; line-height:1.7; color:#dfe2e8; margin:6px 0 18px; }
-  .lede em { color:#eef2f7; }
-  .stub { padding:16px 20px; border-radius:12px; background:var(--mem-deep); border:1px solid rgba(124,192,255,0.3); font-size:13px; color:var(--muted); line-height:1.6; }
-  .stub strong { color:var(--mem-bright); font-weight:600; }
+
+  .scene-banner { position:relative; border-radius:16px; overflow:hidden; border:1px solid var(--border);
+    height:300px; margin-bottom:28px; }
+  .scene-banner .fallback { position:absolute; inset:0; z-index:0;
+    background:
+      radial-gradient(130% 120% at 25% 10%, rgba(236,72,153,0.20) 0%, transparent 55%),
+      radial-gradient(120% 120% at 90% 90%, rgba(239,183,63,0.12) 0%, transparent 50%),
+      linear-gradient(160deg,#2c1522 0%,#121318 100%); }
+  .scene-banner .img { position:absolute; inset:0; z-index:0; background-size:cover; background-position:center; }
+  .scene-banner .vignette { position:absolute; inset:0; z-index:1;
+    background:linear-gradient(180deg, rgba(13,14,17,0.15) 0%, rgba(13,14,17,0.25) 70%, rgba(13,14,17,0.75) 100%); }
+  .scene-banner .label { position:absolute; bottom:12px; right:14px; z-index:2;
+    font-size:9.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--dim); opacity:0.6; }
+
+  .mbody { display:grid; grid-template-columns:300px 1fr; gap:32px; align-items:start; }
+  .info { grid-column:1; grid-row:1; position:sticky; top:24px; }
+  .scene { grid-column:2; grid-row:1; }
+
+  .info-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; overflow:hidden; }
+  .info-thumb { position:relative; height:120px; border-bottom:1px solid var(--border); }
+  .info-thumb .fallback { position:absolute; inset:0;
+    background:radial-gradient(120% 120% at 50% 20%, rgba(236,72,153,0.18) 0%, transparent 60%),
+      linear-gradient(160deg,#2c1a24 0%,#15161a 100%); }
+  .info-thumb .img { position:absolute; inset:0; background-size:cover; background-position:center; }
+  .info-thumb .cap { position:absolute; bottom:8px; right:10px;
+    font-size:8.5px; letter-spacing:1.3px; text-transform:uppercase; color:var(--dim); opacity:0.6; }
+  .info-head { padding:16px 18px 6px; }
+  .info-head .k { font-size:10px; font-weight:700; letter-spacing:2.5px; text-transform:uppercase; color:var(--mem); }
+  .info-head .t { font-family:'Spectral',Georgia,serif; font-size:18px; font-weight:600; margin-top:3px; }
+  .info-list { padding:8px 18px 18px; }
+  .info-row { padding:10px 0; border-top:1px solid #23262c; }
+  .info-row:first-child { border-top:none; }
+  .info-row .lbl { font-size:10px; font-weight:700; letter-spacing:1.3px; text-transform:uppercase; color:var(--dim); margin-bottom:3px; }
+  .info-row .val { font-size:13px; color:var(--text); line-height:1.5; }
+  .info-row .val a { color:var(--mem); text-decoration:none; }
+  .info-row .val a:hover { color:var(--mem-bright); text-decoration:underline; }
+  .info-row .val .muted { color:var(--dim); font-style:italic; }
+  .char-chip { display:inline-flex; align-items:center; gap:7px; margin:3px 6px 3px 0;
+    padding:3px 9px 3px 3px; border-radius:999px; background:var(--panel-2); border:1px solid var(--border);
+    text-decoration:none; color:var(--text); font-size:12px; font-weight:500; }
+  .char-chip:hover { border-color:var(--mem); }
+  .char-chip img { width:20px; height:20px; border-radius:50%; object-fit:cover; object-position:top center; }
+  .char-chip .ini { width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:9.5px; font-weight:700; color:var(--mem); background:#1e1018; border:1px solid var(--border); }
+  .char-chip.anchor { border-color:var(--mem); }
+
+  .scene-head { display:flex; align-items:center; gap:18px; margin-bottom:8px; }
+  .scene-portrait { width:76px; height:76px; border-radius:50%; object-fit:cover; object-position:top center;
+    border:3px solid var(--mem); flex-shrink:0; box-shadow:0 0 0 4px rgba(236,72,153,0.12); }
+  .scene-portrait.glyph { display:flex; align-items:center; justify-content:center;
+    font-family:'Spectral',Georgia,serif; font-size:32px; color:var(--mem); background:linear-gradient(145deg,#331b29,#22141b); }
+  .scene-titles .memlabel { font-size:11px; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:var(--dim); margin-bottom:4px; }
+  .scene-titles h1 { font-family:'Spectral',Georgia,serif; font-size:40px; font-weight:600; line-height:1.03; }
+  .scene-titles .anchor-sub { font-size:14px; color:var(--dim); margin-top:6px; }
+  .scene-titles .anchor-sub b { color:var(--mem); font-weight:600; }
+
+  .scene-rule { height:1px; background:linear-gradient(90deg, var(--mem) 0%, transparent 70%); margin:22px 0 26px; opacity:0.5; }
+
+  .prose p { font-family:'Spectral',Georgia,serif; font-size:17.5px; line-height:1.78; color:#dfe2e8; margin-bottom:20px; }
+  .prose p.first { display:flow-root; } /* a one-line opening still clears its drop cap */
+  .prose p.first::first-letter { font-size:54px; font-weight:600; float:left; line-height:0.82; padding:7px 11px 0 0; color:var(--mem); }
+  .prose em { color:#eef2f7; }
+  .scene-end { text-align:center; color:var(--mem); font-size:18px; margin:10px 0 6px; opacity:0.7; }
+
+  footer { text-align:center; margin-top:54px; padding-top:26px; border-top:1px solid var(--border); color:#4f535c; font-size:12.5px; }
+
+  @media (max-width:820px){
+    .mbody { grid-template-columns:1fr; }
+    .info, .scene { grid-column:1; grid-row:auto; }
+    .scene { order:1; } .info { order:2; position:static; }
+    .scene-titles h1 { font-size:32px; }
+    .scene-portrait { width:60px; height:60px; }
+  }
+
+  .cnotice { display:flex; gap:10px; align-items:flex-start; margin:0 0 14px; padding:11px 16px; border-radius:10px; background:rgba(248,113,113,0.08); border:1px solid rgba(248,113,113,0.38); font-size:13.5px; color:var(--muted); line-height:1.55; }
+  .cnotice b { color:#f87171; font-weight:600; } .cnotice .ico { color:#f87171; }
 </style>
 </head>
 <body>
 <div class="container">
+
   <a href="../worlds-entwined/opening-pandoras-box.html" class="back-link">&larr; Back to Opening Pandora&rsquo;s Box</a>
   <div class="crumbs">
     <a href="../../index.html">Home</a><span class="sep">/</span><a href="../../lore.html">The Archive</a><span class="sep">/</span><a href="../worlds-entwined.html">Worlds Entwined</a><span class="sep">/</span><a href="../worlds-entwined/opening-pandoras-box.html">Opening Pandora&rsquo;s Box</a><span class="sep">/</span><span class="here">Memory</span>
   </div>
 
-  <div class="mem-head">
-    <img class="portrait" src="../../images/champion-images/the-summoner.jpg" alt="The Summoner">
-    <div class="mem-titles">
-      <div class="name">Memory</div>
-      <h1>The Door That Wasn’t There</h1>
-      <div class="sub"><b>The Summoner</b> Memory &middot; Opening Pandora&rsquo;s Box &middot; Chasing Water</div>
+  <div class="cnotice" role="note"><span class="ico" aria-hidden="true">&#9888;</span><div><b>Content Notice.</b> Deals with Alcohol Abuse, Vomit, Death and Crucifixion. Read at your own discretion.</div></div>
+
+  <!-- ============ SCENE BANNER ============ -->
+  <div class="scene-banner">
+    <div class="fallback"></div>
+    <div class="img" style="background-image:url('../../images/lore/banners/memories/the-door-that-wasnt-there.jpg');"></div>
+    <div class="vignette"></div>
+  </div>
+
+  <!-- ============ TWO-COLUMN BODY ============ -->
+  <div class="mbody">
+
+    <!-- ---------- SCENE ---------- -->
+    <div class="scene">
+      <div class="scene-head">
+        <img class="scene-portrait" src="../../images/champion-images/the-summoner.jpg" alt="The Summoner">
+        <div class="scene-titles">
+          <div class="memlabel">Memory</div>
+          <h1>The Door That Wasn’t There</h1>
+          <div class="anchor-sub"><b>The Summoner</b> Memory &middot; Opening Pandora&rsquo;s Box &middot; Chasing Water</div>
+        </div>
+      </div>
+      <div class="scene-rule"></div>
+
+      <div class="prose">
+        <p class="first">A demon’s claw nearly collided with The Summoner as their battle in Hell neared its end. Before it could land, the arm it came from was rolling on the ground, clearly another of Magik’s victims. They’d already slain seemingly endless armies of them; The Summoner couldn’t help but feel like the odd one out, a novice amongst experts, as the others made easy work of the red beasts.</p>
+        <p>“Watch where you swing, Illyana!” Strange shouted. Magik ignored him, blitzing demons in a heartbeat with her Soulsword, their pieces flung across the blackened land. Battling beside her, if a little begrudgingly, were mystics John Constantine and Zatanna Zatara, each focused on a horde of their own. This was a cakewalk for most of them, though The Summoner himself felt out of his depth. Stephen Strange was little better off; he’d lost most of his magic to the current crisis, reduced to being a tactician for the group. He floated above them with his Cloak of Levitation, its power innate to the object itself.</p>
+        <p>“John, on your—” Strange began, a warning leaving his mouth as a demon lunged to slash Constantine open.</p>
+        <p>“Sod off, you git, I’ve got it under control,” Constantine shouted, evading the attack with ease before lighting the thing ablaze in an unnatural white flame. It let out a pitiful growl as it fell to the ground in agony, writhing back and forth. He lit another cigarette as he stomped on its head, splattering it across the unholy ground.</p>
+        <p>“You continuously prove yourself an amateur, John,” Strange shouted from above. “How someone as professional as Zatanna bears with you, I cannot fathom—”</p>
+        <p>“Put your bloody hard-on for her away and find the damned anomaly.” Constantine scowled, his trench coat stained crimson. “Oh right, you can’t do jack. Because your magic seems to have some performance issues, eh?”</p>
+        <p>Strange looked at him, unamused, a buried rage in his glare. The Summoner nearly laughed despite himself.</p>
+        <p>“Gentlemen, gentlemen.” Zatanna sighed, mouthing a spell as Constantine’s coat returned to its normal shade. “Must you always be at each other’s throats like rabid dogs?”</p>
+        <p>“It’s in my nature, love. Besides, someone has to make up for the silence of our oh-so-chatty friend,” Constantine said, taking another puff of his cigarette as he motioned towards The Summoner.</p>
+        <p>“I’d rather someone silent than someone so <em>utterly</em> insufferable,” Magik groaned, cleaving one last demon in half as the fight came to an end at last. “Best to keep your mouth shut if you have nothing important to say.”</p>
+        <p>“Focus,” The Summoner cut in, trying to ease the tension as he tapped his staff on the ground. Magik turned to him, a little frustrated.</p>
+        <p>“Ah, so the sod does speak.” Constantine laughed, tossing his burnt cigarette aside as he brushed his coat down. The dull flame sparked as it landed against a mangled corpse, stoked further by the overwhelming heat.</p>
+        <p>“Only when he has to deal with morons,” Magik replied, stabbing her sword into the ground to lean on, boredom on her face as though this were a normal occurrence.</p>
+        <p>“You seem like quite the charming one, love,” Constantine said, lighting another cigarette. The Summoner was certain it was his twentieth in thirty minutes. Zatanna shook her head, looking up to the sky at Strange.</p>
+        <p>“Stephen, any news?” she asked, gathering the corpses into a pile. “Eb enog!” she shouted, and they all disappeared into thin air.</p>
+        <p>“The anomaly hasn’t shifted,” Strange assured her, scanning the area around them. The spot itself didn’t seem like anything special. It was certainly intense, but such was normal in Hell; nothing stood out beyond the giant graveyard they’d already torn apart. “It should be just around here, though it would be easier if we knew precisely what we were looking for.”</p>
+        <p>“Whatever it is, we’ll find it in no time.” Zatanna smiled, looking between the group. “Some of us can search on foot, in case whatever we’re dealing with is visible. As for the rest of us, a spell or two might do the trick.”</p>
+        <p>“You think we’d find it just by taking a stroll?” Constantine barked. “Try this.” With a big burst of energy, the area around them glowed and shook as… nothing else happened. Magik snorted and Zatanna nearly laughed along as Constantine snarled. “Normally that works, you know.”</p>
+        <p>“Performance issues, I presume?” Strange called from the sky, slowly floating down to stand by their side. Constantine gave him a sideways glare as he tossed away his cigarette once again, while Zatanna let out a light giggle.</p>
+        <p>“If your spell didn’t work, John…” Zatanna began, smiling as she started to cast, her hands moving with mystical precision. “Wohs flesruoy!” In one motion, similar to Constantine’s, a wave of energy brushed over the entire area, scanning for any abnormality. They waited, but nothing made itself present.</p>
+        <p>“Behold, the Mistress of Magic!” Constantine scoffed as Zatanna glared at him.</p>
+        <p>“Shut it,” she responded, crossing her arms before turning to The Summoner. “Well, guess it’s your turn.” Without a word, everyone else turned the same way.</p>
+        <p>“Sure.” He banged his staff against the ground, a burst of light that nearly tossed the others off-balance. The impact of it held so much weight it seemed to disperse across the fabric of Hell itself.</p>
+        <p>“Your power never ceases to amaze,” Zatanna remarked as something began to take form before their very eyes. Only a few feet ahead of The Summoner stood the outline of a door, faint and dim but there nonetheless.</p>
+        <p>“Unbelievable. You study this crap for years and some bloke with a staff does what you can’t in an instant,” Constantine bellowed, a little jealous. The Summoner made his way to the door and placed his hand against it, the mass rapidly taking shape into a solid form. It emerged as though it had been permitted, a choice rather than a forceful entry.</p>
+        <p><em>Femme.</em> The thought flashed in his head. <em>She let me in.</em> How or why he felt that, he wasn’t sure.</p>
+        <p>“How convenient.” Constantine laughed. It was a relatively plain door, though it stood without any backdrop or rhyme or reason. Of course, nothing in these realms was ever as it seemed. Taking hold of the handle, The Summoner pushed the door open to a sudden scent of pure alcohol. The others must have smelled it too; Magik made a disgusted face as Constantine took it in like the scent of a lover.</p>
+        <p>Beyond the door lay a hallway outside of their realm, long and dreary and dim. A red carpet on the floor, candles along the side, velvet walls with dark brown detailing that felt claustrophobic.</p>
+        <p>“Fascinating,” Strange said, his hand on his chin as he looked on from a distance. Constantine stepped in first and The Summoner followed, walking one step at a time into the unknown. The others came after, Magik close behind him with her Soulsword still at the ready. Strange propped the door open behind them, likely so they wouldn’t be stuck within, while Zatanna made her way to the front.</p>
+        <p>As they neared the end of the hall, the door ahead became visible. It was grey, wholly uninteresting beyond one word scribbled in glowing red-orange letters: Pandemonium.</p>
+        <p>“Pandemonium,” Constantine said. “Like <em>Dante’s Inferno</em>.”</p>
+        <p>“<em>Paradise Lost</em>,” Strange corrected, earning an annoyed glance from Constantine.</p>
+        <p>“You’d think they’d get tired of reusing these same names,” Zatanna remarked, a cold silence following as they prepared to enter. The Summoner looked around at his allies as a thought flashed of Femme’s door at the base, their conversation. He hadn’t told anyone else about Pandemonium, and he found himself floored that his instinct (and her words) had been true.</p>
+        <p>With that came a realization that hit him like a ton of bricks. If Pandemonium was real, then… the memories. Maybe she held some of his memories after all. His stomach dropped, the thought that he could’ve known himself again eating away at him like a parasite. Yet he still had a job to do; whatever anomaly had spawned here was still her fault, and still a consequence of his choice. Anything else, as much as it would pain him, would have to wait. His worry must have shown on his face, as Zatanna put a hand on his shoulder.</p>
+        <p>“You okay?” she asked, genuinely concerned. He nodded in turn, trying to force the offer Femme had given him from his head. He hated making them feel this way, worrying about him. Where he lived a life without origin, one he was still figuring out every day, they were still making the choice to trust him. Considering what he hadn’t told them… maybe they were making the wrong one.</p>
+        <p><em>Soon,</em> he thought. <em>I’ll tell them soon.</em></p>
+        <p>As The Summoner prepared himself, he glanced behind him to Strange and Magik, one last check to see if they were ready. Neither looked intimidated, and Magik looked as determined as she always did to cut Hell down a notch.</p>
+        <p>“We’re with you, magic man,” Magik reassured him. Strange appeared more fascinated by the whole ordeal, though he gave The Summoner a light nod. With that, The Summoner walked to the door, passing Zatanna and Constantine to make their grand entrance.</p>
+        <p>With one push, he opened the door into a new Hell.</p>
+      </div>
+
+      <div class="scene-end">&#10022;</div>
     </div>
+
+    <!-- ---------- INFO sidebar ---------- -->
+    <aside class="info">
+      <div class="info-card">
+        <div class="info-thumb">
+          <div class="fallback"></div>
+          <div class="img" style="background-image:url('../../images/lore/banners/memories/the-door-that-wasnt-there.jpg');"></div>
+        </div>
+        <div class="info-head">
+          <div class="k">Memory File</div>
+          <div class="t">The Door That Wasn’t There</div>
+        </div>
+        <div class="info-list">
+          <div class="info-row">
+            <div class="lbl">Anchor Character</div>
+            <div class="val">The Summoner</div>
+          </div>
+          <div class="info-row">
+            <div class="lbl">Origin</div>
+            <div class="val">Drunken Goddess Reflux</div>
+          </div>
+          <div class="info-row">
+            <div class="lbl">Source Arc</div>
+            <div class="val"><a href="../worlds-entwined/opening-pandoras-box.html">Opening Pandora&rsquo;s Box</a> &middot; Chasing Water</div>
+          </div>
+          <div class="info-row">
+            <div class="lbl">Image Artist</div>
+            <div class="val" data-credit-for="images/lore/banners/memories/the-door-that-wasnt-there.jpg" data-credit-style="bare">Screenshot: Drunken Goddess Reflux</div>
+          </div>
+          <div class="info-row">
+            <div class="lbl">Author</div>
+            <div class="val"><span class="muted">@DarkHood135</span></div>
+          </div>
+          <div class="info-row">
+            <div class="lbl">Date Released</div>
+            <div class="val"><span class="muted">12/25/2026</span></div>
+          </div>
+          <div class="info-row">
+            <div class="lbl">Reading Time</div>
+            <div class="val">~7 min &middot; 1,549 words</div>
+          </div>
+          <div class="info-row">
+            <div class="lbl">Appears In</div>
+            <div class="val"><a href="../worlds-entwined/opening-pandoras-box.html">The Archive &middot; Opening Pandora&rsquo;s Box</a></div>
+          </div>
+          <div class="info-row">
+            <div class="lbl">Characters Present</div>
+            <div class="val">
+              <a class="char-chip anchor" href="../../champions/the-summoner.html"><img src="../../images/champion-images/the-summoner.jpg" alt="The Summoner">The Summoner</a>
+              <span class="char-chip" title="Article not written yet"><img src="../../images/champion-images/doctor-strange.jpg" alt="Doctor Strange">Doctor Strange</span>
+              <span class="char-chip" title="Article not written yet"><img src="../../images/champion-images/zatanna.jpg" alt="Zatanna">Zatanna</span>
+              <span class="char-chip" title="Article not written yet"><img src="../../images/champion-images/john-constantine.jpg" alt="John Constantine">John Constantine</span>
+              <span class="char-chip" title="Article not written yet"><img src="../../images/champion-images/magik.jpg" alt="Magik">Magik</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
   </div>
 
-  <p class="lede">Following the pull through the mystic realm, The Summoner finds a door in Hell that opens onto somewhere Hell has no right to hold.</p>
+  <footer>Champions Ultimate Edition &middot; A Memory of The Archive</footer>
 
-  <div class="stub">
-    <strong>This Memory is being written.</strong> The full scene &mdash; banner, Info sidebar, and the chapter-depth vignette &mdash; will replace this placeholder. For now this confirms the inline link from the story article resolves to its canonical page.
-  </div>
 </div>
 <script src="../archive-shell.js"></script>
 </body>

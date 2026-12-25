@@ -42,7 +42,7 @@
   var C = (window.CHAMPIONS || {})[slug];
   var UP = '../';                                   // sheets live one folder down
   if (!C) {
-    document.body.insertAdjacentHTML('afterbegin', '<p class="cs-missing">No data for “' + slug + '”. Check that data/champions/' + slug + '.js is linked.</p>');
+    (document.querySelector('body > .site-bar') || document.body).insertAdjacentHTML(document.querySelector('body > .site-bar') ? 'afterend' : 'afterbegin', '<p class="cs-missing">No data for “' + slug + '”. Check that data/champions/' + slug + '.js is linked.</p>');
     return;
   }
 
@@ -572,7 +572,7 @@
             '<span class="syn-open-arrow">→</span></button>' +
           metaPanel('Best Partners', 'partners') + metaPanel('Best Teams', 'teams') +
         '</aside>' +
-        '<main class="cs-right">' + identityCard() +
+        '<main class="cs-right" id="main" tabindex="-1">' + identityCard() +        // the site bar's skip link comes here
           '<div class="cs-kit"><h2 class="cs-kit-title">Combat Kit</h2>' + leader + formBar +
             forms.map(function (f, i) { return '<div class="cs-form" data-form-body="' + i + '" id="form-' + esc(f.id) + '"' + (i ? ' hidden' : '') + '>' + kitHTML(f) + '</div>'; }).join('') +
           '</div>' +
@@ -586,7 +586,9 @@
   var mount = document.createElement('div');
   mount.className = 'cs-root';
   mount.innerHTML = page;
-  document.body.insertBefore(mount, document.body.firstChild);
+  // under the site bar (stamped into the stub by tools/site/sync_site_bar.py); a stub without one gets the sheet first, as before
+  var siteBar = document.querySelector('body > .site-bar');
+  document.body.insertBefore(mount, siteBar ? siteBar.nextSibling : document.body.firstChild);
   document.body.setAttribute('data-champion-name', C.name);
   document.body.setAttribute('data-champion-portrait', src(C.portrait));
   if (multi) document.body.setAttribute('data-syn-note', 'Synergies are shared across all forms. Passive abilities granted by synergies persist between transformations.');

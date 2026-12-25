@@ -104,12 +104,11 @@
   .sp-panel .sp-art { border-radius: 17px 17px 0 0; }
   .si-stats div { font-size: 14px; }
 }
-/* the narrowest phones (cards under 100px): the universe mark and the role badge share the card's top edge without touching */
-@media (max-width: 363px) {
-  .entity-index .role-badge { letter-spacing: 0; padding: 2px 3px; right: 4px; }
-  .entity-index .card-uni { left: 4px; }
-  .entity-index .card-uni img { max-width: 18px; }
-  .entity-index .card-uni.is-letter { width: 18px; height: 18px; }
+/* The narrowest phones: two cards a row, so the universe mark and the badge never touch. It is the last of the three steps of
+   css/champions-roster.css ("Phone cards: the universe mark and the badge"), which also has the tight step before it, at
+   the widths a role needs. A page whose badge is not a role sets its own widths (css/items-index.css). */
+@media (max-width: 346px) {
+  .entity-index .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .entity-index .filter-rail, .entity-index .spotlight-col.is-sheet { transition: none !important; }

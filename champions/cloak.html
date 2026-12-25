@@ -7,10 +7,40 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site-bar.css">
 <link rel="stylesheet" href="../css/synergies.css">
 <link rel="stylesheet" href="../css/champion-sheet.css">
 </head>
 <body data-champion="cloak">
+<!-- SITE BAR: written by tools/site/sync_site_bar.py from data/site-nav.js -->
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="site-bar"><div class="site-bar-in">
+  <a class="site-brand wm" href="../index.html" aria-label="Champions Ultimate Edition, home"><b>CHAMPI<i class="wm-o"></i>NS</b><span>ULTIMATE EDITION</span></a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="../champions.html" aria-current="true">Champions</a>
+    <a href="../links.html">Links</a>
+    <a href="../items.html">Items</a>
+    <a href="../summons.html">Summons</a>
+    <a href="../enemies.html">Enemies</a>
+    <a href="../battlefields.html">Battlefields</a>
+    <a href="../artifacts.html">Artifacts</a>
+    <a href="../catechism.html">The Catechism</a>
+    <a href="../lore.html" data-no-swap>The Archive</a>
+  </nav>
+  <details class="site-menu"><summary>Menu</summary>
+    <nav aria-label="Site">
+      <a href="../champions.html" aria-current="true">Champions</a>
+      <a href="../links.html">Links</a>
+      <a href="../items.html">Items</a>
+      <a href="../summons.html">Summons</a>
+      <a href="../enemies.html">Enemies</a>
+      <a href="../battlefields.html">Battlefields</a>
+      <a href="../artifacts.html">Artifacts</a>
+      <a href="../catechism.html">The Catechism</a>
+      <a href="../lore.html" data-no-swap>The Archive</a>
+    </nav></details>
+</div></header>
+<!-- /SITE BAR -->
 <!-- This sheet is drawn from data/champions/cloak.js by js/champion-sheet.js.
      Edit the data file, not this page. -->
 <noscript><p>This Champion sheet needs JavaScript. Its content lives in <a href="../data/champions/cloak.js">data/champions/cloak.js</a>. <a href="../champions.html">Back to Champions</a></p></noscript>
@@ -30,6 +60,7 @@
 <script src="../data/champions/cloak.js"></script>
 <script src="../js/term-tips.js"></script>
 <script src="../js/champion-sheet.js"></script>
+<script src="../js/site-page.js"></script>
 <script src="../lore/archive-shell.js"></script>
 <script src="../js/synergies.js" defer></script>
 </body>

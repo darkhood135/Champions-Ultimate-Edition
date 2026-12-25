@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site-bar.css">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -15,14 +16,16 @@
     background: #0d0e11;
     color: #f0f1f3;
     line-height: 1.55;
-    padding: 36px 28px;
     min-height: 100vh;
   }
 
+  /* the page's padding is the sheet's, not the body's, so the site bar above it runs the full width (1376px = 1320px + the two sides) */
   .sheet {
-    max-width: 1320px;
+    max-width: 1376px;
     margin: 0 auto;
+    padding: 36px 28px;
   }
+  .sheet:focus { outline: none; }      /* the skip link's target */
 
   /* ====================== BACK LINK ====================== */
   .back-link {
@@ -781,7 +784,36 @@
 </style>
 </head>
 <body>
-<div class="sheet">
+<!-- SITE BAR: written by tools/site/sync_site_bar.py from data/site-nav.js -->
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="site-bar"><div class="site-bar-in">
+  <a class="site-brand wm" href="../index.html" aria-label="Champions Ultimate Edition, home"><b>CHAMPI<i class="wm-o"></i>NS</b><span>ULTIMATE EDITION</span></a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="../champions.html">Champions</a>
+    <a href="../links.html">Links</a>
+    <a href="../items.html">Items</a>
+    <a href="../summons.html">Summons</a>
+    <a href="../enemies.html">Enemies</a>
+    <a href="../battlefields.html" aria-current="true">Battlefields</a>
+    <a href="../artifacts.html">Artifacts</a>
+    <a href="../catechism.html">The Catechism</a>
+    <a href="../lore.html" data-no-swap>The Archive</a>
+  </nav>
+  <details class="site-menu"><summary>Menu</summary>
+    <nav aria-label="Site">
+      <a href="../champions.html">Champions</a>
+      <a href="../links.html">Links</a>
+      <a href="../items.html">Items</a>
+      <a href="../summons.html">Summons</a>
+      <a href="../enemies.html">Enemies</a>
+      <a href="../battlefields.html" aria-current="true">Battlefields</a>
+      <a href="../artifacts.html">Artifacts</a>
+      <a href="../catechism.html">The Catechism</a>
+      <a href="../lore.html" data-no-swap>The Archive</a>
+    </nav></details>
+</div></header>
+<!-- /SITE BAR -->
+<div class="sheet" id="main" tabindex="-1">
 
   <a href="../battlefields.html" class="back-link">← Back to Battlefields</a>
 
@@ -1229,5 +1261,6 @@
     </div>
   </section>
 </div>
+<script src="../js/site-page.js"></script>
 </body>
 </html>

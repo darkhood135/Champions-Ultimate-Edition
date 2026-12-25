@@ -10,7 +10,8 @@ Plan: Project doc claude/link-pages-overhaul-plan.md.
 The list of sections is data/site-nav.js. Run this after changing it. Each page keeps the bar between
 two comment markers; everything outside them is left alone. PAGES below says which pages have it and
 which section each belongs to. The styles are in css/site-bar.css, the brand's wordmark included.
-A page listed here without the markers, cut short or with Windows line endings stops the whole run.
+A page listed here without the markers, cut short or with mixed line endings stops the whole run. The bar is
+written with the page's own line endings (15 of the Champion stubs have Windows ones), so a page's line endings never change.
 Exit code: 0 in step (or written), 1 changes waiting (report only), 2 problems.
 Needs Node, to read data/site-nav.js.
 """
@@ -19,8 +20,12 @@ from pathlib import Path
 
 # (pages, section id); later page types join here. None: a page that belongs to no section, so the bar marks nothing as current (the home page)
 PAGES = [("links/*.html", "links"), ("links.html", "links"), ("champions.html", "champions"), ("index.html", None), ("summons.html", "summons"), ("summons/*.html", "summons"),
-         ("items.html", "items"), ("items/*.html", "items")]
+         ("items.html", "items"), ("items/*.html", "items"),
+         # 2026-12-25: the Champion sheets (stubs; js/champion-sheet.js draws the sheet under the bar) and the hand-written battlefield pages
+         ("champions/*.html", "champions"), ("battlefields.html", "battlefields"), ("battlefields/*.html", "battlefields"), ("battlefield-template.html", "battlefields")]
 SKIP = {"summons/template.html"}    # the old hand-written starting point: no bar, and due to be deleted (summons pages rework, part 2)
+# a page stamped as if it were somewhere else: the battlefield template is copied into battlefields/, and its other paths are already written for there
+AS = {"battlefield-template.html": "battlefields/template.html"}
 HOME = "index.html"
 
 OPEN = "<!-- SITE BAR: written by tools/site/sync_site_bar.py from data/site-nav.js -->"
@@ -65,10 +70,11 @@ def main():
             if page in SKIP: continue
             raw = p.read_bytes(); text = raw.decode("utf-8"); count += 1
             if text.count("</html>") != 1 or not text.rstrip().endswith("</html>"): problems.append(page + ": doesn't end with one </html>"); continue
-            if "\r" in text: problems.append(page + ": has Windows line endings"); continue
+            nl = "\r\n" if "\r\n" in text else "\n"
+            if "\r" in text.replace("\r\n", "") or (nl == "\r\n" and text.count("\n") != text.count("\r\n")): problems.append(page + ": has mixed line endings"); continue
             if text.count(OPEN) != 1 or text.count(CLOSE) != 1: problems.append(page + ": no site bar markers"); continue
             a, b = text.index(OPEN), text.index(CLOSE) + len(CLOSE)
-            new = (text[:a] + bar(nav, section, page) + text[b:]).encode("utf-8")
+            new = (text[:a] + bar(nav, section, AS.get(page, page)).replace("\n", nl) + text[b:]).encode("utf-8")
             if new != raw: changes.append((page, p, raw, new))
     print("sync_site_bar · %s\n%d pages · %d sections" % (root, count, len(nav)))
     if problems:

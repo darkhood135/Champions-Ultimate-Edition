@@ -50,19 +50,27 @@
 .it-facts dd { text-align: right; }
 
 /* ---------- phones: three cards a row ----------
-   A type's name is longer than a role's, so the badge is tighter and the universe mark smaller; a battlefield is a pin
-   and a number when a creator's face shares the line. Under 364px two cards a row, so the mark and the badge never touch. */
+   A battlefield is a pin and a number when a creator's face shares the line. */
 @media (max-width: 999px) {
-  .items-index .role-badge { letter-spacing: 0; padding: 2px 4px; right: 5px; }
-  .items-index .card-uni { left: 5px; }
-  .items-index .card-uni img { max-width: 16px; height: 16px; }
-  .items-index .card-uni.is-letter { width: 16px; height: 16px; }
   .items-index .champion-image.it-tile span { font-size: 32px; }
   .items-index .it-faces + .it-map .it-map-l { display: none; }
   .items-index .it-faces + .it-map .it-map-n { display: inline; }
   .it-facts div { gap: 14px; }
 }
-@media (max-width: 363px) {
+/* The universe mark and the type badge: the three steps of css/champions-roster.css ("Phone cards: the universe mark and
+   the badge"), at the widths an item's type needs. CONSUMABLE is the widest (84px roomy), so the tight step starts
+   under 421px and two cards a row under 381px. Outside 381 to 420px the card is the roomy one, so the role pages' own
+   tight step (347 to 385px) is put back here where it would reach an item's card. */
+@media (min-width: 381px) and (max-width: 420px) {
+  .items-index .role-badge { letter-spacing: 0; padding: 2px 3px; right: 4px; }
+  .items-index .card-uni { left: 4px; }
+  .items-index .card-uni img { max-width: 16px; height: 16px; }
+  .items-index .card-uni.is-letter { width: 16px; height: 16px; }
+}
+@media (max-width: 380px) {
   .items-index .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .items-index .role-badge { padding: 2px 5px; right: 5px; }
+  .items-index .role-badge { letter-spacing: 0.2px; padding: 2px 5px; right: 5px; }
+  .items-index .card-uni { left: 6px; }
+  .items-index .card-uni img { max-width: 22px; height: 16px; }
+  .items-index .card-uni.is-letter { width: 20px; height: 20px; }
 }

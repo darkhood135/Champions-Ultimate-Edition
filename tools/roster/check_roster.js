@@ -557,6 +557,51 @@ const KNOWN = new Map();
     if (lookup('css/site-bar.css') !== 'ok') rosterFrame.push('css/site-bar.css does not exist');
     if (!/^@import url\("site-bar\.css"\);/m.test(fs.readFileSync(path.join(ROOT, 'css/site.css'), 'utf8'))) rosterFrame.push('css/site.css does not import site-bar.css: the link pages and links.html would lose the bar\'s styles');
   }
+  /* ---- d2. The Champion sheets and the battlefield pages took the site bar on 2026-12-25 (tools/site/sync_site_bar.py stamps it;
+          record: Project doc claude/site-bar-sheets-plan.md). A stub's bar is in the page; js/champion-sheet.js draws the sheet
+          under it. The battlefield pages are hand-written: only what the bar needs is checked. ---- */
+  const barPages = [];
+  {
+    const navOf = (html) => all(/<nav[^>]*aria-label="Site">([\s\S]*?)<\/nav>/g, html).map((m) => all(/<a ([^>]*)>([^<]*)<\/a>/g, m[1])
+      .map((a) => (/href="([^"]*)"/.exec(a[1]) || [])[1] + '|' + unesc(a[2]) + '|' + ((/aria-current="([^"]*)"/.exec(a[1]) || [])[1] || '') + '|' + (/data-no-swap/.test(a[1]) ? 'no-swap' : '')).join('\n'));
+    const barOf = (up, section, page) => (ctx.SITE_NAV || []).map((n) => up + n.href + '|' + n.label + '|' + (n.id === section ? (n.href === page ? 'page' : 'true') : '') + '|' + (/^lore/.test(n.href) ? 'no-swap' : '')).join('\n');
+    const whole = (html) => (html.match(/<\/html>/g) || []).length === 1 && /<\/html>\s*$/.test(html);
+    const common = (page, html, up, section) => {
+      const navs = navOf(html);
+      if (navs.length !== 2 || navs.some((n) => n !== barOf(up, section, page))) barPages.push(page + ': its site bar differs from data/site-nav.js (run tools/site/sync_site_bar.py --apply)');
+      if (all(/<a class="skip-link" href="#main">/g, html).length !== 1 || all(/class="skip-link"/g, html).length !== 1) barPages.push(page + ': should have one skip link, to #main');
+      if (!new RegExp('<body[^>]*>\\r?\\n<!-- SITE BAR: ').test(html)) barPages.push(page + ': the site bar should be the first thing in <body>');
+      if (/<body[^>]*data-page/.test(html)) barPages.push(page + ': data-page on <body> would make js/site-page.js take over ARCHIVE_PAGE_ENTRY');
+    };
+    const stubs = fs.existsSync(path.join(ROOT, 'champions')) ? fs.readdirSync(path.join(ROOT, 'champions')).filter((f) => /\.html$/.test(f)).sort() : [];
+    for (const f of stubs) {
+      const page = 'champions/' + f, html = fs.readFileSync(path.join(ROOT, page), 'utf8');
+      if (!whole(html)) { barPages.push(page + ': does not end with one </html>'); continue; }
+      first(page + ' stylesheets', all(/<link rel="stylesheet" href="([^"]*)">/g, html).map((m) => m[1]), ['../css/site-bar.css', '../css/synergies.css', '../css/champion-sheet.css'], barPages);
+      common(page, html, '../', 'champions');
+      if (!/<script src="\.\.\/js\/champion-sheet\.js"><\/script>\r?\n<script src="\.\.\/js\/site-page\.js"><\/script>\r?\n<script src="\.\.\/lore\/archive-shell\.js"><\/script>/.test(html)) barPages.push(page + ': js/champion-sheet.js, js/site-page.js and lore/archive-shell.js should follow each other, in that order');
+      if (/id="main"/.test(html)) barPages.push(page + ': has an id="main" of its own (js/champion-sheet.js writes the sheet\'s <main id="main">)');
+    }
+    if (stubs.length) {
+      const js = fs.readFileSync(path.join(ROOT, 'js/champion-sheet.js'), 'utf8'), css = fs.readFileSync(path.join(ROOT, 'css/champion-sheet.css'), 'utf8');
+      if (all(/<main class="cs-right" id="main" tabindex="-1">/g, js).length !== 1) barPages.push('js/champion-sheet.js: should write one <main class="cs-right" id="main" tabindex="-1"> (the skip link\'s target)');
+      if (!/siteBar \? siteBar\.nextSibling : document\.body\.firstChild/.test(js)) barPages.push('js/champion-sheet.js: should put the sheet after the site bar, not before it');
+      for (const m of all(/\{([^{}]*position:\s*sticky[^{}]*)\}/g, css)) { const z = /z-index:\s*(-?\d+)/.exec(m[1]); if (z && +z[1] >= 30) barPages.push('css/champion-sheet.css: something sticky has z-index ' + z[1] + ' (30 or more lies over the site bar\'s open menu)'); }
+    }
+    // the template is stamped as the copy it will become (battlefields/<slug>.html): its other paths are written for there too
+    const fields = ['battlefields.html', 'battlefield-template.html'].concat(fs.existsSync(path.join(ROOT, 'battlefields')) ? fs.readdirSync(path.join(ROOT, 'battlefields')).filter((f) => /\.html$/.test(f)).sort().map((f) => 'battlefields/' + f) : []);
+    for (const page of fields) {
+      if (lookup(page) !== 'ok') { barPages.push(page + ': missing'); continue; }
+      const html = fs.readFileSync(path.join(ROOT, page), 'utf8'), up = page === 'battlefields.html' ? '' : '../';
+      if (!whole(html)) { barPages.push(page + ': does not end with one </html>'); continue; }
+      if (all(new RegExp('<link rel="stylesheet" href="' + up.replace(/\./g, '\\.') + 'css/site-bar\\.css">\\r?\\n<style>', 'g'), html).length !== 1) barPages.push(page + ': should load ' + up + 'css/site-bar.css on the line before its own <style>');
+      common(page, html, up, 'battlefields');
+      if (all(/ id="main" tabindex="-1"/g, html).length !== 1 || all(/ id="main"/g, html).length !== 1) barPages.push(page + ': should have one id="main" tabindex="-1" (the skip link\'s target)');
+      if (!new RegExp('<script src="' + up.replace(/\./g, '\\.') + 'js/site-page\\.js"></script>\\s*</body>').test(html)) barPages.push(page + ': ' + up + 'js/site-page.js should be the last script in the body (Esc and a press outside close the bar\'s menu)');
+      const body = /(?:^|\n)\s*body\s*\{([^}]*)\}/.exec(html);
+      if (body && /padding|margin/.test(body[1])) barPages.push(page + ': padding or margin on body would keep the site bar off the window\'s edges (put it on the page\'s own wrapper)');
+    }
+  }
   /* ---- e. index.html, the home page: written whole by tools/site/sync_home.py from data/home.js and the data files. What it
           should say is worked out here again, without that script: the menu (data/site-nav.js, in order, in its two groups) with
           every count, the featured Champion (finished, with a backdrop of their own, both images credited or said to be
@@ -1334,6 +1379,7 @@ const KNOWN = new Map();
   check('ERROR', 'Link pages whose effect rows differ from the data' + FIX, effects);
   check('ERROR', 'links.html with the wrong frame: body tag, stylesheets, scripts or site bar' + FIX, indexFrame);
   check('ERROR', 'champions.html with the wrong frame: stylesheets, scripts, skip link, site bar or grid', rosterFrame);
+  check('ERROR', 'Champion sheets or battlefield pages without what the site bar needs (stylesheet, bar, skip link and its target, scripts)', barPages);
   check('ERROR', 'links.html differs from the data: categories, order, counts, portraits or Leaders' + FIX, index);
   check('ERROR', 'index.html (the home page) with the wrong frame: body tag, stylesheets, scripts or site bar (run tools/site/sync_home.py --apply)', homeFrame);
   check('ERROR', 'index.html (the home page) differs from the data: menu, counts, featured Champion, Archive pages or credits (run tools/site/sync_home.py --apply)', home);

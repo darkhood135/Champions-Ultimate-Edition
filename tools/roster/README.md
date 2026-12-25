@@ -53,6 +53,22 @@ Checks `data/roster.js` against the 40 data files, the sheets, the images, `LINK
   credits (or "Artist uncredited"); every Archive pick is a built page, in order; "Art on this page" has a credit for every
   picture the page shows; the name's colour reads at 4.5:1; and its frame (stylesheets, its two scripts and no other, a site
   bar with no current section). `tools/site/sync_home.py` fixes these. Worked out here without that script
+- the summons (2026-12-23), worked out here without `tools/site/sync_summons.py`, which fixes most of them:
+  - every summon belongs to exactly one Champion (the one whose `summons` lists it) and has a data file, and no file is left
+    without a summoner
+  - every summon file has its fields, a known role, duration and stats, and tags that are in `data/tags.js` or
+    `data/summon-tags.js` (never both; a summon-only tag needs one of the six categories and a definition); and at least one
+    ability of its summoner names it
+  - `data/summons.js` is in step with the summon files, in roster order of the summoners
+  - each sheet's frame (body tag, stylesheets, its four scripts in order, site bar), and each sheet word for word: names,
+    numbers, lines, tags, colours, the credit, the summoner's abilities, links, statuses and bold, with no words left over.
+    Statuses are held to what the item sheets are (below)
+  - `summons.html`'s frame (what it tells `js/entity-index.js`, the ids it needs) and the page against the data: every card
+    and its order, every filter pill and its count, every spotlight panel
+  - a summon picture with no entry in `data/image-credits.js` is a warning (the sheet says "Artist uncredited"); it becomes
+    an error once every summon has one
+  - `summons/template.html`, the old hand-written starting point, is passed over here and by `sync_site_bar.py` (`SKIP`)
+    until it is deleted
 - the items (2026-12-23), worked out here without `tools/site/sync_items.py`, which fixes most of them:
   - every item file has its fields, a known type and universe, and tags that are in `data/tags.js` or `data/item-tags.js`
     (never both; an item-only tag needs one of the six categories and a definition); a Trinket has no target or range
@@ -273,3 +289,35 @@ The test hook has `state().uni` and `universes()`; `shelves()` and `state().view
 `check_roster.js`: the strips warning is gone, and the champions.html frame check also wants one empty grid and no view
 switch or shelves. `preview.py`'s "Row 4, mid-crossfade" depends on a track starting within 300 ms and can fail on a
 busy machine; run it again by itself before reading anything into it.
+
+# Phone cards (2026-12-25)
+
+One rule for the three pages with cards (record: Project doc `claude/phone-cards-plan.md`): the universe mark and the badge
+are never nearer than 4px on a phone. On this page the role badge ran into the mark at 374px and under ("SUMMONER" by 18px at
+320px). Now the phone card takes three steps as the window narrows: roomy from 386px, tight (16px mark, the badge without its
+letter-spacing) from 347 to 385px, two cards a row at 346px and under, where the card is roomy again.
+
+    python cardmarks.py     # the 22nd script. All nine roles written into every card at every width from 320 to 999px,
+                            # with Finished only on and off (414 cards): never under 4px between mark and badge; two
+                            # cards a row at 346px, three at 347px
+
+It calls `tools/site/card_marks.py`, which `test_items.py` and `test_summons.py` use for their pages. The other 21 scripts run
+as they were. `css/champions-roster.css` has the tight step; `js/champions-roster.js` (`MQ_NARROW`, `NARROW_COLS`) the two
+cards a row, because this page counts its columns in script.
+
+# The site bar on the Champion sheets and the battlefield pages (2026-12-25)
+
+`check_roster.js` has one more check, "Champion sheets or battlefield pages without what the site bar needs" (record: Project
+doc `claude/site-bar-sheets-plan.md`):
+
+- every `champions/*.html`: the three stylesheets in order (`css/site-bar.css` first), the bar as the first thing in the body
+  and the same as `data/site-nav.js` with Champions marked, one skip link, `js/champion-sheet.js` then `js/site-page.js` then
+  `lore/archive-shell.js`, no `data-page` and no `id="main"` of its own
+- `js/champion-sheet.js` writes `<main class="cs-right" id="main" tabindex="-1">` and puts the sheet after the bar;
+  nothing sticky in `css/champion-sheet.css` has a `z-index` of 30 or more (the form bar's is 29)
+- `battlefields.html`, `battlefields/*.html` and `battlefield-template.html`: `css/site-bar.css` on the line before the page's
+  `<style>`, the bar first in the body with Battlefields marked, one skip link and one `id="main" tabindex="-1"`,
+  `js/site-page.js` as the last script, no padding or margin on `body`
+
+In a browser: `tools/site/test_bar_pages.py`. The stub check that was already here (`js/term-tips.js` before
+`js/champion-sheet.js`) is unchanged.

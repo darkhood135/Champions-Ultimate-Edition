@@ -81,6 +81,7 @@ body[data-champion] .axa-bd-shade { background: linear-gradient(180deg, rgba(13,
 .cs-pn-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; }
 .cs-grid { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 22px; align-items: start; }
 .cs-left, .cs-right { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.cs-right:focus { outline: none; }        /* <main id="main">: the site bar's skip link comes here */
 .cs-bottom { display: flex; flex-direction: column; gap: 14px; margin-top: 22px; }
 
 .cs-panel {
@@ -287,7 +288,7 @@ a.cs-btn { color: var(--accent-hi); border-color: color-mix(in srgb, var(--accen
 
 /* form bar */
 .cs-formbar {
-  position: sticky; top: 10px; z-index: 40; margin-top: 18px;
+  position: sticky; top: 10px; z-index: 29; margin-top: 18px;        /* under the site bar's 30: its open phone menu hangs over the sheet */
   display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; overflow: hidden;
   border: 1px solid var(--line); border-radius: 12px; background: rgba(16,18,22,.95);
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 8px 24px rgba(0,0,0,.35);
