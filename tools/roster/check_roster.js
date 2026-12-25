@@ -402,6 +402,16 @@ const KNOWN = new Map();
   // an effect line on a page, back in the data's own markup
   const back = (h) => unesc(h.replace(/<\/?b>/g, '**').replace(/<\/?em>/g, '*').replace(/<[^>]*>/g, ''));
   const first = (page, have, want, list) => { if (have.join('\n') === want.join('\n')) return; let i = 0; while (have[i] === want[i]) i++; list.push(page + ': has "' + (have[i] || 'nothing') + '", should be "' + (want[i] || 'nothing') + '"'); };
+  /* A status named in quotes on an effect row is the term the sheets draw (2026-12-25; tools/site/sync_summons.py, status_term()):
+     its name and its tier's colour are in the page, and js/term-tips.js opens its box from data/statuses.js. A file that cannot
+     be read here is reported by the check of the box itself, further down. */
+  let ST7 = {}, TC7 = {};
+  try { load('data/statuses.js', true); ST7 = ctx.STATUSES || {}; } catch (e) { /* reported below */ }
+  try { TC7 = vm.runInNewContext('(' + /\bvar TIERS = (\{[^}]*\});/.exec(fs.readFileSync(path.join(ROOT, 'js/term-tips.js'), 'utf8'))[1] + ')'); } catch (e) { /* reported below */ }
+  const termsWant = (l) => [...String(l).matchAll(/"([^"]+)"/g)].map((m) => m[1]).filter((n) => ST7[n]).map((n) => n + ' | ' + n + ' | ' + (TC7[ST7[n].tier] || '#9aa0ab'));
+  const termsHave = (h) => { const st = all(/&quot;<span class="cs-term cs-term--status" tabindex="0" data-term="status" data-name="([^"]*)" style="--tc:([^"]*)">([^<]*)<\/span>&quot;/g, h);
+    return st.map((a) => unesc(a[1]) + ' | ' + unesc(a[3]) + ' | ' + a[2]).concat((h.match(/\bcs-term\b(?!-)/g) || []).length !== st.length ? ['a term that is not written as the script writes it'] : []); };
+  const PAGE_STYLES = ['../css/site.css', '../css/term-tips.css', '../css/link-page.css'], PAGE_SCRIPTS = ['../data/statuses.js', '../js/term-tips.js', '../js/site-page.js', '../lore/archive-shell.js'];
   for (const [href, name] of pageOf) {
     if (lookup(href) === 'missing') continue;
     const html = fs.readFileSync(path.join(ROOT, actualCase(href)), 'utf8'), L = LINKS[name], M = model[name], want = carriers[name];
@@ -414,7 +424,10 @@ const KNOWN = new Map();
     const tag = (/<body[^>]*>/.exec(html) || [''])[0], tagWant = '<body data-page="link" data-cat="' + L.category + '" data-universe="' + uni + '">';
     if (tag !== tagWant) frame.push(href + ': ' + (tag || 'no body tag') + ' · should be ' + tagWant);
     if (L.universe && !hasBackdrop.has(L.universe)) frame.push('data/links.js: ' + name + ' has universe "' + L.universe + '", which has no backdrop in ambience.js');
-    ['css/site.css', 'css/link-page.css'].filter((f) => !html.includes('<link rel="stylesheet" href="../' + f + '">')).forEach((f) => frame.push(href + ': ' + f + ' is not loaded'));
+    // css/term-tips.css (a term and its box) between the site's styles and the page's own, which puts the term in front of its row's link;
+    // data/statuses.js and js/term-tips.js (the box a status name opens) before js/site-page.js; the shell last
+    first(href + ' stylesheets', all(/<link rel="stylesheet" href="([^"]*)">/g, html).map((m) => m[1]), PAGE_STYLES, frame);
+    first(href + ' scripts', all(/<script src="([^"]*)"><\/script>/g, html).map((m) => m[1]), PAGE_SCRIPTS, frame);
     if (!/<script src="\.\.\/js\/site-page\.js"><\/script>\s*<script src="\.\.\/lore\/archive-shell\.js"><\/script>\s*<\/body>/.test(html)) frame.push(href + ': js/site-page.js and then lore/archive-shell.js should be the last things in the body');
     const navs = all(/<nav[^>]*aria-label="Site">([\s\S]*?)<\/nav>/g, html).map((m) => all(/<a ([^>]*)>([^<]*)<\/a>/g, m[1])
       .map((a) => (/href="([^"]*)"/.exec(a[1]) || [])[1] + '|' + unesc(a[2]) + '|' + (/aria-current=/.test(a[1]) ? 'current' : '') + '|' + (/data-no-swap/.test(a[1]) ? 'no-swap' : '')).join('\n'));
@@ -458,8 +471,12 @@ const KNOWN = new Map();
       const b = (new RegExp('id="' + sec + '">[\\s\\S]*?<ul class="rows">([\\s\\S]*?)</ul>').exec(body) || ['', ''])[1];
       const have = b.split('<li class="row">').slice(1).flatMap((x) => [one(/champions\/([^"]+)\.html" class="who"/, x) + ' | ' + one(/class="who">([^<]*)/, x) + ' | ' + one(/data-role="([^"]*)"/, x) + ' ' + one(/data-role="[^"]*">([^<]*)/, x) + ' | ' + one(/<img src="([^"]*)"/, x),
         ...x.split('<div class="effect">').slice(1).flatMap((y) => [one(/class="src[^"]*">([^<]*)/, y) + ' / ' + one(/class="ability">([^<]*)/, y), ...all(/<p class="fx">([\s\S]*?)<\/p>/g, y).map((m) => back(m[1]))])]);
+      const lines = M[sec].flatMap((r) => r.fx.flatMap((f) => [...f.at].sort((x, y) => x - y).map((i) => f.a.lines[i])));
       first(href + ' ' + sec, have, M[sec].flatMap((r) => [who(r.slug) + ' | ' + pic(r.slug), ...r.fx.flatMap((f) => [f.a.chip + ' / ' + f.a.name, ...[...f.at].sort((x, y) => x - y).map((i) => f.a.lines[i])])]), effects);
+      // and each line's statuses: the term as the script writes it, a known status, its tier's colour; nothing else is a term
+      first(href + ' ' + sec + ', the status terms', all(/<p class="fx">([\s\S]*?)<\/p>/g, b).flatMap((m) => termsHave(m[1]).map((t) => back(m[1]) + ' > ' + t)), lines.flatMap((l) => termsWant(l).map((t) => l + ' > ' + t)), effects);
     }
+    if ((body.replace(/<p class="fx">[\s\S]*?<\/p>/g, '').match(/\bcs-term\b/g) || []).length) effects.push(href + ': has a term outside an effect line');
     all(/<span class="ln" data-cat="(\w+)">([^<]*)<\/span>/g, body).forEach((m) => { if (!LINKS[unesc(m[2])] || LINKS[unesc(m[2])].category !== m[1]) effects.push(href + ': "' + m[2] + '" has the wrong colour'); });
     if (/No Leader Ability, supporting effect or opposing effect/.test(body) !== !(M.leaders.length + M.supporting.length + M.opposing.length)) effects.push(href + ': the "no effect names this link" line is wrong');
   }
@@ -477,6 +494,7 @@ const KNOWN = new Map();
       ['css/site.css', 'css/links-index.css'].filter((f) => !html.includes('<link rel="stylesheet" href="' + f + '">')).forEach((f) => indexFrame.push(INDEX + ': ' + f + ' is not loaded'));
       ['css/links-index.css', 'js/links-index.js', 'data/roster.js'].filter((f) => lookup(f) !== 'ok').forEach((f) => indexFrame.push(INDEX + ': ' + f + ' does not exist'));
       if (!/<script src="data\/roster\.js"><\/script>\s*<script src="js\/links-index\.js"><\/script>/.test(html)) indexFrame.push(INDEX + ': data/roster.js and then js/links-index.js (the search) should be loaded');
+      if (/\bcs-term\b|term-tips\.|data\/statuses\.js/.test(html)) indexFrame.push(INDEX + ': has a term, or loads css/term-tips.css, js/term-tips.js or data/statuses.js (the index has no effect rows)');
       if (!/<script src="js\/site-page\.js"><\/script>\s*<script src="lore\/archive-shell\.js"><\/script>\s*<\/body>/.test(html)) indexFrame.push(INDEX + ': js/site-page.js and then lore/archive-shell.js should be the last things in the body');
       const barWant = (ctx.SITE_NAV || []).map((n) => n.href + '|' + n.label + '|' + (n.id === 'links' ? 'current' : '') + '|' + (/^lore/.test(n.href) ? 'no-swap' : '')).join('\n');
       const navs = all(/<nav[^>]*aria-label="Site">([\s\S]*?)<\/nav>/g, html).map((m) => all(/<a ([^>]*)>([^<]*)<\/a>/g, m[1])
@@ -680,6 +698,16 @@ const KNOWN = new Map();
       if (js) { const t = fs.readFileSync(path.join(ROOT, 'js/term-tips.js'), 'utf8');
         if (!/window\.TermTips = \{/.test(t) || !/builders\.status = function/.test(t) || !/\}\)\(\);\s*$/.test(t)) tipsFrame.push('js/term-tips.js: cut short, or without TermTips or its status box'); }
       if (!Object.keys(STATUS).length) tipsFrame.push('data/statuses.js defines no statuses');
+      // the styles (2026-12-25): css/term-tips.css holds the term and the box; css/champion-sheet.css imports it before any rule
+      // (an @import after a rule is ignored), which is how Champion, item and summon sheets get it; link pages load it themselves
+      if (lookup('css/term-tips.css') !== 'ok') tipsFrame.push('css/term-tips.css does not exist: no term is marked and the box has no style');
+      else { const c = fs.readFileSync(path.join(ROOT, 'css/term-tips.css'), 'utf8'), strip = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '');
+        ['.cs-term--status {', '.cs-term:focus-visible {', '.cs-term-tip {', '.cs-term-tip[hidden] {', '.cs-term-tip.is-pinned {', '.cs-tt-head {', '.cs-tt-sub {', '.cs-tt-body {', '.cs-tt-go {'].filter((r) => !c.includes(r)).forEach((r) => tipsFrame.push('css/term-tips.css: no rule ' + r.slice(0, -2)));
+        if ((strip(c).match(/\{/g) || []).length !== (strip(c).match(/\}/g) || []).length || !/\}\s*$/.test(c)) tipsFrame.push('css/term-tips.css: cut short');
+        if (/var\(--(?!tc\b|c\b|tt\b)/.test(strip(c))) tipsFrame.push('css/term-tips.css: reads a variable of the page it is on (only --tc, --c and --tt are its own): a link page does not have the sheets\u2019 tokens, and the box\u2019s grey text would be under 4.5:1 with a Champion sheet\u2019s --dim');
+        const sheetCss = lookup('css/champion-sheet.css') === 'ok' ? strip(fs.readFileSync(path.join(ROOT, 'css/champion-sheet.css'), 'utf8')) : '';
+        if (!/^\s*@import url\("term-tips\.css"\);/.test(sheetCss)) tipsFrame.push('css/champion-sheet.css does not import term-tips.css before its first rule: Champion, item and summon sheets lose the term\u2019s and the box\u2019s styles');
+        if (/\.cs-term(?:-tip|--status)?\s*[{,:[]|\.cs-tt-/.test(sheetCss)) tipsFrame.push('css/champion-sheet.css has a rule for a term or the box again: those live in css/term-tips.css'); }
       return js || {};
     })();
     // what an effect line's quoted names should be on the page, and what the page has: each status (name, the words shown,
@@ -687,10 +715,15 @@ const KNOWN = new Map();
     const quotedWant = (l) => { const q = [...l.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
       return q.filter((n) => STATUS[n]).map((n) => '  status: ' + n + ' | ' + n + ' | ' + (TIERS[STATUS[n].tier] || '#9aa0ab'))
         .concat(q.filter((n) => LINKS[n] && !STATUS[n]).map((n) => '  link: ../' + LINKS[n].href + ' | ' + n + ' | ' + LCOL[LINKS[n].category])); };
+    // a summary or a paragraph of a description (2026-12-25): its statuses are terms as on an effect line, and nothing else is
+    // (a link's name stays plain words there), so a link written into one is a difference
+    const proseWant = (l) => [...String(l).matchAll(/"([^"]+)"/g)].map((m) => m[1]).filter((n) => STATUS[n]).map((n) => '  status: ' + n + ' | ' + n + ' | ' + (TIERS[STATUS[n].tier] || '#9aa0ab'));
     const quotedHave = (li) => { const st = all(/<span class="cs-term cs-term--status" tabindex="0" data-term="status" data-name="([^"]*)" style="--tc:([^"]*)">([^<]*)<\/span>/g, li),
       ln = all(/<a class="cs-term cs-term--link" href="([^"]*)" style="--c:([^"]*)">([^<]*)<\/a>/g, li), n = (li.match(/\bcs-term\b(?!-)/g) || []).length;
       return st.map((a) => '  status: ' + un(a[1]) + ' | ' + un(a[3]) + ' | ' + a[2]).concat(ln.map((a) => '  link: ' + a[1] + ' | ' + un(a[3]) + ' | ' + a[2]),
         n !== st.length + ln.length ? ['  a term that is not written as the script writes it'] : []); };
+    // a term anywhere else on a sheet (the quote, the changelog, a panel): only effect lines, the summary and the description have them
+    const strayTerm = (html) => /\bcs-term\b(?!-)/.test(html.replace(/<ul class="cs-ab-effects">[\s\S]*?<\/ul>/g, '').replace(/<p class="(?:cs-tagline|it-desc)">[\s\S]*?<\/p>/g, '').replace(/<details class="ss-more">[\s\S]*?<\/details>/g, ''));
     const SHEET_SCRIPTS = ['../data/statuses.js', '../js/term-tips.js', '../js/site-page.js', '../lore/archive-shell.js'];   // a summon or item sheet's, in this order
     const num = (k, v) => (typeof v === 'string' ? v.replace(/x/g, '×') : Number(v).toLocaleString('en-US') + (PCT[k] ? '%' : ''));
     const metaOf = (a) => METAF.filter((m) => a[m[0]] != null && a[m[0]] !== '').map((m) => m[1] + ': ' + a[m[0]]).join(' · ');
@@ -809,7 +842,7 @@ const KNOWN = new Map();
         .concat(tags.length ? ['panel: Tags'] : [], ...CATS.filter(([cat]) => tags.some((t) => catOf(t) === cat)).map(([cat, col]) => ['tags: ' + cat + ' | ' + col].concat(tags.filter((t) => catOf(t) === cat).map((t) => 'tag: ' + t + ' | ' + ((TAGS[t] || STAGS[t]).def || '')))))
         .concat(['name: ' + s.name, 'subtitle: ' + s.subtitle, 'badge: cs-role | ' + s.role, 'badge: ss-duration | ' + s.duration], s.mount ? ['badge: ss-mount | Mount · how riding works → | ../catechism.html#mounting'] : [],
           ['badge: cs-release' + (rel.version !== 'v1.0.0' && out(rel.version) ? ' is-upcoming' : '') + ' | ' + (rel.version === 'v1.0.0' ? 'Launch · v1.0.0' : (out(rel.version) ? 'Coming in ' : 'Added in ') + rel.version) + ' | ' + day(rel.date),
-            'summary: ' + s.summary + '.', 'quote: “' + s.quote + '”'], (s.description || []).map((p) => 'description: ' + p), ['kit: Combat Kit Fixed kit — summons don’t swap abilities'])
+            'summary: ' + s.summary + '.'], proseWant(s.summary), ['quote: “' + s.quote + '”'], ...(s.description || []).map((p) => ['description: ' + p].concat(proseWant(p))), ['kit: Combat Kit Fixed kit — summons don’t swap abilities'])
         .concat(...[['basic', 'Basic Ability (Unique)'], ['specials', 'Special Abilities'], ['passives', 'Passive Abilities']].map(([g, label]) => { const mine = kit.filter((x) => x[0] === g);
           return mine.length ? ['group: ' + label].concat(...mine.map(([, slot, ck, a]) => cardWant(mine.length === 1, colors[ck] || colors.accent, a.name, slot, a, a.effects || []))) : []; }))
         .concat(named.length ? ['group: In ' + r.name + '’s kit'].concat(...named.map((x) => cardWant(named.length === 1, x.color, x.a.name, x.slot, x.a, x.lines))) : [])
@@ -836,9 +869,9 @@ const KNOWN = new Map();
         [/<h1 class="name cs-name">([\s\S]*?)<\/h1>/g, (m) => ['name: ' + txt(m[1])]],
         [/<p class="cs-real">([\s\S]*?)<\/p>/g, (m) => ['subtitle: ' + txt(m[1])]],
         [/<(span|a) class="cs-badge ([^"]*)"((?: [a-z]+="[^"]*")*)>([\s\S]*?)<\/\1>/g, (m) => ['badge: ' + m[2] + ' | ' + txt(m[4]) + (/ (?:title|href)="/.test(m[3]) ? ' | ' + un(at2(/(?:title|href)="([^"]*)"/, m[3])) : m[2].startsWith('cs-release') ? ' | ' : '')]],
-        [/<p class="cs-tagline">([\s\S]*?)<\/p>/g, (m) => ['summary: ' + marks(m[1])]],
+        [/<p class="cs-tagline">([\s\S]*?)<\/p>/g, (m) => ['summary: ' + marks(m[1])].concat(quotedHave(m[1]))],
         [/<blockquote class="cs-quote">([\s\S]*?)<\/blockquote>/g, (m) => ['quote: ' + marks(m[1])]],
-        [/<details class="ss-more"><summary class="cs-btn">Read full description<\/summary>([\s\S]*?)<\/details>/g, (m) => all(/<p>([\s\S]*?)<\/p>/g, m[1]).map((x) => 'description: ' + marks(x[1]))],
+        [/<details class="ss-more"><summary class="cs-btn">Read full description<\/summary>([\s\S]*?)<\/details>/g, (m) => [].concat(...all(/<p>([\s\S]*?)<\/p>/g, m[1]).map((x) => ['description: ' + marks(x[1])].concat(quotedHave(x[1]))))],
         [/<h2 class="cs-kit-title">([\s\S]*?)<\/h2>/g, (m) => ['kit: ' + txt(m[1])]],
         [/<h3 class="cs-divider"><span>([^<]*)<\/span><\/h3>/g, (m) => ['group: ' + un(m[1])]],
         [/<article class="cs-ab( is-full)?" style="--acc:([^"]*)"><header class="cs-ab-head"><h4 class="cs-ab-name">([^<]*)<\/h4><span class="cs-ab-slot">([^<]*)<\/span><\/header>(?:<div class="cs-ab-meta">([^<]*)<\/div>)?\s*<ul class="cs-ab-effects">([\s\S]*?)<\/ul><\/article>/g,
@@ -856,6 +889,7 @@ const KNOWN = new Map();
       let rest = html; found.forEach(([i, , n]) => { rest = rest.slice(0, i) + ' '.repeat(n) + rest.slice(i + n); });
       const left = txt(rest.slice(rest.indexOf('<div class="cs-root">'), rest.lastIndexOf('<script'))).replace(/[←→]/g, '').trim();
       if (left) sumSheet.push(href + ': has words the data does not give: "' + left.slice(0, 80) + '"' + FIXS);
+      if (strayTerm(html)) sumSheet.push(href + ': has a term outside an effect line, the summary and the description' + FIXS);
     });
 
     /* ---- summons.html: the index (part 2, 2026-12-23). One card and one spotlight panel per summon in roster order, and a
@@ -948,6 +982,7 @@ const KNOWN = new Map();
         let over = txt(rest.slice(rest.indexOf('<header class="page-header">'), rest.lastIndexOf('<div class="scrim"')).replace(/<(nav|h1)\b[\s\S]*?<\/\1>/g, ' '));
         FIXED.forEach((w) => { over = over.split(w).join(' '); });
         if (over.replace(/\s+/g, '')) sumPage.push(PAGE + ': has words the data does not give: "' + over.replace(/\s+/g, ' ').trim().slice(0, 80) + '"' + FIXS);
+        if (/\bcs-term\b/.test(html)) sumPage.push(PAGE + ': has a term (a status name there is plain words: only the sheets have terms)' + FIXS);
       }
     }
     (entries(path.join(ROOT, 'summons')) || []).filter((f) => f.endsWith('.html') && f !== 'template.html' && !sOrder.includes(f.slice(0, -5))).forEach((f) => sumSheet.push('summons/' + f + ': no data file and no summoner (a sheet is written from data/summons/<slug>.js)'));
@@ -1103,10 +1138,10 @@ const KNOWN = new Map();
           .concat(['name: ' + s.name, 'type: ' + s.type + ' → | ' + typeHref + ' | ' + s.type + ': how this type of item works, in The Catechism',
             'universe: ' + U.title + ' | ' + U.color + ' | ' + (U.emblem ? '../' + U.emblem : 'letter ' + String(U.title).replace(/^the\s+/i, '')[0].toUpperCase()),
             'release: cs-release' + (upcoming ? ' is-upcoming' : '') + ' | ' + (rel.version === 'v1.0.0' ? 'Launch · v1.0.0' : (out(rel.version) ? 'Coming in ' : 'Added in ') + rel.version) + ' | ' + day(rel.date),
-            'summary: ' + s.summary + '.', 'description: ' + s.description, 'kit: Effect ' + note])
+            'summary: ' + s.summary + '.'], proseWant(s.summary), ['description: ' + s.description], proseWant(s.description), ['kit: Effect ' + note])
           .concat(cardOf('h3', tcol, e.name, s.type, held ? 'Held' : ['Target: ' + e.target].concat(e.range ? ['Range: ' + e.range] : []).join(' · '), lines))
           .concat(...kits.map((k) => ['group: In ' + k.r.name + '’s kit'].concat(...k.cards.map((x) => cardOf('h4', x.color, x.a.name, x.slot, '', x.lines)))))
-          .concat(['panel: About', 'description: ' + s.description])
+          .concat(['panel: About', 'description: ' + s.description], proseWant(s.description))
           .concat((s.changelog || []).length ? ['panel: Changelog'] : [], ...(s.changelog || []).map((x) => ['log: ' + x.version + ' | ' + day(x.date)]
             .concat((x.changes || []).map((c) => 'change: ' + c.type + ' | ' + ({ buff: 'Buff', nerf: 'Nerf', rework: 'Rework' }[c.type] || c.type) + ' | ' + c.text), x.rationale ? ['why: ' + x.rationale] : [])));
 
@@ -1132,8 +1167,8 @@ const KNOWN = new Map();
           [/<a class="cs-badge cs-role it-type" href="([^"]*)" aria-label="([^"]*)">([\s\S]*?)<\/a>/g, (m) => ['type: ' + txt(m[3]) + ' | ' + m[1] + ' | ' + un(m[2])]],
           [/<span class="cs-badge it-uni" style="--uc:([^"]*)">(?:<img alt="" src="([^"]*)">|<span class="it-uni-l" aria-hidden="true">([^<]*)<\/span>)([^<]*)<\/span>/g, (m) => ['universe: ' + un(m[4]) + ' | ' + m[1] + ' | ' + (m[2] != null ? m[2] : 'letter ' + m[3])]],
           [/<span class="cs-badge (cs-release(?: is-upcoming)?)"(?: title="([^"]*)")?>([^<]*)<\/span>/g, (m) => ['release: ' + m[1] + ' | ' + un(m[3]) + ' | ' + un(m[2] || '')]],
-          [/<p class="cs-tagline">([\s\S]*?)<\/p>/g, (m) => ['summary: ' + marks(m[1])]],
-          [/<p class="it-desc">([\s\S]*?)<\/p>/g, (m) => ['description: ' + marks(m[1])]],
+          [/<p class="cs-tagline">([\s\S]*?)<\/p>/g, (m) => ['summary: ' + marks(m[1])].concat(quotedHave(m[1]))],
+          [/<p class="it-desc">([\s\S]*?)<\/p>/g, (m) => ['description: ' + marks(m[1])].concat(quotedHave(m[1]))],
           [/<h2 class="cs-kit-title">([\s\S]*?)<\/h2>/g, (m) => ['kit: ' + txt(m[1])]],
           [/<h3 class="cs-divider"><span>([^<]*)<\/span><\/h3>/g, (m) => ['group: ' + un(m[1])]],
           [/<article class="cs-ab is-full(?: it-effect)?" style="--acc:([^"]*)"><header class="cs-ab-head"><(h3|h4) class="cs-ab-name">([^<]*)<\/\2><span class="cs-ab-slot">([^<]*)<\/span><\/header>(?:<div class="cs-ab-meta">([^<]*)<\/div>)?<ul class="cs-ab-effects">([\s\S]*?)<\/ul><\/article>/g,
@@ -1153,6 +1188,7 @@ const KNOWN = new Map();
         let rest = html; got.forEach(([i, , n]) => { rest = rest.slice(0, i) + ' '.repeat(n) + rest.slice(i + n); });
         const left = txt(rest.slice(rest.indexOf('<div class="cs-root">'), rest.lastIndexOf('<script'))).replace(/[←→]/g, '').trim();
         if (left) itemSheet.push(href + ': has words the data does not give: "' + left.slice(0, 80) + '"' + FIXI);
+        if (strayTerm(html)) itemSheet.push(href + ': has a term outside an effect line, the summary and the description' + FIXI);
       });
       (entries(path.join(ROOT, 'items')) || []).filter((f) => f.endsWith('.html') && !iOrder.includes(f.slice(0, -5))).forEach((f) => itemSheet.push('items/' + f + ': no data file (a sheet is written from data/items/<slug>.js)'));
 
@@ -1261,6 +1297,7 @@ const KNOWN = new Map();
           let over = txt(rest.slice(rest.indexOf('<header class="page-header">'), rest.lastIndexOf('<div class="scrim"')).replace(/<(nav|h1)\b[\s\S]*?<\/\1>/g, ' '));
           FIXED.forEach((w) => { over = over.split(w).join(' '); });
           if (over.replace(/\s+/g, '')) itemPage.push(PAGE + ': has words the data does not give: "' + over.replace(/\s+/g, ' ').trim().slice(0, 80) + '"' + FIXI);
+          if (/\bcs-term\b/.test(html)) itemPage.push(PAGE + ': has a term (a status name there is plain words: only the sheets have terms)' + FIXI);
         }
       }
 
@@ -1303,7 +1340,7 @@ const KNOWN = new Map();
   check('ERROR', 'Summons with no summoner, two summoners or no data file (a summon belongs to the Champion whose `summons` lists it)', sumOwner);
   check('ERROR', 'Summon data files with a missing or unknown field, role, stat or tag, or that no ability of their summoner summons', sumData);
   check('ERROR', 'data/summons.js out of step with the summon data files', sumIndex);
-  check('ERROR', 'The box a status name opens on item and summon sheets: js/term-tips.js, its tier colours or data/statuses.js', tipsFrame);
+  check('ERROR', 'The box a status name opens on item and summon sheets and on link pages: js/term-tips.js, its tier colours, css/term-tips.css or data/statuses.js', tipsFrame);
   check('ERROR', 'Summon sheets with the wrong frame: body tag, stylesheets, scripts or site bar (run tools/site/sync_summons.py --apply)', sumFrame);
   check('ERROR', 'Summon sheets that differ from the data: any name, number, line, tag, colour, credit, status or link', sumSheet);
   check('ERROR', 'summons.html with the wrong frame: body tag, stylesheets, scripts, site bar or an id its script needs (run tools/site/sync_summons.py --apply)', sumPageFrame);

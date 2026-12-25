@@ -9,7 +9,7 @@
    so a Champion sheet is never touched. These rules came out of css/summon-sheet.css unchanged
    (the summon sheets' renders are the proof: 0 pixels differ); that is why some classes still
    start with ss- (.ss-by, .ss-quiet, .ss-kitnote). The pages have no script of their own; the box a status name opens
-   is js/term-tips.js, with css/champion-sheet.css's styles (.cs-term--status, .cs-term-tip).
+   is js/term-tips.js, with the styles of css/term-tips.css, which css/champion-sheet.css imports (.cs-term--status, .cs-term-tip).
    ===================================================================== */
 
 /* the page's accent is set on <body style="--accent: …">: a summon's is its summoner's, an item's its type's */

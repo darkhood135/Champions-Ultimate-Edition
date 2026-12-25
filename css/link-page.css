@@ -90,6 +90,10 @@
 .row-effects { display: flex; flex-direction: column; gap: 11px; min-width: 0; }
 .fx { margin-top: 3px; color: #d5d8de; font-size: 13.5px; }
 .fx b { color: #fff; font-weight: 700; }
+/* A status named in a line is a term (css/term-tips.css; js/term-tips.js opens its box). The row is covered by its Champion's
+   link (.who::after, above), so the term lies in front of it: over the term the mouse opens the box and a press stays on the
+   page; anywhere else on the row a press still opens the Champion. */
+.fx .cs-term { position: relative; z-index: 1; }
 
 /* ====================== NARROWER ====================== */
 @media (max-width: 1499px) { .rows { grid-template-columns: minmax(0, 1fr); } }
@@ -117,5 +121,7 @@
   .members .role-badge { top: 5px; right: 5px; padding: 3px 5px; letter-spacing: 0.3px; }
   .hon { width: 100%; min-width: 0; }
   .row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  /* a 40px press area around a status in a line, as on the sheets (css/entity-sheet.css): the line keeps its height */
+  .fx .cs-term--status::after { content: ""; position: absolute; left: -10px; right: -10px; top: -13px; bottom: -13px; }
 }
 @media (max-width: 359px) { .counts li > * { padding: 7px 0; font-size: 10px; letter-spacing: -0.2px; } }

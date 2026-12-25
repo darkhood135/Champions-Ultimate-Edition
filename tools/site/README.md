@@ -75,6 +75,9 @@ the data and run this. Plan and results: Project doc `claude/items-pages-plan.md
 - **Statuses** (2026-12-24): a status's name in "quotes" on an effect line or a kit card is written as the term a Champion
   sheet draws (`effect()` in `sync_summons.py`, which the summon sheets use too), and `js/term-tips.js` opens its box. See
   "A sheet of one entry" below. Other quoted names (the item's own, "Acid Spill", "Item") stay plain words.
+  Since 2026-12-25 the same holds for the one-line rule (`summary`) and the `description` on a sheet (`prose()` in
+  `sync_summons.py`). The description is in the page twice (one copy shows at any width), so a term in it is there twice.
+  `items.html` and `data/items.js` have no terms: a status name there is plain words.
 
 It stops with nothing written when a file is missing or cut short, a type, universe, tag or battlefield is unknown, or the
 creators and the `items` lists disagree. Exit code: 0 in step or written, 1 changes waiting, 2 problems. Run it after changing
@@ -88,9 +91,12 @@ It borrows `md`, `effect`, `summoner_slots`, `fmt_date` and the tag and link col
 
     python test_link_pages.py [--root SITE] [--fonts DIR] [--only layout,music]
 
-All the link pages in a browser: every link leads somewhere, the same words without JavaScript, layout from 2000 to 320px, the
-rail on short windows, missing files and page errors, backdrops, contrast on the real backdrop layer, keyboard, the phone menu,
-40px targets, and the music from page to page. Whether the pages say what the data says is `tools/roster/check_roster.js`'s
+All the link pages in a browser (203 checks on 2026-12-25): every link leads somewhere, the same words without JavaScript,
+layout from 2000 to 320px, the rail on short windows, missing files and page errors, backdrops, contrast on the real backdrop
+layer, keyboard, the phone menu, 40px targets, the music from page to page, and `tips` (2026-12-25): the box a status name
+opens on an effect row, through `sheet_tips.py` as on the item and summon sheets, plus what only a link page has: the term
+lies in front of the Champion's link that covers its row, so a press on the term keeps the page and a press beside it
+still opens the Champion. Whether the pages say what the data says is `tools/roster/check_roster.js`'s
 job. Setup as in `tools/roster/README.md`; the browser can't be installed on Tyler's machine's shell, so it runs on a copy in
 Claude's workspace.
 
@@ -119,7 +125,7 @@ to the featured sheet. It borrows `test_link_pages.py`'s helpers and `sync_home.
 
     python test_items.py [--root SITE] [--fonts DIR] [--only layout,music] [--pages index|sheets]
 
-The item pages in a browser, in two halves (874 checks on 2026-12-24: 549 on the nine sheets, 325 on `items.html`).
+The item pages in a browser, in two halves (888 checks on 2026-12-25: 563 on the nine sheets, 325 on `items.html`).
 `--pages` runs one half; `--only` takes names from both.
 
 - **The sheets:** `links`, `nojs`, `layout` (eight widths from 2000 to 320px: the 340px side column from 1000px, one column
@@ -127,10 +133,15 @@ The item pages in a browser, in two halves (874 checks on 2026-12-24: 549 on the
   universe's backdrop), `contrast` (every sheet top to bottom at 2000 and 390px, then one sheet of each type over each
   universe backdrop), `keys` (headings, names, focus, the phone menu, 40px targets), `music` (off plays nothing; on, a
   Champion's sheet > the item they create > the next item > its creator) and `tips` (the box a status name opens:
-  `sheet_tips.py`, which `test_summons.py` runs too. Every term on every sheet by the mouse at 2000px, by Tab at 1100px
+  `sheet_tips.py`, which `test_summons.py` and `test_link_pages.py` run too. Every term on every sheet (effect lines, the
+  summary, the description) by the mouse at 2000px, by Tab at 1100px
   and by a tap at 390 and 320px shows the status's name, tier, kind, stacking and effect as `data/statuses.js` has them,
   inside the window and clear of its term; Esc and a second tap close it; contrast with each box open; 40px press areas;
-  without JavaScript the same words, the tier's colour and no box; both files load).
+  without JavaScript the same words, the tier's colour and no box; both files load. **A term the reader cannot reach**
+  is neither tested as if they could nor let off: one inside a closed `<details>` ("Read full description") must not
+  take Tab or a press while it is closed, then the group opens it by its `<summary>` and tests it like the rest; one in a
+  copy hidden at that width (the description's second copy) must have a twin that shows, the same status in the same
+  sentence, and the twin is tested. A term nothing can reach at some width fails).
 - **`items.html`:** `links`, `nojs` (nine links, the count 9 / 9, no search, filters or spotlight), `layout` (thirteen widths:
   cards never under 148px or more than six a row, two a row under 364px, one screen at 2000 x 1100), `files` (the backdrop
   with nothing selected and with an item selected), `contrast`, `keys` (the drawer and the phone's bottom sheet keep Tab
@@ -138,8 +149,8 @@ The item pages in a browser, in two halves (874 checks on 2026-12-24: 549 on the
   address), `select` (a press never scrolls the page and adds no history entry) and `music`.
 
 It borrows `test_link_pages.py`'s helpers and `sync_items.py`'s model. Whether the pages say what the data says is
-`check_roster.js`'s job. `test_summons.py` is the same test for `summons.html` and the summon sheets (713 checks on
-2026-12-24: 437 on the eleven sheets, 276 on `summons.html`).
+`check_roster.js`'s job. `test_summons.py` is the same test for `summons.html` and the summon sheets (731 checks on
+2026-12-25: 455 on the eleven sheets, 276 on `summons.html`).
 
 **A test copy needs all of `audio/champion-themes/`,** not only the tracks of the pages under test: `test_home.py` plays
 Spider-Man's theme, the roster's scripts Thor's, Goku's, Loki's and Vegeta's, and the music halves here a creator's.
@@ -186,7 +197,8 @@ Without the files a music test says so and is skipped.
 
 ### A sheet of one entry, on the Champion sheet's layout
 
-A summon sheet or an item sheet: `css/site-bar.css`, `css/champion-sheet.css` (the layout and the ability card),
+A summon sheet or an item sheet: `css/site-bar.css`, `css/champion-sheet.css` (the layout and the ability card; it imports
+`css/term-tips.css`, the term and the box it opens, so no sheet has a line for that file),
 `css/entity-sheet.css` (shared: solid chips over the backdrop, the wide identity panel, the phone's order, 40px targets), then
 `css/summon-sheet.css` or `css/item-sheet.css`; `<body class="entity-sheet <kind>-sheet" data-page data-universe style="--accent">`
 (a summon sheet also carries `data-champion`, for its summoner's own backdrop); the site bar; then four scripts, in this
@@ -203,6 +215,21 @@ for a sync when either changes. The six tier colours are `TIERS` in `js/term-tip
 opens. On phones a term has the 40px press area a link's name has (`css/entity-sheet.css`). Champion sheets load the same
 file on the line before `js/champion-sheet.js`, which hands it what its other kinds of term say (`TermTips.add`) and what
 pressing a form's name does (`TermTips.onGo`). A link's name on a summon sheet is still a link with no box.
+
+**Since 2026-12-25** (the same plan doc, "Results, what was left"):
+- **Where a status is a term:** on a sheet, in an effect line, a kit card, the summary and the description. Not in a summon's
+  quote, not in a changelog, and never on `items.html` or `summons.html`. `check_roster.js` fails a term anywhere else.
+- **One writer:** `status_term(name, shown, tier)` in `sync_summons.py` is the only place the term's markup is written.
+  `effect()` (an effect line: statuses, and links on a summon sheet) and `prose()` (a summary or a description: statuses
+  only) call it, `sync_items.py` goes through them, and `tools/roster/sync_link_pages.py` imports it for the link pages'
+  effect rows.
+- **The styles are `css/term-tips.css`,** taken out of `css/champion-sheet.css`, which imports it on its first line (an
+  `@import` after a rule is ignored, and `check_roster.js` checks the place). Champion, item and summon sheets get it that
+  way; a link page loads it with a `<link>` of its own. The file reads no token of the page it is on, so the box is the same everywhere:
+  its small grey text is `#8b919c` (5.2:1), where a Champion sheet's `--dim` gave 4.48:1.
+- **A link page** (`links/*.html`) loads `css/site.css`, `css/term-tips.css`, `css/link-page.css`, and the same four scripts
+  as a sheet. An effect row is covered by its Champion's link, so `css/link-page.css` puts the term in front of it
+  (`.fx .cs-term`), with the 40px press area at 820px and under. `links.html` has no effect rows and loads none of this.
 
 ### Only the bar, on a page that keeps its own look
 

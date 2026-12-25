@@ -42,6 +42,10 @@ Effect lines are the data's, word for word: **bold** and *italic* as on Champion
 to its page. A status's name in "quotes" (a name in data/statuses.js) is the term a Champion sheet draws: coloured by its tier
 (TIER_COLORS), and js/term-tips.js opens its box from data/statuses.js. Only the name and the tier's colour are in the page, so
 run this again when a status is added, renamed or changes tier. Other quoted names stay plain words.
+A sheet's summary and the paragraphs of its description are written the same way for statuses (prose(); since 2026-12-25): a
+quoted status there is a term too, and a link's name stays plain words. The quote and the changelog have no terms, and neither
+has summons.html. The term's markup is written in one place, status_term(), which sync_items.py and
+tools/roster/sync_link_pages.py use as well.
 If a summon has no summoner (or two), a file it needs is missing or cut short, a tag, role or stat is unknown, or no ability of
 the summoner names it, the problems are listed and nothing is written. --only writes sheets alone.
 Exit code: 0 in step (or written), 1 changes waiting (report only), 2 problems.
@@ -333,19 +337,35 @@ window.SUMMONS = {
     return head + ",\n".join(rows) + "\n};\n"
 
 # ---------- a sheet ----------
+QUOTED = r'"((?:(?!")[^<>]){1,80}?)"'          # a name in quotes, in a line that is already escaped
+
+def status_term(name, shown, tier):
+    """A status's name as the term a Champion sheet draws (js/champion-sheet.js, quoted(): the same element, so js/term-tips.js
+    opens its box). THE ONE PLACE the term is written: effect() and prose() here, tools/site/sync_items.py through them, and
+    tools/roster/sync_link_pages.py all call this. name: the status as data/statuses.js has it; shown: the same, escaped as
+    the line is; tier: its tier there. Only the name and the tier's colour go into the page."""
+    return '<span class="cs-term cs-term--status" tabindex="0" data-term="status" data-name="%s" style="--tc:%s">%s</span>' % (
+        A(name).replace("&#x27;", "&#39;"), TIER_COLORS.get(tier, "#9aa0ab"), shown)
+
 def effect(text, M):
-    """One effect line: the data's words, bold and italic; a status's name in quotes as the term a Champion sheet draws
-    (js/champion-sheet.js, quoted(): the same element, so js/term-tips.js opens its box), and a link's name as a link to its page.
-    A name that is both is a status, as there."""
+    """One effect line: the data's words, bold and italic; a status's name in quotes as a term (status_term), and a link's name
+    as a link to its page. A name that is both is a status, as on a Champion sheet."""
     def quoted(m):
         n = html.unescape(m.group(1))
-        if n in M["statuses"]:
-            return '"<span class="cs-term cs-term--status" tabindex="0" data-term="status" data-name="%s" style="--tc:%s">%s</span>"' % (
-                A(n).replace("&#x27;", "&#39;"), TIER_COLORS.get(M["statuses"][n], "#9aa0ab"), m.group(1))
+        if n in M["statuses"]: return '"%s"' % status_term(n, m.group(1), M["statuses"][n])
         l = M["links"].get(n)
         if not l: return m.group(0)
         return '"<a class="cs-term cs-term--link" href="../%s" style="--c:%s">%s</a>"' % (A(l["href"]), LINK_COLORS.get(l["category"], "#9aa0ab"), m.group(1))
-    return re.sub(r'"((?:(?!")[^<>]){1,80}?)"', quoted, md(text))
+    return re.sub(QUOTED, quoted, md(text))
+
+def prose(text, M):
+    """A sheet's summary (an item's one-line rule) or a paragraph of its description: the data's words, bold and italic, and a
+    status's name in quotes as a term, as on an effect line (2026-12-25). Nothing else in quotes changes: a link's name stays
+    plain words here. Not used on summons.html or items.html, whose cards and spotlights have no terms."""
+    def quoted(m):
+        n = html.unescape(m.group(1))
+        return '"%s"' % status_term(n, m.group(1), M["statuses"][n]) if n in M["statuses"] else m.group(0)
+    return re.sub(QUOTED, quoted, md(text))
 
 def card(a, M, full):
     meta = '<div class="cs-ab-meta">%s</div>' % " \u00b7 ".join("%s: %s" % (lab, E(v)) for lab, v in a["meta"]) if a["meta"] else ""
@@ -397,8 +417,8 @@ def sheet(m, M, nav):
     badges = '<span class="cs-badge cs-role">%s</span><span class="cs-badge ss-duration">%s</span>' % (E(m["role"]), E(m["duration"]))
     if m["mount"]: badges += '<a class="cs-badge ss-mount" href="%s%s">%s <span aria-hidden="true">\u2192</span></a>' % (up, MOUNT_HREF, MOUNT)
     badges += '<span class="cs-badge cs-release%s"%s>%s</span>' % (" is-upcoming" if m["release"]["upcoming"] else "", ' title="%s"' % A(m["release"]["date"]) if m["release"]["date"] else "", E(m["release"]["text"]))
-    L += ['<div class="cs-badges">%s</div>' % badges, '<p class="cs-tagline">%s.</p>' % md(m["summary"]), '<blockquote class="cs-quote">\u201c%s\u201d</blockquote>' % md(m["quote"]),
-          '<details class="ss-more"><summary class="cs-btn">Read full description</summary>', *['<p>%s</p>' % md(p) for p in m["description"]], '</details>', '</section>',
+    L += ['<div class="cs-badges">%s</div>' % badges, '<p class="cs-tagline">%s.</p>' % prose(m["summary"], M), '<blockquote class="cs-quote">\u201c%s\u201d</blockquote>' % md(m["quote"]),
+          '<details class="ss-more"><summary class="cs-btn">Read full description</summary>', *['<p>%s</p>' % prose(p, M) for p in m["description"]], '</details>', '</section>',
           '<div class="cs-kit"><h2 class="cs-kit-title">Combat Kit <span class="ss-kitnote">%s</span></h2>' % E(KIT_NOTE)]
     for g in ("basic", "specials", "passives"):
         cards = [a for a in m["kit"] if a["group"] == g]

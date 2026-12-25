@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/term-tips.css">
 <link rel="stylesheet" href="../css/link-page.css">
 </head>
 <body data-page="link" data-cat="team" data-universe="dc">
@@ -125,7 +126,7 @@
           <div class="row-effects">
             <div class="effect"><p class="from"><span class="src">Reserve Passive</span> <span class="ability">Family Matters</span></p>
               <p class="fx"><b>+8% SPD</b> to &quot;<span class="ln" data-cat="team">Bat-Family</span>&quot; allies (self excluded).</p>
-              <p class="fx"><em>When self gains &quot;Stealth&quot;</em>, all &quot;<span class="ln" data-cat="team">Bat-Family</span>&quot; allies also gain it for the same duration.</p>
+              <p class="fx"><em>When self gains &quot;<span class="cs-term cs-term--status" tabindex="0" data-term="status" data-name="Stealth" style="--tc:#b378f0">Stealth</span>&quot;</em>, all &quot;<span class="ln" data-cat="team">Bat-Family</span>&quot; allies also gain it for the same duration.</p>
             </div>
           </div>
         </li>
@@ -133,14 +134,14 @@
           <div class="row-who"><span class="face"><img src="../images/champion-images/robin.jpg" alt="" loading="lazy"></span><div><a href="../champions/robin.html" class="who">Robin</a><span class="role" data-role="Booster">Booster</span></div></div>
           <div class="row-effects">
             <div class="effect"><p class="from"><span class="src">Special 4</span> <span class="ability">Assassin Infiltration</span></p>
-              <p class="fx">&quot;<span class="ln" data-cat="team">Bat-Family</span>&quot; allies gain &quot;Pinpoint&quot; for <b>1 turn</b>.</p>
+              <p class="fx">&quot;<span class="ln" data-cat="team">Bat-Family</span>&quot; allies gain &quot;<span class="cs-term cs-term--status" tabindex="0" data-term="status" data-name="Pinpoint" style="--tc:#5fb0ff">Pinpoint</span>&quot; for <b>1 turn</b>.</p>
             </div>
             <div class="effect"><p class="from"><span class="src">Passive 2</span> <span class="ability">A Proper Family</span></p>
               <p class="fx"><b>+6% ATK</b> to &quot;<span class="ln" data-cat="team">Bat-Family</span>&quot; allies (self excluded).</p>
               <p class="fx"><em>When self deals damage</em>, all &quot;<span class="ln" data-cat="team">Bat-Family</span>&quot; allies gain <b>+2% SPD</b> for <b>2 turns</b>.</p>
             </div>
             <div class="effect"><p class="from"><span class="src src--synergy">Synergy · w/ Batgirl</span> <span class="ability">Sweeping Through Shadow</span></p>
-              <p class="fx">&quot;<span class="ln" data-cat="team">Bat-Family</span>&quot; allies gain &quot;Pinpoint&quot; for <b>1 turn</b>.</p>
+              <p class="fx">&quot;<span class="ln" data-cat="team">Bat-Family</span>&quot; allies gain &quot;<span class="cs-term cs-term--status" tabindex="0" data-term="status" data-name="Pinpoint" style="--tc:#5fb0ff">Pinpoint</span>&quot; for <b>1 turn</b>.</p>
             </div>
           </div>
         </li>
@@ -172,6 +173,9 @@
     </div>
 </main>
 
+<!-- The box a status name opens on an effect row: js/term-tips.js reads data/statuses.js. Without JavaScript the name keeps its mark and nothing opens. -->
+<script src="../data/statuses.js"></script>
+<script src="../js/term-tips.js"></script>
 <!-- The backdrop and the music player: js/site-page.js says which universe, the Archive's shell (last) does the rest. -->
 <script src="../js/site-page.js"></script>
 <script src="../lore/archive-shell.js"></script>

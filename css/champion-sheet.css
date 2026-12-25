@@ -7,6 +7,9 @@
      --c        a pill's category colour
      --syn      synergy colour, when the Champion has its own
    ===================================================================== */
+/* Terms and the box they open (js/term-tips.js): shared with the link pages since 2026-12-25. An @import has to come first. */
+@import url("term-tips.css");
+
 :root {
   --bg: #0d0e11;
   --panel: rgba(20, 22, 26, 0.92);
@@ -168,56 +171,7 @@ a.cs-pill:hover { background: color-mix(in srgb, var(--c) 24%, #1b1e24); }
 span.cs-pill { cursor: help; }
 .cs-pill:focus-visible { outline: 2px solid color-mix(in srgb, var(--c) 70%, #fff); outline-offset: 2px; }
 
-/* ---------- terms in ability text + term tooltip ---------- */
-.cs-term--status {
-  --tc: #9aa0ab; cursor: help; border-radius: 2px;
-  text-decoration: underline dotted var(--tc); text-decoration-thickness: 2px; text-underline-offset: 3px;
-}
-.cs-term--status:hover, .cs-term--status[aria-describedby] { background: color-mix(in srgb, var(--tc) 16%, transparent); }
-.cs-term--link {
-  --c: #9aa0ab; color: color-mix(in srgb, var(--c) 62%, #fff); font-weight: 600; text-decoration: none; border-radius: 2px;
-  border-bottom: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
-}
-.cs-term--link:hover, .cs-term--link[aria-describedby] { color: color-mix(in srgb, var(--c) 40%, #fff); background: color-mix(in srgb, var(--c) 16%, transparent); }
-.cs-term:focus-visible { outline: 2px solid color-mix(in srgb, var(--tc, var(--c)) 75%, #fff); outline-offset: 2px; }
-.is-reserve .cs-term--link { color: inherit; }
-.cs-term--ent {
-  --c: #9aa0ab; color: color-mix(in srgb, var(--c) 70%, #fff); font-weight: 600; text-decoration: none; border-radius: 2px;
-  border-bottom: 1px dashed color-mix(in srgb, var(--c) 60%, transparent);
-}
-.cs-term--ent:hover, .cs-term--ent[aria-describedby] { background: color-mix(in srgb, var(--c) 16%, transparent); }
-.cs-term--champ { color: #fff; font-weight: 600; text-decoration: none; border-radius: 2px; border-bottom: 1px solid rgba(255,255,255,.35); }
-.cs-term--champ:hover, .cs-term--champ[aria-describedby] { background: rgba(255,255,255,.1); }
-.cs-term--champ.is-unbuilt { font-weight: inherit; color: inherit; border-bottom: 1px dashed rgba(255,255,255,.3); cursor: help; }
-.cs-term--form {
-  --c: #9aa0ab; color: color-mix(in srgb, var(--c) 65%, #fff); font-weight: 600; cursor: pointer; border-radius: 2px;
-  border-bottom: 2px solid color-mix(in srgb, var(--c) 60%, transparent);
-}
-.cs-term--form[data-no-switch] { cursor: help; }
-.cs-term--form:hover, .cs-term--form[aria-describedby] { background: color-mix(in srgb, var(--c) 18%, transparent); }
-.is-reserve .cs-term--ent, .is-reserve .cs-term--champ, .is-reserve .cs-term--form { color: inherit; }
-.cs-term-tip {
-  --tt: #9aa0ab;
-  position: fixed; z-index: 2000; left: 0; top: 0; width: max-content; max-width: min(340px, calc(100vw - 16px));
-  padding: 10px 13px 11px; border-radius: 10px; background: #191c21; border: 1px solid var(--line-2); border-top: 3px solid var(--tt);
-  box-shadow: 0 12px 30px rgba(0,0,0,.6); font-size: 13px; line-height: 1.55; color: #c9ccd3; text-align: left; pointer-events: none;
-}
-.cs-term-tip[hidden] { display: none; }
-.cs-term-tip.is-pinned { pointer-events: auto; }
-.cs-tt-head { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
-.cs-tt-head b { color: #fff; font-size: 14px; }
-.cs-tt-head span { font-size: 10px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; white-space: nowrap; }
-.cs-tt-sub { font-size: 11.5px; color: var(--dim); margin-top: 1px; }
-.cs-tt-body { margin-top: 6px; }
-.cs-tt-none { color: var(--dim); font-style: italic; }
-.cs-tt-row { display: flex; gap: 10px; align-items: center; }
-.cs-tt-row > div { flex: 1; min-width: 0; }
-.cs-tt-img { width: 40px; height: 40px; flex: none; border-radius: 8px; object-fit: cover; background: #1b1e24; border: 1px solid var(--line); }
-.cs-tt-img.is-round { border-radius: 50%; }
-.cs-tt-foot { font-size: 11.5px; color: var(--dim); margin-top: 7px; }
-.cs-tt-foot .cs-tt-go { margin-top: 0; }
-button.cs-tt-go { background: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; }
-.cs-tt-go { display: inline-block; margin-top: 8px; font-weight: 700; font-size: 12.5px; color: color-mix(in srgb, var(--tt) 60%, #fff); text-decoration: none; }
+/* ---------- terms in ability text + term tooltip: css/term-tips.css, imported at the top of this file ---------- */
 
 /* ---------- summons / items ---------- */
 .cs-ent { display: flex; align-items: center; gap: 12px; padding: 7px; margin: 0 -7px; border-radius: 10px; text-decoration: none; border: 1px solid transparent; transition: background .15s, border-color .15s; }

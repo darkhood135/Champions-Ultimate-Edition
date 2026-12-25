@@ -49,6 +49,9 @@ Effect lines are the data's, word for word: **bold** and *italic* as on Champion
 link to its page. A status's name in "quotes" (a name in data/statuses.js) is the term a Champion sheet draws, coloured by
 its tier; js/term-tips.js opens its box from data/statuses.js (sync_summons.py, effect()). Run this again when a status is
 added, renamed or changes tier. Other quoted names (the item's own, "Acid Spill", "Item") stay plain words.
+A sheet's one-line rule (its summary) and its description are written the same way for statuses (sync_summons.py, prose();
+since 2026-12-25): a quoted status there is a term too. The description is in the page twice and one copy shows at any
+width, so a term in it is there twice as well. The changelog has no terms, and neither has items.html.
 If a file an item needs is missing or cut short, a type, universe, tag or battlefield is unknown, or the creators and the
 `items` lists disagree, the problems are listed and nothing is written. A line outside a Leader Ability or a kit (a synergy,
 a costume) that names an item is reported, never used. --only writes sheets alone (never data/items.js or items.html).
@@ -402,9 +405,9 @@ def sheet(m, M, nav):
     badges = ('<a class="cs-badge cs-role it-type" href="%s%s" aria-label="%s: how this type of item works, in The Catechism">%s <span aria-hidden="true">\u2192</span></a>' % (up, A(m["type_href"]), A(m["type"]), E(m["type"]))
               + uni_badge(m, up)
               + '<span class="cs-badge cs-release%s"%s>%s</span>' % (" is-upcoming" if m["release"]["upcoming"] else "", ' title="%s"' % A(m["release"]["date"]) if m["release"]["date"] else "", E(m["release"]["text"])))
-    desc = '<p class="it-desc">%s</p>' % md(m["description"])
+    desc = '<p class="it-desc">%s</p>' % SS.prose(m["description"], M)        # a quoted status is a term here and in the summary, as on an effect line
     L += ['</aside>', '<main class="cs-right" id="main" tabindex="-1">', '<section class="cs-panel cs-identity">',
-          '<h1 class="name cs-name">%s</h1>' % E(m["name"]), '<div class="cs-badges">%s</div>' % badges, '<p class="cs-tagline">%s.</p>' % md(m["summary"]), desc, '</section>',
+          '<h1 class="name cs-name">%s</h1>' % E(m["name"]), '<div class="cs-badges">%s</div>' % badges, '<p class="cs-tagline">%s.</p>' % SS.prose(m["summary"], M), desc, '</section>',
           '<div class="cs-kit"><h2 class="cs-kit-title">Effect <span class="ss-kitnote">%s</span></h2>' % E(m["note"]),
           '<div class="cs-cards">', card(dict(color=m["color"], name=m["effect"]["name"], lines=m["effect"]["lines"]), M, "h3", m["type"], effect_meta(m), " it-effect"), '</div>']
     for k in m["kits"]:

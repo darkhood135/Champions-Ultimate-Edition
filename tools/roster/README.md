@@ -7,9 +7,9 @@ Test results and renders go to `Claude outputs/` (git-ignored).
 
 **After adding or changing a Champion, or moving one in `data/roster.js`:** `python3 tools/roster/sync_link_pages.py --apply`,
 then `node tools/roster/check_roster.js --strict`. When a kit line names an item, or a Champion's `items` or `summons` changed,
-also `python3 tools/site/sync_items.py --apply` or `sync_summons.py --apply` (`tools/site/README.md`). Run both after
-`data/statuses.js` is regenerated with a status added, renamed or moved to another tier: their sheets hold each status's
-name and its tier's colour.
+also `python3 tools/site/sync_items.py --apply` or `sync_summons.py --apply` (`tools/site/README.md`). Run both, and
+`sync_link_pages.py --apply`, after `data/statuses.js` is regenerated with a status added, renamed or moved to another tier:
+the item and summon sheets and (since 2026-12-25) the link pages' effect rows hold each status's name and its tier's colour.
 **Since 2026-12-23 the page has one view, roster order.** The shelves, the view switch and the backdrop strips are gone
 (`make_strips.py` with them); universes are a filter group in the rail, with each universe's theme button beside its pill.
 What each script lost and gained: "Roster order only (2026-12-23)" at the end of this file.
@@ -37,9 +37,14 @@ Checks `data/roster.js` against the 40 data files, the sheets, the images, `LINK
   links, previous / next, Members, Honorary Members, and every effect row word for word, in roster order
   (`sync_link_pages.py` below fixes these); the site bar matches `data/site-nav.js` (`tools/site/sync_site_bar.py`).
   It works the lists out on its own and must never share code with `link_model.py`, or a mistake there would go unseen.
+  Since 2026-12-25 a page's frame is three stylesheets (`css/site.css`, `css/term-tips.css`, `css/link-page.css`) and four
+  scripts (`data/statuses.js`, `js/term-tips.js`, `js/site-page.js`, the shell), in that order; and on every effect line a
+  quoted status must be the term as the script writes it, for a known status, in its tier's colour, with no other term on
+  the line and none anywhere else on the page
 - `links.html` says what the data says: the eight categories, one tile per link in the order of `data/links.js`, each tile's
   counts (members, honorary, honorary links, Leaders), its portraits and "+N", the Champions its search can find it by, and
-  its frame (stylesheets, scripts, site bar)
+  its frame (stylesheets, scripts, site bar). It has no effect rows: a term on it, or `css/term-tips.css`, `js/term-tips.js`
+  or `data/statuses.js` loaded by it, fails
 - `champions.html` has the right frame: `css/site-bar.css` and its own stylesheet (never `css/site.css`, which would change the
   cards), its last three scripts in order, one skip link, and the site bar as in `data/site-nav.js`
 - `index.html` (the home page) says what the data says: the menu is `data/site-nav.js` in order, in its two groups, with every
@@ -58,7 +63,11 @@ Checks `data/roster.js` against the 40 data files, the sheets, the images, `LINK
     lines, tags, colours, credits, creators, battlefields, links, statuses and bold, with no words left over.
     A quoted status must be the term `js/term-tips.js` opens a box for, written exactly as the script writes it, with its
     tier's colour (the summon sheets are held to the same); a status that is renamed or changes tier asks for a sync.
-    `js/term-tips.js` itself must be whole, and its tier colours the ones in `tools/site/sync_summons.py`. A type badge must lead to its type's own id
+    `js/term-tips.js` itself must be whole, and its tier colours the ones in `tools/site/sync_summons.py`.
+    Since 2026-12-25 the summary and the description are held to the same (their statuses are terms, a link's name there
+    is not), a term anywhere else on a sheet fails, and so does one on `items.html` or `summons.html`. `css/term-tips.css`
+    (the term's and the box's styles) must be there and whole, read no token of the page it is on, and be imported by `css/champion-sheet.css` before its first rule, which must hold no term or box
+    rule of its own. A type badge must lead to its type's own id
     in `catechism.html` once that id exists, so adding the id asks for a sync
   - `items.html`'s frame (what it tells `js/entity-index.js`, the ids it needs, no id twice) and the page against the data:
     every card and its order, every pill with its count, every spotlight
@@ -85,6 +94,15 @@ Backrooms under B) is the order of the tiles and of
 previous / next. `--only` never writes `links.html`. If a line can't be placed, a
 page has no link or a file is cut short, it lists the problems and writes nothing.
 Exit code: 0 in step or written, 1 changes waiting, 2 problems.
+
+**Status names on effect rows** (2026-12-25; Project doc `claude/sheet-tooltips-plan.md`). A quoted name on an effect line
+that is in `data/statuses.js` is written as the term the sheets draw, by `status_term()` of `tools/site/sync_summons.py`
+(the one place its markup is written; this script imports it). Only the name and the tier's colour are in the page;
+`js/term-tips.js` opens the box from `data/statuses.js`, so every link page loads `css/term-tips.css`, `data/statuses.js`
+and `js/term-tips.js`. A name that is both a status and a link is a status. An effect row is covered by its Champion's
+link (`.who::after` in `css/link-page.css`); the term lies in front of it (`.fx .cs-term`), so over the term the mouse
+opens the box and a press stays on the page. `links.html` is untouched by any of this. The script stops with nothing
+written when `data/statuses.js` cannot be read or defines no statuses.
 
 ## link_model.py (Python 3, Node)
 
@@ -179,6 +197,12 @@ Shared helpers in `phase3_common.py`. `follow.py` and `panelfit.py` launch Chrom
 Updated for Phase 3 (the page changed on purpose): `layout.py` expects the spotlight column on (column counts from the
 shelves' real width; the switch still tested) and measures the clearance against the music pill itself, not a fixed
 64px; `a11y.py` skips lines hidden by their own element's overflow (the spotlight tagline's 4-line clamp).
+
+Two more things `a11y.py`'s contrast pass leaves out, since 2026-12-25 (every test that uses the pass gets them; the numbers
+before and after are in the Project doc `claude/sheet-tooltips-plan.md`): **text inside a closed `<details>`** (its
+`<summary>` is still measured), which Chrome gives a place on the page though it is not shown; and **an underline in a
+colour of its own** (a status term's dotted one), which is hidden with the text for the screenshot, because it is part of
+the text and not what is behind it.
 
 # Phase 4 tests (previews, and click-to-select, 2026-12-21)
 

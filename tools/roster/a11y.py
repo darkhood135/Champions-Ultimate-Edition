@@ -26,6 +26,8 @@ TEXTS = """() => {
     if (!t.textContent.trim()) continue;
     const e = t.parentElement;
     if (!e || e.closest('.sr-only, script, style, noscript, [hidden], [aria-hidden="true"] svg')) continue;
+    // text inside a closed <details> is not shown, but Chrome still gives it a place on the page: only the <summary> counts
+    if ((function shut(d) { return !!d && (!Array.from(d.children).some(c => c.tagName === 'SUMMARY' && c.contains(e)) || shut(d.parentElement.closest('details:not([open])'))); })(e.closest('details:not([open])'))) continue;
     const cs = getComputedStyle(e);
     if (cs.visibility === 'hidden' || cs.display === 'none') continue;
     const range = document.createRange(); range.selectNodeContents(t);
@@ -73,7 +75,8 @@ TEXTS = """() => {
   return out;
 }"""
 HIDE = """() => { const s = document.createElement('style'); s.id = '__hide';
-  s.textContent = '*, *::before, *::after { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; caret-color: transparent !important; } ::placeholder { color: transparent !important; }';
+  // text-decoration-color: an underline in a colour of its own (a status term's dotted one) is part of the text, not what is behind it
+  s.textContent = '*, *::before, *::after { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; caret-color: transparent !important; text-decoration-color: transparent !important; } ::placeholder { color: transparent !important; }';
   document.head.appendChild(s); }"""
 SHOW = "() => document.getElementById('__hide').remove()"
 

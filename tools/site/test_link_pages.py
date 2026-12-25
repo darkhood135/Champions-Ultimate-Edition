@@ -17,6 +17,8 @@ files     no request to the site fails, no page error; each page shows the backd
 contrast  text against the real pixels behind it, on one page for each of the ten backdrops (roster a11y.py's method)
 keys      skip link, headings, visible focus, names of links, the phone menu by keyboard, 40px targets on every page
 music     off: nothing plays. On: the same track carries on roster > link > sheet > link; the universe's theme follows
+tips      a status named in quotes on an effect row is a term and js/term-tips.js opens its box (sheet_tips.py, shared with
+          the item and summon sheets): by mouse, keyboard and touch; the term lies in front of the link that covers its row
 """
 import re, sys
 from pathlib import Path
@@ -55,7 +57,7 @@ def ready(pg):
 
 def main():
     a = C.args(lambda ap: (ap.add_argument('--fonts'), ap.add_argument('--only', default='')))
-    want = set(a.only.split(',')) if a.only else set('links nojs layout rail files contrast keys music'.split())
+    want = set(a.only.split(',')) if a.only else set('links nojs layout rail files contrast keys music tips'.split())
     R, root = C.Report('link-pages'), Path(a.root)
     M = link_model.build(root); PG = M['pages']; pages = {n: p['href'] for n, p in PG.items()}
 
@@ -250,6 +252,9 @@ def main():
             step('.site-nav a:last-child', 'multiversal', 'The Archive from the site bar: a normal load, music still on', False)
             R.check(pg.evaluate("() => !document.querySelector('.site-bar') && !!document.querySelector('.ax-header')"), 'The Archive has its own header, not a swapped-in page')
             pg.go_back(); pg.wait_for_load_state(); R.check(pg.evaluate("() => !!document.querySelector('.site-bar') && document.title.startsWith('Heralds')"), 'Back from the Archive: the link page again'); c.close()
+        if 'tips' in want:
+            import sheet_tips                    # here, not at the top: it imports this file for ready()
+            sheet_tips.run(R, S, root, context, list(pages.items()), 'link', 'link')
         b.close()
     return R.save(a.out)
 

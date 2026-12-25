@@ -17,6 +17,11 @@ Every page is written whole here; nothing on a link page or on links.html is wri
                                     (roster order), the counts, the number of Leaders
 link_model.py decides what goes where; this file only draws it. The site bar comes from data/site-nav.js
 through tools/site/sync_site_bar.py; the styles are css/site.css with css/link-page.css or css/links-index.css.
+A status's name in "quotes" on an effect row (a name in data/statuses.js) is the term the sheets draw, written by
+status_term() of tools/site/sync_summons.py: only its name and its tier's colour are in the page, and js/term-tips.js
+opens its box from data/statuses.js. So a link page also loads css/term-tips.css, data/statuses.js and js/term-tips.js
+(links.html does not: it has no effect rows), and this script is run again when a status is added, renamed or moved
+to another tier.
 A link in data/links.js without a page gets one. --only never writes links.html.
 
 If link_model.py has a line it can't place, a page has no link, two links share a page, or a file on disk
@@ -24,7 +29,7 @@ is cut short, it lists the problems and writes nothing at all.
 Exit code: 0 in step (or written), 1 changes waiting (report only), 2 problems.
 Needs Node, to read the data files.
 """
-import html, re, sys
+import html, json, re, subprocess, sys
 from pathlib import Path
 from urllib.parse import quote
 
@@ -32,11 +37,27 @@ HERE = Path(__file__).resolve().parent
 sys.dont_write_bytecode = True
 sys.path[:0] = [str(HERE), str(HERE.parent / "site")]
 import link_model, sync_site_bar
+from sync_summons import status_term          # the one place a status term's markup is written (tools/site/sync_summons.py)
 
 CATEGORY = {"morality": "Morality", "team": "Team", "universe": "Universe", "species": "Species",
             "physiology": "Physiology", "mindset": "Mindset", "powertier": "Power Tier", "force": "Force"}
 INDEX = "links.html"
 FONTS = "https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700&amp;display=swap"
+
+STATUSES = "data/statuses.js"
+READ_STATUSES = r"""
+const fs = require('fs'), vm = require('vm'), ctx = {}; ctx.window = ctx; vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(process.argv[1], 'utf8'), ctx);
+const S = ctx.STATUSES || {}, out = {}; Object.keys(S).forEach((n) => { out[n] = S[n].tier; });
+process.stdout.write(JSON.stringify(out));
+"""
+def read_statuses(root, problems):
+    """A status's name > its tier, from data/statuses.js: what makes a quoted name on an effect row a term, and its colour."""
+    run = subprocess.run(["node", "-e", READ_STATUSES, str(root / STATUSES)], capture_output=True)
+    if run.returncode: problems.append(STATUSES + ": could not be read (" + (run.stderr.decode("utf-8", "replace").strip().splitlines() or ["?"])[-1] + ")"); return {}
+    out = json.loads(run.stdout.decode("utf-8"))
+    if not out: problems.append(STATUSES + " defines no statuses")
+    return out
 
 def esc(s): return html.escape(s, quote=True).replace("&#x27;", "'")
 def count(n, one, many=None): return "%d %s" % (n, one if n == 1 else many or one + "s")
@@ -45,14 +66,18 @@ def emphasis(t):
     return re.sub(r"\*(.+?)\*", r"<em>\1</em>", re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t))
 
 class Writer:
-    def __init__(self, model, nav):
+    def __init__(self, model, nav, statuses=None):
         self.pages, self.roster, self.nav = model["pages"], model["roster"], nav
+        self.statuses = statuses or {}          # a status's name > its tier (data/statuses.js)
 
     # ---------- small pieces ----------
     def line(self, text):
-        """An effect line as the data has it, with link names in their category's colour."""
+        """An effect line as the data has it: a status's name in quotes as the term the sheets draw (a name that is both a
+        status and a link is a status, as there), and link names in their category's colour."""
         def name(m):
-            p = self.pages.get(html.unescape(m.group(1)))
+            n = html.unescape(m.group(1))
+            if n in self.statuses: return '&quot;%s&quot;' % status_term(n, m.group(1), self.statuses[n])
+            p = self.pages.get(n)
             return '&quot;<span class="ln" data-cat="%s">%s</span>&quot;' % (p["category"], m.group(1)) if p else m.group(0)
         return re.sub(r"&quot;(.+?)&quot;", name, emphasis(esc(text)))
     def link(self, name): return "../" + self.pages[name]["href"]
@@ -233,10 +258,12 @@ class Writer:
         return "\n".join(['<!DOCTYPE html>', '<html lang="en">', '<!-- Written by tools/roster/sync_link_pages.py from the data files. Edit the data and run it again; changes made here are lost. -->',
             '<head>', '<meta charset="UTF-8">', '<meta name="viewport" content="width=device-width, initial-scale=1.0">', '<title>%s — Champions Ultimate Edition</title>' % esc(p["name"]),
             '<link rel="preconnect" href="https://fonts.googleapis.com">', '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>', '<link href="%s" rel="stylesheet">' % FONTS,
-            '<link rel="stylesheet" href="../css/site.css">', '<link rel="stylesheet" href="../css/link-page.css">', '</head>',
+            '<link rel="stylesheet" href="../css/site.css">', '<link rel="stylesheet" href="../css/term-tips.css">', '<link rel="stylesheet" href="../css/link-page.css">', '</head>',
             '<body data-page="link" data-cat="%s" data-universe="%s">' % (p["category"], p["universe"]), '',
             sync_site_bar.bar(self.nav, "links", p["href"]), '', '<main id="main" tabindex="-1" class="railed link-page">'] + self.rail(p) +
             ['  <div class="link-main">'] + self.lineup(p) + self.effects(p) + ['  </div>'] + self.more(p, "narrow") + ['</main>', '',
+            '<!-- The box a status name opens on an effect row: js/term-tips.js reads data/statuses.js. Without JavaScript the name keeps its mark and nothing opens. -->',
+            '<script src="../data/statuses.js"></script>', '<script src="../js/term-tips.js"></script>',
             '<!-- The backdrop and the music player: js/site-page.js says which universe, the Archive\'s shell (last) does the rest. -->',
             '<script src="../js/site-page.js"></script>', '<script src="../lore/archive-shell.js"></script>', '', '</body>', '</html>', ''])
 
@@ -248,7 +275,7 @@ def main():
     model = link_model.build(root); pages, problems, changes, seen = model["pages"], list(model["problems"]), [], {}
     only = [x.strip() for x in opt("--only").split(",")] if opt("--only") else None
     if only: problems += ["--only: no link called " + n for n in only if n not in pages]
-    w = Writer(model, sync_site_bar.read_nav(root))
+    w = Writer(model, sync_site_bar.read_nav(root), read_statuses(root, problems))
     for p in pages.values():
         if p["href"] in seen: problems.append('data/links.js: "%s" and "%s" share %s' % (seen[p["href"]], p["name"], p["href"]))
         seen[p["href"]] = p["name"]
