@@ -711,6 +711,7 @@ const KNOWN = new Map();
           Worked out here on its own: it must never share code with tools/site/sync_summons.py ---- */
   const sumOwner = [], sumData = [], sumIndex = [], sumFrame = [], sumSheet = [], sumArt = [], sumPageFrame = [], sumPage = [], tipsFrame = [];
   const itemData = [], itemMakers = [], itemElsewhere = [], itemFields = [], itemIndex = [], itemFrame = [], itemSheet = [], itemArt = [], itemCase = [], itemPageFrame = [], itemPage = [];
+  const enemyRoster = [], enemyData = [], enemyFields = [], enemyFrame = [], enemySheet = [], enemyArt = [], enemyDraft = [];
   {
     const FIXS = ' (run tools/site/sync_summons.py --apply)';
     if (fs.existsSync(path.join(ROOT, 'data/summon-tags.js'))) load('data/summon-tags.js', true);
@@ -1364,6 +1365,269 @@ const KNOWN = new Map();
       });
       scan(ROOT, '');
     }
+    /* ---- 7h. the enemies (enemies pages rework, part 1, 2026-12-25): data/enemy-roster.js, the data files and every sheet.
+            Worked out here on its own: it must never share code with tools/site/sync_enemies.py. enemies.html joins in part 2;
+            until then the home page still counts the old page's cards (section 7e) ---- */
+    {
+      const FIXE = ' (run tools/site/sync_enemies.py --apply)';
+      const RFILE = 'data/enemy-roster.js', EDIR = 'data/enemies';
+      ['data/enemy-roster.js', 'data/enemy-tags.js'].forEach((f) => { try { if (!load(f, false)) enemyRoster.push(f + ' does not exist'); } catch (e) { enemyRoster.push(f + ': ' + e.message); } });
+      const enemyFiles = (entries(path.join(ROOT, EDIR)) || []).filter((f) => f.endsWith('.js') && !f.startsWith('_')).sort();
+      enemyFiles.forEach((f) => { try { load(EDIR + '/' + f, true); } catch (e) { enemyData.push(EDIR + '/' + f + ': ' + e.message); } });
+      const ER = Array.isArray(ctx.ENEMY_ROSTER) ? ctx.ENEMY_ROSTER : [], EN = ctx.ENEMY_DATA || {}, ETAGS = ctx.ENEMY_TAGS || {}, OTHER = { 'data/tags.js': TAGS, 'data/summon-tags.js': STAGS, 'data/item-tags.js': ctx.ITEM_TAGS || {} };
+      if (!Array.isArray(ctx.ENEMY_ROSTER)) enemyRoster.push(RFILE + ' defines no ENEMY_ROSTER');
+      const DISP = ['Hostile', 'Neutral Hostile'], RANKS = ['Boss', 'Mini-Boss'], RANK = ['Rank', '#e9c46a'], ECATS = [RANK].concat(CATS);
+      // a mode: its colour, and the id of the mode in The Catechism, where its chip leads
+      const EMODES = { 'Main Story': ['#6bb4ff', 'main-story'], 'Event Story': ['#c084fc', 'event-story'], Arena: ['#fca5a5', 'arena'], Clash: ['#fdba74', 'clash-mode'], 'The Dark Dimension': ['#a78bfa', 'dark-dimension'],
+        'Crisis on Infinite Earths': ['#fde047', 'crisis-on-infinite-earths'], Flashpoint: ['#f5b921', 'flashpoint'], 'Danger Room': ['#67e8f9', 'danger-room'] };
+      const ERESERVED = ['main', 'toolbar', 'search', 'filter-toggle', 'filter-count', 'count', 'total', 'roster-layout', 'filter-panel', 'filters-title', 'clear-filters', 'filter-close', 'filter-find', 'filter-find-none',
+        'active-chips', 'flat-grid', 'no-results', 'clear-everything', 'spotlight', 'scrim', 'enemies-status', 'finished-only'];
+      const catHtmlE = lookup('catechism.html') === 'ok' ? fs.readFileSync(path.join(ROOT, 'catechism.html'), 'utf8') : '';
+      const ecat = (t) => (TAGS[t] || ETAGS[t] || {}).category;
+      const azE = (n) => String(n).replace(/^the\s+/i, '').toLowerCase();
+      const initialsE = (n) => String(n).replace(/^the\s+/i, '').split(/\s+/).slice(0, 2).filter((w) => /^[a-z0-9]/i.test(w)).map((w) => w[0]).join('').toUpperCase();
+      const eUni = (u) => { const o = {}; (IDX.universes || []).concat(AMB.universes || []).filter((x) => x.id === u).forEach((x) => ['title', 'color', 'emblem'].forEach((k) => { if (x[k] && !o[k]) o[k] = x[k]; })); return o; };
+      const cmpVer = (a, b) => { const x = ver(a), y = ver(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
+      const hex = (v) => /^#[0-9a-fA-F]{6}$/.test(String(v || ''));
+      const squash = (s) => String(s).replace(/\s+/g, ' ').trim();
+      // a battlefield page is hand-written and uses entities txt() does not know (&mdash; in The Backrooms' False Exterior line)
+      const plainE = (h) => txt(h).replace(/&mdash;/g, '—').replace(/&ndash;/g, '–').replace(/&hellip;/g, '…').replace(/&times;/g, '×').replace(/&#(\d+);/g, (m, d) => String.fromCodePoint(+d)).replace(/&#x([0-9a-f]+);/gi, (m, d) => String.fromCodePoint(parseInt(d, 16)));
+
+      /* 1. the tag file: Boss and Mini-Boss in the Rank category; a name lives in one tag file */
+      Object.keys(ETAGS).forEach((t) => {
+        Object.keys(OTHER).forEach((f) => { if (OTHER[f][t]) enemyData.push('data/enemy-tags.js: "' + t + '" is in ' + f + ' too (a tag lives in one file)'); });
+        if (ETAGS[t].category !== RANK[0] && !CATS.some((c) => c[0] === ETAGS[t].category)) enemyData.push('data/enemy-tags.js: "' + t + '" needs a category (Rank, or one of the six)');
+        if (!ETAGS[t].def) enemyData.push('data/enemy-tags.js: "' + t + '" needs a definition');
+        if (ETAGS[t].draft) enemyDraft.push(t + ': ' + ETAGS[t].def);
+      });
+      RANKS.forEach((r) => { if (!ETAGS[r] || ETAGS[r].category !== RANK[0]) enemyData.push('data/enemy-tags.js: no "' + r + '" tag in the Rank category (the roster\'s `rank` needs it)'); });
+
+      /* 2. the roster: every line, finished or planned */
+      const seenE = new Set(), linesE = [];
+      ER.forEach((r, i) => {
+        const at = RFILE + ', ' + ((r && r.slug) || 'line ' + (i + 1)) + ': ', bad = (m) => enemyRoster.push(at + m);
+        if (!r || typeof r.slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*(?:\([a-z0-9]+(?:-[a-z0-9]+)*\))?$/.test(r.slug)) { bad('the slug is lower case, with - for spaces and a form in brackets'); return; }
+        if (seenE.has(r.slug)) { bad('the slug is in the roster twice'); return; }
+        seenE.add(r.slug);
+        if (ERESERVED.includes(r.slug)) bad('the slug is an id enemies.html uses itself');
+        if (typeof r.name !== 'string' || !r.name.trim()) bad('no name');
+        if (!ROLES.includes(r.role)) bad('unknown role "' + r.role + '"');
+        const U = eUni(r.universe);
+        if (!U.title || !U.color) bad('unknown universe "' + r.universe + '"');
+        const okRel = r.release && /^v\d+\.\d+\.\d+$/.test(r.release.version || '') && /^\d{4}-\d{2}-\d{2}$/.test(r.release.date || '');
+        if (!okRel) bad('release reads { version: \'v1.29.0\', date: \'2029-09-28\' }');
+        if (r.rank != null && !RANKS.includes(r.rank)) bad('rank is \'Boss\' or \'Mini-Boss\' (or left out)');
+        if (r.champion != null && !bySlug[r.champion]) bad('champion "' + r.champion + '" is not a slug of data/roster.js');
+        Object.keys(r).filter((k) => !['slug', 'name', 'role', 'universe', 'release', 'rank', 'champion', 'finished'].includes(k)).forEach((k) => bad('unknown field "' + k + '"'));
+        if ('finished' in r && r.finished !== true) bad('finished is true, or left out');
+        if (r.finished === true && !EN[r.slug]) bad('is finished but has no ' + EDIR + '/' + r.slug + '.js');
+        if (r.finished === true && lookup('enemies/' + r.slug + '.html') !== 'ok') bad('is finished but enemies/' + r.slug + '.html is ' + lookup('enemies/' + r.slug + '.html') + FIXE);
+        linesE.push({ r, U, rel: okRel ? r.release : { version: 'v1.0.0', date: '' } });
+      });
+      enemyFiles.filter((f) => !EN[f.slice(0, -3)]).forEach((f) => enemyRoster.push(EDIR + '/' + f + ': defines no ENEMY_DATA["' + f.slice(0, -3) + '"] (the key is the file\'s name)'));
+      Object.keys(EN).filter((id) => !linesE.some((x) => x.r.slug === id && x.r.finished === true)).forEach((id) => enemyRoster.push(EDIR + '/' + id + '.js: no finished line for it in ' + RFILE));
+      // release order, then A to Z (a leading "The" ignored); previous / next run through the finished ones
+      linesE.sort((a, b) => cmpVer(a.rel.version, b.rel.version) || (azE(a.r.name) < azE(b.r.name) ? -1 : azE(a.r.name) > azE(b.r.name) ? 1 : a.r.slug < b.r.slug ? -1 : 1));
+      const doneE = linesE.filter((x) => x.r.finished === true && EN[x.r.slug]);
+
+      /* the battlefield pages (hand-written until their own rework): the title, "Enemies on Map", and every list entry */
+      const efields = {}, enemiesOn = {};
+      (entries(path.join(ROOT, 'battlefields')) || []).filter((f) => f.endsWith('.html')).forEach((f) => {
+        const h = fs.readFileSync(path.join(ROOT, 'battlefields', f), 'utf8'), slug = f.slice(0, -5);
+        efields[slug] = { name: txt((/<h1 class="name">([\s\S]*?)<\/h1>/.exec(h) || ['', ''])[1]), whole: (h.match(/<\/html>/g) || []).length === 1, items: all(/<li>([\s\S]*?)<\/li>/g, h).map((m) => plainE(m[1])) };
+        all(/<a href="\.\.\/enemies\/([^"]+)\.html" class="item-card">[\s\S]*?<span class="item-meta">([\s\S]*?)<\/span>/g, h).forEach((m) => { (enemiesOn[slug] = enemiesOn[slug] || {})[m[1]] = plainE(m[2]); });
+      });
+      Object.keys(enemiesOn).forEach((b) => Object.keys(enemiesOn[b]).forEach((id) => { if (!doneE.some((x) => x.r.slug === id)) enemyFields.push('battlefields/' + b + '.html lists enemies/' + id + '.html under "Enemies on Map", but ' + RFILE + ' has no finished enemy ' + id); }));
+
+      const shownE = (s) => !!(s.art && CRD && CRD.get(s.art) && lookup(s.art) === 'ok');
+      const faceE = (x) => (shownE(EN[x.r.slug]) ? '../' + EN[x.r.slug].art : 'letter ' + initialsE(x.r.name)[0] + ' ' + (((EN[x.r.slug].colors || {}).accent) || '#9aa0ab'));
+      doneE.forEach((x, pos) => {
+        const r = x.r, id = r.slug, s = EN[id], U = x.U, rel = x.rel, at = EDIR + '/' + id + '.js: ', bad = (m) => enemyData.push(at + m), href = 'enemies/' + id + '.html';
+        /* 3. the data file */
+        if (s.slug !== id) bad('slug should be \'' + id + '\'');
+        ['name', 'role', 'universe', 'release', 'rank', 'boss', 'champion'].forEach((k) => { if (k in s) bad('`' + k + '` belongs to the enemy\'s line in ' + RFILE + ', not to this file'); });
+        ['subtitle', 'disposition', 'art', 'summary', 'quote'].forEach((k) => { if (typeof s[k] !== 'string' || !s[k].trim()) bad('no ' + k); });
+        if (!DISP.includes(s.disposition)) bad('disposition is Hostile or Neutral Hostile');
+        if (/\.\s*$/.test(s.summary || '')) bad('summary ends with a full stop (the sheet adds it)');
+        if (!Array.isArray(s.description) || !s.description.length || s.description.some((p) => typeof p !== 'string' || !p.trim())) bad('description is a list of paragraphs');
+        if ('phases' in s) bad('phases are not built yet: leave the field out');
+        const KNOWN = ['slug', 'subtitle', 'disposition', 'art', 'focus', 'colors', 'summary', 'description', 'quote', 'stats', 'vitals', 'tags', 'modes', 'appearsOn', 'behaviour', 'rewards', 'kit', 'changelog'];
+        Object.keys(s).filter((k) => !KNOWN.includes(k) && !['name', 'role', 'universe', 'release', 'rank', 'boss', 'champion', 'phases'].includes(k)).forEach((k) => bad('unknown field "' + k + '"'));
+        if ('focus' in s && !/^\d{1,3}% \d{1,3}%$/.test(String(s.focus))) bad('focus should read like \'50% 22%\'');
+        const colors = (s.colors && typeof s.colors === 'object') ? s.colors : {};
+        if (!hex(colors.accent)) bad('colors.accent is a colour like \'#facc15\'');
+        Object.keys(colors).forEach((k) => { if (!/^(?:accent|basic|ultimatum|special[1-9]|passive[1-9])$/.test(k)) bad('colors: unknown key "' + k + '"'); else if (!hex(colors[k])) bad('colors.' + k + ' is a colour like \'#facc15\''); });
+        const accent = hex(colors.accent) ? colors.accent : '#9aa0ab';
+        if (s.art && CRD && CRD.get(s.art) && lookup(s.art) !== 'ok') bad(s.art + ' has a credit in data/image-credits.js but the file is ' + lookup(s.art));
+        if (s.art && !(CRD && CRD.get(s.art))) enemyArt.push(r.name + ': ' + s.art);
+        const st = s.stats || {}, vi = s.vitals || {};
+        Object.keys(st).filter((k) => !STAT.some((y) => y[0] === k)).forEach((k) => bad('unknown stat "' + k + '"'));
+        Object.keys(vi).filter((k) => !VITAL.some((y) => y[0] === k)).forEach((k) => bad('unknown vital "' + k + '"'));
+        Object.entries(Object.assign({}, st, vi)).forEach(([k, v]) => { if (k !== 'size' && typeof v !== 'number') bad(k + ' should be a plain number (leave the stat out when the enemy has none)'); });
+        if (!/^\d+x\d+$/.test(st.size || '')) bad('stats.size should read like \'1x1\'');
+        const tags = Array.isArray(s.tags) ? s.tags : [];
+        if (!Array.isArray(s.tags)) bad('tags is a list');
+        tags.filter((t) => !ecat(t)).forEach((t) => bad('the tag "' + t + '" is in neither data/tags.js nor data/enemy-tags.js'));
+        if (new Set(tags).size !== tags.length) bad('a tag is listed twice');
+        const ranked = tags.filter((t) => RANKS.includes(t));
+        if (ranked.join() !== (r.rank ? [r.rank] : []).join()) bad('its Rank tag (' + (ranked.join(', ') || 'none') + ') and the `rank` of its line in ' + RFILE + ' (' + (r.rank || 'none') + ') disagree');
+        const modes = Array.isArray(s.modes) ? s.modes : [];
+        if (!modes.length) bad('modes is a list of at least one mode');
+        modes.forEach((m) => { if (!EMODES[m]) bad('unknown mode "' + m + '"'); else if (!new RegExp('\\bid="' + EMODES[m][1] + '"').test(catHtmlE)) bad('catechism.html has no id="' + EMODES[m][1] + '" (where the ' + m + ' chip leads)'); });
+        if (new Set(modes).size !== modes.length) bad('a mode is listed twice');
+        const k0 = (s.kit && typeof s.kit === 'object') ? s.kit : {};
+        Object.keys(k0).filter((k) => !['basic', 'specials', 'passives', 'ultimatum'].includes(k)).forEach((k) => bad('kit: unknown group "' + k + '"'));
+        const kit = [];
+        if (k0.basic) kit.push(['basic', 'Basic', 'basic', k0.basic]);
+        (k0.specials || []).forEach((a, i) => kit.push(['specials', 'Special ' + (i + 1), 'special' + (i + 1), a]));
+        (k0.passives || []).forEach((a, i) => kit.push(['passives', 'Passive ' + (i + 1), 'passive' + (i + 1), a]));
+        if (k0.ultimatum) kit.push(['ultimatum', 'ULTIMATUM', 'ultimatum', k0.ultimatum]);
+        if (!kit.length || kit.some((y) => !y[3] || !y[3].name || !Array.isArray(y[3].effects) || !y[3].effects.length || y[3].effects.some((l) => typeof l !== 'string' || !l.trim()))) { bad('every ability needs a name and effects, and the kit at least one ability'); return; }
+        if (new Set(kit.map((y) => y[3].name)).size !== kit.length) bad('two abilities have the same name');
+        // behaviour: each line is, word for word, a line of the ability it names
+        if (!Array.isArray(s.behaviour)) bad('behaviour is a list');
+        const beh = (Array.isArray(s.behaviour) ? s.behaviour : []).filter((b) => { const a = kit.find((y) => b && y[3].name === b.from);
+          if (!a) { bad('behaviour: no ability is named "' + (b && b.from) + '"'); return false; }
+          if (!a[3].effects.includes(b.line)) { bad('behaviour: "' + String(b.line).slice(0, 70) + '" is not, word for word, a line of ' + b.from); return false; }
+          return true; }).map((b) => ({ src: b.from + ' · ' + kit.find((y) => y[3].name === b.from)[1], line: b.line }));
+        if (new Set(beh.map((b) => b.src + '|' + b.line)).size !== beh.length) bad('behaviour lists a line twice');
+        if ('rewards' in s && !(Array.isArray(s.rewards) && s.rewards.length && s.rewards.every((y) => y && ['when', 'what'].every((k) => typeof y[k] === 'string' && y[k].trim())))) bad('rewards is a list of { when, what } (leave the field out until it is decided)');
+        const rewards = Array.isArray(s.rewards) ? s.rewards.filter((y) => y && typeof y.when === 'string' && typeof y.what === 'string') : [];
+        if (!Array.isArray(s.changelog)) bad('changelog is a list');
+        (s.changelog || []).forEach((e) => { if (!e.version || !/^\d{4}-\d{2}-\d{2}$/.test(e.date || '')) bad('a changelog entry needs a version and a date like 2029-10-12');
+          if ((e.changes || []).some((c) => c.type === 'release')) bad('the release is not a changelog entry: it is the badge'); });
+
+        /* 4. appears on: the file and the battlefield pages agree, both ways. `spawn` is the line under the enemy's name in
+              "Enemies on Map"; the `rule` lines are, together, every sentence that page writes about the enemy in a list entry */
+        if (!Array.isArray(s.appearsOn)) bad('appearsOn is a list');
+        const found = (Array.isArray(s.appearsOn) ? s.appearsOn : []).filter((y) => y && efields[y.battlefield] && efields[y.battlefield].whole && efields[y.battlefield].name);
+        (Array.isArray(s.appearsOn) ? s.appearsOn : []).forEach((y) => {
+          if (!found.includes(y)) { enemyFields.push(at + 'appearsOn names battlefields/' + (y && y.battlefield) + '.html, which does not exist, is cut short or has no title'); return; }
+          const b = y.battlefield, there = (enemiesOn[b] || {})[id], rule = Array.isArray(y.rule) ? y.rule.filter((l) => typeof l === 'string') : [];
+          if (!Array.isArray(y.rule || [])) enemyFields.push(at + 'appearsOn: ' + b + ': rule is a list of lines');
+          if (there == null) enemyFields.push(id + ': the file says it appears on ' + b + ', but battlefields/' + b + '.html does not list it under "Enemies on Map"');
+          else if (there !== y.spawn) enemyFields.push(id + ' on ' + b + ': the file says "' + y.spawn + '", the battlefield page says "' + there + '"');
+          if (lookup('images/battlefields/' + b + '.jpg') !== 'ok') enemyFields.push(id + ': images/battlefields/' + b + '.jpg is ' + lookup('images/battlefields/' + b + '.jpg'));
+          const about = efields[b].items.filter((t) => t.includes(r.name)).map((t) => t.replace(new RegExp('^' + r.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ':\\s*'), ''));
+          rule.forEach((l) => { if (!about.some((t) => t.includes(squash(bare(l))))) enemyFields.push(id + ' on ' + b + ': the rule line "' + squash(bare(l)).slice(0, 70) + '" is not, word for word, what battlefields/' + b + '.html says of ' + r.name); });
+          about.forEach((t) => { let left = t; rule.map((l) => squash(bare(l))).sort((p, q) => q.length - p.length).forEach((l) => { left = left.split(l).join(' '); });
+            if (left.trim()) enemyFields.push(id + ' on ' + b + ': battlefields/' + b + '.html says of ' + r.name + ' "' + squash(left).slice(0, 70) + '", which no rule line of the file holds'); });
+        });
+        if (new Set(found.map((y) => y.battlefield)).size !== found.length) bad('appearsOn lists a battlefield twice');
+        Object.keys(enemiesOn).forEach((b) => { if (id in enemiesOn[b] && !(Array.isArray(s.appearsOn) ? s.appearsOn : []).some((y) => y && y.battlefield === b)) enemyFields.push(id + ': battlefields/' + b + '.html lists it under "Enemies on Map", but the file\'s appearsOn does not name ' + b); });
+
+        /* 5. its sheet: the frame */
+        if (lookup(href) !== 'ok') { enemySheet.push(href + ' does not exist' + FIXE); return; }
+        const html = fs.readFileSync(path.join(ROOT, href), 'utf8');
+        if ((html.match(/<\/html>/g) || []).length !== 1 || !/<\/html>\s*$/.test(html) || html.includes('\r')) { enemySheet.push(href + ': does not end with one </html>, or has Windows line endings'); return; }
+        const tag = (/<body[^>]*>/.exec(html) || [''])[0], tagWant = '<body class="entity-sheet enemy-sheet" data-page="enemy" data-universe="' + r.universe + '" data-enemy="' + id + '" style="--accent:' + accent + '">';
+        if (tag !== tagWant) enemyFrame.push(href + ': ' + (tag || 'no body tag') + ' · should be ' + tagWant);
+        first(href + ' stylesheets', all(/<link rel="stylesheet" href="([^"]*)">/g, html).map((m) => m[1]), ['../css/site-bar.css', '../css/champion-sheet.css', '../css/entity-sheet.css', '../css/enemy-sheet.css'], enemyFrame);
+        first(href + ' scripts', all(/<script\b([^>]*)>/g, html).map((m) => (/src="([^"]*)"/.exec(m[1]) || ['', 'a script written in the page'])[1]), SHEET_SCRIPTS, enemyFrame);
+        if (/<style\b/.test(html)) enemyFrame.push(href + ': has a <style> of its own');
+        if (!/<\/script>\s*<\/body>\s*<\/html>\s*$/.test(html)) enemyFrame.push(href + ': the shell should be the last thing in the body');
+        if (!new RegExp('<body[^>]*>\\n<!--[^\\n]*-->\\n<!-- SITE BAR: ').test(html)) enemyFrame.push(href + ': the site bar should be the first thing in <body>, after the "Written by" comment');
+        const barWant = (ctx.SITE_NAV || []).map((n) => '../' + n.href + '|' + n.label + '|' + (n.id === 'enemies' ? 'true' : '') + '|' + (/^lore/.test(n.href) ? 'no-swap' : '')).join('\n');
+        const navs = all(/<nav[^>]*aria-label="Site">([\s\S]*?)<\/nav>/g, html).map((m) => all(/<a ([^>]*)>([^<]*)<\/a>/g, m[1])
+          .map((a) => (/href="([^"]*)"/.exec(a[1]) || [])[1] + '|' + unesc(a[2]) + '|' + ((/aria-current="([^"]*)"/.exec(a[1]) || [])[1] || '') + '|' + (/data-no-swap/.test(a[1]) ? 'no-swap' : '')).join('\n'));
+        if (navs.length !== 2 || navs.some((n) => n !== barWant)) enemyFrame.push(href + ': its site bar differs from data/site-nav.js');
+        if (all(/<a class="skip-link" href="#main">/g, html).length !== 1 || !/<main class="cs-right" id="main" tabindex="-1">/.test(html) || (html.match(/<h1\b/g) || []).length !== 1) enemyFrame.push(href + ': needs one skip link, <main class="cs-right" id="main" tabindex="-1"> and one h1');
+
+        /* 6. its sheet, word for word. What the data says the page says, top to bottom */
+        const n = doneE.length, prev = doneE[(pos + n - 1) % n], next = doneE[(pos + 1) % n];
+        const upcoming = rel.version !== 'v1.0.0' && out(rel.version);
+        const have1 = [...STAT, ...VITAL].filter(([k]) => (k in st) || (k in vi)), lacks = [...STAT, ...VITAL].filter(([k]) => !(k in st) && !(k in vi)).map((y) => y[1]);
+        const cardE = (full, color, name, slot, a) => ['ability: ' + [full ? 'full' : 'half', color, name, slot, metaOf(a)].join(' | ')].concat(...a.effects.map((l) => ['  line: ' + l].concat(proseWant(l))));
+        const panels = (beh.length ? 1 : 0) + (found.length || modes.length ? 1 : 0) + (rewards.length ? 1 : 0);
+        const modeWant = modes.filter((m) => EMODES[m]).map((m) => 'mode: ' + m + ' | ' + EMODES[m][0] + ' | ../catechism.html#' + EMODES[m][1] + ' | ' + m + ': what this mode is, in The Catechism');
+        const want = ['title: ' + r.name + ' — Champions Ultimate Edition', 'crumb: ../index.html | Home', 'crumb: ../enemies.html | Enemies', 'crumb: here | ' + r.name]
+          .concat(n > 1 ? ['prev: ../enemies/' + prev.r.slug + '.html | Previous enemy: ' + prev.r.name + ' | ' + faceE(prev) + ' | ' + prev.r.name] : [], ['count: ' + (pos + 1) + ' / ' + n],
+            n > 1 ? ['next: ../enemies/' + next.r.slug + '.html | Next enemy: ' + next.r.name + ' | ' + faceE(next) + ' | ' + next.r.name] : [])
+          .concat(shownE(s) ? ['art: ../' + s.art + ' | ' + r.name + ' | ' + (s.focus || ''), 'credit: ' + txt(CRD.html(s.art))] : ['tile: ' + initialsE(r.name) + ' | ' + r.name, 'credit: No picture yet'])
+          .concat(['panel: Stats'], have1.map(([k, lab]) => 'stat: ' + lab + ' | ' + num(k, k in st ? st[k] : vi[k])))
+          .concat(lacks.length ? ['note: Has no ' + (lacks.length > 1 ? lacks.slice(0, -1).join(', ') + ' or ' + lacks[lacks.length - 1] : lacks[0]) + '.'] : [])
+          .concat(tags.length ? ['panel: Tags'] : [], ...ECATS.filter(([cat]) => tags.some((t) => ecat(t) === cat)).map(([cat, col]) => ['tags: ' + cat + ' | ' + col].concat(tags.filter((t) => ecat(t) === cat).map((t) => 'tag: ' + t + ' | ' + ((TAGS[t] || ETAGS[t]).def || '')))))
+          .concat(['name: ' + r.name, 'subtitle: ' + s.subtitle, 'role: ' + r.role,
+            'universe: ' + U.title + ' | ' + U.color + ' | ' + (U.emblem ? '../' + U.emblem : 'letter ' + String(U.title).replace(/^the\s+/i, '')[0].toUpperCase()), 'disposition: ' + s.disposition,
+            'release: cs-release' + (upcoming ? ' is-upcoming' : '') + ' | ' + (rel.version === 'v1.0.0' ? 'Launch · v1.0.0' : (out(rel.version) ? 'Coming in ' : 'Added in ') + rel.version) + ' | ' + day(rel.date),
+            'summary: ' + s.summary + '.'], proseWant(s.summary), ['quote: “' + s.quote + '”'], ...(s.description || []).map((p) => ['description: ' + p].concat(proseWant(p))))
+          .concat(panels ? ['briefing: ' + panels + ' panels'] : [])
+          .concat(beh.length ? ['panel: Behaviour'].concat(...beh.map((b) => ['behaviour: ' + b.src, '  line: ' + b.line].concat(proseWant(b.line)))) : [])
+          .concat(found.length ? ['panel: Appears on'].concat(...found.map((y) => ['on: ../battlefields/' + y.battlefield + '.html | ../images/battlefields/' + y.battlefield + '.jpg | ' + efields[y.battlefield].name + ' | ' + y.spawn]
+            .concat(...(Array.isArray(y.rule) ? y.rule : []).map((l) => ['rule: ' + l].concat(proseWant(l))))), modes.length ? ['sub: Fought in'] : [], modeWant) : modes.length ? ['panel: Fought in'].concat(modeWant) : [])
+          .concat(rewards.length ? ['panel: Rewards'].concat(...rewards.map((y) => ['reward: ' + y.when + ' | ' + y.what].concat(proseWant(y.what)))) : [])
+          .concat(['kit: Combat Kit Fixed kit — enemies don’t swap abilities'])
+          .concat(...[['basic', 'Basic Ability (Unique)'], ['specials', 'Special Abilities'], ['passives', 'Passive Abilities'], ['ultimatum', 'ULTIMATUM']].map(([g, label]) => { const mine = kit.filter((y) => y[0] === g);
+            return mine.length ? ['group: ' + label].concat(...mine.map(([, slot, ck, a]) => cardE(mine.length === 1, hex(colors[ck]) ? colors[ck] : accent, a.name, slot, a))) : []; }))
+          .concat((s.changelog || []).length ? ['panel: Changelog'] : [], ...(s.changelog || []).map((e) => ['log: ' + e.version + ' | ' + day(e.date)]
+            .concat((e.changes || []).map((c) => 'change: ' + c.type + ' | ' + ({ buff: 'Buff', nerf: 'Nerf', rework: 'Rework' }[c.type] || c.type) + ' | ' + c.text), e.rationale ? ['why: ' + e.rationale] : [])));
+
+        // what the page says, read in the order it is written
+        const at2 = (re, s2) => (re.exec(s2) || [])[1] || '';
+        const READ = [
+          [/<title>([\s\S]*?)<\/title>/g, (m) => ['title: ' + txt(m[1])]],
+          [/<ol class="cs-crumbs">([\s\S]*?)<\/ol>/g, (m) => all(/<li>([\s\S]*?)<\/li>/g, m[1]).map((y) => 'crumb: ' + (at2(/href="([^"]*)"/, y[1]) || 'here') + ' | ' + txt(y[1]))],
+          [/<a class="cs-pn-btn is-(prev|next)" rel="(prev|next)" href="([^"]*)" aria-label="([^"]*)"><span class="cs-pn-arrow" aria-hidden="true">[←→]<\/span>(?:<img class="cs-pn-face" src="([^"]*)" alt="" loading="lazy">|<span class="cs-pn-face en-pn-letter" aria-hidden="true" style="--acc:([^"]*)">([^<]*)<\/span>)<span class="cs-pn-text"><span class="cs-pn-k">(?:Previous|Next)<\/span><span class="cs-pn-name">([^<]*)<\/span><\/span><\/a>/g,
+            (m) => [(m[1] === m[2] ? m[1] : 'prev/next mixed') + ': ' + m[3] + ' | ' + un(m[4]) + ' | ' + (m[5] != null ? m[5] : 'letter ' + m[7] + ' ' + m[6]) + ' | ' + un(m[8])]],
+          [/<span class="cs-pn-count">([^<]*)<\/span>/g, (m) => ['count: ' + m[1]]],
+          [/<div class="cs-portrait character-image no-anim"><img src="([^"]*)" alt="([^"]*)" class="is-on"(?: style="object-position:([^"]*)")?><\/div>/g, (m) => ['art: ' + m[1] + ' | ' + un(m[2]) + ' | ' + (m[3] || '')]],
+          [/<div class="cs-portrait character-image no-anim en-tile" role="img" aria-label="([^"]*)"><span aria-hidden="true">([^<]*)<\/span><\/div>/g, (m) => ['tile: ' + m[2] + ' | ' + un(m[1])]],
+          [/<div class="cs-credit cs-portrait-credit">([\s\S]*?)<\/div><\/div>/g, (m) => ['credit: ' + txt(m[1])]],
+          [/<h2 class="cs-panel-title">([^<]*)<\/h2>/g, (m) => ['panel: ' + un(m[1])]],
+          [/<div class="cs-stat"><dt>([^<]*)<\/dt><dd>([^<]*)<\/dd><\/div>/g, (m) => ['stat: ' + m[1] + ' | ' + m[2]]],
+          [/<p class="ss-quiet">([\s\S]*?)<\/p>/g, (m) => ['note: ' + txt(m[1])]],
+          [/<div class="cs-tag-group" style="--c:([^"]*)"><div class="cs-tag-cat">([^<]*)<\/div>/g, (m) => ['tags: ' + m[2] + ' | ' + m[1]]],
+          [/<span class="cs-pill"(?: title="([^"]*)")?>([^<]*)<\/span>/g, (m) => ['tag: ' + un(m[2]) + ' | ' + un(m[1] || '')]],
+          [/<h1 class="name cs-name">([\s\S]*?)<\/h1>/g, (m) => ['name: ' + txt(m[1])]],
+          [/<p class="cs-real">([\s\S]*?)<\/p>/g, (m) => ['subtitle: ' + txt(m[1])]],
+          [/<span class="cs-badge cs-role">([^<]*)<\/span>/g, (m) => ['role: ' + un(m[1])]],
+          [/<span class="cs-badge en-uni" style="--uc:([^"]*)">(?:<img alt="" src="([^"]*)">|<span class="en-uni-l" aria-hidden="true">([^<]*)<\/span>)([^<]*)<\/span>/g, (m) => ['universe: ' + un(m[4]) + ' | ' + m[1] + ' | ' + (m[2] != null ? m[2] : 'letter ' + m[3])]],
+          [/<span class="cs-badge en-disp">([^<]*)<\/span>/g, (m) => ['disposition: ' + un(m[1])]],
+          [/<span class="cs-badge (cs-release(?: is-upcoming)?)"(?: title="([^"]*)")?>([^<]*)<\/span>/g, (m) => ['release: ' + m[1] + ' | ' + un(m[3]) + ' | ' + un(m[2] || '')]],
+          [/<p class="cs-tagline">([\s\S]*?)<\/p>/g, (m) => ['summary: ' + marks(m[1])].concat(quotedHave(m[1]))],
+          [/<blockquote class="cs-quote">([\s\S]*?)<\/blockquote>/g, (m) => ['quote: ' + marks(m[1])]],
+          [/<details class="ss-more"><summary class="cs-btn">Read full description<\/summary>([\s\S]*?)<\/details>/g, (m) => [].concat(...all(/<p>([\s\S]*?)<\/p>/g, m[1]).map((y) => ['description: ' + marks(y[1])].concat(quotedHave(y[1]))))],
+          [/<div class="en-brief has-(\d)">/g, (m) => ['briefing: ' + m[1] + ' panels']],
+          [/<li><span class="en-src">([^<]*)<\/span><span class="en-line">([\s\S]*?)<\/span><\/li>/g, (m) => ['behaviour: ' + un(m[1]), '  line: ' + marks(m[2])].concat(quotedHave(m[2]))],
+          [/<a class="cs-ent en-field" href="([^"]*)"><span class="cs-ent-icon"><img src="([^"]*)" alt=""><\/span><span class="cs-ent-text"><span class="cs-ent-name">([^<]*)<\/span><span class="cs-ent-desc">([^<]*)<\/span><\/span><span class="cs-ent-go" aria-hidden="true">→<\/span><\/a>/g,
+            (m) => ['on: ' + m[1] + ' | ' + m[2] + ' | ' + un(m[3]) + ' | ' + un(m[4])]],
+          [/<ul class="en-rule">([\s\S]*?)<\/ul>/g, (m) => [].concat(...all(/<li>([\s\S]*?)<\/li>/g, m[1]).map((y) => ['rule: ' + marks(y[1])].concat(quotedHave(y[1]))))],
+          [/<h3 class="en-sub">([^<]*)<\/h3>/g, (m) => ['sub: ' + un(m[1])]],
+          [/<a class="en-mode" style="--mc:([^"]*)" href="([^"]*)" aria-label="([^"]*)">([^<]*)<\/a>/g, (m) => ['mode: ' + un(m[4]) + ' | ' + m[1] + ' | ' + m[2] + ' | ' + un(m[3])]],
+          [/<li><b>([^<]*)<\/b><span>([\s\S]*?)<\/span><\/li>/g, (m) => ['reward: ' + un(m[1]) + ' | ' + marks(m[2])].concat(quotedHave(m[2]))],
+          [/<h2 class="cs-kit-title">([\s\S]*?)<\/h2>/g, (m) => ['kit: ' + txt(m[1])]],
+          [/<h3 class="cs-divider"><span>([^<]*)<\/span><\/h3>/g, (m) => ['group: ' + un(m[1])]],
+          [/<article class="cs-ab( is-full)?" style="--acc:([^"]*)"><header class="cs-ab-head"><h4 class="cs-ab-name">([^<]*)<\/h4><span class="cs-ab-slot">([^<]*)<\/span><\/header>(?:<div class="cs-ab-meta">([^<]*)<\/div>)?<ul class="cs-ab-effects">([\s\S]*?)<\/ul><\/article>/g,
+            (m) => ['ability: ' + [m[1] ? 'full' : 'half', m[2], un(m[3]), un(m[4]), un(m[5] || '')].join(' | ')].concat(...all(/<li>([\s\S]*?)<\/li>/g, m[6]).map((y) => ['  line: ' + marks(y[1])].concat(quotedHave(y[1]))))],
+          [/<span class="cs-log-ver">([^<]*)<\/span><span class="cs-log-date">([^<]*)<\/span>/g, (m) => ['log: ' + un(m[1]) + ' | ' + un(m[2])]],
+          [/<li class="is-([a-z]+)"><span class="cs-log-tag">([^<]*)<\/span><span>([\s\S]*?)<\/span><\/li>/g, (m) => ['change: ' + m[1] + ' | ' + m[2] + ' | ' + marks(m[3])]],
+          [/<p class="cs-log-why">([\s\S]*?)<\/p>/g, (m) => ['why: ' + marks(m[1])]]
+        ];
+        const got = [];
+        READ.forEach(([re, say]) => all(re, html).forEach((m) => got.push([m.index, say(m), m[0].length])));
+        const have = [].concat(...got.sort((a, b) => a[0] - b[0]).map((y) => y[1]));
+        first(href, have, want, enemySheet);
+        // the briefing comes before the kit, and holds the panels it says it holds, in this order
+        const bi = html.indexOf('<div class="en-brief'), ki = html.indexOf('<div class="cs-kit">'), secs = all(/<section class="cs-panel (en-behaviour|en-appears|en-rewards)">/g, html);
+        if (panels && !(bi > html.indexOf('</section>', html.indexOf('cs-identity')) && bi < ki && secs.every((m) => m.index > bi && m.index < ki))) enemySheet.push(href + ': the briefing should sit between the identity panel and the kit' + FIXE);
+        if (secs.map((m) => m[1]).join() !== [beh.length ? 'en-behaviour' : '', found.length || modes.length ? 'en-appears' : '', rewards.length ? 'en-rewards' : ''].filter(Boolean).join()) enemySheet.push(href + ': the briefing\'s panels should be Behaviour, Appears on, Rewards, each only when it has something to show' + FIXE);
+        if (/<h2 class="cs-panel-title">Links<\/h2>|class="cs-pill"[^>]*href|<a class="cs-badge/.test(html)) enemySheet.push(href + ': an enemy sheet has no Links panel, and its badges are not links' + FIXE);
+        // and nothing else: with every part above taken out, no words are left in the page's body
+        let rest = html; got.forEach(([i, , len]) => { rest = rest.slice(0, i) + ' '.repeat(len) + rest.slice(i + len); });
+        const left = txt(rest.slice(rest.indexOf('<div class="cs-root">'), rest.lastIndexOf('<script'))).replace(/[←→]/g, '').trim();
+        if (left) enemySheet.push(href + ': has words the data does not give: "' + left.slice(0, 80) + '"' + FIXE);
+        // a term only where a line is: an effect line, a Behaviour, rule or reward line, the summary and the description
+        if (/\bcs-term\b(?!-)/.test(html.replace(/<ul class="(?:cs-ab-effects|en-beh|en-rule|en-rew)">[\s\S]*?<\/ul>/g, '').replace(/<p class="cs-tagline">[\s\S]*?<\/p>/g, '').replace(/<details class="ss-more">[\s\S]*?<\/details>/g, '')))
+          enemySheet.push(href + ': has a term outside a line, the summary and the description' + FIXE);
+      });
+      (entries(path.join(ROOT, 'enemies')) || []).filter((f) => f.endsWith('.html') && !doneE.some((x) => x.r.slug === f.slice(0, -5))).forEach((f) => enemySheet.push('enemies/' + f + ': no finished line in ' + RFILE + ' with a data file (a sheet is written from ' + EDIR + '/<slug>.js)'));
+      // the stylesheets: the sheet's own is there and whole, and "Read full description" is in the shared one (the summon sheets use it too)
+      ['css/enemy-sheet.css', 'css/entity-sheet.css'].forEach((f) => { if (lookup(f) !== 'ok') { enemyFrame.push(f + ' does not exist'); return; }
+        const c = fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+        if ((c.match(/\{/g) || []).length !== (c.match(/\}/g) || []).length || !/\}\s*$/.test(c)) enemyFrame.push(f + ': cut short');
+        (f === 'css/enemy-sheet.css' ? ['.enemy-sheet .en-brief {', '.enemy-sheet .en-brief { display: contents; }', '.enemy-sheet .en-appears { order: 3; }'] : ['.entity-sheet .ss-more {', '.entity-sheet .ss-more summary::after {', '.entity-sheet .ss-more[open] summary::after {'])
+          .filter((rule) => !c.includes(rule)).forEach((rule) => enemyFrame.push(f + ': no rule ' + rule.replace(/ \{.*$/, ''))); });
+    }
   }
   check('ERROR', 'Effect lines that name a link and no rule can place (answer them in ' + EXC + ', with a reason)', place);
   check('ERROR', 'Access lines not in the usual words: ' + usual, access);
@@ -1403,6 +1667,13 @@ const KNOWN = new Map();
   check('ERROR', 'Links to an item page whose file name differs in case, or that does not exist', itemCase);
   check('WARN', 'Lines outside a Leader Ability or a kit (a synergy, a costume, a description) that name an item: no sheet shows them', itemElsewhere);
   check('WARN', 'Item pictures with no entry in data/image-credits.js (not shown: the sheet draws a lettered tile)', itemArt);
+  check('ERROR', 'data/enemy-roster.js: a line with a missing or unknown slug, role, universe, release or rank; a finished line with no data file or sheet, or a data file with no finished line', enemyRoster);
+  check('ERROR', 'Enemy data files with a missing or unknown field, stat, tag or mode, a `behaviour` line that is not a line of the kit, or a Rank tag that differs from the roster\'s `rank`', enemyData);
+  check('ERROR', 'Enemies whose `appearsOn` and the battlefield pages disagree ("Enemies on Map", its spawn line, or what the page says of the enemy)', enemyFields);
+  check('ERROR', 'Enemy sheets with the wrong frame: body tag, stylesheets, scripts or site bar (run tools/site/sync_enemies.py --apply)', enemyFrame);
+  check('ERROR', 'Enemy sheets that differ from the data: any name, number, line, tag, colour, credit, battlefield, mode, status or the order', enemySheet);
+  check('WARN', 'Enemy pictures with no entry in data/image-credits.js (not shown: the sheet draws a lettered tile)', enemyArt);
+  check('WARN', 'Enemy-only tags whose definition is still a draft (data/enemy-tags.js; settled in the re-tag pass)', enemyDraft);
 }
 
 /* 8. size budget for the data files (Decision 4) */

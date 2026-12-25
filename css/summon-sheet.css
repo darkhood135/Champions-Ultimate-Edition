@@ -7,6 +7,7 @@
    css/entity-sheet.css (what it shares with the item sheets: solid chips over the backdrop,
    the wide identity panel, the phone's order, 40px targets), then this file.
    Everything here is scoped to <body class="entity-sheet summon-sheet">.
+   2026-12-25: "Read full description" (.ss-more) moved to css/entity-sheet.css, which the enemy sheets use too.
    ===================================================================== */
 
 /* identity: the Duration badge, and the Mount badge, which leads to the Catechism's Mounting section */
@@ -14,17 +15,10 @@
 .summon-sheet a.ss-mount { text-decoration: none; color: #f0f1f3; border-color: var(--accent); }
 .summon-sheet a.ss-mount:hover { background: color-mix(in srgb, var(--accent) 22%, #14161a); }
 .summon-sheet a.ss-mount:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
-/* the full description opens without a script */
-.summon-sheet .ss-more { margin-top: 16px; }
-.summon-sheet .ss-more summary { display: inline-flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; }
-.summon-sheet .ss-more summary::-webkit-details-marker { display: none; }
-.summon-sheet .ss-more summary::after { content: "\25BE"; }
-.summon-sheet .ss-more[open] summary::after { content: "\25B4"; }
-.summon-sheet .ss-more p { margin: 14px 0 0; font-size: 15px; line-height: 1.65; color: #c5c8d0; max-width: 100ch; }
 
 @media (max-width: 999px) {
   /* on a phone the summoner comes before the kit */
   .summon-sheet .cs-left > .ss-by { order: 3; }
   /* 40px targets */
-  .summon-sheet a.ss-mount, .summon-sheet .ss-more summary { min-height: 40px; display: inline-flex; align-items: center; }
+  .summon-sheet a.ss-mount { min-height: 40px; display: inline-flex; align-items: center; }
 }

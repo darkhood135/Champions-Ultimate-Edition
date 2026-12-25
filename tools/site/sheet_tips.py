@@ -45,7 +45,8 @@ LIST = "() => [...document.querySelectorAll('%s')].map(e => e.getAttribute('data
 # what differs between the kinds of page. lines: where a quoted status is a term; root: the page's words (compared without
 # JavaScript); away: something to tap that is no term and no link; row: the element a Champion's link covers (link pages)
 KINDS = {
-    'sheet': dict(lines='.cs-ab-effects li, .cs-tagline, .ss-more p, .it-desc', root='.cs-root', away='.cs-ab-name', row=None, pages='%s sheets',
+    # the last three selectors are an enemy sheet's (2026-12-25): a Behaviour line, a battlefield's rule line and a reward are lines too
+    'sheet': dict(lines='.cs-ab-effects li, .cs-tagline, .ss-more p, .it-desc, .en-beh .en-line, .en-rule li, .en-rew li span', root='.cs-root', away='.cs-ab-name', row=None, pages='%s sheets',
                   where='on an effect line, in the summary or in the description'),
     'link': dict(lines='.fx', root='#main', away='.panel-head h2', row='.row', pages='%s pages', where='on an effect row'),
 }
@@ -84,10 +85,15 @@ PRESS = """() => [...document.querySelectorAll('%s')].map(e => { if (!e.getClien
 
 # a11y.py's list of the text in the window, without the lines an open box lies partly across: they are covered, as under
 # any tooltip, and the box's bright top edge would be taken for their background. The box's own words stay in the list
+# Since 2026-12-25 the lines under the box's shadow are left out too: on The Pirate's sheet the name of the card under a
+# box ("Bite", on a deep violet card) read 4.17:1 in the shadow and 7:1 without it.
 # (Text inside a closed <details> is left out by a11y.py itself since 2026-12-25.)
 UNCOVERED = """() => { const all = (%s)(), t = document.getElementById('cs-term-tip');
   if (!t || t.hidden) return all; const r = t.getBoundingClientRect();
-  return all.filter(x => x.where === 'cs-term-tip' || x.x + x.w <= r.left || x.x >= r.right || x.y + x.h <= r.top || x.y >= r.bottom); }"""
+  // the box's shadow darkens the words just outside it too (0 12px 30px: 42px under the box): they are under it as well
+  const m = /(-?[\\d.]+)px (-?[\\d.]+)px ([\\d.]+)px (-?[\\d.]+)px/.exec(getComputedStyle(t).boxShadow) || [0, 0, 0, 0, 0], dx = +m[1], dy = +m[2], reach = +m[3] + +m[4];
+  const L = r.left - Math.max(0, reach - dx), Rt = r.right + Math.max(0, reach + dx), T = r.top - Math.max(0, reach - dy), B = r.bottom + Math.max(0, reach + dy);
+  return all.filter(x => x.where === 'cs-term-tip' || x.x + x.w <= L || x.x >= Rt || x.y + x.h <= T || x.y >= B); }"""
 
 
 def contrast_open(pg, R, label):

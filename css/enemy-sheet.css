@@ -1,0 +1,85 @@
+/* =====================================================================
+   enemy-sheet.css — what only an enemy sheet has (2026-12-25)
+   Plan: Project doc claude/enemies-pages-plan.md (the sheet is layout B on wide
+   screens, with A's order on phones: decision 16).
+
+   An enemy sheet (enemies/<slug>.html) is written whole by tools/site/sync_enemies.py
+   and takes the Champion sheet's layout: css/site-bar.css, css/champion-sheet.css,
+   css/entity-sheet.css (what it shares with the summon and item sheets: solid chips over
+   the backdrop, the wide identity panel, "Read full description", the phone's order,
+   40px targets), then this file.
+   Everything here is scoped to <body class="entity-sheet enemy-sheet">.
+   The page's accent is the enemy's own (`colors.accent` in its data file), set on
+   <body style="--accent: …">.
+   ===================================================================== */
+
+/* ---------- the picture ---------- */
+/* a picture with no credit is not shown: a lettered tile in the enemy's accent stands in for it (as on the item sheets) */
+.enemy-sheet .en-tile { display: grid; place-items: center; background: #1a1c21;
+  background-image: radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--accent) 30%, #1a1c21), #16181c 72%); }
+.enemy-sheet .en-tile span { font-size: 112px; font-weight: 800; letter-spacing: -3px; line-height: 1; color: color-mix(in srgb, var(--accent) 78%, #fff); }
+.enemy-sheet .en-nopic { font-style: normal; color: #a3a8b3; }
+.enemy-sheet .en-pn-letter { display: inline-grid; place-items: center; background: color-mix(in srgb, var(--acc) 22%, #14161a); color: color-mix(in srgb, var(--acc) 78%, #fff);
+  font-size: 13px; font-weight: 800; border-color: color-mix(in srgb, var(--acc) 45%, #2c3038); }
+/* one finished enemy: the count alone, at the right where the arrows would be */
+.enemy-sheet .cs-pn { justify-content: flex-end; }
+
+/* ---------- identity: the universe and the disposition are badges, not links ---------- */
+.enemy-sheet .cs-badges { align-items: center; }
+.enemy-sheet .cs-badge.en-uni { display: inline-flex; align-items: center; gap: 6px; padding-top: 5px; padding-bottom: 5px;
+  color: color-mix(in srgb, var(--uc) 70%, #fff); border-color: color-mix(in srgb, var(--uc) 40%, #2c3038); }
+.enemy-sheet .en-uni img { height: 14px; width: auto; max-width: 34px; object-fit: contain; }
+/* the lettered mark of a universe with no emblem: the spotlight's on the index pages (css/champions-roster.css, .sp-uni-l) */
+.enemy-sheet .en-uni-l { width: 18px; height: 18px; margin: -2px 0; border-radius: 50%; display: inline-grid; place-items: center;
+  background: color-mix(in srgb, var(--uc) 80%, #fff); color: #14161a; font-size: 10px; line-height: 1; font-weight: 800; letter-spacing: 0; }
+.enemy-sheet .cs-badge.en-disp { color: #ffb3cf; border-color: #7d3a52; background: #2a1620; }      /* the Enemies section's pink (css/home.css) */
+
+/* ---------- the briefing: Behaviour, Appears on and Rewards in a row across the main column, before the kit ---------- */
+.enemy-sheet .en-brief { display: grid; gap: 14px; align-items: stretch; grid-template-columns: minmax(0, 1fr); }
+.enemy-sheet .en-brief.has-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.enemy-sheet .en-brief.has-3 { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(0, .8fr); }
+.enemy-sheet .en-brief > .cs-panel { min-width: 0; }
+
+/* Behaviour: lines of the kit, each under the ability it comes from */
+.enemy-sheet .en-beh { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.enemy-sheet .en-beh li { padding-left: 12px; border-left: 2px solid color-mix(in srgb, var(--accent) 60%, #2c3038); font-size: 14px; line-height: 1.55; color: #dfe1e6; }
+.enemy-sheet .en-src { display: block; margin-bottom: 2px; font-size: 11px; font-weight: 700; letter-spacing: .4px; color: #a3a8b3; }
+.enemy-sheet .en-beh strong { color: #fff; font-weight: 700; }
+.enemy-sheet .en-beh em { color: #b9bec8; }
+
+/* Appears on: a battlefield's row (its picture, its name, the spawn line), its rule, then the modes */
+.enemy-sheet .en-field .cs-ent-icon { border-radius: 10px; }
+.enemy-sheet .en-field .cs-ent-icon img { object-position: center; }
+.enemy-sheet .en-rule { margin: 8px 0 0; padding: 0 0 0 18px; font-size: 13.5px; line-height: 1.55; color: #c9ccd3; }
+.enemy-sheet .en-rule li + li { margin-top: 5px; }
+.enemy-sheet .en-rule + .en-field { margin-top: 14px; }
+.enemy-sheet .en-sub { margin: 16px 0 8px; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: #a3a8b3; }
+.enemy-sheet .en-modes { display: flex; flex-wrap: wrap; gap: 6px; }
+.enemy-sheet .en-mode { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 3px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; text-decoration: none;
+  color: var(--mc); background: color-mix(in srgb, var(--mc) 14%, #14161a); border: 1px solid color-mix(in srgb, var(--mc) 45%, #14161a); }
+.enemy-sheet .en-mode:hover { background: color-mix(in srgb, var(--mc) 24%, #14161a); }
+.enemy-sheet .en-mode:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
+
+/* Rewards: written only when the data file has `rewards` */
+.enemy-sheet .en-rew { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.enemy-sheet .en-rew li { display: grid; gap: 2px; font-size: 13.5px; line-height: 1.5; color: #c9ccd3; }
+.enemy-sheet .en-rew b { color: #e6e8ec; font-weight: 700; }
+
+@media (max-width: 1279px) {
+  /* three panels: two in a row, Rewards under them */
+  .enemy-sheet .en-brief.has-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .enemy-sheet .en-brief.has-3 .en-rewards { grid-column: 1 / -1; }
+}
+@media (max-width: 999px) {
+  /* A's order on a phone: picture (1), identity (2), Appears on (3), the kit (4), Behaviour and Rewards (5), then the
+     side column's panels (6: stats, tags). The briefing's panels take their places in the page's one column */
+  .enemy-sheet .en-brief { display: contents; }
+  .enemy-sheet .en-brief > .cs-panel { align-self: stretch; }
+  .enemy-sheet .en-appears { order: 3; }
+  .enemy-sheet .en-behaviour, .enemy-sheet .en-rewards { order: 5; }
+  .enemy-sheet .cs-kit, .enemy-sheet .cs-identity { align-self: stretch; }
+  .enemy-sheet .en-tile span { font-size: 96px; }
+  .enemy-sheet .cs-crumbs a { min-width: 40px; justify-content: center; }
+  /* 40px targets */
+  .enemy-sheet .en-mode { min-height: 40px; padding-left: 14px; padding-right: 14px; }
+}

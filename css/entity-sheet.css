@@ -2,13 +2,15 @@
    entity-sheet.css — what a sheet about one thing adds to the Champion sheet's layout (2026-12-23)
    Plans: Project docs claude/summons-pages-plan.md and claude/items-pages-plan.md ("So the three pages agree").
 
-   Shared by the summon sheets (summons/<slug>.html, tools/site/sync_summons.py) and the item sheets
-   (items/<slug>.html, tools/site/sync_items.py); the enemies' sheets are expected to take it too.
+   Shared by the summon sheets (summons/<slug>.html, tools/site/sync_summons.py), the item sheets
+   (items/<slug>.html, tools/site/sync_items.py) and, since 2026-12-25, the enemy sheets
+   (enemies/<slug>.html, tools/site/sync_enemies.py; plan: claude/enemies-pages-plan.md).
    A page loads css/site-bar.css, css/champion-sheet.css, this file, then its own
-   (css/summon-sheet.css, css/item-sheet.css). Everything here is scoped to <body class="entity-sheet …">,
+   (css/summon-sheet.css, css/item-sheet.css, css/enemy-sheet.css). Everything here is scoped to <body class="entity-sheet …">,
    so a Champion sheet is never touched. These rules came out of css/summon-sheet.css unchanged
    (the summon sheets' renders are the proof: 0 pixels differ); that is why some classes still
-   start with ss- (.ss-by, .ss-quiet, .ss-kitnote). The pages have no script of their own; the box a status name opens
+   start with ss- (.ss-by, .ss-quiet, .ss-kitnote, and .ss-more, "Read full description", which came out of
+   css/summon-sheet.css on 2026-12-25 for the enemy sheets). The pages have no script of their own; the box a status name opens
    is js/term-tips.js, with the styles of css/term-tips.css, which css/champion-sheet.css imports (.cs-term--status, .cs-term-tip).
    ===================================================================== */
 
@@ -47,6 +49,13 @@
 .entity-sheet .cs-identity { padding-right: 30px; min-height: 0; }
 .entity-sheet .cs-release { color: #a3a8b3; }
 .entity-sheet .cs-release.is-upcoming { color: #f5c46a; }
+/* the full description opens without a script (a summon's and an enemy's: <details class="ss-more">; an item's is short and shown whole) */
+.entity-sheet .ss-more { margin-top: 16px; }
+.entity-sheet .ss-more summary { display: inline-flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; }
+.entity-sheet .ss-more summary::-webkit-details-marker { display: none; }
+.entity-sheet .ss-more summary::after { content: "\25BE"; }
+.entity-sheet .ss-more[open] summary::after { content: "\25B4"; }
+.entity-sheet .ss-more p { margin: 14px 0 0; font-size: 15px; line-height: 1.65; color: #c5c8d0; max-width: 100ch; }
 
 /* kit */
 .entity-sheet .ss-kitnote { font-size: 12px; font-weight: 500; color: #a3a8b3; letter-spacing: 0; }
@@ -68,6 +77,7 @@
   /* 40px targets */
   .entity-sheet .cs-crumbs a { display: inline-flex; align-items: center; min-height: 40px; }
   .entity-sheet a.cs-pill { min-height: 40px; display: inline-flex; align-items: center; }
+  .entity-sheet .ss-more summary { min-height: 40px; display: inline-flex; align-items: center; }
   /* a link inside a sentence (an artist in the credit, a link named in an effect line) keeps its line's height: the
      40px is a touch area around it, not a taller line. A status named in an effect line is pressed too (its box) */
   .entity-sheet .cs-credit a, .entity-sheet .cs-term--link, .entity-sheet .cs-term--status { position: relative; }
