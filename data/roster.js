@@ -49,7 +49,7 @@ window.ROSTER = [
   { slug: 'zelda', name: 'Zelda', realName: '', role: 'Healer', universe: 'the-legend-of-zelda' },
   { slug: 'ganondorf', name: 'Ganondorf', realName: 'Ganondorf "Ganon" Dragmire', role: 'Plunderer', universe: 'the-legend-of-zelda', portrait: 'images/champion-images/ganondorf.jpg' },
   { slug: 'master-chief', name: 'Master Chief', realName: '', role: 'Defender', universe: 'halo', portrait: 'images/champion-images/master-chief.jpg' },
-  { slug: 'black-panther', name: 'Black Panther', realName: 'T\'Challa', role: 'Plunderer', universe: 'marvel', portrait: 'images/champion-images/black-panther.jpg' },
+  { slug: 'black-panther', name: 'Black Panther', realName: 'T\'Challa', role: 'Plunderer', universe: 'marvel', portrait: 'images/champion-images/black-panther.jpg', finished: true },
   { slug: 'doctor-strange', name: 'Doctor Strange', realName: '', role: 'Breaker', universe: 'marvel', portrait: 'images/champion-images/doctor-strange.jpg' },
   { slug: 'scarlet-witch', name: 'Scarlet Witch', realName: '', role: 'Breaker', universe: 'marvel' },
   { slug: 'venom', name: 'Venom', realName: '', role: 'Defender', universe: 'marvel', portrait: 'images/champion-images/venom.jpg' },

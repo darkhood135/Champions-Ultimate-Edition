@@ -4,7 +4,17 @@ Synergies must be **mutual**: both Champions carry the bond on their own sheet (
 
 **How to use:** when a partner sheet gets its side of a bond, delete that line. When a new Champion ships with synergies to existing Champions, add a line per bond. Re-check with a scan of every `champions/*.html` for `synergy-bond-name` / `synergy-partner-tag` pairs (a bond is one-sided if the partner's sheet has no block "w/ <this Champion>").
 
-**Last scanned:** 2026-11-14 (full re-scan of all sheets: every one-sided bond below is still open, and none are unlisted). Earlier: 2026-10-22 (all 33 sheets); Black Widow's six bonds added 2026-10-24; The Shape's five bonds added 2026-10-29; The Flash's four bonds added 2026-11-11. Best Partners entries for unbuilt Champions (e.g. Jill Valentine, Black Panther) are not tracked here until those Champions have sheets.
+**Last scanned:** 2026-11-14 (full re-scan of all sheets: every one-sided bond below is still open, and none are unlisted). Earlier: 2026-10-22 (all 33 sheets); Black Widow's six bonds added 2026-10-24; The Shape's five bonds added 2026-10-29; The Flash's four bonds added 2026-11-11. Black Panther's six bonds (2026-12-26) are written on both sheets. Best Partners entries for unbuilt Champions (e.g. Jill Valentine) are not tracked here until those Champions have sheets.
+
+## Needs a rewrite (outdated plot)
+
+Bonds already on a sheet whose description or theme rests on story that Tyler's canon has since cut or is reworking. Tyler will get to these over time (2026-12-26). When one is rewritten, change both sides and delete the line.
+
+| On the sheet of | Bond name | Partner | What is out of date |
+|---|---|---|---|
+| The Hulk | Genius and Betrayal | Iron Man | Says Tony "and his secret council" launched the Hulk into space. The Illuminati don't exist yet, and Tyler is likely to overhaul the World War Hulk plotline completely. The passive *Cold Revenge* leans on the same story. Wait for the new plot before writing Iron Man's side. |
+| The Flash | A Father's Letter | Batman | Built on *Flashpoint*, which is Cut (Locked) in `claude/dc-canon.md`. Found by Claude; Tyler hasn't ruled on it. |
+| The Flash | Running from What Was | The Summoner | Mentions the *Flashpoint* timeline as Barry's past. Found by Claude; Tyler hasn't ruled on it. |
 
 ## Missing reciprocals
 
@@ -78,7 +88,9 @@ Bonds named in a sheet's Best Partners panel whose synergy content isn't written
 | Lord Voldemort | The One He Feared | Dumbledore | Both sides to write. Kept as a Planned tile in the sheet's Synergies menu (added 2026-12-13, from the old Best Partners panel). |
 | Lord Voldemort | Superior Blood | Albert Wesker | Both sides to write. Kept as a Planned tile in the sheet's Synergies menu (added 2026-12-13, from the old Best Partners panel). |
 | The Winter Soldier | Strings Cut | Jill Valentine | Both sides to write. Kept as a Planned tile in the sheet's Synergies menu (added 2026-12-13, from the old Best Partners panel). |
-| The Winter Soldier | White Wolf | Black Panther | Both sides to write. Kept as a Planned tile in the sheet's Synergies menu (added 2026-12-13, from the old Best Partners panel). |
+| Black Panther | King and Queen | Storm | Both sides to write once Storm has a page. No Planned tile (Tyler, 2026-12-26). Whether they are still married isn't decided, so keep it vague. T'Challa's side has a drafted description in his kit doc. She also joins the Wakanda link. |
+| Black Panther | Unyielding Royalty | Namor | Both sides to write once Namor has a page. No Planned tile. T'Challa's side has a drafted description in his kit doc. |
+| Black Panther | Off The Market | Doctor Doom | Both sides to write once Doctor Doom has a page. No Planned tile. T'Challa's side has a drafted description in his kit doc. |
 | Femme Soule | The Fourth Round | Deadpool | Both sides have their descriptions (2026-12-11); every ability still to write. |
 | Femme Soule | Lucky Choice | Black Cat | Both sides have their descriptions (2026-12-11); every ability still to write. |
 

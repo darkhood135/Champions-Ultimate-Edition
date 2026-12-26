@@ -28,6 +28,7 @@ window.CHAMPIONS['loki'] = {
     'Asgardian',
     'Supreme Power',
     'Worthy',
+    'Weight of the Crown',
     'Road to Redemption',
     'Reality Warper',
     'Gifted by the Gods',

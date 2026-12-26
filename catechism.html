@@ -598,6 +598,7 @@
         <a href="#instant-defeat" class="toc-link toc-sub">Instant Defeat</a>
         <a href="#revival" class="toc-link toc-sub">Revival</a>
         <a href="#taunt-retribution" class="toc-link toc-sub">Taunt + Retribution Interaction</a>
+        <a href="#stealth-overrides-taunts" class="toc-link toc-sub">Stealth Overrides Taunting Statuses</a>
         <a href="#stealth-vs-untargeted" class="toc-link toc-sub">Invisible/Stealth vs. Untargeted Abilities</a>
         <a href="#overhealth" class="toc-link toc-sub">Overhealth</a>
         <a href="#shared-hp" class="toc-link toc-sub">Shared HP</a>
@@ -1389,6 +1390,12 @@
             <td><span class="tier-label rare">Rare</span></td>
           </tr>
           <tr>
+            <td><div class="status-name"><span class="tier-square rare"></span>Efficiency</div></td>
+            <td>STA is consumed at half the rate when moving (1 STA for 2 panels of movement).</td>
+            <td class="stack-cell"><span class="stack-badge no">✕</span></td>
+            <td><span class="tier-label rare">Rare</span></td>
+          </tr>
+          <tr>
             <td><div class="status-name"><span class="tier-square rare"></span>Focused Power</div></td>
             <td>Next special ability deals 20% more damage (does not work on basic abilities). Expires upon activation (all stacks at once).</td>
             <td class="stack-cell"><span class="stack-badge yes">✓</span></td>
@@ -1463,6 +1470,12 @@
           <tr>
             <td><div class="status-name"><span class="tier-square uncommon"></span>Regeneration</div></td>
             <td>Restores 4% HP per turn.</td>
+            <td class="stack-cell"><span class="stack-badge yes">✓</span></td>
+            <td><span class="tier-label uncommon">Uncommon</span></td>
+          </tr>
+          <tr>
+            <td><div class="status-name"><span class="tier-square uncommon"></span>Kinetic Energy</div></td>
+            <td>The next Melee special ability or Melee ULTIMATUM deals 3% more damage (does not work on basic abilities). Expires upon activation (all stacks at once), even if the attack misses. Effects that remove or steal it take 10 stacks at a time (counts as 1 buff).</td>
             <td class="stack-cell"><span class="stack-badge yes">✓</span></td>
             <td><span class="tier-label uncommon">Uncommon</span></td>
           </tr>
@@ -1651,6 +1664,12 @@
           <tr>
             <td><div class="status-name"><span class="tier-square rare"></span>Retribution</div></td>
             <td>Attacks performed can only target the inflictor of this status effect. If the carrier has no ability it can use on the inflictor whatsoever (e.g. only melee abilities against an airborne inflictor), this status effect is nullified.</td>
+            <td class="stack-cell"><span class="stack-badge no">✕</span></td>
+            <td><span class="tier-label rare">Rare</span></td>
+          </tr>
+          <tr>
+            <td><div class="status-name"><span class="tier-square rare"></span>Vibranium Mark</div></td>
+            <td>-10% EVA. Disables "Stealth" and "Invisible". Does not count as "Tracker".</td>
             <td class="stack-cell"><span class="stack-badge no">✕</span></td>
             <td><span class="tier-label rare">Rare</span></td>
           </tr>
@@ -1891,7 +1910,15 @@
         <li><strong>Retribution takes precedence at any range.</strong> An enemy under Retribution must target the inflictor regardless of their position on the battlefield — Taunt's 6-panel radius restriction does not apply to that enemy.</li>
         <li><strong>Taunt still applies normally to all other enemies.</strong> Any enemy within 6 panels who is <em>not</em> under Retribution is still redirected to the Taunt holder as usual.</li>
       </ul>
-      <p>In short: Retribution is a range-unlimited forced target lock that overrides Taunt's proximity requirement for the specific enemy it affects. The two effects coexist without conflict — they simply address different enemies by different rules.</p>
+      <p>In short: Retribution is a range-unlimited forced target lock that overrides Taunt's proximity requirement for the specific enemy it affects. The two effects coexist without conflict — they simply address different enemies by different rules. Neither pulls anyone while its Champion cannot be targeted (see <a href="#stealth-overrides-taunts">Stealth Overrides Taunting Statuses</a>).</p>
+
+      <h3 id="stealth-overrides-taunts">Stealth Overrides Taunting Statuses</h3>
+      <p><strong>While a Champion cannot be targeted, their taunting statuses are irrelevant.</strong> The taunting statuses are "Taunt" on that Champion and any "Retribution" they inflicted. This covers "Stealth", "Invisible" and being <a href="#off-field">Off-Field</a>:</p>
+      <ul>
+        <li><strong>Nobody is pulled in.</strong> "Taunt" redirects no attacks, and an enemy under that Champion's "Retribution" may target anyone they could normally target.</li>
+        <li><strong>The statuses stay where they are.</strong> They keep counting down, they still count for any effect that checks for them, and they work again as soon as the Champion can be targeted (for example, once "Stealth" expires or is <a href="#disabling">disabled</a>).</li>
+      </ul>
+      <p><strong>The only exception</strong> is an enemy that can target Champions even through "Stealth" or "Invisible", such as Cloak with <em>Creeping Death</em>. Against that enemy, the taunting statuses work as usual. "Duel" is not a taunting status, so this rule does not change it.</p>
 
       <h3 id="stealth-vs-untargeted">Invisible/Stealth vs. Untargeted Abilities</h3>
       <p><strong>Invisible</strong> and <strong>Stealth</strong> stop a unit from being <em>targeted</em> by enemies. They do not take the unit off the battlefield. Abilities that don't select a unit as their target still hit an invisible or stealthed unit standing on a panel they cover:</p>
@@ -1900,7 +1927,7 @@
         <li><strong><a href="#line-abilities">Line abilities</a></strong> whose swept area includes the unit's panel.</li>
         <li><strong>Area abilities</strong>, including <a href="#domain">domains</a>, that cover the unit's panel.</li>
       </ul>
-      <p>Affected units are resolved with the standard ability calculation rules, including EVA rolls. What Invisible and Stealth prevent is being <em>chosen</em> as the target of a single-target or unit-targeted ability. Invisible also hides the unit from view, so an enemy aiming a panel, line or area ability at it is aiming without seeing it. To switch either status off entirely, see "Tracker" and <a href="#disabling">Disabling</a>.</p>
+      <p>Affected units are resolved with the standard ability calculation rules, including EVA rolls. What Invisible and Stealth prevent is being <em>chosen</em> as the target of a single-target or unit-targeted ability. Invisible also hides the unit from view, so an enemy aiming a panel, line or area ability at it is aiming without seeing it. To switch either status off entirely, see "Tracker", "Vibranium Mark" and <a href="#disabling">Disabling</a>.</p>
 
       <h3 id="overhealth">Overhealth</h3>
       <p><strong>Overhealth</strong> is a temporary bonus layer of hit points applied on top of a character's HP pool. It can exceed maximum HP, and is only active for a set amount of time (specified by the kit).</p>
@@ -1940,11 +1967,12 @@
         <li><strong>The source that applied it cleanses or nullifies it.</strong> Only the Champion who applied the effect can remove it early — nobody else, on either side, is able to.</li>
       </ul>
       <p>This cuts in whichever direction the effect was applied. A persistent <em>application</em> a Champion places on themselves — such as Superman's self-applied Taunt — can still be cleared by that Champion, because they are the source; enemy cleanse and nullification cannot touch it. A persistent <em>infliction</em> placed on an enemy can only be lifted by the inflictor: the afflicted Champion cannot self-cleanse it, and neither can their allies.</p>
+      <p>Persistence does not stop a status from spending itself. A status whose own text says when it expires still expires that way: a persistent "Stealth" (Black Panther's <em>Subtle Step</em>) is still used up by attacking.</p>
       <p>Persistent <em>positive</em> effects additionally cannot be stolen: a <strong>Plunderer</strong>'s buff-stealing abilities pass over them entirely, as with Black Cat's <em>Breaking Trust</em> (<em>"Cannot steal persistent buffs."</em>).</p>
 
       <h3 id="disabling">Disabling</h3>
       <p><strong>Disabling</strong> a status effect switches its effect off <em>while the status stays present</em> on the unit. Disabling is not removal: unlike a cleanse or nullification, the disabled status is still there, it simply does nothing for as long as it is disabled. If the disabling effect ends while the status is still on the unit, the status works again. The disabled status keeps counting down its own duration as normal.</p>
-      <p><strong>Disabling takes priority over <a href="#persistent">Persistent</a>.</strong> Persistent only protects an effect from being <em>removed</em> by anyone other than its source; it does not protect it from being disabled. The reference case is "Tracker" (<em>"Disables 'Stealth' and 'Invisible'"</em>): a persistent "Invisible" stays on the unit, but while "Tracker" is in place the unit can be targeted normally.</p>
+      <p><strong>Disabling takes priority over <a href="#persistent">Persistent</a>.</strong> Persistent only protects an effect from being <em>removed</em> by anyone other than its source; it does not protect it from being disabled. The reference case is "Tracker" (<em>"Disables 'Stealth' and 'Invisible'"</em>): a persistent "Invisible" stays on the unit, but while "Tracker" is in place the unit can be targeted normally. "Vibranium Mark" disables both statuses in the same way, but it does not count as "Tracker" for effects that look for it.</p>
 
       <h3 id="active-and-inert">Active and Inert</h3>
       <p>Every status effect is in one of two states: <strong>active</strong> or <strong>inert</strong>. <strong>Active</strong> is the normal, default form — the effect is working and its turn timer counts down each turn as usual. Unless a kit says otherwise, every status effect is <em>active</em> the instant it is inflicted or applied; "active" is simply what a status effect is by default.</p>

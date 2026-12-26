@@ -316,6 +316,30 @@ window.CHAMPIONS['captain-america'] = {
       ]
     },
     {
+      name: 'Entrusted to The Shield',
+      partner: 'black-panther',
+      desc: 'Steve was carrying a piece of Wakanda on his arm long before most of the world knew its name. The vibranium was a gift, made during the war by a Black Panther who had every reason to send an American soldier home with nothing, and Steve has never thought of the shield as entirely his. When he met T’Challa he recognized the bearing at once, and he put the man’s name forward to the Avengers without a second thought. T’Challa can be a hard friend to read. He’ll hold back a truth if his people are safer for it, and Steve, who has never been any good at holding things back, has told him so to his face. But he understands a man who has given himself to a country. He only hopes he has looked after the gift as well as it deserves.',
+      abilities: [
+        {
+          name: 'The Gift Returned',
+          grant: 'Dynamic Special',
+          note: 'Combo — both Champions must opt in; each spends their own resources on activation.',
+          costs: [{ who: 'Black Panther', cost: '40 EN' }, { who: 'Captain America', cost: '20 EN' }],
+          type: 'Melee',
+          target: 'AoE (3 panels)',
+          cooldown: '6 turns',
+          range: '3',
+          effects: [
+            'Only usable *if Black Panther is within 5 panels of Captain America*.',
+            'Positions Black Panther 1 panel away from Captain America.',
+            'Black Panther deals **250% ATK** damage to all enemies within 3 panels of Captain America.',
+            'Captain America inflicts "Retribution" for **1 turn** to all enemies damaged.',
+            'Consumes Black Panther\'s "Kinetic Energy" as a Melee special does.'
+          ]
+        }
+      ]
+    },
+    {
       name: 'True North',
       partner: 'spider-man',
       desc: 'When the rest of the world saw only a masked menace, Cap saw something rarer — a kid fighting at street level for people who\'d never know his name, living out "with great power" more purely than heroes twice his age. He vouched for Peter, brought him into the Avengers, and when war split their ranks, took quiet pride in finding the young man had crossed the line to stand at his side.',

@@ -347,6 +347,20 @@ window.CHAMPIONS['batman'] = {
       ]
     },
     {
+      name: 'A Plan for Everyone',
+      partner: 'black-panther',
+      desc: 'Bruce has a plan for stopping the Black Panther. It runs to several pages, and he isn’t satisfied with any of them. T’Challa is as disciplined as he is, as well equipped and at least as patient, and he reached the same conclusions about the world by way of the same kind of loss. Bruce knows he is being studied in return, and he finds it strangely comfortable. There is no need to pretend with someone who is doing the same thing. What stays with him is watching the man go home. There is a family waiting there, and a whole nation glad to see him come back through the gates. Bruce has always believed that grief left him only one road. T’Challa is proof that there was another. He has noticed it more than once, and he has never written it down.',
+      abilities: [
+        {
+          name: 'Comparing Notes',
+          grant: 'New Passive',
+          effects: [
+            '**+10% CRIT RATE** against enemies damaged by Black Panther within the past 2 turns.'
+          ]
+        }
+      ]
+    },
+    {
       name: 'Will and Discipline',
       partner: 'green-lantern',
       desc: "Batman has little patience for Hal Jordan, and makes little effort to hide it. Where Bruce plans for every contingency and leaves nothing to chance, the Lantern charges in on nerve and improvisation, wielding the single most powerful weapon in the universe with what Batman considers reckless disregard for everything that could go wrong. He's said as much to Hal's face more than once, unconvinced a man that impulsive should carry that much power. And yet he has seen, time and again, that Jordan's willpower is the genuine article — that when the fear comes and lesser men break, Hal simply doesn't. He will never say he likes him. But there are few he'd trust more to hold a line through the worst of it, precisely because he knows nothing in the universe can make Hal Jordan back down.",

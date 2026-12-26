@@ -31,6 +31,7 @@ window.CHAMPIONS['frieza'] = {
     'Elite Class',
     'Psychotic Tendencies',
     'Rampant Deception',
+    'Weight of the Crown',
     'Supreme Power',
     'Cosmic Threat',
     'Transformation Boost'

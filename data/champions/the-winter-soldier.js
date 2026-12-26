@@ -27,6 +27,7 @@ window.CHAMPIONS['the-winter-soldier'] = {
     'Human',
     'Super Soldier',
     'New Avengers',
+    'Wakanda',
     'Mechanical Physiology',
     'Firearm Expert',
     'Tactical Mind',
@@ -288,6 +289,39 @@ window.CHAMPIONS['the-winter-soldier'] = {
       ]
     },
     {
+      name: 'White Wolf',
+      partner: 'black-panther',
+      desc: 'For most of Bucky’s life, being taken somewhere new meant being put to work. When he was brought to Wakanda, he spent weeks waiting for the order. None came. There was a house by a lake, a few goats that didn’t care who he used to be, and a king who stopped by now and then and talked mostly about the weather. T’Challa never asked how he planned to earn it. The local children took to calling him the White Wolf, and it was the first name in decades that hadn’t come with a mission attached. Bucky has fought under a lot of flags, most of them without any say in it. Wakanda never asked him to fight under theirs. If it’s ever in trouble, he intends to be there before anyone has to call.',
+      abilities: [
+        {
+          name: 'Wolf\'s Pounce',
+          grant: 'Upgraded Special',
+          note: 'Overrides **Mechanical Slam**',
+          type: 'Melee',
+          target: 'One Enemy',
+          energy: '40',
+          cooldown: '2 turns',
+          range: '3',
+          effects: [
+            'Deals **200% ATK** damage to the target twice.',
+            'Deals **160% ATK** damage to any enemies within 2 panels of the target (target excluded).',
+            'Inflicts "Vibranium Mark" for **2 turns** to the target.',
+            'Can damage airborne targets.',
+            'Grounds airborne targets.'
+          ]
+        },
+        {
+          name: 'Before Anyone Has to Call',
+          grant: 'New Passive',
+          effects: [
+            '*When Black Panther falls below 40% HP*, relocates self to a panel adjacent to him, ignoring elevation (*once per battle*, only *if within 10 panels*; not spent otherwise).',
+            'Self gains "Taunt" for **1 turn** and **+20% DEF and RES** for **2 turns** *when this happens*.',
+            '"Taunt" on Black Panther ends *when this happens*.'
+          ]
+        }
+      ]
+    },
+    {
       name: 'Debts in Blood',
       partner: 'iron-man',
       desc: 'Of all the faces the Winter Soldier left behind, Howard and Maria Stark’s are the ones Bucky can never stop seeing, because their son is standing right in front of him. He remembers the snowy road, the wreck and the order he carried out without a flicker of hesitation. He also remembers the look on Tony’s face the day he learned the truth. Bucky has never offered an excuse and never will; he knows no words could make that night right. So he does the only thing left to him. He fights at Tony’s side, takes the hits meant for him, and keeps his distance when the anger flares. He doesn’t expect forgiveness. He’s only grateful, quietly and constantly, that Tony keeps choosing to stand beside him anyway.',
@@ -380,8 +414,7 @@ window.CHAMPIONS['the-winter-soldier'] = {
   ],
   plannedSynergies: [
     { partner: 'black-widow', name: 'What the Red Room Took' },
-    { partner: 'jill-valentine', name: 'Strings Cut' },
-    { partner: 'black-panther', name: 'White Wolf' }
+    { partner: 'jill-valentine', name: 'Strings Cut' }
   ],
   costumes: [
     { name: 'Modern', img: 'images/champion-images/the-winter-soldier.jpg', default: true, rarity: 'common' },

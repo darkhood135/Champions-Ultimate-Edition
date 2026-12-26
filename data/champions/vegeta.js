@@ -28,7 +28,8 @@ window.CHAMPIONS['vegeta'] = {
     'Z Fighters',
     'Supreme Power',
     'Elite Class',
-    'Prideful Personalities'
+    'Prideful Personalities',
+    'Weight of the Crown'
   ],
   tags: [
     'Airborne',
@@ -284,6 +285,35 @@ window.CHAMPIONS['vegeta'] = {
           effects: [
             'Deals **95% less damage** to allies named Frieza.',
             'Receives **50% more damage** from allies named Frieza.'
+          ]
+        }
+      ]
+    },
+    {
+      name: 'A Prince Without a People',
+      partner: 'black-panther',
+      desc: 'In Vegeta’s experience, kings are either tyrants or corpses, and his own father managed to be both. So he had no idea what to make of T’Challa, who rules the most advanced nation on Earth and spends his mornings listening to farmers complain about irrigation. The man is strong, for a human. He is dignified, which is more than anyone could say for Kakarot. And he addresses Vegeta by his title, without mockery and without being told to, which nobody else on this planet has ever thought to do. Vegeta finds it unbearable. A prince with no one left to rule has no business being spoken to like one. Lately he trains a little harder whenever T’Challa is watching. It has nothing to do with the question the king once asked him, about the health of his people, which Vegeta still hasn’t answered.',
+      abilities: [
+        {
+          name: 'Someone Worth Outdoing',
+          grant: 'New Passive',
+          effects: [
+            'Gains "Anger" for **2 turns** *whenever Black Panther defeats an enemy*.'
+          ]
+        },
+        {
+          name: 'Don\'t Get the Wrong Idea',
+          grant: 'New Special',
+          note: 'Added on top of 4-special limit.',
+          type: 'Support',
+          target: 'One Ally',
+          energy: '20',
+          cooldown: '4 turns',
+          range: '6',
+          effects: [
+            'Relocates self to a panel adjacent to the target, ignoring elevation.',
+            '**+15% DEF and RES** to self and the target for **1 turn**.',
+            'Self gains "Anger" for **2 turns** *if the target is below 50% HP*.'
           ]
         }
       ]

@@ -337,6 +337,7 @@
     'images/backdrops/champions/krillin.webp':            { kind: 'screenshot', source: 'Dragon Ball FighterZ', owner: DB + ', \u00a9Bandai Namco Entertainment Inc.' },
     'images/backdrops/champions/the-punisher.webp':       { artist: 'Jes\u00fas Saiz', work: 'Punisher (2022) #1 (Marvel)' },
     'images/backdrops/champions/black-cat.webp':          { artist: 'Terry Dodson', work: 'Spider-Man/Black Cat: The Evil That Men Do (Marvel, 2002)' },
+    'images/backdrops/champions/black-panther.webp':      { artist: 'Alex Ross', work: '\u201cWakanda Forever\u201d' },
     'images/backdrops/champions/curly.webp':              { artist: '@trichromachine', url: 'https://x.com/trichromachine' },
     'images/backdrops/champions/anya.webp':               { artist: 'Borcheim', url: 'https://borcheim.newgrounds.com' },
     'images/backdrops/champions/femme-soule.webp':        DGR,
@@ -571,6 +572,9 @@
     'images/champion-images/costumes/black-cat(rivals).jpg':        MARVEL_RIVALS,
     'images/champion-images/costumes/black-cat(spider).jpg':        { artist: 'Derrick Chew', work: 'Black Cat #1 variant cover (Marvel, 2025)' },
     'images/champion-images/costumes/black-cat(swimsuit).jpg':      { artist: 'J. Scott Campbell', work: 'Marvel Swimsuit Special: Brand New Beach Day #1 cover (Marvel, 2026)' },
+    'images/champion-images/costumes/black-panther(cinematic).jpg': { artist: 'Ryan Meinerding' },
+    'images/champion-images/costumes/black-panther(classic).jpg':   { artists: [{ name: 'John Byrne' }, { name: 'Dan Adkins', role: 'inks' }], work: 'Jungle Action (Vol. 2) #23 (Marvel)' },
+    'images/champion-images/costumes/black-panther(ultimate).jpg':  { artists: [{ name: 'Stefano Caselli' }, { name: 'David Curiel', role: 'colors' }], work: 'Ultimate Black Panther #15 (Marvel)' },
     'images/champion-images/costumes/black-widow(retro).jpg':       { artist: 'Don Heck', work: 'The Avengers #36 (Marvel, 1967)' }, /* check */
     'images/champion-images/costumes/black-widow(venomized).jpg':   { artist: 'Derrick Chew', work: 'Venom War: Venomous #1 variant cover (Marvel, 2024)' },
     'images/champion-images/costumes/black-widow(war-widow).jpg':   { artist: 'Ed McGuinness', work: 'Avengers (Vol. 8) #28 (Marvel, 2020)' },

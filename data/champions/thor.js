@@ -29,6 +29,7 @@ window.CHAMPIONS['thor'] = {
     'Supreme Power',
     'Worthy',
     'Tactical Mind',
+    'Weight of the Crown',
     'Control of Nature',
     'Fierce Combatant',
     'Gifted by the Gods'

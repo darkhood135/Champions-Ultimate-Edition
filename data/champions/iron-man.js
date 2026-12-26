@@ -307,6 +307,36 @@ window.CHAMPIONS['iron-man'] = {
       ]
     },
     {
+      name: 'Trust With Limits',
+      partner: 'black-panther',
+      desc: 'Tony has been spied on by governments, by rivals and by at least one future teammate, but only T’Challa did it by joining the team, eating at his table and being perfectly polite the whole time. It stung, right up until Tony admitted that in the king’s place he’d have done the same, with worse manners. Now he can’t decide what bothers him more: that there’s an entire country whose technology makes his look quaint, or that T’Challa knows it bothers him. He gets a tour every time he visits, and every time there’s one door they walk past a little too quickly. Tony has stopped asking about it in company. He still asks in private, and T’Challa still smiles and changes the subject. Each of them knows exactly where the other’s trust runs out, and somehow the friendship has only ever been stronger for it.',
+      abilities: [
+        {
+          name: 'On Loan From Wakanda',
+          grant: 'Dynamic Special',
+          note: 'Combo — both Champions must opt in; each spends their own resources on activation.',
+          costs: [{ who: 'Black Panther', cost: '20 EN' }, { who: 'Iron Man', cost: '40 EN' }],
+          type: 'Ranged',
+          target: 'All Enemies in 3-Wide Line',
+          cooldown: '5 turns',
+          range: '7 panels (chosen direction)',
+          effects: [
+            'Only usable *if Black Panther is within 5 panels of Iron Man*.',
+            'Iron Man launches a beam 7 panels in any chosen direction from self, sweeping through a 3-panel-wide line.',
+            'Iron Man deals **350% MAG** damage to all enemies caught in the line.',
+            'Consumes up to 20 stacks of Black Panther\'s "Kinetic Energy" (closest to expiring first). Damage is increased by **3%** per stack consumed.'
+          ]
+        },
+        {
+          name: 'Threat Assessment',
+          grant: 'New Passive',
+          effects: [
+            '**+5% MAG** against enemies whose resources are revealed (by any ally, even partially).'
+          ]
+        }
+      ]
+    },
+    {
       name: 'Suit and Skin',
       partner: 'cyborg',
       desc: 'Tony has never met anyone who understands the technology the way Victor does, and their shop-talk runs circles around anything the rest of the League could follow. But Vic is also the one person who makes Tony sharply aware of his own good fortune. Stark gripes about the armor — the weight of it, the life it demands — and then remembers that he gets to take it off, and that the man across from him never will. It humbles him in a way little else does, and it makes him a gentler, more careful friend to Victor than he manages to be with almost anyone — because he knows the difference between them was never genius or skill. It was luck.',

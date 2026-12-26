@@ -191,7 +191,7 @@ def main():
                     wantn.append(' '.join(filter(None, [x['name'], ('%d Leader%s' % (ln, '' if ln == 1 else 's')) if ln else '', ('%d member%s' % (n, '' if n == 1 else 's')) if n else 'Reserved',
                                  '+%d honorary' % hn if hn else '', '+%d honorary link%s' % (gn, '' if gn == 1 else 's') if gn else ''])))
             got = names
-            R.check(pg.get_by_role('link', name='Avengers 2 Leaders 6 members', exact=True).count() == 1, 'Names: the browser\u2019s own name for a tile: "Avengers 2 Leaders 6 members"')
+            R.check(pg.get_by_role('link', name='Avengers 2 Leaders 7 members', exact=True).count() == 1, 'Names: the browser\u2019s own name for a tile: "Avengers 2 Leaders 7 members"')
             R.check(got == wantn, 'Names: a tile\u2019s link reads as the link, its Leaders, its members and its honorary members', [x for x in zip(got, wantn) if x[0] != x[1]][:3])
             c.close()
             c = context(390, 844, has_touch=True, is_mobile=False); pg = opened(c)

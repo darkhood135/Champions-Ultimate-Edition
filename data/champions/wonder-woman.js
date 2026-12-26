@@ -27,6 +27,7 @@ window.CHAMPIONS['wonder-woman'] = {
     'Amazon',
     'Justice League',
     'Tactical Mind',
+    'Weight of the Crown',
     'Supreme Power',
     'Gifted by the Gods',
     'Fierce Combatant'
@@ -308,6 +309,36 @@ window.CHAMPIONS['wonder-woman'] = {
           effects: [
             '*If a "Justice League" ally is about to receive a fatal blow within 10 panels*, repositions self beside the ally and interrupts the enemy\'s attack (*once per battle*, self excluded).',
             'The rescued ally restores **5% HP**.'
+          ]
+        }
+      ]
+    },
+    {
+      name: 'Hidden Nations',
+      partner: 'black-panther',
+      desc: 'The first time Diana walked through Wakanda’s Golden City, she had to stop for a moment, because it felt like home. Here was a nation that had kept its wonders to itself and its people safe, and had paid for it the way Themyscira did, in the quiet knowledge of everyone it hadn’t helped. She has never quite known how to explain that guilt to anyone. T’Challa needed no explanation. He kneels to Bast the way she kneels to her own gods, with love and a few pointed questions. She teases him for weighing every word as though a treaty hung on it, and he reminds her that one usually does. Diana left her home to show the world a better way to live. In T’Challa she sees someone attempting the same thing without ever being able to leave his.',
+      abilities: [
+        {
+          name: 'Beyond the Veil',
+          grant: 'New Passive',
+          effects: [
+            '**+10% ATK** *while Black Panther has "Taunt"*.'
+          ]
+        },
+        {
+          name: 'Lasso of Shared Truth',
+          grant: 'Upgraded Special',
+          note: 'Overrides **Lasso of Truth**',
+          type: 'Ranged',
+          target: 'One Enemy',
+          energy: '30',
+          cooldown: '3 turns',
+          range: '5',
+          effects: [
+            'Removes all buffs from the target.',
+            'Inflicts "Vulnerable" to the target for **2 turns**.',
+            'Reveals the target\'s resources for **2 turns**.',
+            'Applies 2 random buffs removed by this ability to Black Panther for **2 turns** *if he is within 5 panels of Wonder Woman* (one stack at a time).'
           ]
         }
       ]

@@ -6,7 +6,7 @@ Compact stat backbone for the **Critique** and **Meta Analysis** lanes. Read THI
 
 **SIZE:** every Champion, Enemy and Summon is **1x1** unless noted (The Hulk and Boom Tube are 2x2), so SIZE is only shown on lines where it isn't 1x1.
 
-**Last updated:** 2026-12-11 (through the Femme Soule critique). **Maintenance:** when a champion is added or re-tuned, update their one line here in the same pass as the sheet edit. One line changed = index stays current; no full-sheet re-reads needed next session.
+**Last updated:** 2026-12-26 (through the Black Panther build). **Maintenance:** when a champion is added or re-tuned, update their one line here in the same pass as the sheet edit. One line changed = index stays current; no full-sheet re-reads needed next session.
 
 ---
 
@@ -79,6 +79,7 @@ Compact stat backbone for the **Critique** and **Meta Analysis** lanes. Read THI
 ### Plunderer
 - **Black Cat** — 8,000 / 360 / 130 / 0 / 110 / 90 / 99% / 175%·15% / 110 / 13% — slippery thief
 - **Carnage** — 5,000 / 420 / 80 / 200 / 70 / 70 / 93% / 200%·15% / 114 / 10% — fragile anti-ally berserker-plunderer
+- **Black Panther** — 8,600 / 370 / 110 / 80 / 130 / 110 / 99% / 175%·15% / 116 / 10%, EN 100·STA 8, REGEN 0% — absorb-and-release bruiser, sturdiest Plunderer: every hit taken banks Kinetic Energy (1 stack per 100 pre-DEF damage, max 10 per ability, 3t each, no overall cap), all of it spent on the next Melee special or ULTIMATUM (+3% damage per stack; up to 3 extra buff steals on Exploiting Slash). Marks with Vibranium Spear, then heals and refunds cooldown with Spirit Rend. Taunt tank build (Wakandan Salute + Unbreakable) or Stealth build (On The Prowl + Subtle Step). Weak to range, airborne enemies (his own kit can't hit them; intended) and burst; only one endure
 
 ---
 
@@ -87,6 +88,6 @@ Compact stat backbone for the **Critique** and **Meta Analysis** lanes. Read THI
 - **Healer:** frail bodies (4.5k–6.2k), HEAL 300–420 (Anya top), high EVA.
 - **Breaker:** 4.8k–7.5k, mostly caster/control; low DEF common. Femme Soule (18k) is the outlier: her HP is a drink budget she burns to ~11k to transform.
 - **Summoner:** 5.8k–9k; the summon carries much of the value.
-- **Plunderer:** fragile, high ATK/CRIT, anti-ally or steal mechanics.
+- **Plunderer:** fragile, high ATK/CRIT, anti-ally or steal mechanics. Black Panther is the sturdy one (8.6k HP, 130 DEF) and wants to be hit.
 - **Berserker:** 4.6k–9.2k HP; spends HP/safety for damage; each has a survival valve (endure, transform, Horcrux).
 - **Highest ATK:** Carnage 420, Wolverine 410. **Highest MAG:** Super Shadow 420, Harry 400 / Femme Soule (Drunk) 400 / Iron Man 390 / Loki 380 / Punisher·Vegeta·Dracaena 370. **Highest CRIT mult:** Carnage/Krillin/Robin 200%. **Highest SPD:** The Flash 132, Sonic 131 (140 as Super Sonic). **Highest EVA:** The Flash 50%, Anya 45%, Robin 42%, Krillin 40%. **Lowest RES:** Anya / The Shape 20. **0% EVA:** The Hulk, The Shape.
