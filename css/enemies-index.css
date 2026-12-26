@@ -1,0 +1,39 @@
+/* =====================================================================
+   enemies-index.css — what only enemies.html has (2026-12-25)
+   Plan: Project doc claude/enemies-pages-plan.md.
+
+   enemies.html is written whole by tools/site/sync_enemies.py and loads css/site-bar.css,
+   css/champions-roster.css (header, toolbar, the Finished only switch, filter rail, cards, the placeholder
+   card, spotlight), css/entity-index.css (what it shares with summons.html and items.html: the layout by
+   width, one spotlight panel per entry shown by :target, the phone's bottom sheet, the lettered tile, the
+   "where" line, placeholder cells, the page without JavaScript) and then this file.
+   Everything here is scoped to <body class="entity-index enemies-index">.
+   ===================================================================== */
+
+/* the Enemies section's colour where the Champions page uses its red: title, focus rings, the rail's top edge */
+.enemies-index { --red: #ff8fb8; }
+.enemies-index .toolbar-btn[aria-expanded="true"] { color: #ffb3cf; background: rgba(255, 143, 184, 0.10); }
+.enemies-index .toolbar-btn .count-pill { color: #3a0a1e; }
+.enemies-index .rail-clear:hover { color: #ffb3cf; }
+/* the Finished only switch, on: the section's pink (the Champions page's is green) */
+.enemies-index .finished-toggle.on { color: #ffb3cf; border-color: #c7547c; background: rgba(255, 143, 184, 0.10); }
+.enemies-index .finished-toggle.on:hover { color: #ffd0e2; border-color: #ff8fb8; }
+.enemies-index .finished-toggle.on .dot { background: #ff8fb8; }
+
+/* ---------- a card: "Boss" or "Mini-Boss" under the name, in the Rank category's gold ---------- */
+.enemies-index .champion-name .nm-sub.en-boss { margin-top: 3px; font-size: 10px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: #e9c46a; }
+.enemies-index .is-placeholder .nm-sub.en-boss { color: #c9b77a; }
+/* a planned enemy's tile: grey letters (the tile itself is dimmed with the card's picture, css/champions-roster.css) */
+.enemies-index .champion-card.is-placeholder .it-tile span { color: #c5c8d0; }
+
+/* ---------- the spotlight ---------- */
+.enemies-index .sp-badge.en-disp { color: #ffb3cf; border: 1px solid #7d3a52; background: #2a1620; }      /* Hostile / Neutral Hostile, as on the sheet */
+.enemies-index .en-modes { display: flex; flex-wrap: wrap; gap: 6px; }
+.enemies-index .en-mode { display: inline-flex; align-items: center; min-height: 28px; padding: 3px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; text-decoration: none;
+  color: var(--mc); background: color-mix(in srgb, var(--mc) 14%, #14161a); border: 1px solid color-mix(in srgb, var(--mc) 45%, #14161a); }
+.enemies-index .en-mode:hover { background: color-mix(in srgb, var(--mc) 24%, #14161a); }
+.enemies-index .en-mode:focus-visible { outline: 2px solid color-mix(in srgb, var(--ac) 60%, #fff); outline-offset: 2px; }
+
+@media (max-width: 999px) {
+  .enemies-index .en-mode { min-height: 40px; padding-left: 14px; padding-right: 14px; }
+}

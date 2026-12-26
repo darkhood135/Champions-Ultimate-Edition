@@ -2,12 +2,14 @@
    entity-index.css — what an index of sheets adds to the Champions page's frame (2026-12-23)
    Plans: Project docs claude/summons-pages-plan.md and claude/items-pages-plan.md ("So the three pages agree").
 
-   Shared by summons.html (tools/site/sync_summons.py) and items.html (tools/site/sync_items.py); the enemies
-   page is expected to take it too. A page loads css/site-bar.css, css/champions-roster.css (header, toolbar,
-   filter rail, cards, spotlight), this file, then its own (css/summons-index.css, css/items-index.css), which
-   sets its section's colour. Everything here is scoped to <body class="entity-index …">, so the Champions page
+   Shared by summons.html (tools/site/sync_summons.py), items.html (tools/site/sync_items.py) and enemies.html
+   (tools/site/sync_enemies.py). A page loads css/site-bar.css, css/champions-roster.css (header, toolbar,
+   filter rail, cards, spotlight), this file, then its own (css/summons-index.css, css/items-index.css,
+   css/enemies-index.css), which sets its section's colour. Everything here is scoped to <body class="entity-index …">, so the Champions page
    is never touched. These rules came out of css/summons-index.css unchanged (summons.html's renders are the
-   proof: 0 pixels differ).
+   proof: 0 pixels differ). With the enemies page (2026-12-25) it took from css/items-index.css what that page shares
+   with items.html (the lettered tile, the "where" line with its pin, the battlefield rows; items.html's renders are
+   the proof), and gained the rules for a page with the Finished only switch and placeholder cards (enemies.html).
    The Champions page's script sets its layout (data-rail, data-mode, --cols); these pages are static, so the
    same layout is written here with media queries, and it holds before js/entity-index.js runs.
    Widths: 1500+ rail | cards | spotlight 380 · 1280–1499 cards | 350, filters in a drawer
@@ -87,14 +89,45 @@
 .si-stats dt { color: var(--muted); font-weight: 500; }
 .si-stats dd { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
 
+/* ---------- a lettered tile: it stands in for a picture that has no credit (an item, an enemy) or does not exist yet (a planned enemy) ----------
+   in the card's accent (--accent) or the spotlight's (--ac) */
+.entity-index .it-tile { background: #1a1c21; background-image: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--accent, var(--ac)) 30%, #1a1c21), #16181c 72%); }
+.entity-index .champion-image.it-tile { align-items: flex-start; padding-top: 34%; }
+.entity-index .champion-image.it-tile span { font-size: 40px; font-weight: 800; letter-spacing: -1px; line-height: 1; color: color-mix(in srgb, var(--accent) 78%, #fff); }
+.entity-index .sp-art.it-tile .it-tile-l { font-size: 84px; font-weight: 800; letter-spacing: -2px; line-height: 1; color: color-mix(in srgb, var(--ac) 78%, #fff); }
+.entity-index .sp-credit .it-nopic { font-style: normal; color: #c5c8d0; }
+
+/* ---------- a card: where the entry is found, in one line under its name (a pin and the battlefield's name, or "2 battlefields") ---------- */
+.entity-index .champion-name .nm-sub.it-src { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 22px; margin-top: 3px; font-size: 10.5px; }
+.it-map { display: inline-flex; align-items: center; gap: 3px; min-width: 0; text-align: left; }      /* a long name takes a second line; nothing is cut */
+.it-map svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.4; flex: none; }
+.it-map-l { min-width: 0; line-height: 1.15; }
+.it-map-n { display: none; }
+/* the spotlight's rows of battlefields */
+.it-rows { display: grid; gap: 6px; }
+.si-by.it-bf img { border-radius: 8px; object-position: center; }      /* a battlefield: a rounded square, not a face */
+
+/* ---------- planned entries (enemies.html): placeholder cards behind the Finished only switch ----------
+   A placeholder is css/champions-roster.css's (.is-placeholder: dashed, grey), in a cell marked .is-ph. js/entity-index.js
+   shows the cells while the switch is off and marks the layout data-all; until then, and so that nothing flashes while
+   the page loads, they are not drawn. Without JavaScript there is no switch, and they are shown. */
+@media (scripting: enabled) {
+  .entity-index .roster-layout:not([data-all]) .card-cell.is-ph { display: none; }
+}
+
 /* ---------- phones ---------- */
 @media (max-width: 999px) {
   .entity-index .roster-layout { grid-template-columns: minmax(0, 1fr); }
   .entity-index .card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .entity-index .champion-image.it-tile span { font-size: 32px; }
   /* one toolbar row: search, Filters, the count (the Champions page needs two, for Finished only) */
   .entity-index .toolbar-inner { flex-wrap: nowrap; gap: 8px; }
   .entity-index .toolbar-inner::after { content: none; }
   .entity-index .count-badge { order: 7; margin-left: 0; }
+  /* a page with the Finished only switch keeps the Champions page's two rows: the switch and the count, then search and Filters */
+  .entity-index .toolbar-inner:has(.finished-toggle) { flex-wrap: wrap; gap: 4px 8px; }
+  .entity-index .toolbar-inner:has(.finished-toggle)::after { content: ''; }
+  .entity-index .toolbar-inner:has(.finished-toggle) .count-badge { order: 3; margin-left: auto; }
   .entity-index .filter-pill { min-height: 40px; }
   .entity-index .filter-rail .sheet-close { width: 44px; height: 44px; }
   /* the spotlight is a bottom sheet: up while an entry is the page's target */
@@ -116,7 +149,7 @@
 
 /* ---------- without JavaScript: the cards are links to the sheets; what needs the script is not shown ---------- */
 @media (scripting: none) {
-  .entity-index .filter-rail, .entity-index .search-wrap, .entity-index .filters-btn, .entity-index .sp-hint, .entity-index .sp-close { display: none !important; }
+  .entity-index .filter-rail, .entity-index .search-wrap, .entity-index .filters-btn, .entity-index .finished-toggle, .entity-index .sp-hint, .entity-index .sp-close { display: none !important; }
   .entity-index .roster-layout { grid-template-columns: minmax(0, 1fr); }
   .entity-index .spotlight-col { display: none; }
 }

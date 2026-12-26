@@ -6,661 +6,125 @@
 <title>Enemies — Champions Ultimate Edition</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background: #0d0e11;
-    color: #f0f1f3;
-    min-height: 100vh;
-  }
-
-  /* ====================== HEADER ====================== */
-  .page-header {
-    border-bottom: 1px solid #2c3038;
-    background: #0a0b0e;
-    padding: 28px 32px 32px;
-  }
-
-  .header-inner {
-    max-width: 1320px;
-    margin: 0 auto;
-  }
-
-  .back-link {
-    color: #a3a8b3;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 500;
-    margin-bottom: 18px;
-    display: inline-block;
-    transition: color 0.15s ease;
-  }
-
-  .back-link:hover { color: #b91c1c; }
-
-  .page-title {
-    font-size: 36px;
-    font-weight: 800;
-    letter-spacing: -0.5px;
-    color: #b91c1c;
-    margin-bottom: 6px;
-  }
-
-  .page-subtitle {
-    font-size: 15px;
-    color: #a3a8b3;
-    font-style: italic;
-  }
-
-  /* ====================== CONTAINER ====================== */
-  .container {
-    max-width: 1320px;
-    margin: 0 auto;
-    padding: 28px 32px 60px;
-  }
-
-  /* ====================== TOOLBAR ====================== */
-  .toolbar {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    flex-wrap: wrap;
-    margin-bottom: 14px;
-  }
-
-  .search-wrap {
-    position: relative;
-    flex: 1;
-    min-width: 240px;
-    max-width: 480px;
-  }
-
-  .search-icon {
-    position: absolute;
-    left: 14px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #6b7280;
-    pointer-events: none;
-    font-size: 14px;
-  }
-
-  .search-input {
-    width: 100%;
-    background: #14161a;
-    border: 1px solid #2c3038;
-    border-radius: 999px;
-    padding: 10px 14px 10px 38px;
-    color: #f0f1f3;
-    font-family: inherit;
-    font-size: 14px;
-    transition: border-color 0.15s ease, background 0.15s ease;
-  }
-
-  .search-input::placeholder { color: #6b7280; }
-  .search-input:focus { outline: none; border-color: #b91c1c; background: #1c1d22; }
-
-  .toolbar-btn {
-    background: #14161a;
-    border: 1px solid #2c3038;
-    color: #c5c8d0;
-    padding: 9px 16px;
-    border-radius: 999px;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .toolbar-btn:hover { color: #f0f1f3; border-color: #3c4047; }
-  .toolbar-btn.active { color: #ef4444; border-color: #b91c1c; background: rgba(185, 28, 28, 0.08); }
-
-  .toolbar-btn .count-pill {
-    background: #b91c1c;
-    color: #fef2f2;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 1px 7px;
-    border-radius: 999px;
-  }
-
-  .count-badge {
-    margin-left: auto;
-    color: #a3a8b3;
-    font-size: 13px;
-    font-weight: 500;
-    background: #14161a;
-    border: 1px solid #2c3038;
-    padding: 9px 16px;
-    border-radius: 999px;
-  }
-
-  .count-badge .num { color: #f0f1f3; font-weight: 700; }
-
-  /* ====================== ACTIVE CHIPS ====================== */
-  .active-chips {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    min-height: 24px;
-    margin-bottom: 18px;
-  }
-
-  .active-chips:empty { margin-bottom: 0; min-height: 0; }
-
-  .chip {
-    background: rgba(185, 28, 28, 0.12);
-    border: 1px solid rgba(185, 28, 28, 0.4);
-    color: #f87171;
-    font-size: 12px;
-    font-weight: 600;
-    padding: 4px 10px 4px 12px;
-    border-radius: 6px;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    transition: background 0.12s ease;
-  }
-
-  .chip:hover { background: rgba(185, 28, 28, 0.2); }
-
-  .chip .x { font-size: 14px; line-height: 1; opacity: 0.7; }
-
-  /* ====================== FILTER PANEL ====================== */
-  .filter-panel {
-    background: #14161a;
-    border: 1px solid #2c3038;
-    border-radius: 12px;
-    padding: 0 22px;
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height 0.2s ease, padding 0.2s ease, margin-bottom 0.2s ease;
-    margin-bottom: 0;
-  }
-
-  .filter-panel.open {
-    max-height: 1200px;
-    padding: 18px 22px 20px;
-    margin-bottom: 22px;
-  }
-
-  .filter-group { margin-bottom: 18px; }
-  .filter-group:last-child { margin-bottom: 0; }
-
-  .filter-label {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: #6b7280;
-    margin-bottom: 10px;
-  }
-
-  .filter-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .filter-pill {
-    background: #1c1d22;
-    border: 1px solid #2c3038;
-    color: #c5c8d0;
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 500;
-    padding: 5px 11px;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: all 0.12s ease;
-  }
-
-  .filter-pill:hover { color: #f0f1f3; border-color: #3c4047; }
-  .filter-pill.active {
-    background: rgba(185, 28, 28, 0.15);
-    border-color: #b91c1c;
-    color: #f87171;
-  }
-
-  /* ====================== ENEMY GRID ====================== */
-  .enemy-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 14px;
-  }
-
-  .enemy-card {
-    position: relative;
-    aspect-ratio: 3 / 4;
-    border-radius: 10px;
-    background: #14161a;
-    border: 1px solid #2c3038;
-    overflow: hidden;
-    text-decoration: none;
-    color: #f0f1f3;
-    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    display: block;
-  }
-
-  .enemy-card:hover {
-    transform: translateY(-3px);
-    border-color: #b91c1c;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
-  }
-
-  .enemy-image {
-    position: absolute;
-    inset: 0;
-    background-size: cover;
-    background-position: center top;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(160deg, #1c1d22 0%, #14161a 100%);
-    color: #4f535c;
-    font-size: 28px;
-    font-weight: 700;
-    letter-spacing: 3px;
-    transition: transform 0.25s ease;
-  }
-
-  .enemy-card:hover .enemy-image { transform: scale(1.04); }
-
-  .enemy-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .enemy-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg,
-      transparent 35%,
-      rgba(13, 14, 17, 0.6) 70%,
-      rgba(13, 14, 17, 0.98) 100%);
-    pointer-events: none;
-  }
-
-  .role-badge {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    background: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(4px);
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    padding: 4px 7px;
-    border-radius: 4px;
-    z-index: 2;
-  }
-
-  /* Role colors mirror Champions roster — same role, same hue */
-  .role-badge[data-role="Striker"]    { color: #ff8585; }
-  .role-badge[data-role="Blaster"]    { color: #f0894a; }
-  .role-badge[data-role="Defender"]   { color: #6bb4ff; }
-  .role-badge[data-role="Healer"]     { color: #5fd189; }
-  .role-badge[data-role="Booster"]    { color: #c084fc; }
-  .role-badge[data-role="Breaker"]    { color: #ffd680; }
-  .role-badge[data-role="Summoner"]   { color: #5fe0c8; }
-  .role-badge[data-role="Berserker"]  { color: #ff5757; }
-  .role-badge[data-role="Plunderer"]  { color: #ff7eb3; }
-
-  .enemy-name {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    padding: 8px 10px 12px;
-    font-size: 13px;
-    font-weight: 700;
-    text-align: center;
-    z-index: 2;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 1);
-    letter-spacing: 0.2px;
-    line-height: 1.2;
-  }
-
-  /* Alias attribution — small caption above the name (mirrors Summons' summoner line) */
-  .enemy-source {
-    position: absolute;
-    bottom: 30px;
-    left: 0;
-    right: 0;
-    padding: 0 10px;
-    font-size: 9.5px;
-    font-weight: 600;
-    text-align: center;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
-    color: #f87171;
-    z-index: 2;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 1);
-  }
-
-  /* No results message */
-  .no-results {
-    text-align: center;
-    padding: 60px 20px;
-    color: #6b7280;
-    font-size: 14px;
-    grid-column: 1 / -1;
-  }
-
-  .no-results strong {
-    display: block;
-    color: #a3a8b3;
-    font-size: 18px;
-    font-weight: 600;
-    margin-bottom: 8px;
-  }
-
-  /* ====================== RESPONSIVE ====================== */
-  @media (max-width: 600px) {
-    .page-header { padding: 22px 18px; }
-    .page-title { font-size: 28px; }
-    .container { padding: 22px 18px 40px; }
-    .toolbar { gap: 8px; }
-    .toolbar .search-wrap { min-width: 100%; }
-    .count-badge { margin-left: 0; }
-    .enemy-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
-  }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site-bar.css">
+<link rel="stylesheet" href="css/champions-roster.css">
+<link rel="stylesheet" href="css/entity-index.css">
+<link rel="stylesheet" href="css/enemies-index.css">
 </head>
-<body>
-
-<header class="page-header">
-  <div class="header-inner">
-    <a href="index.html" class="back-link">← Back to home</a>
-    <h1 class="page-title">Enemies</h1>
-    <p class="page-subtitle">Hostile NPCs encountered in story, event and PvE modes. Filters are streamlined toward what matters when planning the fight.</p>
-  </div>
-</header>
-
-<div class="container">
-
-  <!-- TOOLBAR -->
-  <div class="toolbar">
-    <div class="search-wrap">
-      <span class="search-icon">🔍</span>
-      <input type="search" id="search" class="search-input" placeholder="Search by name or alias…" autocomplete="off">
-    </div>
-    <button class="toolbar-btn" id="filter-toggle">
-      Filters
-      <span class="count-pill" id="filter-count" style="display: none;">0</span>
-    </button>
-    <button class="toolbar-btn" id="clear-filters">Clear</button>
-    <div class="count-badge">
-      <span class="num" id="count">0</span> / <span id="total">0</span> enemies
-    </div>
-  </div>
-
-  <!-- ACTIVE FILTER CHIPS (auto-populated) -->
-  <div class="active-chips" id="active-chips"></div>
-
-  <!-- FILTER PANEL -->
-  <div class="filter-panel" id="filter-panel">
-    <!-- Role — full Champion role set, since enemies share the same archetypes -->
-    <div class="filter-group">
-      <div class="filter-label">Role</div>
-      <div class="filter-pills" data-category="role">
-        <button class="filter-pill" data-value="Striker">Striker</button>
-        <button class="filter-pill" data-value="Blaster">Blaster</button>
-        <button class="filter-pill" data-value="Defender">Defender</button>
-        <button class="filter-pill" data-value="Healer">Healer</button>
-        <button class="filter-pill" data-value="Booster">Booster</button>
-        <button class="filter-pill" data-value="Breaker">Breaker</button>
-        <button class="filter-pill" data-value="Summoner">Summoner</button>
-        <button class="filter-pill" data-value="Berserker">Berserker</button>
-        <button class="filter-pill" data-value="Plunderer">Plunderer</button>
-      </div>
-    </div>
-
-    <!-- Link — enemy Links stay deliberately simple: the universe they come from,
-         plus their disposition. Both groups filter on data-links. -->
-    <div class="filter-group">
-      <div class="filter-label">Universe</div>
-      <div class="filter-pills" data-category="link">
-        <button class="filter-pill" data-value="The Backrooms">The Backrooms</button>
-      </div>
-    </div>
-
-    <div class="filter-group">
-      <div class="filter-label">Disposition</div>
-      <div class="filter-pills" data-category="link">
-        <button class="filter-pill" data-value="Neutral Hostile">Neutral Hostile</button>
-      </div>
-    </div>
-
-    <!-- Tags — shares the Summons vocabulary: a streamlined subset of the Champion
-         taxonomy (shared names mean the same thing as on Champions), plus mobility
-         tiers (Stationary / Mobile / Highly Mobile) and Physical/Magical damage type.
-         Only tags at least one enemy uses get a pill; add pills as new enemies need them. -->
-
-    <!-- Movement — Mobility tier and battlefield repositioning -->
-    <div class="filter-group">
-      <div class="filter-label">Movement</div>
-      <div class="filter-pills" data-category="tag">
-        <button class="filter-pill" data-value="Highly Mobile">Highly Mobile</button>
-        <button class="filter-pill" data-value="Self-Reposition">Self-Reposition</button>
-        <button class="filter-pill" data-value="Enemy Reposition">Enemy Reposition</button>
-      </div>
-    </div>
-
-    <!-- Mitigation — What defenses they have — "what do I need to push through?" -->
-    <div class="filter-group">
-      <div class="filter-label">Mitigation</div>
-      <div class="filter-pills" data-category="tag">
-        <button class="filter-pill" data-value="Infliction Resist">Infliction Resist</button>
-      </div>
-    </div>
-
-    <!-- Affliction — What they apply to YOU — "what do I cleanse / resist?" -->
-    <div class="filter-group">
-      <div class="filter-label">Affliction</div>
-      <div class="filter-pills" data-category="tag">
-        <button class="filter-pill" data-value="DEF Down">DEF Down</button>
-        <button class="filter-pill" data-value="RES Down">RES Down</button>
-        <button class="filter-pill" data-value="EVA Down">EVA Down</button>
-        <button class="filter-pill" data-value="Stun">Stun</button>
-        <button class="filter-pill" data-value="Damage Over Time">Damage Over Time</button>
-      </div>
-    </div>
-
-    <!-- Empowerment — Positive effects on themselves or their allies/minions -->
-    <div class="filter-group">
-      <div class="filter-label">Empowerment</div>
-      <div class="filter-pills" data-category="tag">
-        <button class="filter-pill" data-value="Healing">Healing</button>
-      </div>
-    </div>
-
-    <!-- Offense — The shape of their damage -->
-    <div class="filter-group">
-      <div class="filter-label">Offense</div>
-      <div class="filter-pills" data-category="tag">
-        <button class="filter-pill" data-value="Physical">Physical</button>
-      </div>
-    </div>
-
-    <!-- Utility — Non-damage tools that complicate the fight -->
-    <div class="filter-group">
-      <div class="filter-label">Utility</div>
-      <div class="filter-pills" data-category="tag">
-        <button class="filter-pill" data-value="Cooldown Reduction">Cooldown Reduction</button>
-        <button class="filter-pill" data-value="ULT Generation">ULT Generation</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- =============================================
-       ENEMY GRID
-       Each card's data-* attributes drive filtering.
-       data-tags must match the enemy sheet's Tags panel exactly;
-       data-alias is the sheet's subtitle and shows as the caption.
-       ============================================= -->
-  <div class="enemy-grid" id="enemy-grid">
-
-    <a href="enemies/the-pirate.html" class="enemy-card"
-       data-name="The Pirate" data-alias="Still Life Entity" data-role="Striker"
-       data-links="The Backrooms,Neutral Hostile"
-       data-tags="Highly Mobile,Self-Reposition,Enemy Reposition,Infliction Resist,DEF Down,RES Down,EVA Down,Stun,Damage Over Time,Healing,Physical,Cooldown Reduction,ULT Generation">
-      <div class="enemy-image"><img src="images/enemy-images/the-pirate(alternate-art).jpg" alt="The Pirate"></div>
-      <div class="enemy-overlay"></div>
-      <div class="role-badge" data-role="Striker">Striker</div>
-      <div class="enemy-source">Still Life Entity</div>
-      <div class="enemy-name">The Pirate</div>
-    </a>
-
-  </div>
-
-  <!-- No-results state (shown via JS when grid is empty) -->
-  <div class="no-results" id="no-results" style="display: none;">
-    <strong>No enemies match those filters</strong>
-    Try removing one of the active filters or clearing them all.
-  </div>
-
+<body class="entity-index enemies-index">
+<!-- Written by tools/site/sync_enemies.py from data/enemy-roster.js and data/enemies/*.js, in release order then A to Z. Edit the data, not this page. -->
+<!-- SITE BAR: written by tools/site/sync_site_bar.py from data/site-nav.js -->
+<a class="skip-link" href="#main">Skip to the content</a>
+<header class="site-bar"><div class="site-bar-in">
+  <a class="site-brand wm" href="index.html" aria-label="Champions Ultimate Edition, home"><b>CHAMPI<i class="wm-o"></i>NS</b><span>ULTIMATE EDITION</span></a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="champions.html">Champions</a>
+    <a href="links.html">Links</a>
+    <a href="items.html">Items</a>
+    <a href="summons.html">Summons</a>
+    <a href="enemies.html" aria-current="page">Enemies</a>
+    <a href="battlefields.html">Battlefields</a>
+    <a href="artifacts.html">Artifacts</a>
+    <a href="catechism.html">The Catechism</a>
+    <a href="lore.html" data-no-swap>The Archive</a>
+  </nav>
+  <details class="site-menu"><summary>Menu</summary>
+    <nav aria-label="Site">
+      <a href="champions.html">Champions</a>
+      <a href="links.html">Links</a>
+      <a href="items.html">Items</a>
+      <a href="summons.html">Summons</a>
+      <a href="enemies.html" aria-current="page">Enemies</a>
+      <a href="battlefields.html">Battlefields</a>
+      <a href="artifacts.html">Artifacts</a>
+      <a href="catechism.html">The Catechism</a>
+      <a href="lore.html" data-no-swap>The Archive</a>
+    </nav></details>
+</div></header>
+<!-- /SITE BAR -->
+<header class="page-header"><div class="header-inner">
+<nav class="crumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span class="crumb-sep" aria-hidden="true">/</span><span aria-current="page">Enemies</span></nav>
+<div class="title-row"><h1 class="page-title">Enemies</h1><p class="page-subtitle">Hostile units met in the story, in events and on the battlefields themselves.</p></div>
+</div></header>
+<div class="toolbar" id="toolbar"><div class="toolbar-inner">
+<div class="search-wrap"><svg class="search-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg><input type="search" id="search" class="search-input" placeholder="Search by name, battlefield or mode…" autocomplete="off" aria-label="Search enemies by name, battlefield or mode"></div>
+<button type="button" class="toolbar-btn filters-btn" id="filter-toggle" aria-expanded="false" aria-controls="filter-panel">Filters<span class="count-pill" id="filter-count" hidden></span></button>
+<button type="button" class="toolbar-btn finished-toggle on" id="finished-toggle" aria-pressed="true" title="Show only enemies whose sheets are finished"><span class="dot" aria-hidden="true"></span>Finished<span class="lg"> only</span></button>
+<span class="toolbar-spacer"></span>
+<div class="count-badge"><span class="num" id="count">1</span> / <span id="total">16</span><span class="lg"> enemies</span></div>
+</div></div>
+<div class="roster-layout" id="roster-layout" data-entity="enemies" data-noun="enemy" data-nouns="enemies">
+<aside class="filter-rail" id="filter-panel" aria-labelledby="filters-title">
+<div class="rail-head"><h2 class="rail-title" id="filters-title">Filters</h2><button type="button" class="rail-clear" id="clear-filters">Clear all</button><button type="button" class="sheet-close" id="filter-close" aria-label="Close filters">×</button></div>
+<input type="search" class="filter-find" id="filter-find" placeholder="Find a filter…" autocomplete="off" aria-label="Find a role, universe, disposition, mode or tag">
+<p class="filter-find-none" id="filter-find-none" hidden>No roles, universes, dispositions, modes or tags match.</p>
+<div class="filter-groups">
+<div class="filter-sec is-open" data-sec="role" data-match="any"><button class="fold-head" type="button" aria-expanded="true"><span class="fold-chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M4 6l4 4 4-4"/></svg></span><span class="fold-label">Roles</span><span class="fold-active"></span></button>
+<div class="filter-sec-body"><div class="filter-pills"><button class="filter-pill" type="button" data-k="role" data-v="Striker" aria-pressed="false" aria-label="Striker, 1 enemy" style="--tc:#ff8585"><span class="pill-label">Striker</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="role" data-v="Blaster" aria-pressed="false" aria-label="Blaster, 0 enemies" style="--tc:#f0894a" hidden><span class="pill-label">Blaster</span><span class="pill-n" aria-hidden="true">0</span></button><button class="filter-pill" type="button" data-k="role" data-v="Defender" aria-pressed="false" aria-label="Defender, 0 enemies" style="--tc:#6bb4ff" hidden><span class="pill-label">Defender</span><span class="pill-n" aria-hidden="true">0</span></button><button class="filter-pill" type="button" data-k="role" data-v="Healer" aria-pressed="false" aria-label="Healer, 0 enemies" style="--tc:#5fd189" hidden><span class="pill-label">Healer</span><span class="pill-n" aria-hidden="true">0</span></button><button class="filter-pill" type="button" data-k="role" data-v="Booster" aria-pressed="false" aria-label="Booster, 0 enemies" style="--tc:#c084fc" hidden><span class="pill-label">Booster</span><span class="pill-n" aria-hidden="true">0</span></button><button class="filter-pill" type="button" data-k="role" data-v="Breaker" aria-pressed="false" aria-label="Breaker, 0 enemies" style="--tc:#ffd680" hidden><span class="pill-label">Breaker</span><span class="pill-n" aria-hidden="true">0</span></button><button class="filter-pill" type="button" data-k="role" data-v="Summoner" aria-pressed="false" aria-label="Summoner, 0 enemies" style="--tc:#5fe0c8" hidden><span class="pill-label">Summoner</span><span class="pill-n" aria-hidden="true">0</span></button><button class="filter-pill" type="button" data-k="role" data-v="Berserker" aria-pressed="false" aria-label="Berserker, 0 enemies" style="--tc:#ff5757" hidden><span class="pill-label">Berserker</span><span class="pill-n" aria-hidden="true">0</span></button><button class="filter-pill" type="button" data-k="role" data-v="Plunderer" aria-pressed="false" aria-label="Plunderer, 0 enemies" style="--tc:#ff7eb3" hidden><span class="pill-label">Plunderer</span><span class="pill-n" aria-hidden="true">0</span></button></div></div></div>
+<div class="filter-sec is-open" data-sec="uni" data-match="any"><button class="fold-head" type="button" aria-expanded="true"><span class="fold-chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M4 6l4 4 4-4"/></svg></span><span class="fold-label">Universes</span><span class="fold-active"></span></button>
+<div class="filter-sec-body"><div class="filter-pills"><button class="filter-pill" type="button" data-k="uni" data-v="multiversal" aria-pressed="false" aria-label="Multiversal, 0 enemies" style="--tc:#a78bfa" hidden><span class="pill-label">Multiversal</span><span class="pill-n" aria-hidden="true">0</span></button><button class="filter-pill" type="button" data-k="uni" data-v="backrooms" aria-pressed="false" aria-label="The Backrooms, 1 enemy" style="--tc:#facc15"><span class="pill-label">The Backrooms</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="uni" data-v="drunken-goddess-reflux" aria-pressed="false" aria-label="Drunken Goddess Reflux, 0 enemies" style="--tc:#ec4899" hidden><span class="pill-label">Drunken Goddess Reflux</span><span class="pill-n" aria-hidden="true">0</span></button><button class="filter-pill" type="button" data-k="uni" data-v="marvel" aria-pressed="false" aria-label="Marvel, 0 enemies" style="--tc:#e23636" hidden><span class="pill-label">Marvel</span><span class="pill-n" aria-hidden="true">0</span></button></div></div></div>
+<div class="filter-sec is-open" data-sec="disp" data-match="any"><button class="fold-head" type="button" aria-expanded="true"><span class="fold-chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M4 6l4 4 4-4"/></svg></span><span class="fold-label">Disposition</span><span class="fold-active"></span></button>
+<div class="filter-sec-body"><div class="filter-pills"><button class="filter-pill" type="button" data-k="disp" data-v="Neutral Hostile" aria-pressed="false" aria-label="Neutral Hostile, 1 enemy" style="--tc:#ff8fb8"><span class="pill-label">Neutral Hostile</span><span class="pill-n" aria-hidden="true">1</span></button></div></div></div>
+<div class="filter-sec is-open" data-sec="mode" data-match="any"><button class="fold-head" type="button" aria-expanded="true"><span class="fold-chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M4 6l4 4 4-4"/></svg></span><span class="fold-label">Fought in</span><span class="fold-active"></span></button>
+<div class="filter-sec-body"><div class="filter-pills"><button class="filter-pill" type="button" data-k="mode" data-v="Event Story" aria-pressed="false" aria-label="Event Story, 1 enemy" style="--tc:#c084fc"><span class="pill-label">Event Story</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="mode" data-v="Arena" aria-pressed="false" aria-label="Arena, 1 enemy" style="--tc:#fca5a5"><span class="pill-label">Arena</span><span class="pill-n" aria-hidden="true">1</span></button></div></div></div>
+<div class="filter-sec is-open" data-sec="tag" data-match="all" data-attr="tags" style="--tc:#fbbf24"><button class="fold-head" type="button" aria-expanded="true"><span class="fold-chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M4 6l4 4 4-4"/></svg></span><span class="fold-label">Mechanic tags</span><span class="fold-active"></span></button>
+<div class="filter-sec-body"><div class="filter-cat" data-cat="Rank" style="--tc:#e9c46a"><button class="fold-head" type="button" aria-expanded="true" aria-label="Rank, 1 tag"><span class="fold-chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M4 6l4 4 4-4"/></svg></span><span class="fold-label">Rank</span><span class="fold-count" aria-hidden="true">1</span><span class="fold-active"></span></button><div class="filter-pills"><button class="filter-pill" type="button" data-k="tag" data-v="Mini-Boss" aria-pressed="false" aria-label="Mini-Boss, 1 enemy" style="--tc:#e9c46a"><span class="pill-label">Mini-Boss</span><span class="pill-n" aria-hidden="true">1</span></button></div></div>
+<div class="filter-cat" data-cat="Movement" style="--tc:#2dd4bf"><button class="fold-head" type="button" aria-expanded="false" aria-label="Movement, 2 tags"><span class="fold-chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M4 6l4 4 4-4"/></svg></span><span class="fold-label">Movement</span><span class="fold-count" aria-hidden="true">2</span><span class="fold-active"></span></button><div class="filter-pills" hidden><button class="filter-pill" type="button" data-k="tag" data-v="Self-Reposition" aria-pressed="false" aria-label="Self-Reposition, 1 enemy" style="--tc:#2dd4bf"><span class="pill-label">Self-Reposition</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="tag" data-v="Enemy Reposition" aria-pressed="false" aria-label="Enemy Reposition, 1 enemy" style="--tc:#2dd4bf"><span class="pill-label">Enemy Reposition</span><span class="pill-n" aria-hidden="true">1</span></button></div></div>
+<div class="filter-cat" data-cat="Mitigation" style="--tc:#60a5fa"><button class="fold-head" type="button" aria-expanded="false" aria-label="Mitigation, 1 tag"><span class="fold-chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M4 6l4 4 4-4"/></svg></span><span class="fold-label">Mitigation</span><span class="fold-count" aria-hidden="true">1</span><span class="fold-active"></span></button><div class="filter-pills" hidden><button class="filter-pill" type="button" data-k="tag" data-v="Infliction Resist" aria-pressed="false" aria-label="Infliction Resist, 1 enemy" style="--tc:#60a5fa"><span class="pill-label">Infliction Resist</span><span class="pill-n" aria-hidden="true">1</span></button></div></div>
+<div class="filter-cat" data-cat="Affliction" style="--tc:#f87171"><button class="fold-head" type="button" aria-expanded="false" aria-label="Affliction, 5 tags"><span class="fold-chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M4 6l4 4 4-4"/></svg></span><span class="fold-label">Affliction</span><span class="fold-count" aria-hidden="true">5</span><span class="fold-active"></span></button><div class="filter-pills" hidden><button class="filter-pill" type="button" data-k="tag" data-v="DEF Down" aria-pressed="false" aria-label="DEF Down, 1 enemy" style="--tc:#f87171"><span class="pill-label">DEF Down</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="tag" data-v="RES Down" aria-pressed="false" aria-label="RES Down, 1 enemy" style="--tc:#f87171"><span class="pill-label">RES Down</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="tag" data-v="EVA Down" aria-pressed="false" aria-label="EVA Down, 1 enemy" style="--tc:#f87171"><span class="pill-label">EVA Down</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="tag" data-v="Stun" aria-pressed="false" aria-label="Stun, 1 enemy" style="--tc:#f87171"><span class="pill-label">Stun</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="tag" data-v="Damage Over Time" aria-pressed="false" aria-label="Damage Over Time, 1 enemy" style="--tc:#f87171"><span class="pill-label">Damage Over Time</span><span class="pill-n" aria-hidden="true">1</span></button></div></div>
+<div class="filter-cat" data-cat="Empowerment" style="--tc:#fbbf24"><button class="fold-head" type="button" aria-expanded="false" aria-label="Empowerment, 1 tag"><span class="fold-chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M4 6l4 4 4-4"/></svg></span><span class="fold-label">Empowerment</span><span class="fold-count" aria-hidden="true">1</span><span class="fold-active"></span></button><div class="filter-pills" hidden><button class="filter-pill" type="button" data-k="tag" data-v="Healing" aria-pressed="false" aria-label="Healing, 1 enemy" style="--tc:#fbbf24"><span class="pill-label">Healing</span><span class="pill-n" aria-hidden="true">1</span></button></div></div>
+<div class="filter-cat" data-cat="Utility" style="--tc:#a78bfa"><button class="fold-head" type="button" aria-expanded="false" aria-label="Utility, 2 tags"><span class="fold-chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M4 6l4 4 4-4"/></svg></span><span class="fold-label">Utility</span><span class="fold-count" aria-hidden="true">2</span><span class="fold-active"></span></button><div class="filter-pills" hidden><button class="filter-pill" type="button" data-k="tag" data-v="ULT Generation" aria-pressed="false" aria-label="ULT Generation, 1 enemy" style="--tc:#a78bfa"><span class="pill-label">ULT Generation</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="tag" data-v="Cooldown Reduction" aria-pressed="false" aria-label="Cooldown Reduction, 1 enemy" style="--tc:#a78bfa"><span class="pill-label">Cooldown Reduction</span><span class="pill-n" aria-hidden="true">1</span></button></div></div></div></div>
 </div>
-
-<script>
-  const searchInput  = document.getElementById('search');
-  const filterToggle = document.getElementById('filter-toggle');
-  const filterPanel  = document.getElementById('filter-panel');
-  const clearBtn     = document.getElementById('clear-filters');
-  const filterCount  = document.getElementById('filter-count');
-  const activeChips  = document.getElementById('active-chips');
-  const countEl      = document.getElementById('count');
-  const totalEl      = document.getElementById('total');
-  const cards        = Array.from(document.querySelectorAll('.enemy-card'));
-  const pills        = Array.from(document.querySelectorAll('.filter-pill'));
-  const noResults    = document.getElementById('no-results');
-
-  // Active filters by category
-  const active = { role: new Set(), link: new Set(), tag: new Set() };
-
-  totalEl.textContent = cards.length;
-
-  function activeFilterCount() {
-    return active.role.size + active.link.size + active.tag.size;
-  }
-
-  function renderChips() {
-    activeChips.innerHTML = '';
-    for (const category of ['role', 'link', 'tag']) {
-      for (const value of active[category]) {
-        const chip = document.createElement('span');
-        chip.className = 'chip';
-        chip.dataset.category = category;
-        chip.dataset.value = value;
-        chip.innerHTML = `${value} <span class="x">×</span>`;
-        chip.addEventListener('click', () => {
-          active[category].delete(value);
-          const pill = document.querySelector(
-            `.filter-pill[data-value="${value}"]`
-          );
-          if (pill && pill.parentElement.dataset.category === category) {
-            pill.classList.remove('active');
-          }
-          applyFilters();
-        });
-        activeChips.appendChild(chip);
-      }
-    }
-  }
-
-  function applyFilters() {
-    const search = searchInput.value.toLowerCase().trim();
-    let visible = 0;
-
-    cards.forEach(card => {
-      const name = card.dataset.name.toLowerCase();
-      const alias = (card.dataset.alias || '').toLowerCase();
-      const role = card.dataset.role;
-      const links = card.dataset.links.split(',').map(s => s.trim());
-      const tags  = card.dataset.tags.split(',').map(s => s.trim());
-
-      let match = true;
-
-      if (search && !name.includes(search) && !alias.includes(search)) {
-        match = false;
-      }
-      if (match && active.role.size > 0 && !active.role.has(role)) {
-        match = false;
-      }
-      if (match && active.link.size > 0) {
-        for (const f of active.link) {
-          if (!links.includes(f)) { match = false; break; }
-        }
-      }
-      if (match && active.tag.size > 0) {
-        for (const f of active.tag) {
-          if (!tags.includes(f)) { match = false; break; }
-        }
-      }
-
-      card.style.display = match ? '' : 'none';
-      if (match) visible++;
-    });
-
-    countEl.textContent = visible;
-    noResults.style.display = visible === 0 ? 'block' : 'none';
-
-    const n = activeFilterCount();
-    if (n > 0) {
-      filterCount.style.display = 'inline-block';
-      filterCount.textContent = n;
-    } else {
-      filterCount.style.display = 'none';
-    }
-
-    renderChips();
-  }
-
-  // Filter pill clicks
-  pills.forEach(pill => {
-    pill.addEventListener('click', () => {
-      const category = pill.parentElement.dataset.category;
-      const value = pill.dataset.value;
-      if (active[category].has(value)) {
-        active[category].delete(value);
-        pill.classList.remove('active');
-      } else {
-        active[category].add(value);
-        pill.classList.add('active');
-      }
-      applyFilters();
-    });
-  });
-
-  // Search input
-  searchInput.addEventListener('input', applyFilters);
-
-  // Filter panel toggle
-  filterToggle.addEventListener('click', () => {
-    filterPanel.classList.toggle('open');
-    filterToggle.classList.toggle('active');
-  });
-
-  // Clear all
-  clearBtn.addEventListener('click', () => {
-    searchInput.value = '';
-    for (const cat of ['role', 'link', 'tag']) active[cat].clear();
-    pills.forEach(p => p.classList.remove('active'));
-    applyFilters();
-  });
-
-  applyFilters();
-</script>
-
+</aside>
+<main class="roster-main" id="main" tabindex="-1">
+<h2 class="sr-only">All enemies, in release order</h2>
+<noscript><p class="noscript-note">Search, the filters, the Finished only switch and the spotlight need JavaScript. Every finished enemy’s card opens its sheet.</p></noscript>
+<div class="active-chips" id="active-chips"></div>
+<div class="roster-body"><div class="flat-grid card-grid" id="flat-grid" data-search="name on mode">
+<div class="card-cell is-ph" style="--accent:#b4b8c0" data-id="blasting-draft" data-name="Blasting Draft" data-role="Blaster" data-uni="multiversal"><div class="champion-card is-placeholder" data-role="Blaster" style="--accent:#b4b8c0"><div class="champion-image it-tile"><span aria-hidden="true">BD</span></div><div class="champion-overlay"></div><span class="card-uni is-letter" aria-hidden="true" title="Multiversal" style="--uc:#a78bfa">M</span><div class="role-badge" data-role="Blaster">Blaster</div><div class="champion-name"><span class="nm-main">Blasting Draft</span><span class="sr-only">, sheet not built yet</span></div></div></div>
+<div class="card-cell is-ph" style="--accent:#b4b8c0" data-id="blot-tendril" data-name="Blot Tendril" data-role="Booster" data-uni="multiversal"><div class="champion-card is-placeholder" data-role="Booster" style="--accent:#b4b8c0"><div class="champion-image it-tile"><span aria-hidden="true">BT</span></div><div class="champion-overlay"></div><span class="card-uni is-letter" aria-hidden="true" title="Multiversal" style="--uc:#a78bfa">M</span><div class="role-badge" data-role="Booster">Booster</div><div class="champion-name"><span class="nm-main">Blot Tendril</span><span class="sr-only">, sheet not built yet</span></div></div></div>
+<div class="card-cell is-ph" style="--accent:#b4b8c0" data-id="blot-well" data-name="Blot Well" data-role="Summoner" data-uni="multiversal"><div class="champion-card is-placeholder" data-role="Summoner" style="--accent:#b4b8c0"><div class="champion-image it-tile"><span aria-hidden="true">BW</span></div><div class="champion-overlay"></div><span class="card-uni is-letter" aria-hidden="true" title="Multiversal" style="--uc:#a78bfa">M</span><div class="role-badge" data-role="Summoner">Summoner</div><div class="champion-name"><span class="nm-main">Blot Well</span><span class="sr-only">, sheet not built yet</span></div></div></div>
+<div class="card-cell is-ph" style="--accent:#b4b8c0" data-id="demon" data-name="Demon" data-role="Striker" data-uni="multiversal"><div class="champion-card is-placeholder" data-role="Striker" style="--accent:#b4b8c0"><div class="champion-image it-tile"><span aria-hidden="true">D</span></div><div class="champion-overlay"></div><span class="card-uni is-letter" aria-hidden="true" title="Multiversal" style="--uc:#a78bfa">M</span><div class="role-badge" data-role="Striker">Striker</div><div class="champion-name"><span class="nm-main">Demon</span><span class="sr-only">, sheet not built yet</span></div></div></div>
+<div class="card-cell is-ph" style="--accent:#b4b8c0" data-id="elite-demon" data-name="Elite Demon" data-role="Defender" data-uni="multiversal"><div class="champion-card is-placeholder" data-role="Defender" style="--accent:#b4b8c0"><div class="champion-image it-tile"><span aria-hidden="true">ED</span></div><div class="champion-overlay"></div><span class="card-uni is-letter" aria-hidden="true" title="Multiversal" style="--uc:#a78bfa">M</span><div class="role-badge" data-role="Defender">Defender</div><div class="champion-name"><span class="nm-main">Elite Demon</span><span class="sr-only">, sheet not built yet</span></div></div></div>
+<div class="card-cell is-ph" style="--accent:#b4b8c0" data-id="healing-draft" data-name="Healing Draft" data-role="Healer" data-uni="multiversal"><div class="champion-card is-placeholder" data-role="Healer" style="--accent:#b4b8c0"><div class="champion-image it-tile"><span aria-hidden="true">HD</span></div><div class="champion-overlay"></div><span class="card-uni is-letter" aria-hidden="true" title="Multiversal" style="--uc:#a78bfa">M</span><div class="role-badge" data-role="Healer">Healer</div><div class="champion-name"><span class="nm-main">Healing Draft</span><span class="sr-only">, sheet not built yet</span></div></div></div>
+<div class="card-cell is-ph" style="--accent:#b4b8c0" data-id="the-hulk(rewritten)" data-name="The Hulk (Rewritten)" data-role="Breaker" data-uni="marvel"><div class="champion-card is-placeholder" data-role="Breaker" style="--accent:#b4b8c0"><div class="champion-image it-tile"><span aria-hidden="true">H</span></div><div class="champion-overlay"></div><span class="card-uni" aria-hidden="true" title="Marvel" style="--uc:#e23636"><img loading="lazy" decoding="async" alt="" src="images/lore/logos/marvel.png"></span><div class="role-badge" data-role="Breaker">Breaker</div><div class="champion-name"><span class="nm-main">The Hulk</span><span class="nm-sub">Rewritten</span><span class="nm-sub en-boss">Boss</span><span class="sr-only">, sheet not built yet</span></div></div></div>
+<div class="card-cell is-ph" style="--accent:#b4b8c0" data-id="imp" data-name="Imp" data-role="Blaster" data-uni="multiversal"><div class="champion-card is-placeholder" data-role="Blaster" style="--accent:#b4b8c0"><div class="champion-image it-tile"><span aria-hidden="true">I</span></div><div class="champion-overlay"></div><span class="card-uni is-letter" aria-hidden="true" title="Multiversal" style="--uc:#a78bfa">M</span><div class="role-badge" data-role="Blaster">Blaster</div><div class="champion-name"><span class="nm-main">Imp</span><span class="sr-only">, sheet not built yet</span></div></div></div>
+<div class="card-cell is-ph" style="--accent:#b4b8c0" data-id="scrawl" data-name="Scrawl" data-role="Striker" data-uni="multiversal"><div class="champion-card is-placeholder" data-role="Striker" style="--accent:#b4b8c0"><div class="champion-image it-tile"><span aria-hidden="true">S</span></div><div class="champion-overlay"></div><span class="card-uni is-letter" aria-hidden="true" title="Multiversal" style="--uc:#a78bfa">M</span><div class="role-badge" data-role="Striker">Striker</div><div class="champion-name"><span class="nm-main">Scrawl</span><span class="sr-only">, sheet not built yet</span></div></div></div>
+<div class="card-cell is-ph" style="--accent:#b4b8c0" data-id="striking-draft" data-name="Striking Draft" data-role="Striker" data-uni="multiversal"><div class="champion-card is-placeholder" data-role="Striker" style="--accent:#b4b8c0"><div class="champion-image it-tile"><span aria-hidden="true">SD</span></div><div class="champion-overlay"></div><span class="card-uni is-letter" aria-hidden="true" title="Multiversal" style="--uc:#a78bfa">M</span><div class="role-badge" data-role="Striker">Striker</div><div class="champion-name"><span class="nm-main">Striking Draft</span><span class="sr-only">, sheet not built yet</span></div></div></div>
+<div class="card-cell is-ph" style="--accent:#b4b8c0" data-id="unstable-scrawl" data-name="Unstable Scrawl" data-role="Berserker" data-uni="multiversal"><div class="champion-card is-placeholder" data-role="Berserker" style="--accent:#b4b8c0"><div class="champion-image it-tile"><span aria-hidden="true">US</span></div><div class="champion-overlay"></div><span class="card-uni is-letter" aria-hidden="true" title="Multiversal" style="--uc:#a78bfa">M</span><div class="role-badge" data-role="Berserker">Berserker</div><div class="champion-name"><span class="nm-main">Unstable Scrawl</span><span class="sr-only">, sheet not built yet</span></div></div></div>
+<div class="card-cell is-ph" style="--accent:#b4b8c0" data-id="armored-soul" data-name="Armored Soul" data-role="Striker" data-uni="drunken-goddess-reflux"><div class="champion-card is-placeholder" data-role="Striker" style="--accent:#b4b8c0"><div class="champion-image it-tile"><span aria-hidden="true">AS</span></div><div class="champion-overlay"></div><span class="card-uni" aria-hidden="true" title="Drunken Goddess Reflux" style="--uc:#ec4899"><img loading="lazy" decoding="async" alt="" src="images/lore/logos/drunken-goddess-reflux.png"></span><div class="role-badge" data-role="Striker">Striker</div><div class="champion-name"><span class="nm-main">Armored Soul</span><span class="sr-only">, sheet not built yet</span></div></div></div>
+<div class="card-cell is-ph" style="--accent:#b4b8c0" data-id="blackheart" data-name="Blackheart" data-role="Plunderer" data-uni="marvel"><div class="champion-card is-placeholder" data-role="Plunderer" style="--accent:#b4b8c0"><div class="champion-image it-tile"><span aria-hidden="true">B</span></div><div class="champion-overlay"></div><span class="card-uni" aria-hidden="true" title="Marvel" style="--uc:#e23636"><img loading="lazy" decoding="async" alt="" src="images/lore/logos/marvel.png"></span><div class="role-badge" data-role="Plunderer">Plunderer</div><div class="champion-name"><span class="nm-main">Blackheart</span><span class="nm-sub en-boss">Boss</span><span class="sr-only">, sheet not built yet</span></div></div></div>
+<div class="card-cell is-ph" style="--accent:#b4b8c0" data-id="femme-soule(demonic-fury)" data-name="Femme Soule (Demonic Fury)" data-role="Berserker" data-uni="drunken-goddess-reflux"><div class="champion-card is-placeholder" data-role="Berserker" style="--accent:#b4b8c0"><div class="champion-image it-tile"><span aria-hidden="true">FS</span></div><div class="champion-overlay"></div><span class="card-uni" aria-hidden="true" title="Drunken Goddess Reflux" style="--uc:#ec4899"><img loading="lazy" decoding="async" alt="" src="images/lore/logos/drunken-goddess-reflux.png"></span><div class="role-badge" data-role="Berserker">Berserker</div><div class="champion-name"><span class="nm-main">Femme Soule</span><span class="nm-sub">Demonic Fury</span><span class="nm-sub en-boss">Boss</span><span class="sr-only">, sheet not built yet</span></div></div></div>
+<div class="card-cell" style="--accent:#facc15" data-id="the-pirate" data-name="The Pirate" data-on="The Backrooms" data-backdrop="backrooms" data-role="Striker" data-uni="backrooms" data-disp="Neutral Hostile" data-mode="Event Story|Arena" data-tags="Mini-Boss|Self-Reposition|Enemy Reposition|Infliction Resist|DEF Down|RES Down|EVA Down|Stun|Damage Over Time|Healing|Cooldown Reduction|ULT Generation"><a class="champion-card" href="enemies/the-pirate.html" data-role="Striker" aria-label="The Pirate, Striker, Mini-Boss, Neutral Hostile, found on The Backrooms" style="--accent:#facc15"><div class="champion-image"><img alt="" src="images/enemy-images/the-pirate.jpg"></div><div class="champion-overlay"></div><span class="card-uni is-letter" aria-hidden="true" title="The Backrooms" style="--uc:#facc15">B</span><div class="role-badge" data-role="Striker">Striker</div><div class="champion-name"><span class="nm-main">The Pirate</span><span class="nm-sub en-boss">Mini-Boss</span><span class="nm-sub it-src"><span class="it-map"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 14.5s4.5-4.2 4.5-8A4.5 4.5 0 0 0 3.5 6.5c0 3.8 4.5 8 4.5 8z"/><circle cx="8" cy="6.5" r="1.6"/></svg><span class="it-map-l">The Backrooms</span><span class="it-map-n">1</span></span></span></div><div class="accent-bar"></div></a></div>
+<div class="card-cell is-ph" style="--accent:#b4b8c0" data-id="soul-of-sin" data-name="Soul of Sin" data-role="Breaker" data-uni="drunken-goddess-reflux"><div class="champion-card is-placeholder" data-role="Breaker" style="--accent:#b4b8c0"><div class="champion-image it-tile"><span aria-hidden="true">SO</span></div><div class="champion-overlay"></div><span class="card-uni" aria-hidden="true" title="Drunken Goddess Reflux" style="--uc:#ec4899"><img loading="lazy" decoding="async" alt="" src="images/lore/logos/drunken-goddess-reflux.png"></span><div class="role-badge" data-role="Breaker">Breaker</div><div class="champion-name"><span class="nm-main">Soul of Sin</span><span class="sr-only">, sheet not built yet</span></div></div></div>
+</div></div>
+<div class="no-results" id="no-results" hidden><strong>No enemies match</strong>Try removing a filter or clearing the search.<button type="button" class="no-results-clear" id="clear-everything">Clear search and filters</button></div>
+</main>
+<aside class="spotlight-col is-sheet" id="spotlight" aria-label="Enemy spotlight" style="--ac:#facc15">
+<i class="sp-at" id="the-pirate" hidden></i>
+<article class="sp-panel is-first" data-id="the-pirate" style="--ac:#facc15">
+<div class="sp-art"><img src="images/enemy-images/the-pirate.jpg" alt="The Pirate"><p class="sp-credit">Screenshot: <span class="cr-n" title="© A24, 2026">Backrooms</span> &middot; <span class="cr-w">film by Kane Parsons</span></p></div>
+<button type="button" class="sp-close" aria-label="Close the spotlight">×</button>
+<p class="sp-hint">Click an enemy to see it here.</p>
+<div class="sp-body">
+<h2 class="sp-name" tabindex="-1"><span class="nm-main">The Pirate</span></h2>
+<p class="sp-real">Still Life Entity</p>
+<div class="sp-badges"><span class="sp-badge sp-role" data-role="Striker">Striker</span><span class="sp-badge sp-uni" style="--uc:#facc15"><span class="sp-uni-l" aria-hidden="true">B</span>The Backrooms</span><span class="sp-badge en-disp">Neutral Hostile</span><span class="sp-badge sp-release is-upcoming" title="September 28, 2029">Coming in v1.29.0</span></div>
+<div class="sp-actions"><a class="sp-open" href="enemies/the-pirate.html">Open sheet <span aria-hidden="true">→</span></a></div>
+<p class="sp-tagline">Hunts the nearest Champion, bleeds and drags them, and heals on every bite.</p>
+<div class="sp-sec"><h3 class="sp-h">Appears on</h3><div class="it-rows"><a class="si-by it-bf" href="battlefields/the-backrooms.html"><img src="images/battlefields/the-backrooms.jpg" alt="" loading="lazy"><span class="si-by-t"><b>The Backrooms</b><i>1 of 3 tiles · Hostile to All</i></span><span class="si-by-go" aria-hidden="true">→</span></a></div></div>
+<div class="sp-sec"><h3 class="sp-h">Fought in</h3><div class="en-modes"><a class="en-mode" style="--mc:#c084fc" href="catechism.html#event-story" aria-label="Event Story: what this mode is, in The Catechism">Event Story</a><a class="en-mode" style="--mc:#fca5a5" href="catechism.html#arena" aria-label="Arena: what this mode is, in The Catechism">Arena</a></div></div>
+<div class="sp-sec"><h3 class="sp-h">Stats</h3><dl class="si-stats"><div><dt>MAX HP</dt><dd>50,000</dd></div><div><dt>ATK</dt><dd>800</dd></div><div><dt>MAG</dt><dd>0</dd></div><div><dt>HEAL</dt><dd>0</dd></div><div><dt>DEF</dt><dd>100</dd></div><div><dt>RES</dt><dd>100</dd></div><div><dt>ACC</dt><dd>77%</dd></div><div><dt>CRIT</dt><dd>200%</dd></div><div><dt>CRIT RATE</dt><dd>100%</dd></div><div><dt>SPD</dt><dd>95</dd></div><div><dt>EVA</dt><dd>0%</dd></div><div><dt>SIZE</dt><dd>1×1</dd></div><div><dt>MAX EN</dt><dd>100</dd></div><div><dt>MAX STA</dt><dd>4</dd></div><div><dt>REGEN</dt><dd>0%</dd></div></dl></div>
+<div class="sp-sec"><h3 class="sp-h">Tags</h3><div class="sp-links"><span class="sp-link" style="--tc:#e9c46a" title="Far stronger than an ordinary enemy, but not what the battle is about: a team can win while it is still on the field.">Mini-Boss</span><span class="sp-link" style="--tc:#2dd4bf" title="Moves itself to another panel with an ability, on top of normal movement (dashes, leaps, teleports).">Self-Reposition</span><span class="sp-link" style="--tc:#2dd4bf" title="Moves an enemy to another panel: knockbacks, pulls and throws.">Enemy Reposition</span><span class="sp-link" style="--tc:#60a5fa" title="Is immune to, or resists, one or more negative status effects.">Infliction Resist</span><span class="sp-link" style="--tc:#f87171" title="Lowers an enemy&#x27;s DEF.">DEF Down</span><span class="sp-link" style="--tc:#f87171" title="Lowers an enemy&#x27;s RES.">RES Down</span><span class="sp-link" style="--tc:#f87171" title="Lowers an enemy&#x27;s EVA.">EVA Down</span><span class="sp-link" style="--tc:#f87171" title="Stops an enemy from acting or moving: &quot;Stun&quot;, &quot;Frozen&quot;, &quot;Paralyze&quot;, &quot;Web&quot; and the like.">Stun</span><span class="sp-link" style="--tc:#f87171" title="Inflicts statuses that deal damage every turn: &quot;Bleed&quot;, &quot;Burn&quot;, &quot;Shock&quot;, &quot;Frost&quot; and the like.">Damage Over Time</span><span class="sp-link" style="--tc:#fbbf24" title="Restores HP to itself or allies, by a share of MAX HP or a HEAL-based amount. REGEN changes don&#x27;t count.">Healing</span><span class="sp-link" style="--tc:#a78bfa" title="Shortens cooldowns for itself or allies.">Cooldown Reduction</span><span class="sp-link" style="--tc:#a78bfa" title="Builds ULT charge through its abilities.">ULT Generation</span></div></div>
+</div>
+</article>
+</aside>
+</div>
+<div class="scrim" id="scrim" hidden></div>
+<div class="sr-only" id="enemies-status" role="status"></div>
+<script src="js/entity-index.js"></script>
+<script src="js/site-page.js"></script>
+<script src="lore/archive-shell.js"></script>
 </body>
 </html>

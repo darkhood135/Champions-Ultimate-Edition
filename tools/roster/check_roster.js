@@ -637,10 +637,12 @@ const KNOWN = new Map();
       const stories = (IDX.pages || []).filter((p) => p.type === 'story' && p.status === 'built').length;
       const memories = (IDX.pages || []).filter((p) => p.type === 'memory' && (p.status === 'built' || p.status === 'legacy')).length;
       const fields = all(/<a\s+href="([^"]+)"\s+class="battlefield-card"/g, page('battlefields.html')).map((m) => m[1]);
+      try { if (!Array.isArray(ctx.ENEMY_ROSTER)) load('data/enemy-roster.js', false); } catch (e) { /* the enemy checks (7h) say what is wrong with it */ }
+      const enemyLines = Array.isArray(ctx.ENEMY_ROSTER) ? ctx.ENEMY_ROSTER : [];
       const COUNT = {
         champions: finished.length + ' of ' + ROSTER.length + ' finished', links: n(names.length, 'link', 'links'),
         items: n(Object.keys(ctx.ITEMS || {}).length, 'item', 'items'), summons: n(Object.keys(ctx.SUMMONS || {}).length, 'summon', 'summons'),
-        enemies: n(all(/<a\s[^>]*class="enemy-card"/g, page('enemies.html')).length, 'enemy', 'enemies'),
+        enemies: enemyLines.filter((r) => r && r.finished === true).length + ' of ' + enemyLines.length + ' finished',      // data/enemy-roster.js, never enemies.html
         battlefields: fields.filter(file).length + ' of ' + fields.length + ' with pages',
         artifacts: n(all(/class="artifact artifact--/g, page('artifacts.html')).length, 'artifact', 'artifacts'),
         catechism: n(Object.keys(ctx.STATUSES || {}).length, 'status effect', 'status effects'),
@@ -711,7 +713,7 @@ const KNOWN = new Map();
           Worked out here on its own: it must never share code with tools/site/sync_summons.py ---- */
   const sumOwner = [], sumData = [], sumIndex = [], sumFrame = [], sumSheet = [], sumArt = [], sumPageFrame = [], sumPage = [], tipsFrame = [];
   const itemData = [], itemMakers = [], itemElsewhere = [], itemFields = [], itemIndex = [], itemFrame = [], itemSheet = [], itemArt = [], itemCase = [], itemPageFrame = [], itemPage = [];
-  const enemyRoster = [], enemyData = [], enemyFields = [], enemyFrame = [], enemySheet = [], enemyArt = [], enemyDraft = [];
+  const enemyRoster = [], enemyData = [], enemyFields = [], enemyFrame = [], enemySheet = [], enemyArt = [], enemyDraft = [], enemyPageFrame = [], enemyPage = [];
   {
     const FIXS = ' (run tools/site/sync_summons.py --apply)';
     if (fs.existsSync(path.join(ROOT, 'data/summon-tags.js'))) load('data/summon-tags.js', true);
@@ -1366,8 +1368,8 @@ const KNOWN = new Map();
       scan(ROOT, '');
     }
     /* ---- 7h. the enemies (enemies pages rework, part 1, 2026-12-25): data/enemy-roster.js, the data files and every sheet.
-            Worked out here on its own: it must never share code with tools/site/sync_enemies.py. enemies.html joins in part 2;
-            until then the home page still counts the old page's cards (section 7e) ---- */
+            Worked out here on its own: it must never share code with tools/site/sync_enemies.py. enemies.html: the block after the sheets (part 2).
+            The home page counts the roster's lines (section 7e) ---- */
     {
       const FIXE = ' (run tools/site/sync_enemies.py --apply)';
       const RFILE = 'data/enemy-roster.js', EDIR = 'data/enemies';
@@ -1381,7 +1383,7 @@ const KNOWN = new Map();
       const EMODES = { 'Main Story': ['#6bb4ff', 'main-story'], 'Event Story': ['#c084fc', 'event-story'], Arena: ['#fca5a5', 'arena'], Clash: ['#fdba74', 'clash-mode'], 'The Dark Dimension': ['#a78bfa', 'dark-dimension'],
         'Crisis on Infinite Earths': ['#fde047', 'crisis-on-infinite-earths'], Flashpoint: ['#f5b921', 'flashpoint'], 'Danger Room': ['#67e8f9', 'danger-room'] };
       const ERESERVED = ['main', 'toolbar', 'search', 'filter-toggle', 'filter-count', 'count', 'total', 'roster-layout', 'filter-panel', 'filters-title', 'clear-filters', 'filter-close', 'filter-find', 'filter-find-none',
-        'active-chips', 'flat-grid', 'no-results', 'clear-everything', 'spotlight', 'scrim', 'enemies-status', 'finished-only'];
+        'active-chips', 'flat-grid', 'no-results', 'clear-everything', 'spotlight', 'scrim', 'enemies-status', 'finished-toggle'];
       const catHtmlE = lookup('catechism.html') === 'ok' ? fs.readFileSync(path.join(ROOT, 'catechism.html'), 'utf8') : '';
       const ecat = (t) => (TAGS[t] || ETAGS[t] || {}).category;
       const azE = (n) => String(n).replace(/^the\s+/i, '').toLowerCase();
@@ -1621,6 +1623,146 @@ const KNOWN = new Map();
           enemySheet.push(href + ': has a term outside a line, the summary and the description' + FIXE);
       });
       (entries(path.join(ROOT, 'enemies')) || []).filter((f) => f.endsWith('.html') && !doneE.some((x) => x.r.slug === f.slice(0, -5))).forEach((f) => enemySheet.push('enemies/' + f + ': no finished line in ' + RFILE + ' with a data file (a sheet is written from ' + EDIR + '/<slug>.js)'));
+      /* ---- enemies.html: the index (part 2, 2026-12-25). One card per roster line in release order then A to Z: a finished
+              enemy's card (a link, with a spotlight panel) or a planned enemy's placeholder (no link, no Tab stop, no panel).
+              A filter that holds only what an enemy has; a role or universe that only planned enemies have is written [hidden] ---- */
+      {
+        const PAGE = 'enemies.html', html = lookup(PAGE) === 'ok' ? fs.readFileSync(path.join(ROOT, PAGE), 'utf8') : '';
+        if ((html.match(/<\/html>/g) || []).length !== 1 || !/<\/html>\s*$/.test(html) || html.includes('\r')) enemyPageFrame.push(PAGE + (html ? ': does not end with one </html>, or has Windows line endings' : ': missing') + FIXE);
+        else {
+          // the frame
+          const tag = (/<body[^>]*>/.exec(html) || [''])[0];
+          if (tag !== '<body class="entity-index enemies-index">') enemyPageFrame.push(PAGE + ': ' + (tag || 'no body tag') + ' · should be <body class="entity-index enemies-index"> (no data-page: js/entity-index.js says what the page is)');
+          first(PAGE + ' stylesheets', all(/<link rel="stylesheet" href="([^"]*)">/g, html).map((m) => m[1]), ['css/site-bar.css', 'css/champions-roster.css', 'css/entity-index.css', 'css/enemies-index.css'], enemyPageFrame);
+          first(PAGE + ' scripts', all(/<script\b([^>]*)>/g, html).map((m) => (/src="([^"]*)"/.exec(m[1]) || ['', 'a script written in the page'])[1]), ['js/entity-index.js', 'js/site-page.js', 'lore/archive-shell.js'], enemyPageFrame);
+          // what js/entity-index.js reads from the page: what it is, its nouns, what the search looks in, how each filter group matches, and the switch
+          if (!/<div class="roster-layout" id="roster-layout" data-entity="enemies" data-noun="enemy" data-nouns="enemies">/.test(html)) enemyPageFrame.push(PAGE + ': #roster-layout should carry data-entity="enemies" data-noun="enemy" data-nouns="enemies" (js/entity-index.js reads them)');
+          if (!/<div class="flat-grid card-grid" id="flat-grid" data-search="name on mode">/.test(html)) enemyPageFrame.push(PAGE + ': #flat-grid should carry data-search="name on mode" (the search looks in the cards\' data-name, data-on and data-mode)');
+          const anyDone = (f) => doneE.some(f);
+          first(PAGE + ' filter groups', all(/<div class="filter-sec is-open" data-sec="([a-z]+)" data-match="([a-z]*)"( data-attr="[a-z]*")?/g, html).map((m) => m[1] + ' ' + m[2] + (m[3] || '')),
+            ['role any', 'uni any'].concat(doneE.length ? ['disp any'] : [], anyDone((x) => (EN[x.r.slug].modes || []).some((m) => EMODES[m])) ? ['mode any'] : [], anyDone((x) => (EN[x.r.slug].tags || []).some((t) => ecat(t))) ? ['tag all data-attr="tags"'] : []), enemyPageFrame);
+          if (!/<button type="button" class="toolbar-btn finished-toggle on" id="finished-toggle" aria-pressed="true" title="Show only enemies whose sheets are finished"><span class="dot" aria-hidden="true"><\/span>Finished<span class="lg"> only<\/span><\/button>/.test(html))
+            enemyPageFrame.push(PAGE + ': needs the Finished only switch, on (button#finished-toggle.finished-toggle.on, aria-pressed="true", the Champions page\'s words)');
+          if (/<style\b/.test(html)) enemyPageFrame.push(PAGE + ': has a <style> of its own');
+          if (!/<\/script>\s*<\/body>\s*<\/html>\s*$/.test(html)) enemyPageFrame.push(PAGE + ': the shell should be the last thing in the body');
+          const barWant = (ctx.SITE_NAV || []).map((n) => n.href + '|' + n.label + '|' + (n.id === 'enemies' ? 'page' : '') + '|' + (/^lore/.test(n.href) ? 'no-swap' : '')).join('\n');
+          const navs = all(/<nav[^>]*aria-label="Site">([\s\S]*?)<\/nav>/g, html).map((m) => all(/<a ([^>]*)>([^<]*)<\/a>/g, m[1])
+            .map((a) => (/href="([^"]*)"/.exec(a[1]) || [])[1] + '|' + unesc(a[2]) + '|' + ((/aria-current="([^"]*)"/.exec(a[1]) || [])[1] || '') + '|' + (/data-no-swap/.test(a[1]) ? 'no-swap' : '')).join('\n'));
+          if (navs.length !== 2 || navs.some((n) => n !== barWant)) enemyPageFrame.push(PAGE + ': its site bar differs from data/site-nav.js');
+          if (all(/<a class="skip-link" href="#main">/g, html).length !== 1 || !/<main class="roster-main" id="main" tabindex="-1">/.test(html) || (html.match(/<h1\b/g) || []).length !== 1) enemyPageFrame.push(PAGE + ': needs one skip link, <main class="roster-main" id="main" tabindex="-1"> and one h1');
+          ERESERVED.filter((x) => !['main', 'filters-title'].includes(x))
+            .forEach((x) => { if (all(new RegExp(' id="' + x + '"', 'g'), html).length !== 1) enemyPageFrame.push(PAGE + ': needs one id="' + x + '" (js/entity-index.js looks for it)'); });
+          const ids = all(/ id="([^"]*)"/g, html).map((m) => m[1]), twice = ids.filter((x, i) => ids.indexOf(x) !== i);
+          if (twice.length) enemyPageFrame.push(PAGE + ': the id "' + twice[0] + '" is there twice (an enemy\'s slug is its spotlight\'s id)');
+          // a planned enemy's card is never a link or a Tab stop, and has no spotlight
+          all(/<div class="card-cell is-ph"[^>]*>([\s\S]*?)(?=<div class="card-cell|<\/div><\/div>\s*<div class="no-results")/g, html).forEach((m) => { if (/<a\b|<button\b|tabindex|href=|role="button"/.test(m[0])) enemyPage.push(PAGE + ': a placeholder card holds a link, a button or a Tab stop' + FIXE); });
+
+          // what the data says the page says, top to bottom
+          const say = (n) => n + (n === 1 ? ' enemy' : ' enemies'), list = (a) => (a.length === 1 ? a[0] : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+          const parts = (n) => { const f = /^(.*?)\s*\((.+)\)\s*$/.exec(String(n)); return f ? f[1] + ' / ' + f[2] : n + ' / '; };      // a form in brackets has its own line on a card
+          const markU = (U2) => U2.emblem || 'letter ' + String(U2.title).replace(/^the\s+/i, '')[0].toUpperCase();
+          const P = doneE.map((x) => { const s = EN[x.r.slug], st = s.stats || {}, vi = s.vitals || {};
+            return { x, r: x.r, s, id: x.r.slug, U: x.U, accent: hex((s.colors || {}).accent) ? s.colors.accent : '#9aa0ab', pic: shownE(s),
+              found: (Array.isArray(s.appearsOn) ? s.appearsOn : []).filter((y) => y && efields[y.battlefield] && efields[y.battlefield].whole && efields[y.battlefield].name),
+              modes: (Array.isArray(s.modes) ? s.modes : []).filter((m) => EMODES[m]), tags: (Array.isArray(s.tags) ? s.tags : []).filter((t) => ecat(t)),
+              stats: [...STAT, ...VITAL].filter(([k]) => (k in st) || (k in vi)).map(([k, lab]) => 'stat: ' + lab + ' | ' + num(k, k in st ? st[k] : vi[k])) }; });
+          const byId = {}; P.forEach((o) => { byId[o.id] = o; });
+          const left = (f) => P.filter(f).length;
+          // a pill: group | value | label | finished enemies it leaves | colour | spoken name | written [hidden] when only planned enemies have it
+          const pillWant = (k, v, label, n, col) => 'pill: ' + [k, v, label, n, col, label + ', ' + say(n), n ? '' : 'hidden'].join(' | ');
+          const RCOLE = [['Striker', '#ff8585'], ['Blaster', '#f0894a'], ['Defender', '#6bb4ff'], ['Healer', '#5fd189'], ['Booster', '#c084fc'], ['Breaker', '#ffd680'], ['Summoner', '#5fe0c8'], ['Berserker', '#ff5757'], ['Plunderer', '#ff7eb3']];
+          // Multiversal first (the page's own universe), then A to Z by title, a leading "The" ignored: every universe a roster line has
+          const unis = [...new Set(linesE.map((x) => x.r.universe))].sort((a, b) => { const p = [a !== 'multiversal', azE(eUni(a).title)], q = [b !== 'multiversal', azE(eUni(b).title)]; return p[0] !== q[0] ? (p[0] ? 1 : -1) : p[1] < q[1] ? -1 : p[1] > q[1] ? 1 : 0; });
+          const tagOrder = Object.keys(ETAGS).concat(Object.keys(TAGS));
+          const want = ['title: Enemies — Champions Ultimate Edition', 'crumb: index.html | Home', 'crumb: here | Enemies', 'h1: Enemies | Hostile units met in the story, in events and on the battlefields themselves.', 'count: ' + P.length + ' / ' + linesE.length, 'sec: role | Roles']
+            .concat(RCOLE.filter(([x]) => linesE.some((y) => y.r.role === x)).map(([x, col]) => pillWant('role', x, x, left((o) => o.r.role === x), col)), ['sec: uni | Universes'],
+              unis.map((u) => pillWant('uni', u, eUni(u).title, left((o) => o.r.universe === u), eUni(u).color)),
+              P.length ? ['sec: disp | Disposition'].concat(DISP.filter((d) => left((o) => o.s.disposition === d)).map((d) => pillWant('disp', d, d, left((o) => o.s.disposition === d), '#ff8fb8'))) : [],
+              P.some((o) => o.modes.length) ? ['sec: mode | Fought in'].concat(Object.keys(EMODES).filter((m) => left((o) => o.modes.includes(m))).map((m) => pillWant('mode', m, m, left((o) => o.modes.includes(m)), EMODES[m][0]))) : [],
+              P.some((o) => o.tags.length) ? ['sec: tag | Mechanic tags'] : [],
+              ...ECATS.map(([cat, col]) => { const mine = tagOrder.filter((t) => ecat(t) === cat && left((o) => o.tags.includes(t)));
+                return mine.length ? ['cat: ' + cat + ' | ' + col + ' | ' + mine.length].concat(mine.map((t) => pillWant('tag', t, t, left((o) => o.tags.includes(t)), col))) : []; }),
+              // the cards, in release order then A to Z: a finished enemy's, or a planned enemy's placeholder
+              ...linesE.map((x) => { const o = byId[x.r.slug], r = x.r;
+                if (!o) return ['placeholder: ' + [r.slug, r.name, parts(r.name), r.role, r.universe, 'letters ' + initialsE(r.name), x.U.title, x.U.color, markU(x.U), r.rank || '', ', sheet not built yet'].join(' | ')];
+                return ['card: ' + [o.id, r.name, parts(r.name), o.found.map((y) => efields[y.battlefield].name).join('|'), r.universe, r.role, r.universe, o.s.disposition, o.modes.join('|'), o.tags.join('|'), 'enemies/' + o.id + '.html',
+                  o.pic ? o.s.art + (o.s.focus ? ' at ' + o.s.focus : '') : 'letters ' + initialsE(r.name), o.accent, x.U.title, x.U.color, markU(x.U), r.rank || '',
+                  o.found.length ? (o.found.length === 1 ? efields[o.found[0].battlefield].name : o.found.length + ' battlefields') + ' ' + o.found.length : '',
+                  [r.name, r.role].concat(r.rank ? [r.rank] : [], [o.s.disposition], o.found.length ? ['found on ' + list(o.found.map((y) => efields[y.battlefield].name))] : []).join(', ')].join(' | ')]; }),
+              ...P.map((o, i) => { const rel = o.x.rel, up = rel.version !== 'v1.0.0' && out(rel.version);
+                return ['spot: ' + o.id + ' | ' + (i ? 'panel' : 'first') + ' | ' + o.accent].concat(o.pic ? ['art: ' + o.s.art + ' | ' + o.r.name + ' | ' + (o.s.focus || ''), 'credit: ' + txt(CRD.html(o.s.art))] : ['tile: ' + initialsE(o.r.name), 'credit: No picture yet'],
+                  ['name: ' + o.r.name, 'subtitle: ' + o.s.subtitle,
+                   'badges: ' + [o.r.role, o.U.title + ' ' + o.U.color + ' ' + markU(o.U), o.s.disposition, 'sp-release' + (up ? ' is-upcoming' : ''), rel.version === 'v1.0.0' ? 'Launch · v1.0.0' : (out(rel.version) ? 'Coming in ' : 'Added in ') + rel.version, day(rel.date)].join(' | '),
+                   'open: enemies/' + o.id + '.html', 'summary: ' + o.s.summary + '.'],
+                  o.found.length ? ['h: Appears on'].concat(o.found.map((y) => 'on: battlefields/' + y.battlefield + '.html | images/battlefields/' + y.battlefield + '.jpg | ' + efields[y.battlefield].name + ' | ' + y.spawn)) : [],
+                  o.modes.length ? ['h: Fought in'].concat(o.modes.map((m) => 'mode: ' + m + ' | ' + EMODES[m][0] + ' | catechism.html#' + EMODES[m][1] + ' | ' + m + ': what this mode is, in The Catechism')) : [],
+                  ['h: Stats'], o.stats, o.tags.length ? ['h: Tags'] : [], ...ECATS.map(([cat, col]) => o.tags.filter((t) => ecat(t) === cat).map((t) => 'tag: ' + t + ' | ' + col + ' | ' + ((TAGS[t] || ETAGS[t]).def || '')))); }));
+
+          // what the page says, read in the order it is written
+          const at2 = (re, s2) => (re.exec(s2) || [])[1] || '';
+          const markOf = (h) => at2(/<img [^>]*src="([^"]*)"/, h) || 'letter ' + txt(h);
+          const UNI = '<span class="card-uni( is-letter)?" aria-hidden="true" title="([^"]*)" style="--uc:([^"]*)">([\\s\\S]*?)<\\/span>', RANKED = '(?:<span class="nm-sub en-boss">([^<]*)<\\/span>)?', FORM = '(?:<span class="nm-sub">([^<]*)<\\/span>)?';      // a form in brackets has its own line on a card: "The Hulk" / "Rewritten"
+          const WHERE = '(?:<span class="nm-sub it-src"><span class="it-map"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="[^"]*"\\/><circle [^>]*\\/><\\/svg><span class="it-map-l">([^<]*)<\\/span><span class="it-map-n">(\\d+)<\\/span><\\/span><\\/span>)?';
+          const READ = [
+            [/<title>([\s\S]*?)<\/title>/g, (m) => ['title: ' + txt(m[1])]],
+            [/<nav class="crumb" aria-label="Breadcrumb">([\s\S]*?)<\/nav>/g, (m) => all(/<(a|span)( href="[^"]*"| aria-current="page")>([^<]*)<\/\1>/g, m[1]).map((y) => 'crumb: ' + (at2(/href="([^"]*)"/, y[2]) || 'here') + ' | ' + un(y[3]))],
+            [/<h1 class="page-title">([^<]*)<\/h1><p class="page-subtitle">([^<]*)<\/p>/g, (m) => ['h1: ' + un(m[1]) + ' | ' + un(m[2])]],
+            [/<div class="count-badge"><span class="num" id="count">(\d+)<\/span> \/ <span id="total">(\d+)<\/span><span class="lg"> enemies<\/span><\/div>/g, (m) => ['count: ' + m[1] + ' / ' + m[2]]],
+            [/<div class="filter-sec is-open" data-sec="([a-z]+)"[^>]*><button class="fold-head" type="button" aria-expanded="true"><span class="fold-chev"[\s\S]*?<\/span><span class="fold-label">([^<]*)<\/span><span class="fold-active"><\/span><\/button>/g, (m) => ['sec: ' + m[1] + ' | ' + un(m[2])]],
+            [/<div class="filter-cat" data-cat="([^"]*)" style="--tc:([^"]*)"><button class="fold-head" type="button" aria-expanded="(?:true|false)" aria-label="([^"]*)"><span class="fold-chev"[\s\S]*?<\/span><span class="fold-label">([^<]*)<\/span><span class="fold-count" aria-hidden="true">(\d+)<\/span><span class="fold-active"><\/span><\/button>/g,
+              (m) => ['cat: ' + (m[1] === m[4] && un(m[3]) === m[1] + ', ' + m[5] + (m[5] === '1' ? ' tag' : ' tags') ? m[1] : 'names differ') + ' | ' + m[2] + ' | ' + m[5]]],
+            [/<button class="filter-pill" type="button" data-k="([a-z]+)" data-v="([^"]*)" aria-pressed="false" aria-label="([^"]*)" style="--tc:([^"]*)"( hidden)?><span class="pill-label">([^<]*)<\/span><span class="pill-n" aria-hidden="true">(\d+)<\/span><\/button>/g,
+              (m) => ['pill: ' + [m[1], un(m[2]), un(m[6]), m[7], m[4], un(m[3]), m[5] ? 'hidden' : ''].join(' | ')]],
+            [new RegExp('<div class="card-cell" style="--accent:([^"]*)" data-id="([^"]*)" data-name="([^"]*)" data-on="([^"]*)" data-backdrop="([^"]*)" data-role="([^"]*)" data-uni="([^"]*)" data-disp="([^"]*)" data-mode="([^"]*)" data-tags="([^"]*)">'
+              + '<a class="champion-card" href="([^"]*)" data-role="([^"]*)" aria-label="([^"]*)" style="--accent:([^"]*)">(?:<div class="champion-image"><img alt="" src="([^"]*)"(?: style="object-position:([^"]*)")?><\\/div>|<div class="champion-image it-tile"><span aria-hidden="true">([^<]*)<\\/span><\\/div>)'
+              + '<div class="champion-overlay"><\\/div>' + UNI + '<div class="role-badge" data-role="([^"]*)">([^<]*)<\\/div><div class="champion-name"><span class="nm-main">([^<]*)<\\/span>' + FORM + RANKED + WHERE + '<\\/div><div class="accent-bar"><\\/div><\\/a><\\/div>', 'g'),
+              (m) => ['card: ' + [m[2], m[3] === m[24] + (m[25] != null ? ' (' + m[25] + ')' : '') ? un(m[3]) : 'two names', un(m[24]) + ' / ' + un(m[25] || ''), un(m[4]), m[5], m[6] === m[12] && m[6] === m[22] && m[6] === m[23] ? m[6] : 'roles differ', m[7], un(m[8]), un(m[9]), un(m[10]), m[11],
+                m[15] != null ? m[15] + (m[16] ? ' at ' + m[16] : '') : 'letters ' + m[17], m[1] === m[14] ? m[1] : 'accents differ', un(m[19]), m[20], m[18] ? 'letter ' + txt(m[21]) : markOf(m[21]), un(m[26] || ''),
+                m[27] != null ? un(m[27]) + ' ' + m[28] : '', un(m[13])].join(' | ')]],
+            [new RegExp('<div class="card-cell is-ph" style="--accent:#b4b8c0" data-id="([^"]*)" data-name="([^"]*)" data-role="([^"]*)" data-uni="([^"]*)"><div class="champion-card is-placeholder" data-role="([^"]*)" style="--accent:#b4b8c0">'
+              + '<div class="champion-image it-tile"><span aria-hidden="true">([^<]*)<\\/span><\\/div><div class="champion-overlay"><\\/div>' + UNI + '<div class="role-badge" data-role="([^"]*)">([^<]*)<\\/div>'
+              + '<div class="champion-name"><span class="nm-main">([^<]*)<\\/span>' + FORM + RANKED + '<span class="sr-only">([^<]*)<\\/span><\\/div><\\/div><\\/div>', 'g'),
+              (m) => ['placeholder: ' + [m[1], m[2] === m[13] + (m[14] != null ? ' (' + m[14] + ')' : '') ? un(m[2]) : 'two names', un(m[13]) + ' / ' + un(m[14] || ''), m[3] === m[5] && m[3] === m[11] && m[3] === m[12] ? m[3] : 'roles differ', m[4], 'letters ' + m[6], un(m[8]), m[9], m[7] ? 'letter ' + txt(m[10]) : markOf(m[10]), un(m[15] || ''), un(m[16])].join(' | ')]],
+            [/<i class="sp-at" id="([^"]*)" hidden><\/i>\s*<article class="sp-panel( is-first)?" data-id="([^"]*)" style="--ac:([^"]*)">/g, (m) => ['spot: ' + (m[1] === m[3] ? m[1] : 'ids differ') + ' | ' + (m[2] ? 'first' : 'panel') + ' | ' + m[4]]],
+            [/<div class="sp-art"><img src="([^"]*)" alt="([^"]*)"(?: style="object-position:([^"]*)")?(?: loading="lazy")?><p class="sp-credit">([\s\S]*?)<\/p><\/div>/g, (m) => ['art: ' + m[1] + ' | ' + un(m[2]) + ' | ' + (m[3] || ''), 'credit: ' + txt(m[4])]],
+            [/<div class="sp-art it-tile"><span class="it-tile-l" aria-hidden="true">([^<]*)<\/span><p class="sp-credit"><span class="cr-none it-nopic">([^<]*)<\/span><\/p><\/div>/g, (m) => ['tile: ' + m[1], 'credit: ' + un(m[2])]],
+            [/<h2 class="sp-name" tabindex="-1"><span class="nm-main">([^<]*)<\/span><\/h2>/g, (m) => ['name: ' + un(m[1])]],
+            [/<p class="sp-real">([^<]*)<\/p>/g, (m) => ['subtitle: ' + un(m[1])]],
+            [/<div class="sp-badges"><span class="sp-badge sp-role" data-role="([^"]*)">([^<]*)<\/span><span class="sp-badge sp-uni" style="--uc:([^"]*)">(<img alt="" src="[^"]*">|<span class="sp-uni-l" aria-hidden="true">[^<]*<\/span>)([^<]*)<\/span><span class="sp-badge en-disp">([^<]*)<\/span><span class="sp-badge (sp-release(?: is-upcoming)?)"(?: title="([^"]*)")?>([^<]*)<\/span><\/div>/g,
+              (m) => ['badges: ' + [m[1] === m[2] ? m[1] : 'roles differ', un(m[5]) + ' ' + m[3] + ' ' + markOf(m[4]), un(m[6]), m[7], un(m[9]), un(m[8] || '')].join(' | ')]],
+            [/<div class="sp-actions"><a class="sp-open" href="([^"]*)">Open sheet <span aria-hidden="true">→<\/span><\/a><\/div>/g, (m) => ['open: ' + m[1]]],
+            [/<p class="sp-tagline">([\s\S]*?)<\/p>/g, (m) => ['summary: ' + marks(m[1])]],
+            [/<h3 class="sp-h">([^<]*)<\/h3>/g, (m) => ['h: ' + un(m[1])]],
+            [/<a class="si-by it-bf" href="([^"]*)"><img src="([^"]*)" alt="" loading="lazy"><span class="si-by-t"><b>([^<]*)<\/b><i>([^<]*)<\/i><\/span><span class="si-by-go" aria-hidden="true">→<\/span><\/a>/g, (m) => ['on: ' + m[1] + ' | ' + m[2] + ' | ' + un(m[3]) + ' | ' + un(m[4])]],
+            [/<a class="en-mode" style="--mc:([^"]*)" href="([^"]*)" aria-label="([^"]*)">([^<]*)<\/a>/g, (m) => ['mode: ' + un(m[4]) + ' | ' + m[1] + ' | ' + m[2] + ' | ' + un(m[3])]],
+            [/<dl class="si-stats">([\s\S]*?)<\/dl>/g, (m) => all(/<div><dt>([^<]*)<\/dt><dd>([^<]*)<\/dd><\/div>/g, m[1]).map((y) => 'stat: ' + y[1] + ' | ' + un(y[2]))],
+            [/<span class="sp-link" style="--tc:([^"]*)" title="([^"]*)">([^<]*)<\/span>/g, (m) => ['tag: ' + un(m[3]) + ' | ' + m[1] + ' | ' + un(m[2])]]
+          ];
+          const got = [];
+          READ.forEach(([re, sayIt]) => all(re, html).forEach((m) => got.push([m.index, sayIt(m), m[0].length])));
+          first(PAGE, [].concat(...got.sort((a, b) => a[0] - b[0]).map((y) => y[1])), want, enemyPage);
+          // one cell per roster line and one spotlight per finished enemy, each closed where it should be; nothing else in the page has words the data does not give
+          if (all(/<div class="card-cell[ "]/g, html).length !== linesE.length) enemyPage.push(PAGE + ': should hold ' + linesE.length + ' cards, one per line of ' + RFILE + FIXE);
+          if (all(/<article class="sp-panel/g, html).length !== P.length || all(/<\/article>/g, html).length !== P.length) enemyPage.push(PAGE + ': should hold ' + P.length + ' spotlight panels, one per finished enemy' + FIXE);
+          let rest = html; got.forEach(([i, , n]) => { rest = rest.slice(0, i) + ' '.repeat(n) + rest.slice(i + n); });
+          const FIXED = ['Skip to the content', 'Filters', 'Clear all', '×', 'No roles, universes, dispositions, modes or tags match.', 'All enemies, in release order',
+            'Search, the filters, the Finished only switch and the spotlight need JavaScript. Every finished enemy’s card opens its sheet.', 'No enemies match', 'Try removing a filter or clearing the search.', 'Clear search and filters', 'Click an enemy to see it here.', 'Finished only'];
+          let over = txt(rest.slice(rest.indexOf('<header class="page-header">'), rest.lastIndexOf('<div class="scrim"')).replace(/<(nav|h1)\b[\s\S]*?<\/\1>/g, ' '));
+          FIXED.forEach((w) => { over = over.split(w).join(' '); });
+          if (over.replace(/\s+/g, '')) enemyPage.push(PAGE + ': has words the data does not give: "' + over.replace(/\s+/g, ' ').trim().slice(0, 80) + '"' + FIXE);
+          if (/\bcs-term\b/.test(html)) enemyPage.push(PAGE + ': has a term (a status name there is plain words: only the sheets have terms)' + FIXE);
+        }
+        // the stylesheets and the script: the page's own is there and whole; the shared ones hold what a page with planned entries needs
+        [['css/enemies-index.css', ['.enemies-index {', '.enemies-index .champion-name .nm-sub.en-boss {', '.enemies-index .finished-toggle.on {', '.enemies-index .sp-badge.en-disp {', '.enemies-index .en-mode {', '.enemies-index .en-mode { min-height: 40px;']],
+         ['css/entity-index.css', ['.entity-index .it-tile {', '.entity-index .champion-name .nm-sub.it-src {', '.it-map {', '.it-rows {', '.entity-index .roster-layout:not([data-all]) .card-cell.is-ph {', '.entity-index .toolbar-inner:has(.finished-toggle) {']],
+         ['js/entity-index.js', ["$('finished-toggle')", "'data-all'", "'fin'"]]].forEach(([f, needs]) => {
+          if (lookup(f) !== 'ok') { enemyPageFrame.push(f + ' does not exist'); return; }
+          const c = fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+          if ((c.match(/\{/g) || []).length !== (c.match(/\}/g) || []).length || !/[};)]\s*$/.test(c)) enemyPageFrame.push(f + ': cut short');
+          needs.filter((rule) => !c.includes(rule)).forEach((rule) => enemyPageFrame.push(f + ': ' + (f.endsWith('.js') ? 'does not know the Finished only switch (no ' + rule + ')' : 'no rule ' + rule.replace(/ \{.*$/, ''))));
+        });
+      }
+
       // the stylesheets: the sheet's own is there and whole, and "Read full description" is in the shared one (the summon sheets use it too)
       ['css/enemy-sheet.css', 'css/entity-sheet.css'].forEach((f) => { if (lookup(f) !== 'ok') { enemyFrame.push(f + ' does not exist'); return; }
         const c = fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -1672,6 +1814,8 @@ const KNOWN = new Map();
   check('ERROR', 'Enemies whose `appearsOn` and the battlefield pages disagree ("Enemies on Map", its spawn line, or what the page says of the enemy)', enemyFields);
   check('ERROR', 'Enemy sheets with the wrong frame: body tag, stylesheets, scripts or site bar (run tools/site/sync_enemies.py --apply)', enemyFrame);
   check('ERROR', 'Enemy sheets that differ from the data: any name, number, line, tag, colour, credit, battlefield, mode, status or the order', enemySheet);
+  check('ERROR', 'enemies.html with the wrong frame: body tag, stylesheets, scripts, site bar, the Finished only switch or an id its script needs (run tools/site/sync_enemies.py --apply)', enemyPageFrame);
+  check('ERROR', 'enemies.html differs from the data: a card or a placeholder, the order, a filter pill or its count, or a spotlight (run tools/site/sync_enemies.py --apply)', enemyPage);
   check('WARN', 'Enemy pictures with no entry in data/image-credits.js (not shown: the sheet draws a lettered tile)', enemyArt);
   check('WARN', 'Enemy-only tags whose definition is still a draft (data/enemy-tags.js; settled in the re-tag pass)', enemyDraft);
 }

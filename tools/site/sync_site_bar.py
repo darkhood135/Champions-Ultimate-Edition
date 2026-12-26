@@ -23,8 +23,8 @@ PAGES = [("links/*.html", "links"), ("links.html", "links"), ("champions.html", 
          ("items.html", "items"), ("items/*.html", "items"),
          # 2026-12-25: the Champion sheets (stubs; js/champion-sheet.js draws the sheet under the bar) and the hand-written battlefield pages
          ("champions/*.html", "champions"), ("battlefields.html", "battlefields"), ("battlefields/*.html", "battlefields"), ("battlefield-template.html", "battlefields"),
-         # 2026-12-25: the enemy sheets (tools/site/sync_enemies.py writes them whole, bar included). enemies.html joins with part 2 of its rework
-         ("enemies/*.html", "enemies")]
+         # 2026-12-25: the enemy sheets and enemies.html (tools/site/sync_enemies.py writes them whole, bar included)
+         ("enemies/*.html", "enemies"), ("enemies.html", "enemies")]
 SKIP = {"summons/template.html"}    # the old hand-written starting point: no bar, and due to be deleted (summons pages rework, part 2)
 # a page stamped as if it were somewhere else: the battlefield template is copied into battlefields/, and its other paths are already written for there
 AS = {"battlefield-template.html": "battlefields/template.html"}

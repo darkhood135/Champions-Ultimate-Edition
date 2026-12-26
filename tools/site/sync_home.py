@@ -15,7 +15,7 @@ The page is written whole here, in LF; nothing on it is written by hand. To chan
   the stage's backdrop and where it is held    lore/data/ambience.js (champions)
   universe titles, colours and emblems         lore/data/archive-index.js, lore/data/ambience.js
   Archive tiles; stories and Memories counted  lore/data/archive-index.js
-  counts                                       data/roster.js, links.js, items.js, summons.js, statuses.js; enemies,
+  counts                                       data/roster.js, enemy-roster.js, links.js, items.js, summons.js, statuses.js;
                                                battlefields and artifacts are counted from their pages until they have data files
   every credit                                 data/image-credits.js (an image with none shows "Artist uncredited")
 The pitch, the tagline and "Still to come" are the fixed words below. The site bar comes from data/site-nav.js through
@@ -59,6 +59,7 @@ vm.createContext(ctx);
 const load = (rel) => vm.runInContext(fs.readFileSync(path.join(root, rel), 'utf8'), ctx, { filename: rel });
 ['data/site-nav.js', 'data/home.js', 'data/roster.js', 'data/links.js', 'data/items.js', 'data/summons.js', 'data/statuses.js',
  'lore/data/ambience.js', 'lore/data/archive-index.js', 'data/image-credits.js'].forEach(load);
+if (fs.existsSync(path.join(root, 'data/enemy-roster.js'))) load('data/enemy-roster.js');
 const home = ctx.HOME || {}, slug = String(home.champion || ''), file = 'data/champions/' + slug + '.js';
 let champ = null;
 if (/^[a-z0-9()\-,]+$/.test(slug) && fs.existsSync(path.join(root, file))) {
@@ -70,6 +71,7 @@ const amb = ctx.ARCHIVE_AMBIENCE || {}, idx = ctx.ARCHIVE_INDEX || {};
 const out = {
   nav: ctx.SITE_NAV || [], home, champ,
   roster: (ctx.ROSTER || []).map((r) => ({ slug: r.slug, name: r.name, realName: r.realName, role: r.role, universe: r.universe, portrait: r.portrait, finished: !!r.finished })),
+  enemies: Array.isArray(ctx.ENEMY_ROSTER) ? ctx.ENEMY_ROSTER.map((r) => !!(r && r.finished === true)) : null,      // one entry per line: finished or planned
   counts: { links: Object.keys(ctx.LINKS || {}).length, items: Object.keys(ctx.ITEMS || {}).length, summons: Object.keys(ctx.SUMMONS || {}).length, statuses: Object.keys(ctx.STATUSES || {}).length },
   universes: (amb.universes || []).map((u) => ({ id: u.id, title: u.title, color: u.color, emblem: u.emblem, backdrop: u.backdrop })),
   stage: (amb.champions || {})[slug] || null,
@@ -146,7 +148,8 @@ def model(root):
         if uid not in universes: problems.append("The pitch names %s, but no finished Champion is from there" % name)
     stories = [p for p in D["pages"] if p["type"] == "story" and p["status"] == "built"]
     memories = [p for p in D["pages"] if p["type"] == "memory" and p["status"] in ("built", "legacy")]
-    enemies = len(re.findall(r'<a\s[^>]*class="enemy-card"', whole(root, "enemies.html", problems)))
+    enemies = D["enemies"]                       # the lines of data/enemy-roster.js, as the Champions are the lines of data/roster.js; enemies.html is not read
+    if enemies is None: problems.append("data/enemy-roster.js is missing or defines no ENEMY_ROSTER"); enemies = []
     fields = re.findall(r'<a\s+href="([^"]+)"\s+class="battlefield-card"', whole(root, "battlefields.html", problems))
     artifacts = len(re.findall(r'class="artifact artifact--', whole(root, "artifacts.html", problems)))
     c = D["counts"]
@@ -155,7 +158,7 @@ def model(root):
         "links": plural(c["links"], "link", "links"),
         "items": plural(c["items"], "item", "items"),
         "summons": plural(c["summons"], "summon", "summons"),
-        "enemies": plural(enemies, "enemy", "enemies"),
+        "enemies": "<b>%d</b> of %d finished" % (sum(enemies), len(enemies)),
         "battlefields": "<b>%d</b> of %d with pages" % (sum(1 for f in fields if exists(f)), len(fields)),
         "artifacts": plural(artifacts, "artifact", "artifacts"),
         "catechism": plural(c["statuses"], "status effect", "status effects"),

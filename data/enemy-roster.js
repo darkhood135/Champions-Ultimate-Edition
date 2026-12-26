@@ -1,7 +1,7 @@
 /* =====================================================================
    ENEMY ROSTER — every enemy, finished or planned
    Edited by hand, like data/roster.js. Read by tools/site/sync_enemies.py
-   (the enemy sheets; enemies.html from part 2 of the rework) and checked by
+   (enemies.html and the enemy sheets), counted by tools/site/sync_home.py and checked by
    tools/roster/check_roster.js. Plan: Project doc claude/enemies-pages-plan.md.
 
    One line per enemy. The order of the lines does not matter: the pages
@@ -29,13 +29,13 @@ window.ENEMY_ROSTER = [
   { slug: 'striking-draft', name: 'Striking Draft', role: 'Striker', universe: 'multiversal', release: { version: 'v1.0.0', date: '2027-04-28' } },
   { slug: 'blasting-draft', name: 'Blasting Draft', role: 'Blaster', universe: 'multiversal', release: { version: 'v1.0.0', date: '2027-04-28' } },
   { slug: 'healing-draft', name: 'Healing Draft', role: 'Healer', universe: 'multiversal', release: { version: 'v1.0.0', date: '2027-04-28' } },
-  { slug: 'the-hulk(rewritten)', name: 'The Hulk (Rewritten)', role: 'Breaker', universe: 'marvel', release: { version: 'v1.0.0', date: '2027-04-28' }, rank: 'Boss' },
+  { slug: 'the-hulk(rewritten)', name: 'The Hulk (Rewritten)', role: 'Breaker', universe: 'marvel', release: { version: 'v1.0.0', date: '2027-04-28' }, rank: 'Boss', champion: 'the-hulk' },
   { slug: 'demon', name: 'Demon', role: 'Striker', universe: 'multiversal', release: { version: 'v1.0.0', date: '2027-04-28' } },
   { slug: 'elite-demon', name: 'Elite Demon', role: 'Defender', universe: 'multiversal', release: { version: 'v1.0.0', date: '2027-04-28' } },
   { slug: 'imp', name: 'Imp', role: 'Blaster', universe: 'multiversal', release: { version: 'v1.0.0', date: '2027-04-28' } },
   { slug: 'blot-well', name: 'Blot Well', role: 'Summoner', universe: 'multiversal', release: { version: 'v1.0.0', date: '2027-04-28' } },
   /* ---- Season 30, with Drunken Goddess Reflux ---- */
-  { slug: 'femme-soule(demonic-fury)', name: 'Femme Soule (Demonic Fury)', role: 'Berserker', universe: 'drunken-goddess-reflux', release: { version: 'v1.29.0', date: '2029-09-28' }, rank: 'Boss' },
+  { slug: 'femme-soule(demonic-fury)', name: 'Femme Soule (Demonic Fury)', role: 'Berserker', universe: 'drunken-goddess-reflux', release: { version: 'v1.29.0', date: '2029-09-28' }, rank: 'Boss', champion: 'femme-soule' },
   { slug: 'blackheart', name: 'Blackheart', role: 'Plunderer', universe: 'marvel', release: { version: 'v1.29.0', date: '2029-09-28' }, rank: 'Boss' },
   { slug: 'soul-of-sin', name: 'Soul of Sin', role: 'Breaker', universe: 'drunken-goddess-reflux', release: { version: 'v1.29.0', date: '2029-09-28' } },
   { slug: 'armored-soul', name: 'Armored Soul', role: 'Striker', universe: 'drunken-goddess-reflux', release: { version: 'v1.29.0', date: '2029-09-28' } },

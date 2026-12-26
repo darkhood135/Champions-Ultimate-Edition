@@ -5,7 +5,8 @@
    items.html is written whole by tools/site/sync_items.py and loads css/site-bar.css,
    css/champions-roster.css (header, toolbar, filter rail, cards, spotlight), css/entity-index.css
    (what it shares with summons.html: the layout by width, one spotlight panel per entry shown by
-   :target, the phone's bottom sheet, the page without JavaScript) and then this file.
+   :target, the phone's bottom sheet, the page without JavaScript; and since the enemies page, the lettered tile, the
+   "where" line with its pin and the battlefield rows, which came out of this file) and then this file.
    Everything here is scoped to <body class="entity-index items-index">.
    ===================================================================== */
 
@@ -24,35 +25,23 @@
 
 /* ---------- the picture: an object sits in the middle of its picture (a Champion's face sits high) ---------- */
 .items-index .champion-image img, .items-index .sp-art img { object-position: center; }
-/* a picture with no credit is not shown: a lettered tile in the type's colour stands in for it, as on the sheet */
-.items-index .it-tile { background: #1a1c21; background-image: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--accent, var(--ac)) 30%, #1a1c21), #16181c 72%); }
-.items-index .champion-image.it-tile { align-items: flex-start; padding-top: 34%; }
-.items-index .champion-image.it-tile span { font-size: 40px; font-weight: 800; letter-spacing: -1px; line-height: 1; color: color-mix(in srgb, var(--accent) 78%, #fff); }
-.items-index .sp-art.it-tile .it-tile-l { font-size: 84px; font-weight: 800; letter-spacing: -2px; line-height: 1; color: color-mix(in srgb, var(--ac) 78%, #fff); }
-.items-index .sp-credit .it-nopic { font-style: normal; color: #c5c8d0; }
+/* (the lettered tile that stands in for a picture with no credit is css/entity-index.css's: the type's colour is the card's accent) */
 
 /* ---------- a card: where the item comes from, in one line under its name ----------
-   the creators' faces (up to three), then a pin and the battlefield's name, or "2 battlefields" */
-.items-index .champion-name .nm-sub.it-src { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 22px; margin-top: 3px; font-size: 10.5px; }
+   the creators' faces (up to three), then a pin and the battlefield's name, or "2 battlefields"
+   (the line itself and the pin are css/entity-index.css's) */
 .it-faces { display: inline-flex; align-items: center; flex: none; padding-left: 6px; }
 .it-face { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; object-position: center top; margin-left: -6px;
   border: 1.5px solid #14161a; box-shadow: 0 0 0 1px var(--fc, #3c4047); background: #1c1d22; }
 .it-more { margin-left: 3px; font-weight: 700; }
-.it-map { display: inline-flex; align-items: center; gap: 3px; min-width: 0; text-align: left; }      /* a long name takes a second line; nothing is cut */
-.it-map svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.4; flex: none; }
-.it-map-l { min-width: 0; line-height: 1.15; }
-.it-map-n { display: none; }
 
-/* ---------- the spotlight ---------- */
-.it-rows { display: grid; gap: 6px; }
-.si-by.it-bf img { border-radius: 8px; object-position: center; }      /* a battlefield: a rounded square, not a face */
+/* ---------- the spotlight (its rows, and a battlefield's rounded picture, are css/entity-index.css's) ---------- */
 .it-facts { grid-template-columns: 1fr; }
 .it-facts dd { text-align: right; }
 
 /* ---------- phones: three cards a row ----------
    A battlefield is a pin and a number when a creator's face shares the line. */
 @media (max-width: 999px) {
-  .items-index .champion-image.it-tile span { font-size: 32px; }
   .items-index .it-faces + .it-map .it-map-l { display: none; }
   .items-index .it-faces + .it-map .it-map-n { display: inline; }
   .it-facts div { gap: 14px; }

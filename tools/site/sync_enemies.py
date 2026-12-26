@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """
-sync_enemies.py - writes the enemy sheets from the data (2026-12-25)
-Plan: Project doc claude/enemies-pages-plan.md. Part 1 of the rework: the sheets. enemies.html joins in part 2
-(until then it is the old hand-written page, and this script never touches it).
+sync_enemies.py - writes enemies.html and the enemy sheets from the data (2026-12-25)
+Plan: Project doc claude/enemies-pages-plan.md (the sheets: part 1; enemies.html: part 2).
 
   python3 tools/site/sync_enemies.py                     report only; writes nothing
   python3 tools/site/sync_enemies.py --apply             write
-  python3 tools/site/sync_enemies.py --only the-pirate   just these sheets (or several: a,b)
+  python3 tools/site/sync_enemies.py --only the-pirate   just these sheets (or several: a,b); enemies.html is left alone
   --root SITE                                            work on another copy of the site
 
-Every sheet is written whole, in LF; nothing on one is written by hand. To change a sheet, change the data:
+Every page is written whole, in LF; nothing on one is written by hand. To change a page, change the data:
   which enemies exist, finished or planned; name, role,
   universe, release, rank (Boss / Mini-Boss)       its line in data/enemy-roster.js (edited by hand, like data/roster.js)
   subtitle, disposition, picture, colours, summary,
@@ -26,6 +25,16 @@ It writes:
   enemies/<slug>.html      css/site-bar.css + css/champion-sheet.css + css/entity-sheet.css + css/enemy-sheet.css; the site
                            bar as sync_site_bar.py stamps it; then data/statuses.js and js/term-tips.js (the box a status
                            name opens), js/site-page.js and the Archive's shell last. No script or style of its own.
+  enemies.html             css/site-bar.css + css/champions-roster.css + css/entity-index.css (shared with summons.html and
+                           items.html) + css/enemies-index.css; js/entity-index.js, js/site-page.js and the shell.
+The index: one card per line of the roster, in release order then A to Z. A finished enemy's card is a link to its sheet
+(the sheet's picture, the universe mark, the role, the name with a form on its own line, "Boss" or "Mini-Boss", a pin with its battlefield) and has a
+spotlight panel after <i class="sp-at" id="<slug>" hidden>, shown by :target. A planned enemy's card is a placeholder: a
+lettered tile, not a link, not a Tab stop, no panel; it carries a role and a universe and nothing else, and
+js/entity-index.js shows it only while the page's "Finished only" switch is off. The filter rail holds Roles, Universes,
+Disposition, Fought in (the modes) and the tags; a role or universe that only planned enemies have is written [hidden]
+and the script shows it with the switch off. A card's data-backdrop is the enemy's universe: selecting it shows that
+universe's backdrop, and the music stays Multiversal's.
 A sheet: the picture, Stats (every stat with a value, a 0 too; a stat the file leaves out is named in one quiet line) and
 Tags beside the identity panel; then the briefing, a row of up to three panels (Behaviour: lines of its own kit, each word
 for word a line of the ability it names; Appears on: each battlefield with its spawn line and rule, then the modes; Rewards:
@@ -50,9 +59,11 @@ import sync_summons as SS        # the helpers that are not about summons: md, p
 from sync_summons import E, A, md, fmt_date
 
 ROSTER = "data/enemy-roster.js"
-PAGE = "enemies.html"                                                             # the index: part 2. The sheets' "Enemies" crumb leads there
+PAGE = "enemies.html"                                                             # the index
 STYLES = ["css/site-bar.css", "css/champion-sheet.css", "css/entity-sheet.css", "css/enemy-sheet.css"]
 SCRIPTS = SS.SCRIPTS                                                              # as the summon and item sheets
+PAGE_STYLES = ["css/site-bar.css", "css/champions-roster.css", "css/entity-index.css", "css/enemies-index.css"]     # entity-index: shared with summons.html and items.html
+PAGE_SCRIPTS = ["js/entity-index.js", "js/site-page.js", "lore/archive-shell.js"]
 SECTION = "#ff8fb8"                                                               # the Enemies section's colour (css/home.css)
 ROLES = ["Summoner", "Striker", "Breaker", "Defender", "Blaster", "Booster", "Berserker", "Plunderer", "Healer"]      # the nine: an enemy has no role of its own
 DISPOSITIONS = ["Hostile", "Neutral Hostile"]                                     # to your team | to both teams
@@ -65,9 +76,9 @@ MODES = [("Main Story", "#6bb4ff", "main-story"), ("Event Story", "#c084fc", "ev
          ("The Dark Dimension", "#a78bfa", "dark-dimension"), ("Crisis on Infinite Earths", "#fde047", "crisis-on-infinite-earths"), ("Flashpoint", "#f5b921", "flashpoint"),
          ("Danger Room", "#67e8f9", "danger-room")]
 LAUNCH = "v1.0.0"
-# ids enemies.html uses itself (part 2): no enemy's slug may be one of them, since each spotlight panel's anchor is the slug
+# ids enemies.html uses itself: no enemy's slug may be one of them, since each spotlight panel's anchor is the slug
 RESERVED = {"main", "toolbar", "search", "filter-toggle", "filter-count", "count", "total", "roster-layout", "filter-panel", "filters-title", "clear-filters",
-            "filter-close", "filter-find", "filter-find-none", "active-chips", "flat-grid", "no-results", "clear-everything", "spotlight", "scrim", "enemies-status", "finished-only"}
+            "filter-close", "filter-find", "filter-find-none", "active-chips", "flat-grid", "no-results", "clear-everything", "spotlight", "scrim", "enemies-status", "finished-toggle"}
 COLOR_KEY = r"accent|basic|ultimatum|special[1-9]|passive[1-9]"
 KIT_KEYS = ("basic", "specials", "passives", "ultimatum")
 
@@ -77,6 +88,14 @@ GROUPS = {"basic": "Basic Ability (Unique)", "specials": "Special Abilities", "p
 NO_PICTURE = "No picture yet"
 FOUGHT = "Fought in"
 MODE_LABEL = "%s: what this mode is, in The Catechism"
+# enemies.html
+SUBTITLE = "Hostile units met in the story, in events and on the battlefields themselves."
+NOJS = "Search, the filters, the Finished only switch and the spotlight need JavaScript. Every finished enemy\u2019s card opens its sheet."
+HINT = "Click an enemy to see it here."
+SWITCH_TITLE = "Show only enemies whose sheets are finished"
+PLANNED = ", sheet not built yet"                                                 # what a placeholder card says after its name, to a screen reader (the Champions page's words)
+PH_ACCENT = "#b4b8c0"                                                             # a placeholder card's grey (css/champions-roster.css)
+PIN = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 14.5s4.5-4.2 4.5-8A4.5 4.5 0 0 0 3.5 6.5c0 3.8 4.5 8 4.5 8z"/><circle cx="8" cy="6.5" r="1.6"/></svg>'      # sync_items.py's pin
 
 READ = r"""
 const fs = require('fs'), path = require('path'), vm = require('vm'), root = process.argv[1];
@@ -120,7 +139,7 @@ def kit_slots(kit):
 
 # ---------- the model ----------
 def build(root):
-    """Everything the sheets say (and, from part 2, enemies.html), worked out from the data. Returns (model, problems)."""
+    """Everything the sheets and enemies.html say, worked out from the data. Returns (model, problems)."""
     root = Path(root).resolve()
     D, problems = read(root), []
     title, ucolor, emblem = {}, {}, {}
@@ -297,7 +316,25 @@ def build(root):
         m["pos"], m["of"], m["prev"], m["next"] = i + 1, len(out), out[i - 1]["id"], out[(i + 1) % len(out)]["id"]
     if not D["statuses"]: problems.append("data/statuses.js defines no statuses")
     M = dict(enemies=out, roster=lines, statuses=D["statuses"], links={}, tag_order=list(D["enemyTags"]) + list(D["tags"]), tag_cat=tag_cat)
+    M["filter"] = filter_model(M)
     return M, problems
+
+def filter_model(M):
+    """The index's filter: only what an enemy has. A role or universe counts the finished enemies and all of them (a planned
+    enemy has a role and a universe and nothing else); the other groups have only what a finished enemy has."""
+    I, R = M["enemies"], M["roster"]
+    n = lambda f: sum(1 for m in I if f(m))
+    allof = lambda f: sum(1 for m in R if f(m))
+    unis = {}
+    for m in R: unis.setdefault(m["universe"], (m["universe"], m["universe_title"], m["universe_color"]))
+    return dict(
+        roles=[(r, c, n(lambda m: m["role"] == r), allof(lambda m: m["role"] == r)) for r, c in SS.ROLE_PILLS if allof(lambda m: m["role"] == r)],
+        # Multiversal first (the page's own universe), then A to Z by title, a leading "The" ignored
+        universes=[(u, t, c, n(lambda m: m["universe"] == u), allof(lambda m: m["universe"] == u)) for u, t, c in sorted(unis.values(), key=lambda x: (x[0] != "multiversal", az(x[1])))],
+        dispositions=[(d, n(lambda m: m["disposition"] == d)) for d in DISPOSITIONS if n(lambda m: m["disposition"] == d)],
+        modes=[(x[0], x[1], n(lambda m: x[0] in [y["name"] for y in m["modes"]])) for x in MODES if n(lambda m: x[0] in [y["name"] for y in m["modes"]])],
+        # inside a category: the tags only an enemy carries first (data/enemy-tags.js), then the Champions' in the order of data/tags.js
+        cats=[(cat, col, [(t, n(lambda m: t in m["tag_names"])) for t in M["tag_order"] if M["tag_cat"].get(t) == cat and n(lambda m: t in m["tag_names"])]) for cat, col in TAG_CATS])
 
 
 # ---------- a sheet ----------
@@ -398,6 +435,139 @@ def sheet(m, M, nav):
     return "\n".join(L) + "\n"
 
 
+# ---------- enemies.html ----------
+count_words = lambda n: "%d %s" % (n, "enemy" if n == 1 else "enemies")
+def listed(names):
+    """The Backrooms / A and B / A, B and C"""
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+def page(M, nav):
+    """enemies.html, whole: the Champions page's frame as summons.html and items.html have it. One card per roster line in
+    release order then A to Z; a finished enemy also has a spotlight panel, a planned one is a placeholder card."""
+    I, R, F, CHEV = M["enemies"], M["roster"], M["filter"], SS.CHEV
+    fin = {m["id"]: m for m in I}
+    def pill(k, v, label, n, color, gone=False):
+        # gone: only planned enemies have it. Written [hidden]; js/entity-index.js shows it while Finished only is off
+        return ('<button class="filter-pill" type="button" data-k="%s" data-v="%s" aria-pressed="false" aria-label="%s, %s" style="--tc:%s"%s><span class="pill-label">%s</span>'
+                '<span class="pill-n" aria-hidden="true">%d</span></button>') % (k, A(v), A(label), count_words(n), color, " hidden" if gone else "", E(label), n)
+    def sec(key, label, body, color="", match="any", attr=""):
+        # data-match and data-attr tell js/entity-index.js how the group filters and which card attribute holds its values
+        return ('<div class="filter-sec is-open" data-sec="%s" data-match="%s"%s%s><button class="fold-head" type="button" aria-expanded="true">%s<span class="fold-label">%s</span><span class="fold-active"></span></button>\n'
+                '<div class="filter-sec-body">%s</div></div>') % (key, match, ' data-attr="%s"' % attr if attr else "", ' style="--tc:%s"' % color if color else "", CHEV, label, body)
+    pills = lambda items, shut=False: '<div class="filter-pills"%s>%s</div>' % (" hidden" if shut else "", "".join(items))
+    have = [c for c in F["cats"] if c[2]]
+    # the first category is open and the rest are folded, as on summons.html and items.html; the find box opens them all
+    cats = "\n".join('<div class="filter-cat" data-cat="%s" style="--tc:%s"><button class="fold-head" type="button" aria-expanded="%s" aria-label="%s, %d tag%s">%s<span class="fold-label">%s</span>'
+                     '<span class="fold-count" aria-hidden="true">%d</span><span class="fold-active"></span></button>%s</div>'
+                     % (cat, col, "false" if i else "true", cat, len(tags), "" if len(tags) == 1 else "s", CHEV, cat, len(tags), pills((pill("tag", t, t, n, col) for t, n in tags), bool(i)))
+                     for i, (cat, col, tags) in enumerate(have))
+    rail = [sec("role", "Roles", pills(pill("role", r, r, n, c, not n) for r, c, n, _ in F["roles"])),
+            sec("uni", "Universes", pills(pill("uni", u, t, n, c, not n) for u, t, c, n, _ in F["universes"]))]
+    if F["dispositions"]: rail.append(sec("disp", "Disposition", pills(pill("disp", d, d, n, SECTION) for d, n in F["dispositions"])))
+    if F["modes"]: rail.append(sec("mode", "Fought in", pills(pill("mode", x, x, n, c) for x, c, n in F["modes"])))
+    if have: rail.append(sec("tag", "Mechanic tags", cats, "#fbbf24", match="all", attr="tags"))
+
+    def uni_mark(m):
+        if m["emblem"]: return '<span class="card-uni" aria-hidden="true" title="%s" style="--uc:%s"><img loading="lazy" decoding="async" alt="" src="%s"></span>' % (A(m["universe_title"]), m["universe_color"], A(m["emblem"]))
+        return '<span class="card-uni is-letter" aria-hidden="true" title="%s" style="--uc:%s">%s</span>' % (A(m["universe_title"]), m["universe_color"], E(SS.letter(m["universe_title"])))
+    rank = lambda m: '<span class="nm-sub en-boss">%s</span>' % E(m["rank"]) if m["rank"] else ""
+    def named(m):
+        """The name on a card. A form in brackets goes on its own smaller line, as on the Champions page: The Hulk / Rewritten."""
+        f = re.fullmatch(r"(.*?)\s*\((.+)\)\s*", m["name"])
+        return '<span class="nm-main">%s</span>%s' % (E(f.group(1) if f else m["name"]), '<span class="nm-sub">%s</span>' % E(f.group(2)) if f else "")
+    def where(m):
+        """Where it is met, in one line under the name: a pin and the battlefield's name, or "2 battlefields"."""
+        n = len(m["found"])
+        if not n: return ""
+        return '<span class="nm-sub it-src"><span class="it-map">%s<span class="it-map-l">%s</span><span class="it-map-n">%d</span></span></span>' % (PIN, E(m["found"][0]["name"] if n == 1 else "%d battlefields" % n), n)
+    def spoken(m):
+        return ", ".join([m["name"], m["role"]] + ([m["rank"]] if m["rank"] else []) + [m["disposition"]] + (["found on " + listed([b["name"] for b in m["found"]])] if m["found"] else []))
+    def card(m):
+        # a picture with no credit is not shown (and never asked for): a lettered tile in the enemy's accent
+        pic = ('<div class="champion-image"><img alt="" src="%s"%s></div>' % (A(m["art"]), ' style="object-position:%s"' % A(m["focus"]) if m["focus"] else "") if m["shown"]
+               else '<div class="champion-image it-tile"><span aria-hidden="true">%s</span></div>' % E(m["letters"]))
+        return ('<div class="card-cell" style="--accent:%s" data-id="%s" data-name="%s" data-on="%s" data-backdrop="%s" data-role="%s" data-uni="%s" data-disp="%s" data-mode="%s" data-tags="%s">'
+                '<a class="champion-card" href="%s" data-role="%s" aria-label="%s" style="--accent:%s">%s'
+                '<div class="champion-overlay"></div>%s<div class="role-badge" data-role="%s">%s</div>'
+                '<div class="champion-name">%s%s%s</div><div class="accent-bar"></div></a></div>'
+                ) % (m["accent"], A(m["id"]), A(m["name"]), A("|".join(b["name"] for b in m["found"])), A(m["universe"]), A(m["role"]), A(m["universe"]), A(m["disposition"]),
+                     A("|".join(x["name"] for x in m["modes"])), A("|".join(m["tag_names"])), A(m["href"]), A(m["role"]), A(spoken(m)), m["accent"], pic, uni_mark(m), A(m["role"]), E(m["role"]),
+                     named(m), rank(m), where(m))
+    def placeholder(r):
+        # a planned enemy: not a link, not a Tab stop, no spotlight panel. It has a role and a universe, so those two groups can find it
+        return ('<div class="card-cell is-ph" style="--accent:%s" data-id="%s" data-name="%s" data-role="%s" data-uni="%s">'
+                '<div class="champion-card is-placeholder" data-role="%s" style="--accent:%s"><div class="champion-image it-tile"><span aria-hidden="true">%s</span></div>'
+                '<div class="champion-overlay"></div>%s<div class="role-badge" data-role="%s">%s</div>'
+                '<div class="champion-name">%s%s<span class="sr-only">%s</span></div></div></div>'
+                ) % (PH_ACCENT, A(r["id"]), A(r["name"]), A(r["role"]), A(r["universe"]), A(r["role"]), PH_ACCENT, E(letters(r["name"])), uni_mark(r), A(r["role"]), E(r["role"]), named(r), rank(r), PLANNED)
+    def panel(m, first):
+        mark = '<img alt="" src="%s">' % A(m["emblem"]) if m["emblem"] else '<span class="sp-uni-l" aria-hidden="true">%s</span>' % E(SS.letter(m["universe_title"]))
+        rel = m["release"]
+        badges = ('<span class="sp-badge sp-role" data-role="%s">%s</span><span class="sp-badge sp-uni" style="--uc:%s">%s%s</span><span class="sp-badge en-disp">%s</span>'
+                  '<span class="sp-badge sp-release%s"%s>%s</span>') % (A(m["role"]), E(m["role"]), m["universe_color"], mark, E(m["universe_title"]), E(m["disposition"]),
+                  " is-upcoming" if rel["upcoming"] else "", ' title="%s"' % A(rel["date"]) if rel["date"] else "", E(rel["text"]))
+        tags = "".join('<span class="sp-link" style="--tc:%s" title="%s">%s</span>' % (col, A(d), E(t)) for _, col, ts in m["tags"] for t, d in ts)
+        art = ('<div class="sp-art"><img src="%s" alt="%s"%s%s><p class="sp-credit">%s</p></div>' % (A(m["art"]), A(m["name"]), ' style="object-position:%s"' % A(m["focus"]) if m["focus"] else "",
+               "" if first else ' loading="lazy"', m["credit"].replace("cs-uncredited", "sp-uncredited")) if m["shown"]
+               else '<div class="sp-art it-tile"><span class="it-tile-l" aria-hidden="true">%s</span><p class="sp-credit"><span class="cr-none it-nopic">%s</span></p></div>' % (E(m["letters"]), NO_PICTURE))
+        L = ['<i class="sp-at" id="%s" hidden></i>' % A(m["id"]),
+             '<article class="sp-panel%s" data-id="%s" style="--ac:%s">' % (" is-first" if first else "", A(m["id"]), m["accent"]), art,
+             '<button type="button" class="sp-close" aria-label="Close the spotlight">\u00d7</button>', '<p class="sp-hint">%s</p>' % HINT, '<div class="sp-body">',
+             '<h2 class="sp-name" tabindex="-1"><span class="nm-main">%s</span></h2>' % E(m["name"]), '<p class="sp-real">%s</p>' % E(m["subtitle"]), '<div class="sp-badges">%s</div>' % badges,
+             '<div class="sp-actions"><a class="sp-open" href="%s">Open sheet <span aria-hidden="true">\u2192</span></a></div>' % A(m["href"]),
+             '<p class="sp-tagline">%s.</p>' % md(m["summary"])]
+        if m["found"]:      # each battlefield with the spawn line of its "Enemies on Map"; the rule is on the sheet
+            L.append('<div class="sp-sec"><h3 class="sp-h">Appears on</h3><div class="it-rows">%s</div></div>' % "".join(
+                '<a class="si-by it-bf" href="%s"><img src="%s" alt="" loading="lazy"><span class="si-by-t"><b>%s</b><i>%s</i></span><span class="si-by-go" aria-hidden="true">\u2192</span></a>'
+                % (A(b["href"]), A(b["img"]), E(b["name"]), E(b["spawn"])) for b in m["found"]))
+        if m["modes"]:
+            L.append('<div class="sp-sec"><h3 class="sp-h">%s</h3><div class="en-modes">%s</div></div>' % (FOUGHT, "".join(
+                '<a class="en-mode" style="--mc:%s" href="%s" aria-label="%s">%s</a>' % (x["color"], A(x["href"]), A(MODE_LABEL % x["name"]), E(x["name"])) for x in m["modes"])))
+        L.append('<div class="sp-sec"><h3 class="sp-h">Stats</h3><dl class="si-stats">%s</dl></div>' % "".join('<div><dt>%s</dt><dd>%s</dd></div>' % (lab, v) for lab, v in m["stats"]))
+        if tags: L.append('<div class="sp-sec"><h3 class="sp-h">Tags</h3><div class="sp-links">%s</div></div>' % tags)
+        return "\n".join(L + ['</div>', '</article>'])
+
+    L = ['<!DOCTYPE html>', '<html lang="en">', '<head>', '<meta charset="UTF-8">', '<meta name="viewport" content="width=device-width, initial-scale=1.0">',
+         '<title>Enemies \u2014 Champions Ultimate Edition</title>',
+         '<link rel="preconnect" href="https://fonts.googleapis.com">', '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>', '<link href="%s" rel="stylesheet">' % SS.FONTS]
+    L += ['<link rel="stylesheet" href="%s">' % c for c in PAGE_STYLES]
+    L += ['</head>', '<body class="entity-index enemies-index">',
+          '<!-- Written by tools/site/sync_enemies.py from %s and data/enemies/*.js, in release order then A to Z. Edit the data, not this page. -->' % ROSTER,
+          sync_site_bar.bar(nav, "enemies", PAGE),
+          '<header class="page-header"><div class="header-inner">',
+          '<nav class="crumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span class="crumb-sep" aria-hidden="true">/</span><span aria-current="page">Enemies</span></nav>',
+          '<div class="title-row"><h1 class="page-title">Enemies</h1><p class="page-subtitle">%s</p></div>' % E(SUBTITLE), '</div></header>',
+          '<div class="toolbar" id="toolbar"><div class="toolbar-inner">',
+          '<div class="search-wrap"><svg class="search-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>'
+          '<input type="search" id="search" class="search-input" placeholder="Search by name, battlefield or mode\u2026" autocomplete="off" aria-label="Search enemies by name, battlefield or mode"></div>',
+          '<button type="button" class="toolbar-btn filters-btn" id="filter-toggle" aria-expanded="false" aria-controls="filter-panel">Filters<span class="count-pill" id="filter-count" hidden></span></button>',
+          # the Champions page's switch, in its words; on at first. js/entity-index.js keeps its state (the address, then what the reader last chose)
+          '<button type="button" class="toolbar-btn finished-toggle on" id="finished-toggle" aria-pressed="true" title="%s"><span class="dot" aria-hidden="true"></span>Finished<span class="lg"> only</span></button>' % A(SWITCH_TITLE),
+          '<span class="toolbar-spacer"></span>',
+          # the finished enemies of all there are: what the page shows as it loads, and without JavaScript
+          '<div class="count-badge"><span class="num" id="count">%d</span> / <span id="total">%d</span><span class="lg"> enemies</span></div>' % (len(I), len(R)),
+          '</div></div>',
+          '<div class="roster-layout" id="roster-layout" data-entity="enemies" data-noun="enemy" data-nouns="enemies">',
+          '<aside class="filter-rail" id="filter-panel" aria-labelledby="filters-title">',
+          '<div class="rail-head"><h2 class="rail-title" id="filters-title">Filters</h2><button type="button" class="rail-clear" id="clear-filters">Clear all</button>'
+          '<button type="button" class="sheet-close" id="filter-close" aria-label="Close filters">\u00d7</button></div>',
+          '<input type="search" class="filter-find" id="filter-find" placeholder="Find a filter\u2026" autocomplete="off" aria-label="Find a role, universe, disposition, mode or tag">',
+          '<p class="filter-find-none" id="filter-find-none" hidden>No roles, universes, dispositions, modes or tags match.</p>',
+          '<div class="filter-groups">', *rail, '</div>', '</aside>',
+          '<main class="roster-main" id="main" tabindex="-1">', '<h2 class="sr-only">All enemies, in release order</h2>',
+          '<noscript><p class="noscript-note">%s</p></noscript>' % E(NOJS),
+          '<div class="active-chips" id="active-chips"></div>',
+          # the search looks in the cards' data-name, data-on (the battlefields) and data-mode (the modes, which is the Fought in group's attribute too)
+          '<div class="roster-body"><div class="flat-grid card-grid" id="flat-grid" data-search="name on mode">', *[card(fin[r["id"]]) if r["id"] in fin else placeholder(r) for r in R], '</div></div>',
+          '<div class="no-results" id="no-results" hidden><strong>No enemies match</strong>Try removing a filter or clearing the search.'
+          '<button type="button" class="no-results-clear" id="clear-everything">Clear search and filters</button></div>',
+          '</main>',
+          '<aside class="spotlight-col is-sheet" id="spotlight" aria-label="Enemy spotlight" style="--ac:%s">' % (I[0]["accent"] if I else SECTION),
+          *[panel(m, i == 0) for i, m in enumerate(I)], '</aside>', '</div>',
+          '<div class="scrim" id="scrim" hidden></div>', '<div class="sr-only" id="enemies-status" role="status"></div>',
+          *['<script src="%s"></script>' % s for s in PAGE_SCRIPTS], '</body>', '</html>']
+    return "\n".join(L) + "\n"
+
 def main():
     args = sys.argv[1:]
     if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8")
@@ -409,22 +579,24 @@ def main():
     if only:
         for x in only:
             if x not in [m["id"] for m in M["enemies"]]: problems.append("--only: no finished enemy '%s'" % x)
-    for rel in sorted(set(STYLES + SCRIPTS)):
+    for rel in sorted(set(STYLES + SCRIPTS + PAGE_STYLES + PAGE_SCRIPTS)):
         if not (root / rel).is_file(): problems.append(rel + " doesn't exist")
     print("sync_enemies \u00b7 %s\n%d enemies in the roster, %d finished \u00b7 %d abilities, %d effect lines" % (root, len(M["roster"]), len(M["enemies"]),
           sum(len(m["kit"]) for m in M["enemies"]), sum(len(a["lines"]) for m in M["enemies"] for a in m["kit"])))
     targets = []
-    if not problems: targets = [(m["href"], sheet(m, M, nav)) for m in M["enemies"] if not only or m["id"] in only]
+    if not problems:
+        targets = [(m["href"], sheet(m, M, nav)) for m in M["enemies"] if not only or m["id"] in only]
+        if not only: targets.append((PAGE, page(M, nav)))
     changes = []
     for rel, text_ in targets:
-        if "\r" in text_ or text_.count("</html>") != 1: problems.append(rel + ": would not be written whole")
+        if "\r" in text_ or text_.count("</html>") != 1 or not text_.rstrip().endswith("</html>"): problems.append(rel + ": would not be written whole")
         raw, new = SS.whole(root, rel, problems), text_.encode("utf-8")
         if raw != new: changes.append((rel, raw, new))
     hidden = [m["art"] for m in M["enemies"] if not m["shown"]]
     if hidden: print("Pictures with no entry in data/image-credits.js (not shown: a lettered tile): " + ", ".join(hidden))
     if problems:
         print("PROBLEMS (nothing written):"); [print("  \u00b7 " + p) for p in problems]; sys.exit(2)
-    if not changes: print("Every enemy sheet is in step with the data: 0 files changed."); return
+    if not changes: print("%s is in step with the data: 0 files changed." % ("Every sheet asked for" if only else PAGE + " and every enemy sheet")); return
     if "--apply" not in args:
         [print("  %s%s" % (c[0], " (new)" if c[1] is None else "")) for c in changes]
         print("%d files would change. Run again with --apply to write them." % len(changes)); sys.exit(1)
