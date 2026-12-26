@@ -33,6 +33,9 @@
 .enemy-sheet .en-uni-l { width: 18px; height: 18px; margin: -2px 0; border-radius: 50%; display: inline-grid; place-items: center;
   background: color-mix(in srgb, var(--uc) 80%, #fff); color: #14161a; font-size: 10px; line-height: 1; font-weight: 800; letter-spacing: 0; }
 .enemy-sheet .cs-badge.en-disp { color: #ffb3cf; border-color: #7d3a52; background: #2a1620; }      /* the Enemies section's pink (css/home.css) */
+.enemy-sheet a.en-disp { text-decoration: none; }                                                    /* it leads to its definition in The Catechism (Enemies > Disposition) */
+.enemy-sheet a.en-disp:hover { background: #3a1d2b; }
+.enemy-sheet a.en-disp:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
 
 /* ---------- the briefing: Behaviour, Appears on and Rewards in a row across the main column, before the kit ---------- */
 .enemy-sheet .en-brief { display: grid; gap: 14px; align-items: stretch; grid-template-columns: minmax(0, 1fr); }
@@ -82,4 +85,5 @@
   .enemy-sheet .cs-crumbs a { min-width: 40px; justify-content: center; }
   /* 40px targets */
   .enemy-sheet .en-mode { min-height: 40px; padding-left: 14px; padding-right: 14px; }
+  .enemy-sheet a.en-disp { min-height: 40px; display: inline-flex; align-items: center; gap: 6px; }
 }

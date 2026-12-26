@@ -1378,7 +1378,7 @@ const KNOWN = new Map();
       enemyFiles.forEach((f) => { try { load(EDIR + '/' + f, true); } catch (e) { enemyData.push(EDIR + '/' + f + ': ' + e.message); } });
       const ER = Array.isArray(ctx.ENEMY_ROSTER) ? ctx.ENEMY_ROSTER : [], EN = ctx.ENEMY_DATA || {}, ETAGS = ctx.ENEMY_TAGS || {}, OTHER = { 'data/tags.js': TAGS, 'data/summon-tags.js': STAGS, 'data/item-tags.js': ctx.ITEM_TAGS || {} };
       if (!Array.isArray(ctx.ENEMY_ROSTER)) enemyRoster.push(RFILE + ' defines no ENEMY_ROSTER');
-      const DISP = ['Hostile', 'Neutral Hostile'], RANKS = ['Boss', 'Mini-Boss'], RANK = ['Rank', '#e9c46a'], ECATS = [RANK].concat(CATS);
+      const DISP = ['Hostile', 'Neutral Hostile'], DISPID = { 'Hostile': 'hostile', 'Neutral Hostile': 'neutral-hostile' }, dispLabel = (d) => d + ': what this disposition means, in The Catechism', RANKS = ['Boss', 'Mini-Boss'], RANK = ['Rank', '#e9c46a'], ECATS = [RANK].concat(CATS);
       // a mode: its colour, and the id of the mode in The Catechism, where its chip leads
       const EMODES = { 'Main Story': ['#6bb4ff', 'main-story'], 'Event Story': ['#c084fc', 'event-story'], Arena: ['#fca5a5', 'arena'], Clash: ['#fdba74', 'clash-mode'], 'The Dark Dimension': ['#a78bfa', 'dark-dimension'],
         'Crisis on Infinite Earths': ['#fde047', 'crisis-on-infinite-earths'], Flashpoint: ['#f5b921', 'flashpoint'], 'Danger Room': ['#67e8f9', 'danger-room'] };
@@ -1450,6 +1450,7 @@ const KNOWN = new Map();
         ['name', 'role', 'universe', 'release', 'rank', 'boss', 'champion'].forEach((k) => { if (k in s) bad('`' + k + '` belongs to the enemy\'s line in ' + RFILE + ', not to this file'); });
         ['subtitle', 'disposition', 'art', 'summary', 'quote'].forEach((k) => { if (typeof s[k] !== 'string' || !s[k].trim()) bad('no ' + k); });
         if (!DISP.includes(s.disposition)) bad('disposition is Hostile or Neutral Hostile');
+        else if (!new RegExp('\\bid="' + DISPID[s.disposition] + '"').test(catHtmlE)) bad('catechism.html has no id="' + DISPID[s.disposition] + '" (where the disposition badge leads)');
         if (/\.\s*$/.test(s.summary || '')) bad('summary ends with a full stop (the sheet adds it)');
         if (!Array.isArray(s.description) || !s.description.length || s.description.some((p) => typeof p !== 'string' || !p.trim())) bad('description is a list of paragraphs');
         if ('phases' in s) bad('phases are not built yet: leave the field out');
@@ -1550,7 +1551,7 @@ const KNOWN = new Map();
           .concat(lacks.length ? ['note: Has no ' + (lacks.length > 1 ? lacks.slice(0, -1).join(', ') + ' or ' + lacks[lacks.length - 1] : lacks[0]) + '.'] : [])
           .concat(tags.length ? ['panel: Tags'] : [], ...ECATS.filter(([cat]) => tags.some((t) => ecat(t) === cat)).map(([cat, col]) => ['tags: ' + cat + ' | ' + col].concat(tags.filter((t) => ecat(t) === cat).map((t) => 'tag: ' + t + ' | ' + ((TAGS[t] || ETAGS[t]).def || '')))))
           .concat(['name: ' + r.name, 'subtitle: ' + s.subtitle, 'role: ' + r.role,
-            'universe: ' + U.title + ' | ' + U.color + ' | ' + (U.emblem ? '../' + U.emblem : 'letter ' + String(U.title).replace(/^the\s+/i, '')[0].toUpperCase()), 'disposition: ' + s.disposition,
+            'universe: ' + U.title + ' | ' + U.color + ' | ' + (U.emblem ? '../' + U.emblem : 'letter ' + String(U.title).replace(/^the\s+/i, '')[0].toUpperCase()), 'disposition: ' + s.disposition + ' | ../catechism.html#' + DISPID[s.disposition] + ' | ' + dispLabel(s.disposition),
             'release: cs-release' + (upcoming ? ' is-upcoming' : '') + ' | ' + (rel.version === 'v1.0.0' ? 'Launch · v1.0.0' : (out(rel.version) ? 'Coming in ' : 'Added in ') + rel.version) + ' | ' + day(rel.date),
             'summary: ' + s.summary + '.'], proseWant(s.summary), ['quote: “' + s.quote + '”'], ...(s.description || []).map((p) => ['description: ' + p].concat(proseWant(p))))
           .concat(panels ? ['briefing: ' + panels + ' panels'] : [])
@@ -1584,7 +1585,7 @@ const KNOWN = new Map();
           [/<p class="cs-real">([\s\S]*?)<\/p>/g, (m) => ['subtitle: ' + txt(m[1])]],
           [/<span class="cs-badge cs-role">([^<]*)<\/span>/g, (m) => ['role: ' + un(m[1])]],
           [/<span class="cs-badge en-uni" style="--uc:([^"]*)">(?:<img alt="" src="([^"]*)">|<span class="en-uni-l" aria-hidden="true">([^<]*)<\/span>)([^<]*)<\/span>/g, (m) => ['universe: ' + un(m[4]) + ' | ' + m[1] + ' | ' + (m[2] != null ? m[2] : 'letter ' + m[3])]],
-          [/<span class="cs-badge en-disp">([^<]*)<\/span>/g, (m) => ['disposition: ' + un(m[1])]],
+          [/<a class="cs-badge en-disp" href="([^"]*)" aria-label="([^"]*)">([^<]*) <span aria-hidden="true">→<\/span><\/a>/g, (m) => ['disposition: ' + un(m[3]) + ' | ' + m[1] + ' | ' + un(m[2])]],
           [/<span class="cs-badge (cs-release(?: is-upcoming)?)"(?: title="([^"]*)")?>([^<]*)<\/span>/g, (m) => ['release: ' + m[1] + ' | ' + un(m[3]) + ' | ' + un(m[2] || '')]],
           [/<p class="cs-tagline">([\s\S]*?)<\/p>/g, (m) => ['summary: ' + marks(m[1])].concat(quotedHave(m[1]))],
           [/<blockquote class="cs-quote">([\s\S]*?)<\/blockquote>/g, (m) => ['quote: ' + marks(m[1])]],
@@ -1613,7 +1614,7 @@ const KNOWN = new Map();
         const bi = html.indexOf('<div class="en-brief'), ki = html.indexOf('<div class="cs-kit">'), secs = all(/<section class="cs-panel (en-behaviour|en-appears|en-rewards)">/g, html);
         if (panels && !(bi > html.indexOf('</section>', html.indexOf('cs-identity')) && bi < ki && secs.every((m) => m.index > bi && m.index < ki))) enemySheet.push(href + ': the briefing should sit between the identity panel and the kit' + FIXE);
         if (secs.map((m) => m[1]).join() !== [beh.length ? 'en-behaviour' : '', found.length || modes.length ? 'en-appears' : '', rewards.length ? 'en-rewards' : ''].filter(Boolean).join()) enemySheet.push(href + ': the briefing\'s panels should be Behaviour, Appears on, Rewards, each only when it has something to show' + FIXE);
-        if (/<h2 class="cs-panel-title">Links<\/h2>|class="cs-pill"[^>]*href|<a class="cs-badge/.test(html)) enemySheet.push(href + ': an enemy sheet has no Links panel, and its badges are not links' + FIXE);
+        if (/<h2 class="cs-panel-title">Links<\/h2>|class="cs-pill"[^>]*href|<a class="cs-badge(?! en-disp")/.test(html)) enemySheet.push(href + ': an enemy sheet has no Links panel, and of its badges only the disposition is a link' + FIXE);
         // and nothing else: with every part above taken out, no words are left in the page's body
         let rest = html; got.forEach(([i, , len]) => { rest = rest.slice(0, i) + ' '.repeat(len) + rest.slice(i + len); });
         const left = txt(rest.slice(rest.indexOf('<div class="cs-root">'), rest.lastIndexOf('<script'))).replace(/[←→]/g, '').trim();
@@ -1692,7 +1693,7 @@ const KNOWN = new Map();
               ...P.map((o, i) => { const rel = o.x.rel, up = rel.version !== 'v1.0.0' && out(rel.version);
                 return ['spot: ' + o.id + ' | ' + (i ? 'panel' : 'first') + ' | ' + o.accent].concat(o.pic ? ['art: ' + o.s.art + ' | ' + o.r.name + ' | ' + (o.s.focus || ''), 'credit: ' + txt(CRD.html(o.s.art))] : ['tile: ' + initialsE(o.r.name), 'credit: No picture yet'],
                   ['name: ' + o.r.name, 'subtitle: ' + o.s.subtitle,
-                   'badges: ' + [o.r.role, o.U.title + ' ' + o.U.color + ' ' + markU(o.U), o.s.disposition, 'sp-release' + (up ? ' is-upcoming' : ''), rel.version === 'v1.0.0' ? 'Launch · v1.0.0' : (out(rel.version) ? 'Coming in ' : 'Added in ') + rel.version, day(rel.date)].join(' | '),
+                   'badges: ' + [o.r.role, o.U.title + ' ' + o.U.color + ' ' + markU(o.U), o.s.disposition + ' > catechism.html#' + DISPID[o.s.disposition] + ' > ' + dispLabel(o.s.disposition), 'sp-release' + (up ? ' is-upcoming' : ''), rel.version === 'v1.0.0' ? 'Launch · v1.0.0' : (out(rel.version) ? 'Coming in ' : 'Added in ') + rel.version, day(rel.date)].join(' | '),
                    'open: enemies/' + o.id + '.html', 'summary: ' + o.s.summary + '.'],
                   o.found.length ? ['h: Appears on'].concat(o.found.map((y) => 'on: battlefields/' + y.battlefield + '.html | images/battlefields/' + y.battlefield + '.jpg | ' + efields[y.battlefield].name + ' | ' + y.spawn)) : [],
                   o.modes.length ? ['h: Fought in'].concat(o.modes.map((m) => 'mode: ' + m + ' | ' + EMODES[m][0] + ' | catechism.html#' + EMODES[m][1] + ' | ' + m + ': what this mode is, in The Catechism')) : [],
@@ -1728,8 +1729,8 @@ const KNOWN = new Map();
             [/<div class="sp-art it-tile"><span class="it-tile-l" aria-hidden="true">([^<]*)<\/span><p class="sp-credit"><span class="cr-none it-nopic">([^<]*)<\/span><\/p><\/div>/g, (m) => ['tile: ' + m[1], 'credit: ' + un(m[2])]],
             [/<h2 class="sp-name" tabindex="-1"><span class="nm-main">([^<]*)<\/span><\/h2>/g, (m) => ['name: ' + un(m[1])]],
             [/<p class="sp-real">([^<]*)<\/p>/g, (m) => ['subtitle: ' + un(m[1])]],
-            [/<div class="sp-badges"><span class="sp-badge sp-role" data-role="([^"]*)">([^<]*)<\/span><span class="sp-badge sp-uni" style="--uc:([^"]*)">(<img alt="" src="[^"]*">|<span class="sp-uni-l" aria-hidden="true">[^<]*<\/span>)([^<]*)<\/span><span class="sp-badge en-disp">([^<]*)<\/span><span class="sp-badge (sp-release(?: is-upcoming)?)"(?: title="([^"]*)")?>([^<]*)<\/span><\/div>/g,
-              (m) => ['badges: ' + [m[1] === m[2] ? m[1] : 'roles differ', un(m[5]) + ' ' + m[3] + ' ' + markOf(m[4]), un(m[6]), m[7], un(m[9]), un(m[8] || '')].join(' | ')]],
+            [/<div class="sp-badges"><span class="sp-badge sp-role" data-role="([^"]*)">([^<]*)<\/span><span class="sp-badge sp-uni" style="--uc:([^"]*)">(<img alt="" src="[^"]*">|<span class="sp-uni-l" aria-hidden="true">[^<]*<\/span>)([^<]*)<\/span><a class="sp-badge en-disp" href="([^"]*)" aria-label="([^"]*)">([^<]*) <span aria-hidden="true">→<\/span><\/a><span class="sp-badge (sp-release(?: is-upcoming)?)"(?: title="([^"]*)")?>([^<]*)<\/span><\/div>/g,
+              (m) => ['badges: ' + [m[1] === m[2] ? m[1] : 'roles differ', un(m[5]) + ' ' + m[3] + ' ' + markOf(m[4]), un(m[8]) + ' > ' + m[6] + ' > ' + un(m[7]), m[9], un(m[11]), un(m[10] || '')].join(' | ')]],
             [/<div class="sp-actions"><a class="sp-open" href="([^"]*)">Open sheet <span aria-hidden="true">→<\/span><\/a><\/div>/g, (m) => ['open: ' + m[1]]],
             [/<p class="sp-tagline">([\s\S]*?)<\/p>/g, (m) => ['summary: ' + marks(m[1])]],
             [/<h3 class="sp-h">([^<]*)<\/h3>/g, (m) => ['h: ' + un(m[1])]],
@@ -1753,7 +1754,7 @@ const KNOWN = new Map();
           if (/\bcs-term\b/.test(html)) enemyPage.push(PAGE + ': has a term (a status name there is plain words: only the sheets have terms)' + FIXE);
         }
         // the stylesheets and the script: the page's own is there and whole; the shared ones hold what a page with planned entries needs
-        [['css/enemies-index.css', ['.enemies-index {', '.enemies-index .champion-name .nm-sub.en-boss {', '.enemies-index .finished-toggle.on {', '.enemies-index .sp-badge.en-disp {', '.enemies-index .en-mode {', '.enemies-index .en-mode { min-height: 40px;']],
+        [['css/enemies-index.css', ['.enemies-index {', '.enemies-index .champion-name .nm-sub.en-boss {', '.enemies-index .finished-toggle.on {', '.enemies-index .sp-badge.en-disp {', '.enemies-index a.sp-badge.en-disp:focus-visible {', '.enemies-index a.sp-badge.en-disp { min-height: 40px;', '.enemies-index .en-mode {', '.enemies-index .en-mode { min-height: 40px;']],
          ['css/entity-index.css', ['.entity-index .it-tile {', '.entity-index .champion-name .nm-sub.it-src {', '.it-map {', '.it-rows {', '.entity-index .roster-layout:not([data-all]) .card-cell.is-ph {', '.entity-index .toolbar-inner:has(.finished-toggle) {']],
          ['js/entity-index.js', ["$('finished-toggle')", "'data-all'", "'fin'"]]].forEach(([f, needs]) => {
           if (lookup(f) !== 'ok') { enemyPageFrame.push(f + ' does not exist'); return; }
@@ -1767,7 +1768,7 @@ const KNOWN = new Map();
       ['css/enemy-sheet.css', 'css/entity-sheet.css'].forEach((f) => { if (lookup(f) !== 'ok') { enemyFrame.push(f + ' does not exist'); return; }
         const c = fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
         if ((c.match(/\{/g) || []).length !== (c.match(/\}/g) || []).length || !/\}\s*$/.test(c)) enemyFrame.push(f + ': cut short');
-        (f === 'css/enemy-sheet.css' ? ['.enemy-sheet .en-brief {', '.enemy-sheet .en-brief { display: contents; }', '.enemy-sheet .en-appears { order: 3; }'] : ['.entity-sheet .ss-more {', '.entity-sheet .ss-more summary::after {', '.entity-sheet .ss-more[open] summary::after {'])
+        (f === 'css/enemy-sheet.css' ? ['.enemy-sheet .en-brief {', '.enemy-sheet .en-brief { display: contents; }', '.enemy-sheet .en-appears { order: 3; }', '.enemy-sheet a.en-disp:focus-visible {', '.enemy-sheet a.en-disp { min-height: 40px;'] : ['.entity-sheet .ss-more {', '.entity-sheet .ss-more summary::after {', '.entity-sheet .ss-more[open] summary::after {'])
           .filter((rule) => !c.includes(rule)).forEach((rule) => enemyFrame.push(f + ': no rule ' + rule.replace(/ \{.*$/, ''))); });
     }
   }

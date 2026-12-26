@@ -48,7 +48,7 @@ Checks `data/roster.js` against the 40 data files, the sheets, the images, `LINK
 - `champions.html` has the right frame: `css/site-bar.css` and its own stylesheet (never `css/site.css`, which would change the
   cards), its last three scripts in order, one skip link, and the site bar as in `data/site-nav.js`
 - `index.html` (the home page) says what the data says: the menu is `data/site-nav.js` in order, in its two groups, with every
-  count (enemies, battlefields and artifacts are counted from their pages); the featured Champion of `data/home.js` is finished
+  count (enemies from the lines of `data/enemy-roster.js`, battlefields and artifacts from their pages); the featured Champion of `data/home.js` is finished
   and has a backdrop of their own, and the page shows their name, role, universe, release, tagline, both pictures and both
   credits (or "Artist uncredited"); every Archive pick is a built page, in order; "Art on this page" has a credit for every
   picture the page shows; the name's colour reads at 4.5:1; and its frame (stylesheets, its two scripts and no other, a site
@@ -67,8 +67,8 @@ Checks `data/roster.js` against the 40 data files, the sheets, the images, `LINK
     and its order, every filter pill and its count, every spotlight panel
   - a summon picture with no entry in `data/image-credits.js` is a warning (the sheet says "Artist uncredited"); it becomes
     an error once every summon has one
-  - `summons/template.html`, the old hand-written starting point, is passed over here and by `sync_site_bar.py` (`SKIP`)
-    until it is deleted
+  - `summons/template.html`, the old hand-written starting point, was deleted on 2026-12-26; a file of that name is still
+    passed over here and by `sync_site_bar.py` (`SKIP`)
 - the items (2026-12-23), worked out here without `tools/site/sync_items.py`, which fixes most of them:
   - every item file has its fields, a known type and universe, and tags that are in `data/tags.js` or `data/item-tags.js`
     (never both; an item-only tag needs one of the six categories and a definition); a Trinket has no target or range
@@ -90,6 +90,37 @@ Checks `data/roster.js` against the 40 data files, the sheets, the images, `LINK
   - every link to an item page, anywhere on the site, has the file's exact case
   - WARN: a line outside a Leader Ability or a kit (a synergy, a costume, a description) that names an item; an item
     picture with no entry in `data/image-credits.js` (it is not shown). The second becomes an ERROR once all nine have one
+- the enemies (2026-12-25), seven checks worked out here without `tools/site/sync_enemies.py`, which fixes most of them:
+  - `data/enemy-roster.js`: every line has a slug (a form in brackets; never an id `enemies.html` uses itself), a known role
+    and universe, a release with a version and a date, and a `rank` that is `'Boss'` or `'Mini-Boss'` when it has one
+    (`boss:` is refused); a `champion` is a slug of `data/roster.js`; a finished line has a data file and a sheet, and a data
+    file or a sheet has a finished line
+  - every enemy file has its fields and no others (it may not repeat what the roster line holds), a known disposition whose
+    definition's id is in `catechism.html`, stats that are numbers, known modes whose ids are in `catechism.html`, tags that
+    are in `data/tags.js` or `data/enemy-tags.js` (never two tag files; an enemy-only tag needs a category and a
+    definition); each `behaviour` line equals a line of the ability it names, word for word; a finished enemy's Rank tag
+    equals the `rank` of its roster line
+  - **`appearsOn` against the battlefield pages, both ways:** the enemy is under "Enemies on Map" on each page it names and
+    on no other; `spawn` equals the line under its name there; each `rule` line is a list entry of that page, and every
+    sentence the page writes about the enemy, in any list entry that names it, is in a `rule` line. A new line about the
+    enemy on a battlefield page therefore fails until the file has it
+  - each sheet's frame (body tag, the four stylesheets, the four scripts in order, site bar; `css/enemy-sheet.css` and
+    `css/entity-sheet.css` whole)
+  - each sheet word for word: names, numbers, lines, tags and their definitions, colours, the credit, battlefields, modes,
+    statuses, the briefing's place and panels, previous / next, with no words left over; no Links panel, and no badge a link
+    but the disposition, which must lead to its own definition
+  - `enemies.html`'s frame: body tag, stylesheets, scripts, site bar, what it tells `js/entity-index.js`, the Finished only
+    switch as written, every id the script needs and none twice; `css/enemies-index.css` whole, and the shared stylesheet
+    and script holding what a page with planned cards needs
+  - `enemies.html` against the data: every card and placeholder in release order then A to Z, with every attribute, the form
+    line, the rank and the pin; every pill with its count, colour, spoken name and whether it is written hidden; every
+    spotlight word for word; a placeholder that holds a link, a button or a Tab stop fails
+  - WARN: an enemy picture with no entry in `data/image-credits.js` (a lettered tile stands in); an enemy-only tag still
+    marked `draft: true`
+  - run `python3 tools/site/sync_enemies.py --apply` after changing an enemy's file, a line of `data/enemy-roster.js`,
+    `data/enemy-tags.js`, a definition in `data/tags.js` that an enemy carries, an enemy picture's credit, or the ids under
+    Enemies or Content Types in `catechism.html`; then `python3 tools/site/sync_home.py --apply` when a roster line was
+    added, removed or finished (the home page counts the lines of `data/enemy-roster.js`, never `enemies.html`)
 - the data files' count and size, with a warning past 150 files or 3 MB (Decision 4: time for the slim index)
 - while champions.html is still hand-written: card order, name, realName, role, links and tags against roster.js and the data files
 

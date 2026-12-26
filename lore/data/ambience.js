@@ -114,7 +114,7 @@ window.ARCHIVE_AMBIENCE = {
     { id: 'halloween',       title: 'Halloween',   color: '#e0661f', emblem: 'images/lore/logos/halloween.png',
       backdrop: 'images/backdrops/halloween.webp',       focus: '68% 40%', track: 'halloween' },
     { id: 'backrooms',       title: 'The Backrooms', color: '#facc15',
-      backdrop: 'images/battlefields/the-backrooms.jpg', focus: '50% 50%', track: 'backrooms' },
+      backdrop: 'images/backdrops/backrooms.webp', focus: '50% 50%', track: 'backrooms' },
     /* roster-only for now: title + colour for the champions.html universe pills (no tracks yet) */
     { id: 'overwatch',                    title: 'Overwatch',                     color: '#ffb347' },
     { id: 'ace-attorney',                 title: 'Ace Attorney',                  color: '#7d95ff' },

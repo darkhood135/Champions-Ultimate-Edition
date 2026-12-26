@@ -28,6 +28,9 @@
 
 /* ---------- the spotlight ---------- */
 .enemies-index .sp-badge.en-disp { color: #ffb3cf; border: 1px solid #7d3a52; background: #2a1620; }      /* Hostile / Neutral Hostile, as on the sheet */
+.enemies-index a.sp-badge.en-disp { text-decoration: none; }                                         /* it leads to its definition in The Catechism (Enemies > Disposition) */
+.enemies-index a.sp-badge.en-disp:hover { background: #3a1d2b; }
+.enemies-index a.sp-badge.en-disp:focus-visible { outline: 2px solid color-mix(in srgb, var(--ac) 60%, #fff); outline-offset: 2px; }
 .enemies-index .en-modes { display: flex; flex-wrap: wrap; gap: 6px; }
 .enemies-index .en-mode { display: inline-flex; align-items: center; min-height: 28px; padding: 3px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; text-decoration: none;
   color: var(--mc); background: color-mix(in srgb, var(--mc) 14%, #14161a); border: 1px solid color-mix(in srgb, var(--mc) 45%, #14161a); }
@@ -36,4 +39,5 @@
 
 @media (max-width: 999px) {
   .enemies-index .en-mode { min-height: 40px; padding-left: 14px; padding-right: 14px; }
+  .enemies-index a.sp-badge.en-disp { min-height: 40px; display: inline-flex; align-items: center; gap: 6px; }
 }

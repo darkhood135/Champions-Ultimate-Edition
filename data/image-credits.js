@@ -292,6 +292,7 @@
     'images/backdrops/wizarding-world.webp':                                as(HOGWARTS_LEGACY, { kind: 'screenshot' }),
     'images/backdrops/multiversal.webp':                                    { artist: 'George P\u00e9rez', work: 'JLA/Avengers (DC/Marvel, 2003)' },
     'images/backdrops/marvel.webp':                                         { artists: [{ name: 'Mark Bagley' }, { name: 'Scott Hanna', role: 'inks' }, { name: 'Justin Ponsor', role: 'colors' }], work: 'Ultimate End #1 (Marvel)' },
+    'images/backdrops/backrooms.webp':                                      { kind: 'screenshot', source: 'Backrooms - Another level', work: '3D model on Sketchfab, via Wikimedia Commons ("Backrooms model.jpg", CC BY-SA 4.0)' }, /* the modeller is not named: neither the article it came from nor what could be read of Commons says (Tyler, 2026-12-26: use this) */
     'images/backdrops/dc.webp':                                             { artist: 'Claudio Castellini', work: 'official DC art' },
     'images/backdrops/dragon-ball.webp':                                    { kind: 'official', source: 'Dragon Ball Super', url: 'https://en.dragon-ball-official.com/', owner: DB },
     'images/backdrops/champions/spider-man.webp':                           { artist: '@MugiT49', url: 'https://x.com/MugiT49' },
@@ -661,7 +662,6 @@
 
     /* ---------- Enemies ---------- */
     'images/enemy-images/the-pirate.jpg':               BACKROOMS,
-    'images/enemy-images/the-pirate(alternate-art).jpg': BACKROOMS,
 
     /* ---------- Unplayable characters ---------- */
     'images/unplayable-characters-images/argus-filch.jpg':   { artist: 'Varun Nair', work: '\u201cArgus Filch \u2013 Harry Potter Character Design\u201d (Behance)' },
@@ -743,19 +743,6 @@
     'images/obstacles/the-great-vat.jpg':         { kind: 'screenshot', source: 'Gotham', owner: '\u00a9 Warner Bros. Television / FOX', work: 'S5E7 \u201cAce Chemicals\u201d (2019)' },
     'images/obstacles/water-tower.jpg':           { kind: 'photo', source: 'Gary Heller', work: '\u201cNew York water tower 1\u201d' },
 
-    /* ---------- Site banners ---------- */
-    'images/artifacts.png':     { artist: 'George P\u00e9rez', work: 'The Infinity Gauntlet #1 cover (Marvel, 1991)' },
-    'images/battlefields.jpg':  { artist: 'Eric Gagnon', aka: 'Gryphart', work: 'Batcave concept art, Batman: Arkham Origins' },
-    'images/champions.jpg':     { artists: [{ name: 'George P\u00e9rez' }, { name: 'Tom Smith', role: 'colors' }], work: 'JLA/Avengers #1 wraparound cover (2003)' },
-    'images/enemies.jpg':       { artists: [{ name: 'Germ\u00e1n Peralta' }, { name: 'Jesus Aburtov', role: 'colors' }], work: 'Maestro #1 (Marvel, 2020)' }, /* check */
-    'images/gamemodes.jpg':     { artist: 'Toyotarou', work: 'Dragon Ball Super Vol. 15 cover' }, /* check */
-    'images/items.jpg':         { kind: 'screenshot', source: 'Resident Evil 4 (2023)', owner: '\u00a9 CAPCOM', work: 'attach\u00e9-case inventory' },
-    'images/links.jpg':         { artists: [JIMENEZ], work: 'DC/Marvel: Superman/Spider-Man #1 cover (2026)' },
-    'images/lore.jpg':          { artists: [{ name: 'David Marquez' }, { name: 'Justin Ponsor', role: 'colors' }], work: 'Miles Morales: Ultimate Spider-Man #12 (Marvel, 2015)' }, /* check */
-    'images/missions.jpg':      { artist: 'Alex Pascenko', work: '\u201cBatman vs The Joker\u201d fine art print (Sideshow, 2022)' },
-    'images/summons.jpg':       { artist: 'Paul Pelletier', work: 'Aquaman (Vol. 7) #15 (DC, 2012)' }, /* check */
-    'images/the-catechism.jpg': { kind: 'photo', source: 'Doctor Strange (Marvel Studios, 2016)', work: 'Sanctum Sanctorum set photo; production design by Charles Wood' },
-    'images/tierlist.jpg':      { artists: [{ name: 'Rafael Albuquerque' }, { name: 'Mike Norton' }, { name: 'Marcelo Maiolo', role: 'colors' }], work: 'Superman Unlimited #6 (DC, 2025)' }, /* check */
   };
 
   /* =====================================================================

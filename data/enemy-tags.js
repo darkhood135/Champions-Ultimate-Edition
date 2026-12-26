@@ -14,12 +14,13 @@
    Not tags: role, universe, disposition and the modes an enemy is fought in
    (those are fields).
 
-   2026-12-25, enemies pages rework, part 1: BOTH DEFINITIONS ARE DRAFTS
-   (`draft: true`), written so the Tags panel has something to say. They are
-   settled in the re-tag pass (Project doc claude/enemy-tags-draft.md); until
-   then tools/roster/check_roster.js lists them as a warning.
+   2026-12-25, enemies pages rework, part 3: both definitions were approved in
+   the re-tag pass (Project doc claude/enemy-tags-draft.md) and say what The
+   Catechism says under Enemies > Rank (catechism.html#boss, #mini-boss); change
+   them together. A new tag written with `draft: true` is listed by
+   tools/roster/check_roster.js as a warning until it is settled.
    ===================================================================== */
 window.ENEMY_TAGS = {
-  'Boss': { category: 'Rank', def: 'The enemy a battle is built around: the battle is won when it is defeated.', draft: true },
-  'Mini-Boss': { category: 'Rank', def: 'Far stronger than an ordinary enemy, but not what the battle is about: a team can win while it is still on the field.', draft: true }
+  'Boss': { category: 'Rank', def: 'Its battle\'s objective: the battle is won when every Boss in it is defeated, whatever else is still on the field. Cannot be instantly defeated, mind controlled or copied.' },
+  'Mini-Boss': { category: 'Rank', def: 'A single enemy built to take on a whole team, but not its battle\'s objective: defeating it never wins the battle by itself. Cannot be instantly defeated, mind controlled or copied.' }
 };

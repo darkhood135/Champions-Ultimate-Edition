@@ -33,7 +33,7 @@ window.ENEMY_DATA = window.ENEMY_DATA || {};
 window.ENEMY_DATA['new-enemy'] = {
   slug: 'new-enemy',                          // = the file names: data/enemies/<slug>.js, enemies/<slug>.html
   subtitle: 'Shown under the name',
-  disposition: 'Hostile',                     // Hostile (to your team) | Neutral Hostile (to both teams)
+  disposition: 'Hostile',                     // Hostile (to your team) | Neutral Hostile (to both teams); the badge leads to its definition in The Catechism (Enemies)
   art: 'images/enemy-images/new-enemy.jpg',   // one picture per enemy. Credit: data/image-credits.js, keyed by this path
   // focus: '50% 22%',                        // only for a picture whose subject is not where a face usually is
   // its own colours, as a Champion has. accent: the name and the page. Each ability takes its slot's colour, else the accent:
@@ -73,6 +73,8 @@ window.ENEMY_DATA['new-enemy'] = {
 
   // An enemy's kit is fixed: every ability here is always active. Leave out what it does not have.
   // Ability fields: name, type, target, energy, cooldown, range (not on passives), cost (an ULTIMATUM), effects[].
+  // Effect lines follow the Kit Spec's forms (**bold** amounts and durations, *italic* conditions, "quoted" statuses), and on an
+  // enemy's sheet "enemy" never means a Champion: write "the target", "its target" or "a Champion", and name the enemy itself.
   // On the sheet: Basic, Special 1…, Passive 1…, ULTIMATUM, in this order.
   kit: {
     basic: { name: 'Basic Ability Name', type: 'Melee', target: 'One Champion', energy: 'None', cooldown: 'None', range: '1',

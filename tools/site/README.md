@@ -2,11 +2,11 @@
 
 For the pages that use `css/site.css`, the site bar and the Archive's shell: the link pages (`links/*.html`) and their index
 (`links.html`, 2026-12-22), and the home page (`index.html`, 2026-12-22). `champions.html` has the bar and the shell with a
-stylesheet of its own (2026-12-22). `summons.html`, `items.html` and their sheets (2026-12-23) have the bar and the shell on
+stylesheet of its own (2026-12-22). `summons.html`, `items.html` (2026-12-23), `enemies.html` (2026-12-25) and their sheets have the bar and the shell on
 the Champions page's frame and the Champion sheet's layout: "An index of sheets" and "A sheet of one entry" below. Other page
 types join in their own reworks. Plans: Project docs `claude/link-pages-overhaul-plan.md`, `claude/links-index-plan.md`,
-`claude/home-page-plan.md`, `claude/champions-page-rework.md` ("Site bar"), `claude/summons-pages-plan.md` and
-`claude/items-pages-plan.md`.
+`claude/home-page-plan.md`, `claude/champions-page-rework.md` ("Site bar"), `claude/summons-pages-plan.md`,
+`claude/items-pages-plan.md` and `claude/enemies-pages-plan.md`.
 
 ## sync_site_bar.py (Python 3, Node)
 
@@ -38,7 +38,8 @@ have it yet.
 Writes the home page whole, in LF, from `data/home.js` (the featured Champion, an optional transformation, up to five Archive
 pages: Tyler's picks, nothing rotates) and the data files: the menu from `data/site-nav.js` (its `group` field: game or
 story) with a count on every row, the Champion from `data/roster.js`, their data file and `lore/data/ambience.js`, the tiles
-from `lore/data/archive-index.js`, every credit from `data/image-credits.js`. Enemies, battlefields and artifacts are counted
+from `lore/data/archive-index.js`, every credit from `data/image-credits.js`. Enemies are counted from the lines of
+`data/enemy-roster.js` ("1 of 16 finished"; the page never reads `enemies.html`); battlefields and artifacts are counted
 from their pages until they have data files. The pitch and "Still to come" are fixed words at the top of the script. The
 Champion's colour is lightened for the name and the button when it would read under 4.5:1 on the card.
 Run it after changing `data/home.js`, and after anything that changes a count (a new Champion, link, item, summon, status, story
@@ -130,6 +131,42 @@ is regenerated with a status added, renamed or moved to another tier. Its `build
 It borrows `md`, `effect`, `summoner_slots`, `fmt_date` and the tag and link colours from `sync_summons.py`, which writes
 `data/summons.js`, the summon sheets and `summons.html` the same way from `data/summons/<slug>.js`.
 
+## sync_enemies.py (Python 3, Node)
+
+    python3 tools/site/sync_enemies.py                    # report only
+    python3 tools/site/sync_enemies.py --apply            # write
+    python3 tools/site/sync_enemies.py --only the-pirate  # just these sheets; never enemies.html
+
+Writes the enemy sheets (`enemies/<slug>.html`) and then `enemies.html`, whole, in LF (2026-12-25; plan and results: Project
+doc `claude/enemies-pages-plan.md`). **Nothing on those pages is written by hand:** edit the data and run it. How to hand an
+enemy over: "What an enemy needs" in the Project doc `claude/champion-kit-spec.md`.
+- **`data/enemy-roster.js`** (`window.ENEMY_ROSTER`, by hand, like `data/roster.js`): one line per enemy, finished or planned:
+  `slug`, `name`, `role`, `universe`, `release`, optional `rank` (`'Boss'` or `'Mini-Boss'`) and `champion`, `finished`. The
+  order of the lines does not matter: the pages sort by release, then A to Z (a leading "The" ignored).
+- **`data/enemies/<slug>.js`** (`window.ENEMY_DATA`), one per finished enemy, from `data/enemies/_template.js`: `subtitle`,
+  `disposition`, `art`, `focus`, `colors`, `summary`, `description`, `quote`, `stats`, `vitals`, `tags`, `modes`, `appearsOn`,
+  `behaviour`, `rewards`, `kit`, `changelog`. Name, role, universe, release and rank are only in the roster line; a file that
+  repeats one is refused. No `data/enemies.js` is written: nothing reads one.
+- **`data/enemy-tags.js`**: the tags only an enemy can carry (Boss and Mini-Boss, in the Rank category, which only the
+  Enemies pages show). Every other tag is from `data/tags.js`.
+- **A sheet:** picture and credit, Stats (every stat with a value, zeros included; a stat left out of the file is named in
+  one quiet line), Tags; the identity panel (role, universe, disposition and release as badges); the briefing (Behaviour,
+  Appears on with the modes, Rewards: a panel with nothing to show is not written); the fixed kit. No Links panel. The
+  disposition badge, on the sheet and in the spotlight, leads to its definition in The Catechism (`DISP_IDS`:
+  `catechism.html#hostile`, `#neutral-hostile`), and each mode chip to its mode (`MODES`).
+- **`enemies.html`:** one card per roster line. A finished enemy's card is a link with a spotlight panel; a planned enemy's
+  is a placeholder (see "An index of sheets" below). The count is the finished of all.
+- A battlefield's name and picture come from its hand-written page and `images/battlefields/<slug>.jpg`; `appearsOn` must be
+  that page's own words (`check_roster.js` compares them both ways).
+
+It stops with nothing written when a file is missing or cut short, a role, universe, tag, mode, battlefield or disposition is
+unknown, a `behaviour` line is not a line of the kit, the Rank tag and the roster's `rank` disagree, or The Catechism lacks an
+id a chip or badge leads to. Exit code: 0 in step or written, 1 changes waiting, 2 problems. Run it after changing an enemy's
+file, a line of `data/enemy-roster.js`, `data/enemy-tags.js`, a tag's definition in `data/tags.js`, the credit of an enemy
+picture, a battlefield page's title, or after `data/statuses.js` is regenerated; then `sync_home.py` when a roster line was
+added, removed or finished. Its `build(root)` is what `test_enemies.py` imports. It borrows `md`, `prose` (and through it
+`status_term`), `fmt_stat`, `fmt_date`, `divider` and the six tag categories from `sync_summons.py`.
+
 ## test_link_pages.py (Python 3 + Playwright)
 
     python test_link_pages.py [--root SITE] [--fonts DIR] [--only layout,music]
@@ -215,6 +252,28 @@ The same test for `summons.html` and the summon sheets (731 checks on 2026-12-25
 Spider-Man's theme, the roster's scripts Thor's, Goku's, Loki's and Vegeta's, and the music halves here a creator's.
 Without the files a music test says so and is skipped.
 
+## test_enemies.py (Python 3 + Playwright)
+
+    python test_enemies.py [--root SITE] [--fonts DIR] [--only layout,music] [--pages index|sheets]
+
+The enemy pages in a browser, in two halves (879 checks on 2026-12-25: 379 on the sheets, 500 on `enemies.html`).
+`--pages` runs one half; `--only` takes names from both.
+- **The sheets:** links; the same words without JavaScript; layout at ten widths from 2000 to 320px (the briefing's row, the
+  phone's order); contrast on the real pixels, with the description open and over each universe backdrop; keyboard, headings
+  and 40px targets; the music; the `tips` group (`sheet_tips.py`).
+- **`enemies.html`:** links; no JavaScript (and no planned card drawn before the script runs); layout at 15 widths with the
+  switch on and off, with `card_marks.py` for all nine roles; contrast; keyboard (no placeholder is ever a Tab stop);
+  `filters` (every pill alone and every pair, with the switch on and off; the switch in the address and in localStorage;
+  search by name, battlefield and mode); `select` (pressing a card never scrolls; a placeholder does nothing); the music.
+- **Made-up pages.** One finished enemy cannot show a Rewards panel, previous / next, a lettered tile, an enemy with no
+  battlefield, or the filters telling enemies apart. So the test draws two made-up sheets and a made-up index (two more
+  finished enemies) with `sync_enemies.py` from a changed copy of the model, and serves them only to the browser. Nothing is
+  written to the site.
+
+Whether the pages say what the data says is `check_roster.js`'s job. Its damaged copies are in
+`Claude outputs/enemies-pages/build/part3/`: `damage_test1.py` (the roster, the data file, the tag file, the sheet, the
+battlefield page) and `damage_test2.py` (`enemies.html`, the shared script and stylesheets, the home page's count).
+
 ## test_bar_pages.py (Python 3 + Playwright)
 
     python tools/site/test_bar_pages.py [--only bar,menu,keys,nojs] [--pages champions/goku.html,battlefields.html]
@@ -266,12 +325,15 @@ Not run by itself: `test_items.py`, `test_summons.py` and `tools/roster/cardmark
 
 ### An index of sheets, on the Champions page's frame
 
-`summons.html` and `items.html` (the enemies page is expected to follow). Each is written whole by its own script:
+`summons.html`, `items.html` and `enemies.html`. Each is written whole by its own script:
 
 - `css/site-bar.css`, `css/champions-roster.css` (the frame: header, toolbar, filter rail, card, spotlight),
   `css/entity-index.css` (what the two pages share: the layout by width, one spotlight panel per entry shown by `:target`, the
-  phone's bottom sheet, the rules for no JavaScript), then the page's own (`css/summons-index.css`, `css/items-index.css`: the
-  section's colour and what only its cards have). Never `css/site.css`
+  phone's bottom sheet, the rules for no JavaScript), then the page's own (`css/summons-index.css`, `css/items-index.css`,
+  `css/enemies-index.css`: the section's colour and what only its cards have). Never `css/site.css`. Since 2026-12-25
+  `css/entity-index.css` also holds what `items.html` and `enemies.html` both draw: the lettered tile for an entry with no
+  credited picture (`.it-tile`), the "where" line under a card's name with its pin (`.it-src`, `.it-map`) and the spotlight's
+  battlefield rows (`.it-rows`). The classes keep their `it-` names
 - `<body class="entity-index <page>-index">` with no `data-page`: `js/entity-index.js` defines `ARCHIVE_PAGE_ENTRY` itself
 - the two site bar markers, an entry in `PAGES`, and `<main id="main" tabindex="-1">`
 - `js/entity-index.js`, then `js/site-page.js` and `lore/archive-shell.js` last. The script holds nothing about a page; the
@@ -288,6 +350,19 @@ Not run by itself: `test_items.py`, `test_summons.py` and `tools/roster/cardmark
     and because that element is hidden a press never scrolls the page
   - the ids the script reads (`RESERVED` at the top of `sync_items.py` lists them); no entry's slug may be one of them
 - every card, pill, count and panel is in the HTML: the script loads no data, and without it every card is a link to its sheet
+- **planned entries and the Finished only switch** (`enemies.html`, 2026-12-25; a page without planned entries leaves all of
+  this out and behaves as before):
+  - a planned entry's card is `<div class="card-cell is-ph">` holding a `.champion-card.is-placeholder` with no link, no
+    button and no Tab stop. A card with no link in it is never selected and has no spotlight panel; it carries only
+    `data-name` and the attributes of the groups it counts for (role and universe)
+  - the switch is `#finished-toggle`, the Champions page's own button and words, on as written. On: planned cards are
+    hidden and every pill counts finished entries. Off: they are shown and counted
+  - a pill that only planned entries match is written `[hidden]` with a count of 0; the script shows it while the switch is
+    off. A pill that nothing matches is not written
+  - `css/entity-index.css` draws planned cards only while `#roster-layout` carries `data-all`, which the script sets with
+    the switch off, so nothing flashes while the page loads. Without JavaScript every card is shown
+  - the switch's state is `?fin=0` in the address while it is off, and the last choice in localStorage under
+    `cue-<entity>` (`cue-enemies`); the address wins. The Champions page keeps its own under `cue-roster`
 
 ### A sheet of one entry, on the Champion sheet's layout
 
@@ -297,6 +372,14 @@ A summon sheet or an item sheet: `css/site-bar.css`, `css/champion-sheet.css` (t
 `css/summon-sheet.css` or `css/item-sheet.css`; `<body class="entity-sheet <kind>-sheet" data-page data-universe style="--accent">`
 (a summon sheet also carries `data-champion`, for its summoner's own backdrop); the site bar; then four scripts, in this
 order: `data/statuses.js`, `js/term-tips.js`, `js/site-page.js` and the shell last. No script or style of its own.
+
+**An enemy sheet** (2026-12-25) is the same, with `css/enemy-sheet.css` and
+`<body class="entity-sheet enemy-sheet" data-page="enemy" data-universe data-enemy style="--accent">`. What it has of its own:
+the briefing, `<div class="en-brief has-2">` (or `has-3` with Rewards), a row of panels across the main column before the
+kit; under 1000px `display: contents` and `order` put only Appears on before the kit, with Behaviour and Rewards after it.
+It has no Links panel, and of its badges only the disposition is a link. A quoted status is a term in kit lines, Behaviour
+lines, rule lines, a reward, the summary and the description. "Read full description" (`.ss-more`) is in
+`css/entity-sheet.css`, shared with the summon sheets.
 
 **Status names open a box** (2026-12-24; plan and results: Project doc `claude/sheet-tooltips-plan.md`). A quoted name that
 is in `data/statuses.js` is written into the page as the element a Champion sheet draws, inside its quote marks:

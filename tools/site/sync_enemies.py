@@ -67,6 +67,8 @@ PAGE_SCRIPTS = ["js/entity-index.js", "js/site-page.js", "lore/archive-shell.js"
 SECTION = "#ff8fb8"                                                               # the Enemies section's colour (css/home.css)
 ROLES = ["Summoner", "Striker", "Breaker", "Defender", "Blaster", "Booster", "Berserker", "Plunderer", "Healer"]      # the nine: an enemy has no role of its own
 DISPOSITIONS = ["Hostile", "Neutral Hostile"]                                     # to your team | to both teams
+DISP_IDS = {"Hostile": "hostile", "Neutral Hostile": "neutral-hostile"}           # each one's definition in The Catechism (Enemies > Disposition): where the badge leads
+DISP_LABEL = "%s: what this disposition means, in The Catechism"
 RANKS = ["Boss", "Mini-Boss"]                                                     # the roster's `rank` and the enemy-only tag of the same name
 RANK_CAT = ("Rank", "#e9c46a")                                                    # the seventh tag category: only the Enemies pages show it, first
 TAG_CATS = [RANK_CAT] + SS.TAG_CATS
@@ -219,6 +221,7 @@ def build(root):
         for k in ("subtitle", "disposition", "art", "summary", "quote"):
             if not isinstance(s.get(k), str) or not s[k].strip(): bad("no %s" % k)
         if s.get("disposition") not in DISPOSITIONS: bad("disposition is Hostile or Neutral Hostile")
+        elif DISP_IDS[s["disposition"]] not in cat_ids: bad('%s has no id="%s" (where the disposition badge leads)' % (CATECHISM, DISP_IDS[s["disposition"]]))
         if str(s.get("summary", "")).rstrip().endswith("."): bad("summary ends with a full stop (the sheet adds it)")
         if not (isinstance(s.get("description"), list) and s["description"] and all(isinstance(p, str) and p.strip() for p in s["description"])): bad("description is a list of paragraphs")
         if "phases" in s: bad("phases are not built yet (they come with the first enemy that has one): leave the field out")
@@ -390,7 +393,7 @@ def sheet(m, M, nav):
             L.append('<div class="cs-tag-group" style="--c:%s"><div class="cs-tag-cat">%s</div><div class="cs-pills">%s</div></div>'
                      % (col, cat, "".join('<span class="cs-pill"%s>%s</span>' % (' title="%s"' % A(d) if d else "", E(t)) for t, d in tags)))
         L.append('</section>')
-    badges = ('<span class="cs-badge cs-role">%s</span>' % E(m["role"]) + uni_badge(m, up) + '<span class="cs-badge en-disp">%s</span>' % E(m["disposition"])
+    badges = ('<span class="cs-badge cs-role">%s</span>' % E(m["role"]) + uni_badge(m, up) + '<a class="cs-badge en-disp" href="%s%s#%s" aria-label="%s">%s <span aria-hidden="true">\u2192</span></a>' % (up, CATECHISM, DISP_IDS[m["disposition"]], A(DISP_LABEL % m["disposition"]), E(m["disposition"]))
               + '<span class="cs-badge cs-release%s"%s>%s</span>' % (" is-upcoming" if m["release"]["upcoming"] else "", ' title="%s"' % A(m["release"]["date"]) if m["release"]["date"] else "", E(m["release"]["text"])))
     L += ['</aside>', '<main class="cs-right" id="main" tabindex="-1">', '<section class="cs-panel cs-identity">',
           '<h1 class="name cs-name">%s</h1>' % E(m["name"]), '<p class="cs-real">%s</p>' % E(m["subtitle"]),
@@ -503,8 +506,8 @@ def page(M, nav):
     def panel(m, first):
         mark = '<img alt="" src="%s">' % A(m["emblem"]) if m["emblem"] else '<span class="sp-uni-l" aria-hidden="true">%s</span>' % E(SS.letter(m["universe_title"]))
         rel = m["release"]
-        badges = ('<span class="sp-badge sp-role" data-role="%s">%s</span><span class="sp-badge sp-uni" style="--uc:%s">%s%s</span><span class="sp-badge en-disp">%s</span>'
-                  '<span class="sp-badge sp-release%s"%s>%s</span>') % (A(m["role"]), E(m["role"]), m["universe_color"], mark, E(m["universe_title"]), E(m["disposition"]),
+        badges = ('<span class="sp-badge sp-role" data-role="%s">%s</span><span class="sp-badge sp-uni" style="--uc:%s">%s%s</span><a class="sp-badge en-disp" href="%s#%s" aria-label="%s">%s <span aria-hidden="true">\u2192</span></a>'
+                  '<span class="sp-badge sp-release%s"%s>%s</span>') % (A(m["role"]), E(m["role"]), m["universe_color"], mark, E(m["universe_title"]), CATECHISM, DISP_IDS[m["disposition"]], A(DISP_LABEL % m["disposition"]), E(m["disposition"]),
                   " is-upcoming" if rel["upcoming"] else "", ' title="%s"' % A(rel["date"]) if rel["date"] else "", E(rel["text"]))
         tags = "".join('<span class="sp-link" style="--tc:%s" title="%s">%s</span>' % (col, A(d), E(t)) for _, col, ts in m["tags"] for t, d in ts)
         art = ('<div class="sp-art"><img src="%s" alt="%s"%s%s><p class="sp-credit">%s</p></div>' % (A(m["art"]), A(m["name"]), ' style="object-position:%s"' % A(m["focus"]) if m["focus"] else "",

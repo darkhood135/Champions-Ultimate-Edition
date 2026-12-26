@@ -570,6 +570,10 @@
         <a href="#flashpoint" class="toc-link toc-sub">Flashpoint</a>
         <a href="#danger-room" class="toc-link toc-sub">Danger Room</a>
 
+        <a href="#enemies" class="toc-link">Enemies</a>
+        <a href="#disposition" class="toc-link toc-sub">Disposition</a>
+        <a href="#enemy-rank" class="toc-link toc-sub">Rank</a>
+
         <a href="#status-effects" class="toc-link">Status Effects</a>
         <a href="#positive-effects" class="toc-link toc-sub">Positive Effects</a>
         <a href="#negative-effects" class="toc-link toc-sub">Negative Effects</a>
@@ -1262,6 +1266,28 @@
       <p>Trials which test your understanding of a Champion's kit. Staged environments which require proper ability usage within a set amount of turns. Acts like a "Mastery" for understanding of the Champion. Provides rewards which buff the specific Champion (such as a strong artifact, EXP or extra stars).</p>
     </section>
 
+    <section id="enemies">
+      <h2>👹 Enemies</h2>
+      <p>An <strong>enemy</strong> is a unit no player commands. It follows the rules a Champion follows unless its own sheet says otherwise: it acts in SPD order, regenerates EN, STA and HP and gains ULT when it is about to act, spends STA to move and EN to use abilities, and can be given status effects. Its stats grow as a Champion's do.</p>
+      <p>An enemy has a role, stats and a fixed kit. It has no Leader Ability, costumes or synergies, and its abilities are never swapped. It carries no links, so an effect that names a link never counts it. Its sheet is written from its own side: its targets are Champions, and its tags say what it does to them.</p>
+      <p>In a Champion's ability, "enemies" means every unit hostile to that Champion: the opposing team and any enemy on the battlefield.</p>
+
+      <h3 id="disposition">Disposition</h3>
+      <p>An enemy's disposition says whom it fights.</p>
+      <ul>
+        <li id="hostile"><strong>Hostile</strong>: On the side opposing the player's team. It targets only that team, and the other Hostile enemies of the battle are its allies.</li>
+        <li id="neutral-hostile"><strong>Neutral Hostile</strong>: On no side. Every Champion on the battlefield is its enemy, and it is theirs. It has no allies and is not a team: a team wins when the opposing team is defeated, whether or not it is still on the field.</li>
+      </ul>
+
+      <h3 id="enemy-rank">Rank</h3>
+      <p>A rank marks an enemy a battle turns on. An enemy of either rank cannot be instantly defeated (see <a href="#instant-defeat">Instant Defeat</a>), cannot be mind controlled (nothing takes over or randomizes its actions) and cannot be copied (no unit takes on its form or kit).</p>
+      <ul>
+        <li id="boss"><strong>Boss</strong>: Its battle's objective. The battle is won when every Boss in it is defeated, whatever else is still on the field.</li>
+        <li id="mini-boss"><strong>Mini-Boss</strong>: A single enemy built to take on a whole team, but not its battle's objective. Defeating it never wins the battle by itself.</li>
+      </ul>
+      <p>An enemy with neither rank is an ordinary enemy.</p>
+    </section>
+
     <section id="status-effects">
       <h2>✨ Status Effects</h2>
       <p>Status effects are temporary modifications applied to a Champion — whether by self, ally or enemy. They divide into <strong>positive</strong> effects (applications, beneficial to the Champion) and <strong>negative</strong> effects (inflictions, harmful to the Champion).</p>
@@ -1840,6 +1866,7 @@
       <p>An ability that <em>"defeats the target"</em> defeats it outright, regardless of how much HP it has left. The rules:</p>
       <ul>
         <li><strong>It fails against a target that cannot be damaged or cannot die.</strong> Anything that cannot be damaged cannot be defeated, so a unit with "Impenetrable" is unaffected. So is a unit with "Indestructible", and the inflictor of an active "Horcrux".</li>
+        <li><strong>It fails against a Boss or a Mini-Boss.</strong> An enemy of either <a href="#enemy-rank">rank</a> cannot be instantly defeated.</li>
         <li><strong>Endurance still triggers</strong> unless the ability also says <em>"Ignores endurance"</em> (see <a href="#endurance">Endurance</a>).</li>
         <li><strong>Revival still works.</strong> A target defeated this way returns through its <a href="#revival">revival</a> effect as normal, unless it has "Deathbound".</li>
         <li><strong>On-defeat triggers fire normally.</strong> In every other respect it is an ordinary defeat.</li>

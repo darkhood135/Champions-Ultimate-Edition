@@ -88,7 +88,7 @@ MEASURE = """() => {
   const side = [...document.querySelectorAll('.cs-left > .cs-panel')], p = q('.cs-portrait').getBoundingClientRect();
   const have = { stats: document.querySelectorAll('.cs-stat').length, quiet: !!q('.ss-quiet'), beh: !!q('.en-behaviour'), app: !!q('.en-appears'), rew: !!q('.en-rewards'), fields: document.querySelectorAll('.en-field').length,
     modes: document.querySelectorAll('.en-mode').length, cards: document.querySelectorAll('.cs-ab').length, tile: !!q('.en-tile'), img: !!q('.cs-portrait img'), arrows: document.querySelectorAll('.cs-pn-btn').length,
-    links: [...document.querySelectorAll('.cs-panel-title')].some(e => e.textContent.trim() === 'Links'), badgeLinks: document.querySelectorAll('a.cs-badge').length };
+    links: [...document.querySelectorAll('.cs-panel-title')].some(e => e.textContent.trim() === 'Links'), badgeLinks: document.querySelectorAll('a.cs-badge:not(.en-disp)').length };
   const out = { sw: document.documentElement.scrollWidth - W, over, cut, bar: q('.site-bar').getBoundingClientRect().height, rows: new Set(nav).size, n: nav.length, ratio: p.width / p.height, have,
     art: b('.cs-portrait-wrap'), id: b('.cs-identity'), beh: b('.en-behaviour'), app: b('.en-appears'), rew: b('.en-rewards'), kit: b('.cs-kit'), stats: b('.cs-stats'), sidePanels: side.map(b) };
   window.scrollTo(0, 1e6);
@@ -323,7 +323,8 @@ def index_tests(R, S, a, root, M, context, want):
                 pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
             open_rail(pg); pg.evaluate(unfold); pg.wait_for_timeout(200); A.contrast_pass(pg, R, 'Index, %dpx, the filters%s, every group open' % (w, '' if w >= 1500 else ' drawer'))
             pg.click('.filter-pill[data-k="role"][data-v="%s"]' % planned[0]['role']); pg.click('.filter-pill[data-k="uni"][data-v="%s"]' % first['universe']); pg.wait_for_timeout(200); A.contrast_pass(pg, R, 'Index, %dpx, two pills pressed (dimmed pills included)' % w)
-            if w < 1500: pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+            if w < 1500: pg.keyboard.press('Escape')
+            pg.wait_for_timeout(300)                                               # at every width: the pass before this one has only just put the page's colours back
             A.contrast_pass(pg, R, 'Index, %dpx, filtered: the chips and the cards left' % w)
             pg.fill('#search', 'zzzz'); pg.wait_for_timeout(200); A.contrast_pass(pg, R, 'Index, %dpx, no results' % w); c.close()
             c, pg = page(w, h, P + '?fin=0', vhtml); pg.wait_for_timeout(700); pg.add_style_tag(content=HIDE_PLAYER); A.contrast_pass(pg, R, 'Made-up index, %dpx: a lettered tile, a Boss, two battlefields' % w)
@@ -662,7 +663,7 @@ def main():
                 R.check(not cols, '%dpx: %s' % (w, 'the 340px side column (picture, Stats, Tags) beside the identity panel and the kit' if w >= 1000 else 'one column, each part under the last and as wide: picture, identity, Appears on, the kit, Behaviour, Rewards, Stats, Tags'), cols[:3])
                 if w >= 1000: R.check(not brief, '%dpx: the briefing is between the identity panel and the kit, edge to edge, in one row of equal height%s' % (w, ' (three panels: two, and Rewards under them)' if w < 1280 else ''), brief[:3])
                 R.check(not pic, '%dpx: the picture is square' % w, pic[:4])
-                R.check(not parts, '%dpx: only what each enemy has (a row per stat, the quiet line, the briefing\u2019s panels, its cards, a picture or a tile, arrows only with a neighbour; no Links panel, no badge a link)' % w, parts[:4])
+                R.check(not parts, '%dpx: only what each enemy has (a row per stat, the quiet line, the briefing\u2019s panels, its cards, a picture or a tile, arrows only with a neighbour; no Links panel, no badge a link but the disposition)' % w, parts[:4])
                 R.check(not under, '%dpx: the last panel clears the music pill and the credit button' % w, under[:6])
                 c.close()
 
@@ -751,7 +752,7 @@ def main():
             R.check(not none and n > 40, 'Keyboard: %d tab stops on %d sheets, every one with a visible focus' % (n, N + len(made)), none[:6])
             R.check(any('en-field' in x for x in seen) and any(x.startswith('en-mode') for x in seen) and any('Read full description' in x for x in seen) and any('cs-pn-btn' in x for x in seen) and any('cs-term' in x for x in seen),
                     'Keyboard: a battlefield, the mode chips, "Read full description", previous / next and the status terms are tab stops')
-            R.check(not any('cs-badge' in x for x in seen), 'Keyboard: no badge is a tab stop (the universe and the disposition are not links)')
+            R.check(any('en-disp' in x for x in seen) and not any('cs-badge' in x and 'en-disp' not in x for x in seen), 'Keyboard: the disposition badge is a tab stop and no other badge is (the universe is not a link)')
             c.close()
             c = context(390, 844, has_touch=True); pg = c.new_page(); pg.goto(S.base + whole['href']); L.ready(pg)
             pg.focus('.site-menu summary'); pg.keyboard.press('Enter'); pg.keyboard.press('Tab')
