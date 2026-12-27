@@ -314,7 +314,7 @@ window.ARCHIVE_INDEX = {
     { id: 'piccolo',  title: 'Piccolo',   type: 'character', universe: 'dragon-ball', status: 'planned', path: 'lore/wiki/piccolo.html', champion: 'champions/piccolo.html' },
     { id: 'bulma',    title: 'Bulma',     type: 'character', universe: 'dragon-ball', status: 'planned', path: 'lore/wiki/bulma.html', champion: 'champions/bulma.html' },
     { id: 'master-roshi', title: 'Master Roshi', type: 'character', universe: 'dragon-ball', status: 'planned', path: 'lore/wiki/master-roshi.html', champion: 'champions/master-roshi.html' },
-    { id: 'bardock',  title: 'Bardock',   type: 'character', universe: 'dragon-ball', status: 'planned', path: 'lore/wiki/bardock.html', champion: 'champions/bardock.html' },
+    { id: 'bardock',  title: 'Bardock',   type: 'character', universe: 'dragon-ball', status: 'planned', path: 'lore/wiki/bardock.html', image: 'images/champion-images/bardock.jpg', champion: 'champions/bardock.html' },
     { id: 'raditz',   title: 'Raditz',    type: 'character', universe: 'dragon-ball', status: 'planned', path: 'lore/wiki/raditz.html', champion: 'champions/raditz.html' },
     { id: 'frieza',   title: 'Frieza',    type: 'character', universe: 'dragon-ball', status: 'planned', path: 'lore/wiki/frieza.html', image: 'images/champion-images/frieza.jpg', champion: 'champions/frieza.html' },
     { id: 'cell',     title: 'Cell',      type: 'character', universe: 'dragon-ball', status: 'planned', path: 'lore/wiki/cell.html', champion: 'champions/imperfect-cell.html' },

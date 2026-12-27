@@ -147,6 +147,8 @@ window.ARCHIVE_AMBIENCE = {
     /* Goku (Ultra Instinct -Sign-): unreleased Champion, no sheet yet; shows on Goku's Archive page (UI Sign tab,
        and its UI transformation until that has its own) */
     'goku(ultra-instinct-sign)': { backdrop: 'images/backdrops/champions/goku(ultra-instinct-sign).webp', focus: '78% 50%' },
+    /* Bardock: unreleased Champion, no sheet yet (added 2026-12-26) */
+    'bardock':         { backdrop: 'images/backdrops/champions/bardock.webp', focus: '49% 25%' },
     /* added 2026-12-20 */
     'the-summoner':    { backdrop: 'images/backdrops/champions/the-summoner.webp', focus: '55% 45%' },
     'iron-man':        { backdrop: 'images/backdrops/champions/iron-man.webp', focus: '50% 30%' },
@@ -295,6 +297,8 @@ window.ARCHIVE_AMBIENCE = {
       file: 'audio/champion-themes/frieza(full-power).mp3', type: 'champion', universe: 'dragon-ball', champion: 'frieza', icon: 'images/champion-images/transformations/frieza(full-power).jpg' },
     { id: 'champion-krillin', title: 'Discs of Destruction', original: 'AGL LR Krillin & Gohan OST', work: 'Dragon Ball Z Dokkan Battle',
       file: 'audio/champion-themes/krillin.mp3', type: 'champion', universe: 'dragon-ball', champion: 'krillin' },
+    { id: 'champion-bardock', title: 'Changing the Future', original: 'TEQ Bardock Intro OST', work: 'Dragon Ball Z Dokkan Battle',
+      file: 'audio/champion-themes/bardock.mp3', type: 'champion', universe: 'dragon-ball', champion: 'bardock' },
 
     /* ---------- The Wizarding World ---------- */
     { id: 'the-wizarding-world', title: 'The Wizarding World', original: 'Hedwig\u2019s Theme',
@@ -310,8 +314,6 @@ window.ARCHIVE_AMBIENCE = {
       file: 'audio/champion-themes/dracaena-malfoy.mp3', type: 'champion', universe: 'wizarding-world', champion: 'dracaena-malfoy' },
     { id: 'champion-lord-voldemort', title: 'Life Eternal', original: 'PHY God of Destruction Toppo Active Skill OST', work: 'Dragon Ball Z Dokkan Battle',
       file: 'audio/champion-themes/lord-voldemort.mp3', type: 'champion', universe: 'wizarding-world', champion: 'lord-voldemort' },
-    { id: 'champion-duplicity-magnaloid', title: 'Forgotten to Time', original: 'TEQ Bardock Intro OST', work: 'Dragon Ball Z Dokkan Battle',
-      file: 'audio/champion-themes/duplicity-magnaloid.mp3', type: 'champion', universe: 'wizarding-world', champion: 'duplicity-magnaloid' },
 
     /* ---------- Sonic the Hedgehog ---------- */
     { id: 'sonic-the-hedgehog', title: 'Sonic the Hedgehog', original: 'Sky Sanctuary: Act 2',

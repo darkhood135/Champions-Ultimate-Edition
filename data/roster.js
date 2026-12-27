@@ -241,7 +241,7 @@ window.ROSTER = [
   { slug: 'chiaotzu', name: 'Chiaotzu', realName: '', role: 'Booster', universe: 'dragon-ball' },
   { slug: 'raditz', name: 'Raditz', realName: '', role: 'Plunderer', universe: 'dragon-ball' },
   { slug: 'nappa', name: 'Nappa', realName: '', role: 'Summoner', universe: 'dragon-ball' },
-  { slug: 'bardock', name: 'Bardock', realName: '', role: 'Berserker', universe: 'dragon-ball' },
+  { slug: 'bardock', name: 'Bardock', realName: '', role: 'Berserker', universe: 'dragon-ball', portrait: 'images/champion-images/bardock.jpg' },
   { slug: 'captain-ginyu', name: 'Captain Ginyu', realName: '', role: 'Summoner', universe: 'dragon-ball' },
   { slug: 'zarbon', name: 'Zarbon', realName: '', role: 'Berserker', universe: 'dragon-ball' },
   { slug: 'dodoria', name: 'Dodoria', realName: '', role: 'Defender', universe: 'dragon-ball' },
