@@ -88,7 +88,7 @@
     'images/lore/banners/memories/first-flight.jpg':              { artist: '@Sachi_Hwa',     url: 'https://x.com/Sachi_Hwa' },
     'images/lore/banners/memories/detention.jpg': { artist: '@otonashi_Art', url: 'https://x.com/otonashi_Art' },
     'images/lore/banners/memories/endless-apologies.jpg': { artist: '@matsuudesu', url: 'https://x.com/matsuudesu' },
-    'images/lore/banners/memories/hold-me-close.jpg': { artist: '@Patricckk0', url: 'https://x.com/Patricckk0' },
+    'images/lore/banners/memories/hold-me-close.jpg': { artist: '@AikaAnarchy', url: 'https://x.com/AikaAnarchy' },
     'images/lore/banners/memories/never-depart.jpg':              { artist: '@kumorine_leo',  url: 'https://x.com/kumorine_leo' },
     'images/lore/banners/memories/faint-apology.jpg': { artist: '@SchwannitySan', url: 'https://x.com/SchwannitySan' },
     'images/lore/banners/memories/trust-in-you.jpg': { artist: '@SchwannitySan', url: 'https://x.com/SchwannitySan' },
@@ -126,6 +126,9 @@
     'images/lore/banners/memories/skilled-seekers.jpg': { artist: '@SNovelite', url: 'https://x.com/SNovelite' },
     'images/lore/banners/memories/behind-closed-doors.jpg': { artist: '@redteneri', url: 'https://x.com/redteneri' },
     'images/lore/banners/memories/her-fathers-daughter.jpg': { artist: '@SNovelite', url: 'https://x.com/SNovelite' },
+    'images/lore/banners/memories/sole-desire.jpg': { artist: '@Y4zzmyn_', url: 'https://x.com/Y4zzmyn_' },
+    'images/lore/banners/memories/undeserved.jpg': { artist: '@EggBlade', url: 'https://x.com/EggBlade' },
+    'images/lore/banners/memories/under-the-stairs.jpg': { artist: '@SeizedGuysavage', url: 'https://x.com/SeizedGuysavage' },
     'images/lore/banners/memories/to-gryffindor.jpg': WIZARDING_WORLD,
 
     'images/lore/wiki/pandemonium-bar.jpg': DGR,
@@ -162,6 +165,12 @@
     'images/lore/banners/memories/first-rounds-on-me.jpg': { artist: '@kikiki_1123' }, /* found on Safebooru; profile link not confirmed yet */
     'images/lore/banners/memories/house-rules.jpg': { artist: '@HSomeone3090', url: 'https://x.com/HSomeone3090' },
     'images/lore/banners/memories/without-permission.jpg': { artist: '@chocojax', url: 'https://x.com/chocojax' },
+    'images/lore/banners/memories/an-open-door.jpg': { artist: '@tuki_nami', url: 'https://x.com/tuki_nami' },
+    'images/lore/banners/memories/day-one.jpg': { artist: 'Bob Layton', work: 'The Invincible Iron Man (Vol. 1) #128 cover (Marvel, 1979)' },
+    'images/lore/banners/memories/takes-one-to-know-one.jpg': { artist: 'Dike Ruan', work: 'Magik #1 (Marvel, 2025)' },
+    'images/lore/banners/memories/turned-away.jpg': { artist: '@akayashi11037', url: 'https://x.com/akayashi11037' },
+    'images/lore/banners/memories/penance.jpg': { artists: [{ name: 'Geoff Shaw' }, { name: 'Antonio Fabela', role: 'colors' }], work: 'Thanos #15 (Marvel, 2018)' },
+    'images/lore/banners/memories/you-have-me.jpg': { artist: '@Doggy78844152', url: 'https://x.com/Doggy78844152' },
 
     /* ---------- Story banners ---------- */
     'images/lore/banners/the-philosophers-stone.jpg':                { artist: 'Jim Kay',        url: 'https://www.creepyscrawlers.com' },
@@ -249,10 +258,8 @@
     'images/lore/wiki/potter-memorial.jpg':                                 WIZARDING_WORLD,
     'images/lore/wiki/lily-potter.jpg':                                     { artist: 'viria13',  url: 'https://www.deviantart.com/viria13' },
     'images/lore/wiki/james-potter.jpg':                                    { artist: 'SandraGN', url: 'https://www.deviantart.com/sandragn' },
+    'images/lore/wiki/the-fifth-keeper.jpg':                                as(HOGWARTS_LEGACY, { kind: 'screenshot', work: 'character creator' }),
     'images/lore/wiki/ada-khumalo.jpg':                                     as(HOGWARTS_LEGACY, { kind: 'screenshot', work: 'character creator' }),
-    'images/champion-images/duplicity-magnaloid.jpg': as(HOGWARTS_LEGACY, { kind: 'screenshot', work: 'character creator' }),
-    'images/champion-images/costumes/duplicity-magnaloid(classic).jpg': as(HOGWARTS_LEGACY, { kind: 'screenshot', work: 'character creator' }),
-    'images/champion-images/costumes/duplicity-magnaloid(first-year).jpg': as(HOGWARTS_LEGACY, { kind: 'screenshot', work: 'character creator' }),
     'images/lore/wiki/the-time-turner.jpg':                                 NOBLE_COLLECTION,
     'images/lore/wiki/philosophers-stone.jpg':                              NOBLE_COLLECTION,
     'images/lore/wiki/mirror-of-erised.jpg':                                WIZARDING_WORLD,
