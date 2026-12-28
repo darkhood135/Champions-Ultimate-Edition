@@ -27,7 +27,6 @@ window.ITEM_DATA['chaos-emerald'] = {
     ] },
 
   tags: ['Ability Fuel'],
-  foundOn: [],
 
   changelog: []
 };

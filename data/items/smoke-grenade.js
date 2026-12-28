@@ -24,7 +24,6 @@ window.ITEM_DATA['smoke-grenade'] = {
     ] },
 
   tags: ['Sight Block', 'ACC Down', 'Area of Effect'],
-  foundOn: [{ battlefield: 'ace-chemicals', spawn: '2 tiles' }],
 
   changelog: []
 };

@@ -1,0 +1,247 @@
+/* =====================================================================
+   battlefield-sheet.css — a battlefield sheet's own layout, "Map first" (2026-12-27)
+   Plan: Project doc claude/battlefields-pages-plan.md ("A battlefield sheet", "The map as drawn", "Layout by width").
+
+   A battlefield sheet (battlefields/<slug>.html) is written whole by tools/site/sync_battlefields.py. It loads
+   css/site-bar.css, css/champion-sheet.css (the tokens, the ability card, the badges, the Theme box, and through it
+   css/term-tips.css), css/entity-sheet.css and css/enemy-sheet.css (the pieces it borrows from the other sheets: their
+   rules name .battlefield-sheet beside .entity-sheet and .enemy-sheet), then this file.
+   <body class="battlefield-sheet" style="--accent: …">: the accent is the universe's colour, lightened when it would
+   read under 4.5:1 on a panel. The body does not carry entity-sheet: that class's rules are the Champion sheet's layout.
+   Everything is on a solid surface: no text sits on the backdrop.
+
+   The map: one <svg class="bf-svg"> a floor. A tile is a path .t.k-<slot>; a legend row, a "Found here" row or a key
+   entry with data-k="<slot>" dims every other tile while it is pointed at or focused (the rules at the end of "the
+   map": one a slot, for o1 to o24, the fixed tiles and the heights; the script refuses a map that needs more).
+   Floors are radio buttons inside their tabs, Zoom is a checkbox inside its label: nothing here needs a script.
+   js/battlefield-sheet.js only folds the cards on a phone.
+   ===================================================================== */
+.battlefield-sheet { --p: #14161a; --b: #2c3038; --mut: #a3a8b3; }
+.bf { max-width: 1880px; margin: 0 auto; padding: 16px 20px 84px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }   /* the last panel ends above the music pill */
+.bf:focus { outline: none; }                                 /* <main id="main">: the site bar's skip link comes here */
+.bf-head, .bf-panel, .bf-mapcol, .bf-obs { background: var(--p); border: 1px solid var(--b); border-radius: 14px; }
+.bf-panel, .bf-obs { padding: 14px 16px 16px; }
+.bf-panel h2, .bf-obs > h2 { margin: 0 0 10px; font-size: 15px; font-weight: 800; color: #f0f1f3; display: flex; gap: 8px; align-items: baseline; }
+.bf-panel h2 span, .bf-gh span { font-size: 10px; font-weight: 700; letter-spacing: 2px; color: var(--mut); }
+.bf-panel h2.h-2 { margin-top: 16px; }
+
+/* ---------- the header ---------- */
+.bf-head { padding: 12px 18px 16px; border-top: 3px solid var(--accent); }
+.bf-head .cs-top { margin-bottom: 10px; }
+.battlefield-sheet .cs-pn-count { color: #a3a8b3; }
+.bf-id { display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; gap: 18px; align-items: center; }
+.bf-id.no-pic { grid-template-columns: minmax(0, 1fr) auto; }
+.bf-pic { width: 104px; height: 104px; border-radius: 12px; overflow: hidden; border: 1px solid var(--b); }
+.bf-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bf-name { font-size: 34px; line-height: 1.1; font-weight: 800; letter-spacing: -.5px; color: var(--accent); }
+.bf-place { margin: 4px 0 10px; color: #c5c8d0; font-style: italic; font-size: 14px; }
+.bf-head .cs-badges { margin: 0; }
+.bf-more { margin-left: 6px; color: #c5c8d0; font-size: 12.5px; text-decoration: none; border-bottom: 1px dotted #6b7280; }
+.bf-more:hover { color: #f0f1f3; }
+.bf-more:focus-visible, .bf-chip:focus-visible, .bf-row:focus-visible, .bf-ob summary:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
+.bf-side { display: grid; gap: 10px; justify-items: start; min-width: 0; }
+.bf-side.is-head { min-width: 300px; max-width: 460px; }
+.bf-side.is-about { display: none; margin-top: 16px; padding-top: 14px; border-top: 1px solid #23262d; }
+.bf-fought { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bf-k { font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--mut); }
+/* the Theme box: the Champion sheet's (.cs-theme), without a panel of its own; its button is the page's grey, since a universe's colour may be a light one */
+.bf-theme { padding: 0; gap: 12px; align-items: center; }
+.bf-theme .cs-theme-btn { width: 40px; height: 40px; background: #0f1114; border: 1px solid #3a3f49; color: #f0f1f3; }
+.bf-theme .cs-theme-btn:hover { border-color: var(--accent-hi); }
+.bf-theme .cs-eyebrow, .bf-theme .cs-theme-og, .bf-theme .cs-theme-by { color: var(--mut); }
+.bf-theme .cs-theme-title { font-size: 13.5px; margin-top: 0; }
+.bf-theme .cs-theme-og { margin-top: 1px; }
+.bf-theme .cs-theme-by { font-style: normal; font-size: 11.5px; }
+.bf-theme .cs-theme-note:empty { display: none; }
+
+/* ---------- the stage: the map beside "On this map" and "Found here" ---------- */
+.bf-stage { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 14px; align-items: start; }
+.bf-mapcol { padding: 12px 14px 14px; min-width: 0; }
+.bf-tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin-bottom: 10px; }
+.bf-tabset { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+.bf-tab, .bf-one { position: relative; display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; padding: 4px 12px; border: 1px solid var(--b); border-radius: 10px; background: #0f1114; color: #c5c8d0; font-size: 12px; }
+.bf-tab { cursor: pointer; }
+.bf-tab b, .bf-one b { font-size: 11.5px; letter-spacing: 1.6px; text-transform: uppercase; color: #f0f1f3; }
+.bf-tab i, .bf-one i { font-style: normal; color: #c5c8d0; font-size: 11.5px; }
+.bf-r, .bf-z { position: absolute; opacity: 0; pointer-events: none; }
+.bf-tab:has(.bf-r:checked), .bf-zoom:has(.bf-z:checked) { border-color: #6bb4ff; background: #13243a; }
+.bf-tab:has(.bf-r:focus-visible), .bf-zoom:has(.bf-z:focus-visible) { outline: 2px solid #9cc8ff; outline-offset: 2px; }
+.bf-thumb { width: 64px; flex: none; }
+.bf-zoom { display: none; }
+/* one floor is shown: the one whose tab is pressed (the only one, when there are no tabs) */
+.bf-floor { display: none; container-type: inline-size; --pad: 26px; }
+.bf-stage:not(:has(.bf-r)) .bf-floor, .bf-stage:has(.r1:checked) .f1, .bf-stage:has(.r2:checked) .f2, .bf-stage:has(.r3:checked) .f3, .bf-stage:has(.r4:checked) .f4, .bf-stage:has(.r5:checked) .f5, .bf-stage:has(.r6:checked) .f6 { display: block; }
+@supports not selector(:has(a)) { .bf-floor { display: block; margin-bottom: 10px; } }      /* a browser without :has(): every floor, one under the other */
+.bf-scroll { background: #0a0b0e; border: 1px solid var(--b); border-radius: 10px; padding: 12px; overflow-x: auto; }
+.bf-keys { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; }
+.bf-key { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: #c5c8d0; min-height: 28px; cursor: default; }
+.bf-key .bf-lt { width: 20px; height: 20px; font-size: 10px; }
+.bf-keynote { margin-top: 6px; font-size: 12px; line-height: 1.5; color: var(--mut); }
+
+/* ---------- the map ---------- */
+.bf-svg { display: block; width: 100%; height: auto; }
+.bf-floor .bf-svg { max-width: calc(var(--cols) * 38px); margin: 0 auto; }        /* a panel is 38px at most; never wider than its column */
+.bf-svg.is-mini { background: #0a0b0e; border-radius: 6px; padding: 4px; box-sizing: border-box; }
+.bf-svg .t { stroke-width: 1; stroke-linejoin: round; }
+.bf-svg .t, .bf-marks g { transition: opacity .12s; }
+.bf-edge { fill: none; stroke: #8b93a1; stroke-width: .7; stroke-linecap: square; pointer-events: none; }
+.bf-area { fill: rgba(255, 255, 255, .06); stroke: #fff; stroke-width: 1.4; stroke-dasharray: 4 2.5; stroke-linejoin: round; opacity: 0; pointer-events: none; transition: opacity .12s; }
+/* the marks: Inter 800, 5.6 units (two letters: 5.3). Drawn only when a letter would be 10px or more, which is a panel of
+   23px or more: below that the size is 0 (the clamp), and colour, the legend and the highlight carry the map */
+.bf-marks { font-family: Inter, sans-serif; font-weight: 800; text-anchor: middle; pointer-events: none; font-size: 5.6px;
+  font-size: clamp(0px, (100cqw - var(--pad) - var(--cols) * 23px) * 1000, 5.6px); }
+.bf-marks .two { font-size: .946em; }
+.bf-svg.is-mini .bf-marks { display: none; }
+/* the highlight: a row or a key entry that is pointed at or focused dims every tile that is not its own */
+.bf-stage:has([data-k="o1"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-o1),
+.bf-stage:has([data-k="o2"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-o2),
+.bf-stage:has([data-k="o3"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-o3),
+.bf-stage:has([data-k="o4"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-o4),
+.bf-stage:has([data-k="o5"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-o5),
+.bf-stage:has([data-k="o6"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-o6),
+.bf-stage:has([data-k="o7"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-o7),
+.bf-stage:has([data-k="o8"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-o8),
+.bf-stage:has([data-k="o9"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-o9),
+.bf-stage:has([data-k="o10"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-o10),
+.bf-stage:has([data-k="o11"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-o11),
+.bf-stage:has([data-k="o12"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-o12),
+.bf-stage:has([data-k="o13"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-o13),
+.bf-stage:has([data-k="o14"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-o14),
+.bf-stage:has([data-k="o15"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-o15),
+.bf-stage:has([data-k="o16"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-o16),
+.bf-stage:has([data-k="o17"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-o17),
+.bf-stage:has([data-k="o18"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-o18),
+.bf-stage:has([data-k="o19"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-o19),
+.bf-stage:has([data-k="o20"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-o20),
+.bf-stage:has([data-k="o21"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-o21),
+.bf-stage:has([data-k="o22"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-o22),
+.bf-stage:has([data-k="o23"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-o23),
+.bf-stage:has([data-k="o24"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-o24),
+.bf-stage:has([data-k="sa"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-sa),
+.bf-stage:has([data-k="sb"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-sb),
+.bf-stage:has([data-k="it"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-it),
+.bf-stage:has([data-k="ir"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-ir),
+.bf-stage:has([data-k="i1"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-i1),
+.bf-stage:has([data-k="i2"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-i2),
+.bf-stage:has([data-k="i3"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-i3),
+.bf-stage:has([data-k="i4"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-i4),
+.bf-stage:has([data-k="i5"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-i5),
+.bf-stage:has([data-k="i6"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-i6),
+.bf-stage:has([data-k="i7"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-i7),
+.bf-stage:has([data-k="i8"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-i8),
+.bf-stage:has([data-k="i9"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-i9),
+.bf-stage:has([data-k="en"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-en),
+.bf-stage:has([data-k="e1"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-e1),
+.bf-stage:has([data-k="e2"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-e2),
+.bf-stage:has([data-k="e3"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-e3),
+.bf-stage:has([data-k="e4"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-e4),
+.bf-stage:has([data-k="lp1"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-lp1),
+.bf-stage:has([data-k="lp2"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-lp2),
+.bf-stage:has([data-k="lp3"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-lp3),
+.bf-stage:has([data-k="lm1"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-lm1),
+.bf-stage:has([data-k="lm2"]:is(:hover, :focus-visible)) .bf-svg :is(.t, .bf-marks g):not(.k-lm2) { opacity: .16; }
+/* an area a Stage Rule names: its chip shows its outline on the map */
+.bf:has([data-a="a1"]:is(:hover, :focus)) .bf-area.a1,
+.bf:has([data-a="a2"]:is(:hover, :focus)) .bf-area.a2,
+.bf:has([data-a="a3"]:is(:hover, :focus)) .bf-area.a3,
+.bf:has([data-a="a4"]:is(:hover, :focus)) .bf-area.a4,
+.bf:has([data-a="a5"]:is(:hover, :focus)) .bf-area.a5,
+.bf:has([data-a="a6"]:is(:hover, :focus)) .bf-area.a6,
+.bf:has([data-a="a7"]:is(:hover, :focus)) .bf-area.a7,
+.bf:has([data-a="a8"]:is(:hover, :focus)) .bf-area.a8 { opacity: 1; }
+
+/* ---------- the lettered tile: the same mark on the map, in the legend and on a card ---------- */
+.bf-lt { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 5px; background: var(--c); color: var(--i); font: 800 11px/1 Inter, sans-serif; flex: none; letter-spacing: 0; }
+
+/* ---------- beside the map: "On this map" and "Found here" ---------- */
+.bf-insp { display: grid; gap: 14px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.bf-list { list-style: none; display: grid; gap: 2px; }
+.bf-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-areas: "t n c" "t k c"; column-gap: 10px; align-items: center; min-height: 40px; padding: 3px 8px 3px 6px; border-radius: 8px; color: #f0f1f3; text-decoration: none; }
+.bf-row:hover, .bf-row:focus-visible { background: #1d2026; }
+.bf-row .bf-lt { grid-area: t; }
+.bf-row .n { grid-area: n; font-size: 13.5px; font-weight: 700; line-height: 1.2; }
+.bf-row .k { grid-area: k; font-size: 11.5px; color: var(--mut); line-height: 1.2; }
+.bf-row .c { grid-area: c; font-size: 12px; color: #c5c8d0; font-variant-numeric: tabular-nums; }
+.bf-found .bf-lt { width: 22px; height: 22px; }
+.bf-found .cs-ent-icon { width: 44px; height: 44px; border-radius: 9px; }
+.bf-noimg { display: grid; place-items: center; width: 100%; height: 100%; background: #23262d; color: #c5c8d0; font: 800 13px/1 Inter, sans-serif; }
+div.bf-found:hover { background: none; border-color: transparent; }      /* an enemy with no sheet yet: a row, not a link */
+
+/* ---------- Stage Rules ---------- */
+.bf-rules { padding-left: 18px; display: grid; gap: 8px 28px; font-size: 13.5px; line-height: 1.5; color: #e4e6ea; }
+.bf-rules strong { color: #fff; }
+.bf-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.bf-chip { display: inline-flex; align-items: center; min-height: 24px; padding: 1px 9px; border: 1px solid #3a3f49; border-radius: 999px; font-size: 11.5px; color: #e4e6ea; text-decoration: none; }
+.bf-chip:hover, .bf-chip:focus { border-color: #fff; background: #1d2026; }
+@media (min-width: 1200px) { .bf-rules { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- Obstacles & Terrain: the ability card (css/champion-sheet.css), in columns of 400px ---------- */
+.bf-flow { columns: 400px 4; column-gap: 12px; }
+.bf-gh { margin: 0 0 8px; padding-top: 4px; font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #c5c8d0; display: flex; gap: 8px; align-items: baseline; break-after: avoid; }
+.bf-ob { display: block; break-inside: avoid; margin: 0 0 12px; scroll-margin-top: 12px; }
+.bf-ob .cs-ab-head { justify-content: flex-start; align-items: center; gap: 6px 10px; flex-wrap: wrap; margin-bottom: 0; }
+.bf-ob .cs-ab-head .bf-lt { width: 28px; height: 28px; font-size: 12px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); }
+.bf-ob .cs-ab-name { flex: 1 1 auto; }
+.bf-ob .cs-ab-slot { margin-top: 0; white-space: normal; text-align: right; text-decoration: none; }
+.bf-fields { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 8px; font-size: 12.5px; }
+.bf-fields div { display: flex; gap: 6px; align-items: baseline; }
+.bf-fields dt { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #b9bec8; }
+.bf-fields dd { font-weight: 600; color: #f0f1f3; }
+/* the row that folds a card's lines: a phone's (below). On a wider screen there is nothing to press and the lines are always open */
+.bf-ob summary { display: none; }
+
+/* ---------- About this place ---------- */
+.bf-about { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 14px; }
+.bf-desc p { margin: 0 0 10px; font-size: 14px; line-height: 1.6; color: #e4e6ea; max-width: 110ch; }
+.bf-desc .cs-quote { margin: 0 0 10px; }
+.bf-desc .bf-credit { margin: 0; font-size: 12px; color: var(--mut); }
+.bf-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; }
+.bf-nums div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid #23262d; padding: 4px 0; font-size: 13px; }
+.bf-nums dt { color: var(--mut); }
+.bf-nums dd { font-weight: 700; color: #f0f1f3; }
+
+/* ---------- 1000 to 1199px: one column; "On this map" and "Found here" side by side under the map ---------- */
+@media (max-width: 1199px) {
+  .bf-stage { grid-template-columns: minmax(0, 1fr); }
+  .bf-insp.has-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .bf-id { grid-template-columns: 72px minmax(0, 1fr); }
+  .bf-id.no-pic { grid-template-columns: minmax(0, 1fr); }
+  .bf-pic { width: 72px; height: 72px; }
+  .bf-side.is-head { grid-column: 1 / -1; min-width: 0; max-width: none; grid-template-columns: auto minmax(0, 1fr); gap: 10px 28px; align-items: center; }
+  .bf-about { grid-template-columns: minmax(0, 1fr); }
+}
+/* ---------- a phone: Zoom, no thumbnails, 40px targets, the cards fold, Fought in and Theme in About this place ---------- */
+@media (max-width: 899px) {
+  .bf { padding: 10px 10px 84px; gap: 10px; }
+  .bf-head { padding: 10px 12px 12px; }
+  .bf-name { font-size: 24px; }
+  .bf-place { font-size: 13px; margin-bottom: 8px; }
+  .bf-id { gap: 12px; align-items: start; }
+  .bf-more { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; margin-left: 0; border-bottom: 0; text-decoration: underline dotted #6b7280; text-underline-offset: 4px; }
+  .bf-side.is-head { display: none; }
+  .bf-side.is-about { display: grid; }
+  .bf-insp.has-2 { grid-template-columns: minmax(0, 1fr); }
+  .bf-panel, .bf-obs { padding: 12px 12px 14px; }
+  .bf-mapcol { padding: 10px; }
+  .bf-floor { --pad: 18px; }
+  .bf-scroll { padding: 8px; }
+  .bf-thumb { display: none; }
+  .bf-tabs { flex-wrap: nowrap; }
+  .bf-tabset { flex: 1 1 auto; min-width: 0; }
+  .bf-tab, .bf-one { flex-wrap: wrap; gap: 0 8px; align-content: center; }
+  .bf-zoom { position: relative; display: inline-flex; flex: none; align-items: center; align-self: flex-start; min-height: 44px; padding: 0 14px; margin-left: auto; border: 1px solid var(--b); border-radius: 10px; background: #0f1114; color: #f0f1f3; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  /* Zoom: a panel is 23px, the map scrolls sideways inside its box, and the marks are drawn */
+  .bf-stage:has(.bf-z:checked) .bf-floor .bf-svg { width: calc(var(--cols) * 23px); max-width: none; }
+  .bf-stage:has(.bf-z:checked) .bf-marks { font-size: 5.6px; }
+  .bf-chip { min-height: 40px; padding: 1px 14px; }
+  .bf-nums { grid-template-columns: minmax(0, 1fr); }
+  .bf-flow { columns: auto; }
+  .bf-ob summary { display: flex; align-items: center; justify-content: space-between; min-height: 40px; margin: 0 -8px -6px; padding: 0 8px; border-radius: 8px; cursor: pointer; list-style: none;
+    font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: #c9ccd3; }
+  .bf-ob summary::-webkit-details-marker { display: none; }
+  .bf-ob summary::after { content: "\25BE"; font-size: 14px; }
+  .bf-ob details[open] > summary { margin-bottom: 0; }
+  .bf-ob details[open] > summary::after { content: "\25B4"; }
+  .bf-fields { margin-bottom: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .bf-svg .t, .bf-marks g, .bf-area { transition: none; } }

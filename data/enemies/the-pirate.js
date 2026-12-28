@@ -1,11 +1,13 @@
 /* =====================================================================
    THE PIRATE — enemy data
    tools/site/sync_enemies.py writes enemies/the-pirate.html from this file.
-   His name, role, universe, release and rank are his line in data/enemy-roster.js.
+   His name, role, universe and rank are his line in data/enemy-roster.js; his release is The Backrooms'
+   (data/battlefield-roster.js), and where he appears, his spawn line and his rule lines are
+   data/battlefields/the-backrooms.js.
    Fields: data/enemies/_template.js.
    Filled 2026-12-25 from the hand-written sheet (plan: Project doc claude/enemies-pages-plan.md);
-   re-tagged and reworded the same day (claude/enemy-tags-draft.md, claude/enemy-wording-draft.md). `appearsOn` is battlefields/the-backrooms.html's own
-   words, and each `behaviour` line is a line of his kit.
+   re-tagged and reworded the same day (claude/enemy-tags-draft.md, claude/enemy-wording-draft.md).
+   Each `behaviour` line is a line of his kit.
    ===================================================================== */
 window.ENEMY_DATA = window.ENEMY_DATA || {};
 window.ENEMY_DATA['the-pirate'] = {
@@ -27,14 +29,6 @@ window.ENEMY_DATA['the-pirate'] = {
   tags: ['Mini-Boss', 'Self-Reposition', 'Enemy Reposition', 'Infliction Resist', 'DEF Down', 'RES Down', 'EVA Down', 'Stun', 'Damage Over Time', 'Healing', 'ULT Generation', 'Improved EN Gain', 'Improved STA Gain', 'Cooldown Reduction'],
   modes: ['Event Story', 'Arena'],
 
-  appearsOn: [
-    { battlefield: 'the-backrooms', spawn: '1 of 3 tiles · Hostile to All',
-      rule: [
-        'A neutral hostile enemy may spawn at one of the three pink tiles once a Champion has reached Floor 1 and at least 3 turns have passed.',
-        'Each Champion standing on a False Exterior tile increases The Pirate\'s spawn chance by +3% that turn — up to +15% (raising the base 5% chance to a maximum of 20% per turn).',
-        'Hostile to both teams. Spawns once only. A team can win regardless of his presence on the field.'
-      ] }
-  ],
   behaviour: [
     { from: 'Still Life', line: 'Always targets the nearest Champion in line of sight (with the exception of Champions with "Stealth" or "Invisible"). *If two are equally near*, one is chosen at random.' },
     { from: 'Relentless Pursuit', line: '**+1 MAX STA** for every turn The Pirate is present on the battlefield (up to a **MAX STA of 20**).' },

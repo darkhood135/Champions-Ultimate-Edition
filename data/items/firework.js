@@ -24,7 +24,6 @@ window.ITEM_DATA['firework'] = {
     ] },
 
   tags: ['Area of Effect'],
-  foundOn: [{ battlefield: 'brooklyn-rooftops', spawn: '1 tile' }],
 
   changelog: []
 };

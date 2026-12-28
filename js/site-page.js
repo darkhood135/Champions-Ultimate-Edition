@@ -13,17 +13,25 @@
    player only carries on when it was already on.
    data-champion="<sheet slug>" (a summon sheet names its summoner) shows that
    Champion's own backdrop in place of the universe's; the music is unchanged.
+   data-track="<track id>" (a battlefield sheet, 2026-12-27) is the page's own
+   track in place of the universe's main theme: what the player plays here
+   when it follows the page. data-backdrop="<picture>" is a picture of the
+   page's own in place of the universe's backdrop (a battlefield that has
+   one); its credit is the picture's entry in data/image-credits.js.
    Links from here into the Archive carry data-no-swap in the HTML, because
    the shell can only swap Archive pages into Archive pages.
    Without JavaScript the page is complete, with no backdrop or player.
    ===================================================================== */
 (function () {
   'use strict';
-  var body = document.body, page = body.getAttribute('data-page'), universe = body.getAttribute('data-universe'), champion = body.getAttribute('data-champion');
+  var body = document.body, page = body.getAttribute('data-page'), universe = body.getAttribute('data-universe'), champion = body.getAttribute('data-champion'),
+      track = body.getAttribute('data-track'), backdrop = body.getAttribute('data-backdrop');
   if (page && universe) {
     window.ARCHIVE_PAGE_ENTRY = function () {
       var e = { type: page, universe: universe };
       if (champion) e.champion = champion;        // lore/archive-ambience.js: that Champion's own backdrop, when they have one
+      if (track) e.track = track;                 // lore/archive-music.js: the page's own track
+      if (backdrop) e.backdrop = backdrop;        // lore/archive-ambience.js: a path is a picture of the page's own
       return e;
     };
   }

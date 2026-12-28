@@ -6,784 +6,15 @@
 <title>The Backrooms — Champions Ultimate Edition</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/site-bar.css">
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background: #0d0e11;
-    color: #f0f1f3;
-    line-height: 1.55;
-    min-height: 100vh;
-  }
-
-  /* the page's padding is the sheet's, not the body's, so the site bar above it runs the full width (1376px = 1320px + the two sides) */
-  .sheet {
-    max-width: 1376px;
-    margin: 0 auto;
-    padding: 36px 28px;
-  }
-  .sheet:focus { outline: none; }      /* the skip link's target */
-
-  /* ====================== BACK LINK ====================== */
-  .back-link {
-    color: #a3a8b3;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: 0.5px;
-    margin-bottom: 20px;
-    display: inline-block;
-    transition: color 0.15s ease;
-  }
-
-  .back-link:hover { color: #4aa3ff; }
-
-  /* ====================== HERO BAR ====================== */
-  .hero-bar {
-    display: grid;
-    grid-template-columns: 340px 1fr;
-    gap: 18px;
-    margin-bottom: 18px;
-  }
-
-  .stage-image {
-    background: #17181c;
-    border-radius: 14px;
-    aspect-ratio: 1 / 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #4f535c;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 2.5px;
-    border: 1px solid #2c3038;
-    overflow: hidden;
-  }
-
-  .stage-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .identity {
-    background: #14161a;
-    border-radius: 14px;
-    padding: 28px 32px;
-    border: 1px solid #2c3038;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-
-  .name {
-    font-size: 40px;
-    font-weight: 800;
-    color: #4aa3ff;
-    letter-spacing: -0.5px;
-    line-height: 1.1;
-    margin-bottom: 4px;
-  }
-
-  .subtitle {
-    font-size: 15px;
-    color: #a3a8b3;
-    font-weight: 500;
-    font-style: italic;
-    margin-bottom: 14px;
-  }
-
-  .universe-badge {
-    display: inline-block;
-    background: rgba(74, 163, 255, 0.12);
-    color: #6bb4ff;
-    font-size: 12px;
-    font-weight: 700;
-    padding: 4px 12px;
-    border-radius: 999px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    margin-bottom: 18px;
-    border: 1px solid rgba(74, 163, 255, 0.3);
-    align-self: flex-start;
-  }
-
-  .universe-badge[data-universe="Marvel"] {
-    background: rgba(255, 91, 91, 0.12);
-    color: #ff8585;
-    border-color: rgba(255, 91, 91, 0.3);
-  }
-
-  .universe-badge[data-universe="DC"] {
-    background: rgba(74, 163, 255, 0.12);
-    color: #6bb4ff;
-    border-color: rgba(74, 163, 255, 0.3);
-  }
-
-  .universe-badge[data-universe="Multiversal"] {
-    background: rgba(192, 132, 252, 0.12);
-    color: #c084fc;
-    border-color: rgba(192, 132, 252, 0.3);
-  }
-
-  .universe-badge[data-universe="The Backrooms"] {
-    background: rgba(161, 98, 7, 0.12);
-    color: #facc15;
-    border-color: rgba(161, 98, 7, 0.45);
-  }
-
-  .description {
-    color: #c5c8d0;
-    font-size: 15px;
-    line-height: 1.6;
-    margin-bottom: 16px;
-  }
-
-  .quote {
-    font-style: italic;
-    color: #f0f1f3;
-    font-size: 15px;
-    font-weight: 600;
-    border-left: 3px solid #4aa3ff;
-    padding-left: 14px;
-    line-height: 1.5;
-  }
-
-  /* ====================== MAP SECTION ====================== */
-  .map-section {
-    background: #14161a;
-    border-radius: 14px;
-    padding: 24px 28px 26px;
-    border: 1px solid #2c3038;
-    margin-bottom: 18px;
-  }
-
-  .map-section .section-divider {
-    margin: 0 0 18px;
-  }
-
-  /* Two-column layout — narrow key on left, maps on right */
-  .map-layout-grid {
-    display: grid;
-    grid-template-columns: 220px 1fr;
-    gap: 24px;
-    align-items: start;
-  }
-
-  /* ---------- KEY / LEGEND (left column) ---------- */
-  .map-key {
-    background: #1c1d20;
-    border: 1px solid #2c3038;
-    border-radius: 10px;
-    padding: 16px 18px 18px;
-    position: sticky;
-    top: 16px;
-  }
-
-  .map-key-title {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
-    color: #6b7280;
-    margin-bottom: 14px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #2c3038;
-  }
-
-  .key-group { margin-bottom: 14px; }
-  .key-group:last-child { margin-bottom: 0; }
-
-  .key-group-title {
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 1.8px;
-    text-transform: uppercase;
-    color: #4f535c;
-    margin-bottom: 8px;
-  }
-
-  .key-item {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    font-size: 12px;
-    color: #c5c8d0;
-    padding: 3px 0;
-    line-height: 1.3;
-  }
-
-  .key-swatch {
-    width: 16px;
-    height: 16px;
-    border-radius: 3px;
-    flex-shrink: 0;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
-  /* ---------- MAP FLOORS (right column) ---------- */
-  .map-floors {
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-    min-width: 0;
-    overflow-x: auto;
-  }
-
-  .floor-block { min-width: 0; }
-
-  .floor-label {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
-    margin-bottom: 12px;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 4px 12px;
-    background: rgba(74, 163, 255, 0.1);
-    border: 1px solid rgba(74, 163, 255, 0.3);
-    border-radius: 6px;
-    color: #6bb4ff;
-  }
-
-  .floor-label-suffix {
-    font-size: 9.5px;
-    color: #a3a8b3;
-    font-weight: 600;
-    letter-spacing: 1.2px;
-    padding-left: 10px;
-    border-left: 1px solid rgba(74, 163, 255, 0.3);
-  }
-
-  .floor-label-restriction {
-    margin-left: 8px;
-    font-size: 9px;
-    color: #ff7878;
-    font-weight: 700;
-    letter-spacing: 1.4px;
-    padding: 2px 7px;
-    background: rgba(214, 58, 58, 0.12);
-    border: 1px solid rgba(214, 58, 58, 0.4);
-    border-radius: 4px;
-  }
-
-  .map-grid {
-    display: grid;
-    gap: 3px;
-    background: #0a0b0e;
-    border: 1px solid #2c3038;
-    border-radius: 8px;
-    padding: 10px;
-    width: max-content;
-    max-width: 100%;
-  }
-
-  .floor-stack {
-    position: relative;
-    display: inline-block;
-    max-width: 100%;
-  }
-
-  .floor-stack .map-grid--ghost {
-    position: absolute;
-    inset: 0;
-    opacity: 0.22;
-    filter: saturate(0.35) blur(0.25px);
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  .floor-stack .map-grid--ghost .panel { pointer-events: none; }
-
-  .floor-stack .map-grid--upper {
-    position: relative;
-    z-index: 1;
-    box-shadow:
-      0 -2px 0 rgba(74, 163, 255, 0.15) inset,
-      0 4px 14px rgba(0, 0, 0, 0.45);
-    background: rgba(10, 11, 14, 0.92);
-  }
-
-  .floor-stack .map-grid--upper .panel:not(.panel--void) {
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset;
-  }
-
-  .panel {
-    width: 22px;
-    height: 22px;
-    border-radius: 3px;
-    position: relative;
-    transition: transform 0.1s ease, outline 0.1s ease;
-  }
-
-  .panel:hover {
-    transform: scale(1.18);
-    outline: 1px solid #f0f1f3;
-    z-index: 2;
-  }
-
-  /* ========== PANEL TYPES ========== */
-  .panel--floor      { background: #2a3340; }
-  .panel--spawn-a    { background: #3b82f6; }
-  .panel--spawn-b    { background: #e11d48; }
-  .panel--void       { background: transparent; }
-  .panel--void:hover { transform: none; outline: none; }
-
-  /* Stage-specific — The Backrooms palette */
-  .panel--furniture      { background: #ea580c; }
-  .panel--wall           { background: #92400e; }
-  .panel--door           { background: #16a34a; }
-  .panel--half-wall      { background: #facc15; }
-  .panel--couch          { background: #a855f7; }
-  .panel--chair          { background: #84cc16; }
-  .panel--enemy-spawn    { background: #ec4899; }
-  .panel--false-exterior { background: #38bdf8; }
-  .panel--stop-sign      { background: #93c5fd; }
-
-  /* ========== KEY SWATCH COLORS ========== */
-  .key-swatch--floor          { background: #2a3340; }
-  .key-swatch--spawn-a        { background: #3b82f6; }
-  .key-swatch--spawn-b        { background: #e11d48; }
-  .key-swatch--void           { background: #0a0b0e; border: 1px dashed #4f535c; }
-  .key-swatch--furniture      { background: #ea580c; }
-  .key-swatch--wall           { background: #92400e; }
-  .key-swatch--door           { background: #16a34a; }
-  .key-swatch--half-wall      { background: #facc15; }
-  .key-swatch--couch          { background: #a855f7; }
-  .key-swatch--chair          { background: #84cc16; }
-  .key-swatch--enemy-spawn    { background: #ec4899; }
-  .key-swatch--false-exterior { background: #38bdf8; }
-  .key-swatch--stop-sign      { background: #93c5fd; }
-
-  /* ====================== MAIN GRID ====================== */
-  .main-grid {
-    display: grid;
-    grid-template-columns: 340px 1fr;
-    gap: 18px;
-  }
-
-  .left-col, .right-col {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .panel-box {
-    background: #14161a;
-    border-radius: 14px;
-    padding: 18px 22px;
-    border: 1px solid #2c3038;
-  }
-
-  .panel-title {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
-    color: #6b7280;
-    margin-bottom: 12px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #2c3038;
-  }
-
-  .stat-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 5px 0;
-    font-size: 14px;
-  }
-
-  .stat-row .label { color: #a3a8b3; font-weight: 500; }
-  .stat-row .value { color: #f0f1f3; font-weight: 600; }
-
-  .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
-
-  .pill {
-    background: rgba(255, 255, 255, 0.06);
-    color: #d0d3da;
-    font-size: 12px;
-    font-weight: 500;
-    padding: 4px 11px;
-    border-radius: 6px;
-    border: 1px solid #2c3038;
-  }
-
-  a.pill {
-    text-decoration: none;
-    cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-  }
-
-  a.pill:hover {
-    background: rgba(74, 163, 255, 0.1);
-    border-color: #4aa3ff;
-    color: #f0f1f3;
-  }
-
-  /* Stage Rules list */
-  .rules-list { list-style: none; padding: 0; }
-  .rules-list li {
-    position: relative;
-    padding-left: 16px;
-    font-size: 13px;
-    color: #c5c8d0;
-    line-height: 1.5;
-    margin-bottom: 8px;
-  }
-  .rules-list li:last-child { margin-bottom: 0; }
-  .rules-list li::before {
-    content: '•';
-    position: absolute;
-    left: 4px;
-    color: #4aa3ff;
-    font-weight: 700;
-  }
-  .rules-list strong { color: #f0f1f3; font-weight: 700; }
-
-  /* ====================== ENEMIES ON MAP ====================== */
-  .items-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    padding-top: 4px;
-  }
-
-  .item-card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-decoration: none;
-    cursor: pointer;
-  }
-
-  .item-image {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    border-radius: 8px;
-    background: #1c1d20;
-    border: 2px solid #2c3038;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    transition: border-color 0.15s ease, transform 0.15s ease;
-    color: #6b7280;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 1px;
-  }
-
-  .item-card:hover .item-image {
-    border-color: #ec4899;
-    transform: scale(1.06);
-  }
-
-  .item-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .item-tooltip {
-    position: absolute;
-    bottom: calc(100% + 10px);
-    left: 50%;
-    transform: translateX(-50%) translateY(4px);
-    background: #0a0b0e;
-    border: 1px solid #3c4047;
-    border-radius: 8px;
-    padding: 10px 14px;
-    white-space: nowrap;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.15s ease, visibility 0.15s ease, transform 0.15s ease;
-    z-index: 10;
-    pointer-events: none;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-  }
-
-  .item-card:hover .item-tooltip {
-    opacity: 1;
-    visibility: visible;
-    transform: translateX(-50%) translateY(0);
-  }
-
-  .item-tooltip strong {
-    color: #f0f1f3;
-    font-size: 13px;
-    font-weight: 700;
-  }
-
-  .item-tooltip .item-meta {
-    color: #f9a8d4;
-    font-size: 10px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1.2px;
-    margin-top: 4px;
-    padding-top: 6px;
-    border-top: 1px solid #2c3038;
-    width: 100%;
-    text-align: center;
-  }
-
-  .item-tooltip::after {
-    content: '';
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-    border: 6px solid transparent;
-    border-top-color: #3c4047;
-  }
-
-  /* ====================== OBSTACLES SECTION ====================== */
-  .right-col-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    padding: 4px 6px 0;
-  }
-
-  .right-col-header h2 { font-size: 22px; font-weight: 700; }
-  .stack-note { font-size: 12px; color: #6b7280; font-weight: 500; }
-
-  .section-divider {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin: 14px 6px 0;
-    color: #6b7280;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
-  }
-
-  .section-divider::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: #2c3038;
-  }
-
-  .obstacle {
-    border-radius: 14px;
-    padding: 20px 24px;
-    border: 1px solid transparent;
-    display: grid;
-    grid-template-columns: 64px 1fr;
-    gap: 18px;
-    align-items: start;
-  }
-
-  .obstacle-icon {
-    width: 64px;
-    height: 64px;
-    border-radius: 10px;
-    background: #0a0b0e;
-    border: 1px solid rgba(0, 0, 0, 0.45);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    color: #f0f1f3;
-    font-size: 22px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
-    flex-shrink: 0;
-  }
-
-  .obstacle-icon img { width: 100%; height: 100%; object-fit: cover; }
-
-  /* Hue strips echo each obstacle's panel/swatch color */
-  .obstacle--furniture      .obstacle-icon { box-shadow: inset 0 0 0 2px rgba(234, 88, 12, 0.7); }
-  .obstacle--wall           .obstacle-icon { box-shadow: inset 0 0 0 2px rgba(146, 64, 14, 0.7); }
-  .obstacle--door           .obstacle-icon { box-shadow: inset 0 0 0 2px rgba(22, 163, 74, 0.7); }
-  .obstacle--half-wall      .obstacle-icon { box-shadow: inset 0 0 0 2px rgba(250, 204, 21, 0.7); }
-  .obstacle--couch          .obstacle-icon { box-shadow: inset 0 0 0 2px rgba(168, 85, 247, 0.7); }
-  .obstacle--chair          .obstacle-icon { box-shadow: inset 0 0 0 2px rgba(132, 204, 22, 0.7); }
-  .obstacle--false-exterior .obstacle-icon { box-shadow: inset 0 0 0 2px rgba(56, 189, 248, 0.7); }
-  .obstacle--stop-sign      .obstacle-icon { box-shadow: inset 0 0 0 2px rgba(147, 197, 253, 0.7); }
-
-  .obstacle-body { min-width: 0; }
-
-  .obstacle-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: 6px;
-    gap: 12px;
-  }
-
-  .obstacle-name {
-    font-size: 17px;
-    font-weight: 700;
-    letter-spacing: -0.2px;
-  }
-
-  .obstacle-tag {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    opacity: 0.75;
-    white-space: nowrap;
-  }
-
-  .obstacle-meta {
-    font-size: 13px;
-    font-style: italic;
-    font-weight: 500;
-    margin-bottom: 12px;
-    opacity: 0.85;
-  }
-
-  .obstacle ul { list-style: none; padding: 0; }
-  .obstacle ul li {
-    position: relative;
-    padding-left: 18px;
-    font-size: 14px;
-    margin-bottom: 6px;
-    line-height: 1.5;
-  }
-  .obstacle ul li::before {
-    content: '•';
-    position: absolute;
-    left: 4px;
-    font-weight: 700;
-  }
-
-  em.kw { font-style: normal; font-weight: 700; }
-
-  /* ====================== OBSTACLE COLOR VARIANTS ====================== */
-  .obstacle--furniture { background: #7c2d12; color: #fed7aa; }
-  .obstacle--furniture .obstacle-tag { color: #fdba74; }
-
-  .obstacle--wall { background: #451a03; color: #fde68a; }
-  .obstacle--wall .obstacle-tag { color: #fcd34d; }
-
-  .obstacle--door { background: #064e3b; color: #d1fae5; }
-  .obstacle--door .obstacle-tag { color: #6ee7b7; }
-
-  .obstacle--half-wall { background: #713f12; color: #fef3c7; }
-  .obstacle--half-wall .obstacle-tag { color: #fde047; }
-
-  .obstacle--couch { background: #4c1d95; color: #ede9fe; }
-  .obstacle--couch .obstacle-tag { color: #c4b5fd; }
-
-  .obstacle--chair { background: #365314; color: #ecfccb; }
-  .obstacle--chair .obstacle-tag { color: #bef264; }
-
-  .obstacle--false-exterior { background: #075985; color: #cffafe; }
-  .obstacle--false-exterior .obstacle-tag { color: #7dd3fc; }
-
-  .obstacle--stop-sign { background: #1e3a8a; color: #dbeafe; }
-  .obstacle--stop-sign .obstacle-tag { color: #93c5fd; }
-
-  /* ====================== CHANGELOG ====================== */
-  .changelog-section {
-    margin-top: 18px;
-    background: #14161a;
-    border-radius: 14px;
-    padding: 28px 32px;
-    border: 1px solid #2c3038;
-  }
-
-  .changelog-section .section-divider { margin: 0 0 20px; }
-
-  .changelog-intro {
-    font-size: 13px;
-    color: #6b7280;
-    font-style: italic;
-    margin-bottom: 22px;
-  }
-
-  .changelog-entries { display: flex; flex-direction: column; gap: 14px; }
-
-  .changelog-entry {
-    background: #1c1d20;
-    border-radius: 10px;
-    padding: 16px 20px 18px;
-    border-left: 3px solid #2c3038;
-  }
-
-  .changelog-entry.release { border-left-color: #4aa3ff; }
-
-  .entry-meta {
-    display: flex;
-    align-items: baseline;
-    gap: 14px;
-    margin-bottom: 12px;
-  }
-
-  .entry-meta .version { font-size: 15px; font-weight: 700; color: #f0f1f3; }
-  .entry-meta .date { font-size: 12px; color: #6b7280; font-style: italic; }
-
-  .changes {
-    list-style: none;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-bottom: 0;
-  }
-
-  .changes li {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    font-size: 13.5px;
-    line-height: 1.55;
-    color: #c5c8d0;
-  }
-
-  .change-tag {
-    flex-shrink: 0;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1.2px;
-    padding: 3px 8px;
-    border-radius: 4px;
-    text-transform: uppercase;
-    line-height: 1.4;
-    min-width: 64px;
-    text-align: center;
-  }
-
-  .changes li.buff    .change-tag { background: rgba(63, 177, 108, 0.15); color: #5fd189; border: 1px solid rgba(63, 177, 108, 0.4); }
-  .changes li.nerf    .change-tag { background: rgba(214, 58, 58, 0.15);  color: #ff7878; border: 1px solid rgba(214, 58, 58, 0.4); }
-  .changes li.rework  .change-tag { background: rgba(139, 63, 219, 0.15); color: #b378f0; border: 1px solid rgba(139, 63, 219, 0.4); }
-  .changes li.release .change-tag { background: rgba(74, 163, 255, 0.15); color: #6bb4ff; border: 1px solid rgba(74, 163, 255, 0.4); }
-
-  /* ====================== RESPONSIVE ====================== */
-  @media (max-width: 1000px) {
-    .hero-bar, .main-grid { grid-template-columns: 1fr; }
-    .stage-image { max-width: 400px; margin: 0 auto; }
-    .map-layout-grid { grid-template-columns: 1fr; gap: 16px; }
-    .map-key { position: static; }
-  }
-
-  @media (max-width: 600px) {
-    .panel { width: 18px; height: 18px; }
-    .obstacle { grid-template-columns: 48px 1fr; gap: 14px; padding: 16px 18px; }
-    .obstacle-icon { width: 48px; height: 48px; font-size: 18px; }
-  }
-</style>
+<link rel="stylesheet" href="../css/champion-sheet.css">
+<link rel="stylesheet" href="../css/entity-sheet.css">
+<link rel="stylesheet" href="../css/enemy-sheet.css">
+<link rel="stylesheet" href="../css/battlefield-sheet.css">
 </head>
-<body>
+<body class="battlefield-sheet" data-page="battlefield" data-universe="backrooms" data-battlefield="the-backrooms" data-track="battlefield-the-backrooms" style="--accent:#facc15">
+<!-- Written by tools/site/sync_battlefields.py from data/battlefields/the-backrooms.js and its line in data/battlefield-roster.js. Edit the data, not this page. -->
 <!-- SITE BAR: written by tools/site/sync_site_bar.py from data/site-nav.js -->
 <a class="skip-link" href="#main">Skip to the content</a>
 <header class="site-bar"><div class="site-bar-in">
@@ -813,454 +44,188 @@
     </nav></details>
 </div></header>
 <!-- /SITE BAR -->
-<div class="sheet" id="main" tabindex="-1">
-
-  <a href="../battlefields.html" class="back-link">← Back to Battlefields</a>
-
-  <!-- =============================================
-       HERO BAR — Stage icon and identity
-       ============================================= -->
-  <div class="hero-bar">
-    <div class="stage-image">
-      <span><img src="../images/battlefields/the-backrooms.jpg" alt="The Backrooms"></span>
-    </div>
-
-    <div class="identity">
-      <h1 class="name">The Backrooms</h1>
-      <p class="subtitle">Unknown</p>
-      <span class="universe-badge" data-universe="The Backrooms">The Backrooms</span>
-      <p class="description">
-        A parallel dimension primarily consisting of ginormous interconnected complexes of segmented and mostly non-unique rooms, halls and or doorways. God save you if you hear something wandering around nearby, because it sure as hell has heard you.
-      </p>
-      <p class="quote">"It's like describing a dog to someone who has never seen one and then asking them to draw it."</p>
-    </div>
-  </div>
-
-  <!-- =============================================
-       MAP — Key on left, both floors on right.
-       Floor 2 (where Champions spawn) renders above
-       a dimmed ghost of Floor 1, so the spatial
-       relationship between the lobby and the maze
-       below is visible at a glance.
-       ============================================= -->
-  <section class="map-section">
-    <div class="section-divider">Map Layout</div>
-
-    <div class="map-layout-grid">
-
-      <aside class="map-key">
-        <div class="map-key-title">Legend</div>
-
-        <div class="key-group">
-          <div class="key-group-title">Structural</div>
-          <div class="key-item"><span class="key-swatch key-swatch--floor"></span>Floor</div>
-          <div class="key-item"><span class="key-swatch key-swatch--spawn-a"></span>Spawn · Team A</div>
-          <div class="key-item"><span class="key-swatch key-swatch--spawn-b"></span>Spawn · Team B</div>
-          <div class="key-item"><span class="key-swatch key-swatch--void"></span>Void / Gap</div>
-        </div>
-
-        <div class="key-group">
-          <div class="key-group-title">Stage Features</div>
-          <div class="key-item"><span class="key-swatch key-swatch--furniture"></span>Furniture Pile</div>
-          <div class="key-item"><span class="key-swatch key-swatch--wall"></span>Wall</div>
-          <div class="key-item"><span class="key-swatch key-swatch--door"></span>Door</div>
-          <div class="key-item"><span class="key-swatch key-swatch--half-wall"></span>Half-Wall</div>
-          <div class="key-item"><span class="key-swatch key-swatch--couch"></span>Couch</div>
-          <div class="key-item"><span class="key-swatch key-swatch--chair"></span>Chair</div>
-          <div class="key-item"><span class="key-swatch key-swatch--enemy-spawn"></span>Enemy Spawn</div>
-          <div class="key-item"><span class="key-swatch key-swatch--false-exterior"></span>False Exterior</div>
-          <div class="key-item"><span class="key-swatch key-swatch--stop-sign"></span>Inverted Stop Sign</div>
-        </div>
-      </aside>
-
-      <div class="map-floors">
-
-        <!-- FLOOR 1 — The Maze (28 × 16) -->
-        <div class="floor-block">
-          <div class="floor-label">
-            <span>Floor 1 · The Maze</span>
-            <span class="floor-label-restriction">✕ AIRBORNE DISABLED</span>
-          </div>
-          <div class="map-grid" style="grid-template-columns: repeat(40, 22px);">
-            <!-- Row 1 -->
-            <div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--wall"></div><div class="panel panel--door"></div><div class="panel panel--door"></div><div class="panel panel--wall"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div>
-            <!-- Row 2 -->
-            <div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--enemy-spawn"></div><div class="panel panel--false-exterior"></div><div class="panel panel--wall"></div>
-            <!-- Row 3 -->
-            <div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--chair"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--chair"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--wall"></div>
-            <!-- Row 4 -->
-            <div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--wall"></div>
-            <!-- Row 5 -->
-            <div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--chair"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--wall"></div>
-            <!-- Row 6 -->
-            <div class="panel panel--wall"></div><div class="panel panel--chair"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--wall"></div>
-            <!-- Row 7 -->
-            <div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--chair"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--chair"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--wall"></div>
-            <!-- Row 8 -->
-            <div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div>
-            <!-- Row 9 -->
-            <div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--half-wall"></div><div class="panel panel--half-wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--stop-sign"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div>
-            <!-- Row 10 -->
-            <div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--half-wall"></div><div class="panel panel--half-wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--chair"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div>
-            <!-- Row 11 -->
-            <div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--chair"></div><div class="panel panel--wall"></div>
-            <!-- Row 12 -->
-            <div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div>
-            <!-- Row 13 -->
-            <div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--half-wall"></div><div class="panel panel--half-wall"></div><div class="panel panel--half-wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div>
-            <!-- Row 14 -->
-            <div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--chair"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--chair"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div>
-            <!-- Row 15 -->
-            <div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div>
-            <!-- Row 16 -->
-            <div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--couch"></div><div class="panel panel--couch"></div><div class="panel panel--couch"></div><div class="panel panel--couch"></div><div class="panel panel--couch"></div><div class="panel panel--wall"></div>
-            <!-- Row 17 -->
-            <div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--half-wall"></div><div class="panel panel--half-wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--couch"></div><div class="panel panel--couch"></div><div class="panel panel--couch"></div><div class="panel panel--couch"></div><div class="panel panel--couch"></div><div class="panel panel--wall"></div>
-            <!-- Row 18 -->
-            <div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div>
-            <!-- Row 19 -->
-            <div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div>
-            <!-- Row 20 -->
-            <div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--enemy-spawn"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--chair"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--enemy-spawn"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div>
-            <!-- Row 21 -->
-            <div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--door"></div><div class="panel panel--door"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div>
-          </div>
-        </div>
-
-        <!-- FLOOR 2 — The Lobby (28 × 16, playable area rows 5–11) -->
-        <div class="floor-block">
-          <div class="floor-label">
-            <span>Floor 2 · The Street</span>
-            <span class="floor-label-suffix">↑ Above Floor 1 · Spawn Point</span>
-          </div>
-
-          <div class="floor-stack">
-            <!-- Ghost layer: exact mirror of Floor 1, dimmed -->
-            <div class="map-grid map-grid--ghost" style="grid-template-columns: repeat(40, 22px);" aria-hidden="true">
-              <!-- Row 1 -->
-              <div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--wall"></div><div class="panel panel--door"></div><div class="panel panel--door"></div><div class="panel panel--wall"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div>
-              <!-- Row 2 -->
-              <div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--enemy-spawn"></div><div class="panel panel--false-exterior"></div><div class="panel panel--wall"></div>
-              <!-- Row 3 -->
-              <div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--chair"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--chair"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--wall"></div>
-              <!-- Row 4 -->
-              <div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--wall"></div>
-              <!-- Row 5 -->
-              <div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--chair"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--wall"></div>
-              <!-- Row 6 -->
-              <div class="panel panel--wall"></div><div class="panel panel--chair"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--wall"></div>
-              <!-- Row 7 -->
-              <div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--chair"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--chair"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--wall"></div>
-              <!-- Row 8 -->
-              <div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--false-exterior"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div>
-              <!-- Row 9 -->
-              <div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--half-wall"></div><div class="panel panel--half-wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--stop-sign"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div>
-              <!-- Row 10 -->
-              <div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--half-wall"></div><div class="panel panel--half-wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--chair"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div>
-              <!-- Row 11 -->
-              <div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--chair"></div><div class="panel panel--wall"></div>
-              <!-- Row 12 -->
-              <div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div>
-              <!-- Row 13 -->
-              <div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--half-wall"></div><div class="panel panel--half-wall"></div><div class="panel panel--half-wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div>
-              <!-- Row 14 -->
-              <div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--chair"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--chair"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div>
-              <!-- Row 15 -->
-              <div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div>
-              <!-- Row 16 -->
-              <div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--couch"></div><div class="panel panel--couch"></div><div class="panel panel--couch"></div><div class="panel panel--couch"></div><div class="panel panel--couch"></div><div class="panel panel--wall"></div>
-              <!-- Row 17 -->
-              <div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--half-wall"></div><div class="panel panel--half-wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--couch"></div><div class="panel panel--couch"></div><div class="panel panel--couch"></div><div class="panel panel--couch"></div><div class="panel panel--couch"></div><div class="panel panel--wall"></div>
-              <!-- Row 18 -->
-              <div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div>
-              <!-- Row 19 -->
-              <div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div>
-              <!-- Row 20 -->
-              <div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--enemy-spawn"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--chair"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--half-wall"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--enemy-spawn"></div><div class="panel panel--floor"></div><div class="panel panel--wall"></div>
-              <!-- Row 21 -->
-              <div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--door"></div><div class="panel panel--door"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div>
-            </div>
-
-            <!-- Upper layer: actual Floor 2 (Lobby) — rows 1-4 + 12-16 void -->
-            <div class="map-grid map-grid--upper" style="grid-template-columns: repeat(40, 22px);">
-              <!-- Row 1 -->
-              <div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div>
-              <!-- Row 2 -->
-              <div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div>
-              <!-- Row 3 -->
-              <div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div>
-              <!-- Row 4 -->
-              <div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div>
-              <!-- Row 5 -->
-              <div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--door"></div><div class="panel panel--door"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div>
-              <!-- Row 6 -->
-              <div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div>
-              <!-- Row 7 -->
-              <div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div>
-              <!-- Row 8 -->
-              <div class="panel panel--floor"></div><div class="panel panel--spawn-a"></div><div class="panel panel--floor"></div><div class="panel panel--spawn-a"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--spawn-b"></div><div class="panel panel--floor"></div><div class="panel panel--spawn-b"></div><div class="panel panel--floor"></div>
-              <!-- Row 9 -->
-              <div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div>
-              <!-- Row 10 -->
-              <div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div>
-              <!-- Row 11 -->
-              <div class="panel panel--floor"></div><div class="panel panel--spawn-a"></div><div class="panel panel--floor"></div><div class="panel panel--spawn-a"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--spawn-b"></div><div class="panel panel--floor"></div><div class="panel panel--spawn-b"></div><div class="panel panel--floor"></div>
-              <!-- Row 12 -->
-              <div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div>
-              <!-- Row 13 -->
-              <div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div>
-              <!-- Row 14 -->
-              <div class="panel panel--floor"></div><div class="panel panel--spawn-a"></div><div class="panel panel--floor"></div><div class="panel panel--spawn-a"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--spawn-b"></div><div class="panel panel--floor"></div><div class="panel panel--spawn-b"></div><div class="panel panel--floor"></div>
-              <!-- Row 15 -->
-              <div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div>
-              <!-- Row 16 -->
-              <div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--furniture"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div><div class="panel panel--floor"></div>
-              <!-- Row 17 -->
-              <div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--door"></div><div class="panel panel--door"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div><div class="panel panel--wall"></div>
-              <!-- Row 18 -->
-              <div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div>
-              <!-- Row 19 -->
-              <div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div>
-              <!-- Row 20 -->
-              <div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div>
-              <!-- Row 21 -->
-              <div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div><div class="panel panel--void"></div>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- =============================================
-       MAIN GRID
-       ============================================= -->
-  <div class="main-grid">
-
-    <aside class="left-col">
-
-      <div class="panel-box">
-        <div class="panel-title">Layout</div>
-        <div class="stat-row"><span class="label">MAP SIZE</span><span class="value">40 × 21</span></div>
-        <div class="stat-row"><span class="label">FLOORS</span><span class="value">2</span></div>
-        <div class="stat-row"><span class="label">ITEM SPAWNS</span><span class="value">0</span></div>
-        <div class="stat-row"><span class="label">OBSTACLES</span><span class="value">22</span></div>
-        <div class="stat-row"><span class="label">HAZARDS</span><span class="value">1</span></div>
-        <div class="stat-row"><span class="label">INTERACTIVES</span><span class="value">16</span></div>
-        <div class="stat-row"><span class="label">ELEVATION TIERS</span><span class="value">1</span></div>
-        <div class="stat-row"><span class="label">SPECIAL TILES</span><span class="value">53</span></div>
-        <div class="stat-row"><span class="label">ENEMY SPAWNS</span><span class="value">3</span></div>
-      </div>
-
-      <div class="panel-box">
-        <div class="panel-title">Stage Rules</div>
-        <ul class="rules-list">
-          <li><strong>Floor 1:</strong> Airborne movement is disabled. Flight, levitation and hovering effects are suppressed by the dimension's ceiling &mdash; affected Champions revert to ground-level movement while standing on Floor 1.</li>
-          <li><strong>Floor 2:</strong> Airborne movement is allowed by default.</li>
-          <li><strong>The Pirate:</strong> A neutral hostile enemy may spawn at one of the three pink tiles once a Champion has reached Floor 1 and at least 3 turns have passed. Hostile to both teams. Spawns once only. A team can win regardless of his presence on the field.</li>
-        </ul>
-      </div>
-
-      <div class="panel-box">
-        <div class="panel-title">Mode Rotation</div>
-        <div class="pill-group">
-          <a href="../battlefields.html#mode-event-story" class="pill">Event Story</a>
-          <a href="../battlefields.html#mode-arena" class="pill">Arena</a>
-          <a href="../battlefields.html#mode-clash" class="pill">Clash</a>
-        </div>
-      </div>
-
-      <div class="panel-box">
-        <div class="panel-title">Tags</div>
-        <div class="pill-group">
-          <span class="pill">Destructible Obstacles</span>
-          <span class="pill">Indoor</span>
-          <span class="pill">Anti-Air</span>
-          <span class="pill">Enemy Spawns</span>
-          <span class="pill">Special Tiles</span>
-          <span class="pill">Multi-Floor</span>
-        </div>
-      </div>
-
-      <div class="panel-box">
-        <div class="panel-title">Enemies on Map</div>
-        <div class="items-grid">
-          <a href="../enemies/the-pirate.html" class="item-card">
-            <div class="item-image"><img src="../images/enemy-images/the-pirate.jpg" alt="The Pirate"></div>
-            <div class="item-tooltip">
-              <strong>The Pirate</strong>
-              <span class="item-meta">1 of 3 tiles &middot; Hostile to All</span>
-            </div>
-          </a>
-        </div>
-      </div>
-    </aside>
-
-    <main class="right-col">
-
-      <div class="right-col-header">
-        <h2>Obstacles &amp; Terrain</h2>
-        <span class="stack-note">Each obstacle's color matches its map panel and key swatch</span>
-      </div>
-
-      <div class="section-divider">Destructible Cover</div>
-
-      <div class="obstacle obstacle--furniture">
-        <div class="obstacle-icon"><img src="../images/obstacles/pile-of-furniture.jpg" alt="Pile of Furniture"></div>
-        <div class="obstacle-body">
-          <div class="obstacle-header">
-            <span class="obstacle-name">Pile of Furniture</span>
-            <span class="obstacle-tag">Destructible Cover</span>
-          </div>
-          <div class="obstacle-meta">Footprint: Varying Sizes &middot; Blocks: Movement, Line of Sight, Projectiles &middot; HP: 800</div>
-          <ul>
-            <li>Acts as a full wall while standing &mdash; cannot be moved through, attacked through, or shot over.</li>
-            <li>When destroyed, the panel converts to <em class="kw">Floor</em> with no debris field.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="section-divider">Walls</div>
-
-      <div class="obstacle obstacle--wall">
-        <div class="obstacle-icon"><img src="../images/obstacles/backrooms-wall.jpg" alt="Wall"></div>
-        <div class="obstacle-body">
-          <div class="obstacle-header">
-            <span class="obstacle-name">Wall</span>
-            <span class="obstacle-tag">Impassable Wall</span>
-          </div>
-          <div class="obstacle-meta">Footprint: Varying Sizes &middot; Blocks: Movement, Line of Sight, Projectiles &middot; HP: Indestructible</div>
-          <ul>
-            <li>Cannot be moved through, attacked through, flown over or destroyed by any means.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="obstacle obstacle--half-wall">
-        <div class="obstacle-icon"><img src="../images/obstacles/backrooms-half-wall.jpg" alt="Half-Wall"></div>
-        <div class="obstacle-body">
-          <div class="obstacle-header">
-            <span class="obstacle-name">Half-Wall</span>
-            <span class="obstacle-tag">Half Obstacle</span>
-          </div>
-          <div class="obstacle-meta">Footprint: Varying Sizes · Blocks: Line of Sight (Partial) · HP: 300</div>
-          <ul>
-            <li>Cuts the accuracy of any ranged ability shot over it in half. If the attack misses the target, it'll hit the obstacle.</li>
-            <li>Champions may jump over this obstacle at the normal cost of jumping a 1-wide gap (3 STA).</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="section-divider">Hazards</div>
-
-      <div class="obstacle obstacle--stop-sign">
-        <div class="obstacle-icon"><img src="../images/obstacles/inverted-stop-sign.png" alt="Inverted Stop Sign"></div>
-        <div class="obstacle-body">
-          <div class="obstacle-header">
-            <span class="obstacle-name">Inverted Stop Sign</span>
-            <span class="obstacle-tag">Hazard</span>
-          </div>
-          <div class="obstacle-meta">Footprint: 1 panel &middot; Blocks: Nothing &middot; HP: 200 &middot; Range: 3 panels</div>
-          <ul>
-            <li>Any Champion entering or starting their turn within <em class="kw">3 panels</em> of an Inverted Stop Sign is inflicted with <em class="kw">Disorient</em> for 2 turns.</li>
-            <li>The infliction applies <em class="kw">once per Champion</em> per battle &mdash; repeated exposure does not refresh or stack.</li>
-            <li>Destroying the sign disables the hazard for the rest of the battle.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="section-divider">Interactive Elements</div>
-
-      <div class="obstacle obstacle--door">
-        <div class="obstacle-icon"><img src="../images/obstacles/backrooms-door.png" alt="Door"></div>
-        <div class="obstacle-body">
-          <div class="obstacle-header">
-            <span class="obstacle-name">Door</span>
-            <span class="obstacle-tag">Interactive</span>
-          </div>
-          <div class="obstacle-meta">Footprint: 2x1 panels &middot; Blocks: Nothing &middot; HP: Indestructible</div>
-          <ul>
-            <li>A Champion can interact with a door while adjacent to it at the cost of 2 STA.</li>
-            <li>Interacting with a door teleports the Champion to its paired door on the other floor: top doors connect to each other; bottom doors connect to each other.</li>
-            <li>A Champion cannot use the same door twice in a row; they must use the other door (or another effect) before re-using a previously taken door.</li>
-            <li>Doors are impassable (like walls).</li>
-          </ul>
-        </div>
-      </div>
-      
-      <div class="obstacle obstacle--chair">
-        <div class="obstacle-icon"><img src="../images/obstacles/backrooms-chair.png" alt="Chair"></div>
-        <div class="obstacle-body">
-          <div class="obstacle-header">
-            <span class="obstacle-name">Chair</span>
-            <span class="obstacle-tag">Interactive &middot; Throwable</span>
-          </div>
-          <div class="obstacle-meta">Footprint: 1 panel &middot; Blocks: Nothing &middot; Throw Range: 3 panels</div>
-          <ul>
-            <li>A Champion adjacent to a chair may pick it up and throw it at the <em class="kw">nearest enemy</em> within <em class="kw">3 panels</em> as a free action.</li>
-            <li>The throw deals <em class="kw">100 ATK damage</em> and reduces the target's STA by <em class="kw">1</em>.</li>
-            <li>Throwing destroys the chair &mdash; the panel converts to Floor.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="obstacle obstacle--couch">
-        <div class="obstacle-icon"><img src="../images/obstacles/couches.jpg" alt="Couches"></div>
-        <div class="obstacle-body">
-          <div class="obstacle-header">
-            <span class="obstacle-name">Couches</span>
-            <span class="obstacle-tag">Traversable Obstacle</span>
-          </div>
-          <div class="obstacle-meta">Footprint: 5x2 panels &middot; Blocks: Normal Movement &middot; HP: 1500</div>
-          <ul>
-            <li>Champions may <em class="kw">pass over</em> couches at a cost of <em class="kw">3 STA</em>.</li>
-            <li>Does <em class="kw">not</em> block line of sight or projectiles &mdash; only normal movement.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="section-divider">Special Tiles</div>
-
-      <div class="obstacle obstacle--false-exterior">
-        <div class="obstacle-icon"><img src="../images/obstacles/false-exterior.png" alt="False Exterior"></div>
-        <div class="obstacle-body">
-          <div class="obstacle-header">
-            <span class="obstacle-name">False Exterior</span>
-            <span class="obstacle-tag">Special Tile &middot; Resource Restore</span>
-          </div>
-          <div class="obstacle-meta">Footprint: 1 panel &middot; Blocks: Nothing &middot; HP: Indestructible</div>
-          <ul>
-            <li>A Champion standing on a False Exterior tile restores <em class="kw">5 EN</em> and <em class="kw">1 STA</em> at the start of each of their turns.</li>
-            <li>Each Champion standing on a False Exterior tile increases The Pirate's spawn chance by <em class="kw">+3%</em> that turn &mdash; up to <em class="kw">+15%</em> (raising the base 5% chance to a maximum of <em class="kw">20%</em> per turn).</li>
-            <li>The bonus is counted per Champion, not per tile.</li>
-          </ul>
-        </div>
-      </div>
-
-    </main>
-  </div>
-
-  <section class="changelog-section">
-    <div class="section-divider">Changelog</div>
-    <p class="changelog-intro">Balance changes since this Battlefield's release. Newest first.</p>
-
-    <div class="changelog-entries">
-      <div class="changelog-entry release">
-        <div class="entry-meta">
-          <span class="version">v1.0.0</span>
-          <span class="date">June 3, 2026</span>
-        </div>
-        <ul class="changes">
-          <li class="release">
-            <span class="change-tag">Release</span>
-            <span>The Backrooms enters the battlefield rotation.</span>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </section>
+<main class="bf" id="main" tabindex="-1">
+<header class="bf-head">
+<nav class="cs-top" aria-label="Battlefield navigation">
+<ol class="cs-crumbs"><li><a href="../index.html">Home</a></li><li><a href="../battlefields.html">Battlefields</a></li><li><span aria-current="page">The Backrooms</span></li></ol>
+<div class="cs-pn"><a class="cs-pn-btn is-prev" rel="prev" href="../battlefields/brooklyn-rooftops.html" aria-label="Previous battlefield: Brooklyn Rooftops"><span class="cs-pn-arrow" aria-hidden="true">←</span><img class="cs-pn-face" src="../images/battlefields/brooklyn-rooftops.jpg" alt="" loading="lazy"><span class="cs-pn-text"><span class="cs-pn-k">Previous</span><span class="cs-pn-name">Brooklyn Rooftops</span></span></a><span class="cs-pn-count">3 / 3</span><a class="cs-pn-btn is-next" rel="next" href="../battlefields/ace-chemicals.html" aria-label="Next battlefield: ACE Chemicals"><span class="cs-pn-arrow" aria-hidden="true">→</span><img class="cs-pn-face" src="../images/battlefields/ace-chemicals.jpg" alt="" loading="lazy"><span class="cs-pn-text"><span class="cs-pn-k">Next</span><span class="cs-pn-name">ACE Chemicals</span></span></a></div>
+</nav>
+<div class="bf-id">
+<div class="bf-pic"><img src="../images/battlefields/the-backrooms.jpg" alt=""></div>
+<div class="bf-t"><h1 class="bf-name">The Backrooms</h1><p class="bf-place">Unknown · Maze of endless rooms, two floors</p>
+<div class="cs-badges"><span class="cs-badge en-uni" style="--uc:#facc15"><span class="en-uni-l" aria-hidden="true">B</span>The Backrooms</span><span class="cs-badge cs-release is-upcoming" title="September 28, 2029">Coming in v1.29.0</span><a class="bf-more" href="#about">About this place <span aria-hidden="true">↓</span></a></div></div>
+<div class="bf-side is-head"><div class="bf-fought"><span class="bf-k">Fought in</span><div class="en-modes"><a class="en-mode" style="--mc:#c084fc" href="../catechism.html#event-story" aria-label="Event Story: what this mode is, in The Catechism">Event Story</a><a class="en-mode" style="--mc:#fca5a5" href="../catechism.html#arena" aria-label="Arena: what this mode is, in The Catechism">Arena</a></div></div><div class="cs-theme bf-theme" data-track="battlefield-the-backrooms"><button class="cs-theme-btn" type="button" aria-label="Play theme: Forgotten Memory" hidden><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button><div class="cs-theme-meta"><div class="cs-eyebrow">Theme</div><div class="cs-theme-title">Forgotten Memory</div><div class="cs-theme-og">Original: “Handprint”</div><div class="cs-theme-by">Kane Parsons &amp; Edo Van Breemen · Backrooms (2026)</div><div class="cs-theme-note"></div></div></div></div>
 </div>
+</header>
+<section class="bf-stage" id="map" aria-label="The map">
+<div class="bf-mapcol">
+<div class="bf-tabs"><div class="bf-tabset" role="radiogroup" aria-label="Floor">
+<label class="bf-tab"><input class="bf-r r1" type="radio" name="floor" checked><b>Floor 1 · The Maze</b><i>Airborne disabled · Sealed</i><span class="bf-thumb" aria-hidden="true"><svg class="bf-svg is-mini" viewBox="-1 -1 506 254" focusable="false"><use href="#bf-f1"/></svg></span></label>
+<label class="bf-tab"><input class="bf-r r2" type="radio" name="floor"><b>Floor 2 · The Street</b><i>Above Floor 1 · Sealed · Spawn point</i><span class="bf-thumb" aria-hidden="true"><svg class="bf-svg is-mini" viewBox="-1 -1 506 254" focusable="false"><use href="#bf-f2"/></svg></span></label>
+</div><label class="bf-zoom"><input class="bf-z" type="checkbox">Zoom</label></div>
+<div class="bf-floors">
+<div class="bf-floor f1" style="--cols:42"><div class="bf-scroll">
+<svg class="bf-svg" viewBox="-1 -1 506 254" role="img" aria-label="Floor 1 · The Maze, 42 by 21 panels" preserveAspectRatio="xMidYMid meet">
+<g id="bf-f1">
+<g transform="translate(1.5 1.5)">
+<path class="t k-fl" fill="#2a3340" stroke="#2a3340" d="M180 12h9v9h-9zM192 12h9v9h-9zM24 24h9v9h-9zM48 24h9v9h-9zM60 24h9v9h-9zM96 24h9v9h-9zM108 24h9v9h-9zM120 24h9v9h-9zM132 24h9v9h-9zM144 24h9v9h-9zM156 24h9v9h-9zM168 24h9v9h-9zM180 24h9v9h-9zM192 24h9v9h-9zM204 24h9v9h-9zM216 24h9v9h-9zM228 24h9v9h-9zM240 24h9v9h-9zM264 24h9v9h-9zM336 24h9v9h-9zM348 24h9v9h-9zM360 24h9v9h-9zM24 36h9v9h-9zM36 36h9v9h-9zM48 36h9v9h-9zM60 36h9v9h-9zM72 36h9v9h-9zM96 36h9v9h-9zM156 36h9v9h-9zM168 36h9v9h-9zM180 36h9v9h-9zM192 36h9v9h-9zM204 36h9v9h-9zM216 36h9v9h-9zM228 36h9v9h-9zM240 36h9v9h-9zM264 36h9v9h-9zM336 36h9v9h-9zM348 36h9v9h-9zM360 36h9v9h-9zM24 48h9v9h-9zM36 48h9v9h-9zM48 48h9v9h-9zM72 48h9v9h-9zM96 48h9v9h-9zM156 48h9v9h-9zM168 48h9v9h-9zM180 48h9v9h-9zM192 48h9v9h-9zM216 48h9v9h-9zM228 48h9v9h-9zM240 48h9v9h-9zM252 48h9v9h-9zM264 48h9v9h-9zM276 48h9v9h-9zM288 48h9v9h-9zM300 48h9v9h-9zM312 48h9v9h-9zM336 48h9v9h-9zM348 48h9v9h-9zM360 48h9v9h-9zM36 60h9v9h-9zM48 60h9v9h-9zM60 60h9v9h-9zM72 60h9v9h-9zM96 60h9v9h-9zM156 60h9v9h-9zM168 60h9v9h-9zM180 60h9v9h-9zM192 60h9v9h-9zM216 60h9v9h-9zM228 60h9v9h-9zM240 60h9v9h-9zM252 60h9v9h-9zM264 60h9v9h-9zM276 60h9v9h-9zM288 60h9v9h-9zM300 60h9v9h-9zM312 60h9v9h-9zM336 60h9v9h-9zM348 60h9v9h-9zM360 60h9v9h-9zM24 72h9v9h-9zM36 72h9v9h-9zM48 72h9v9h-9zM60 72h9v9h-9zM96 72h9v9h-9zM156 72h9v9h-9zM168 72h9v9h-9zM180 72h9v9h-9zM192 72h9v9h-9zM216 72h9v9h-9zM228 72h9v9h-9zM240 72h9v9h-9zM252 72h9v9h-9zM264 72h9v9h-9zM276 72h9v9h-9zM288 72h9v9h-9zM300 72h9v9h-9zM336 72h9v9h-9zM348 72h9v9h-9zM360 72h9v9h-9zM24 84h9v9h-9zM36 84h9v9h-9zM48 84h9v9h-9zM60 84h9v9h-9zM72 84h9v9h-9zM84 84h9v9h-9zM96 84h9v9h-9zM108 84h9v9h-9zM120 84h9v9h-9zM132 84h9v9h-9zM144 84h9v9h-9zM156 84h9v9h-9zM168 84h9v9h-9zM180 84h9v9h-9zM192 84h9v9h-9zM216 84h9v9h-9zM228 84h9v9h-9zM240 84h9v9h-9zM264 84h9v9h-9zM276 84h9v9h-9zM288 84h9v9h-9zM300 84h9v9h-9zM312 84h9v9h-9zM324 84h9v9h-9zM336 84h9v9h-9zM348 84h9v9h-9zM360 84h9v9h-9zM24 96h9v9h-9zM36 96h9v9h-9zM48 96h9v9h-9zM60 96h9v9h-9zM72 96h9v9h-9zM84 96h9v9h-9zM96 96h9v9h-9zM108 96h9v9h-9zM120 96h9v9h-9zM132 96h9v9h-9zM228 96h9v9h-9zM240 96h9v9h-9zM264 96h9v9h-9zM276 96h9v9h-9zM288 96h9v9h-9zM300 96h9v9h-9zM312 96h9v9h-9zM336 96h9v9h-9zM348 96h9v9h-9zM360 96h9v9h-9zM372 96h9v9h-9zM384 96h9v9h-9zM396 96h9v9h-9zM420 96h9v9h-9zM432 96h9v9h-9zM444 96h9v9h-9zM456 96h9v9h-9zM468 96h9v9h-9zM96 108h9v9h-9zM108 108h9v9h-9zM132 108h9v9h-9zM144 108h9v9h-9zM156 108h9v9h-9zM168 108h9v9h-9zM180 108h9v9h-9zM192 108h9v9h-9zM204 108h9v9h-9zM216 108h9v9h-9zM228 108h9v9h-9zM240 108h9v9h-9zM264 108h9v9h-9zM276 108h9v9h-9zM288 108h9v9h-9zM300 108h9v9h-9zM312 108h9v9h-9zM324 108h9v9h-9zM336 108h9v9h-9zM348 108h9v9h-9zM360 108h9v9h-9zM372 108h9v9h-9zM384 108h9v9h-9zM396 108h9v9h-9zM420 108h9v9h-9zM432 108h9v9h-9zM444 108h9v9h-9zM456 108h9v9h-9zM468 108h9v9h-9zM24 120h9v9h-9zM36 120h9v9h-9zM48 120h9v9h-9zM60 120h9v9h-9zM72 120h9v9h-9zM84 120h9v9h-9zM96 120h9v9h-9zM108 120h9v9h-9zM120 120h9v9h-9zM132 120h9v9h-9zM144 120h9v9h-9zM156 120h9v9h-9zM168 120h9v9h-9zM180 120h9v9h-9zM192 120h9v9h-9zM204 120h9v9h-9zM216 120h9v9h-9zM228 120h9v9h-9zM240 120h9v9h-9zM264 120h9v9h-9zM276 120h9v9h-9zM288 120h9v9h-9zM300 120h9v9h-9zM312 120h9v9h-9zM324 120h9v9h-9zM336 120h9v9h-9zM348 120h9v9h-9zM360 120h9v9h-9zM372 120h9v9h-9zM384 120h9v9h-9zM396 120h9v9h-9zM408 120h9v9h-9zM420 120h9v9h-9zM432 120h9v9h-9zM444 120h9v9h-9zM456 120h9v9h-9zM24 132h9v9h-9zM36 132h9v9h-9zM48 132h9v9h-9zM60 132h9v9h-9zM72 132h9v9h-9zM84 132h9v9h-9zM96 132h9v9h-9zM108 132h9v9h-9zM120 132h9v9h-9zM132 132h9v9h-9zM144 132h9v9h-9zM156 132h9v9h-9zM168 132h9v9h-9zM180 132h9v9h-9zM192 132h9v9h-9zM204 132h9v9h-9zM264 132h9v9h-9zM276 132h9v9h-9zM288 132h9v9h-9zM300 132h9v9h-9zM312 132h9v9h-9zM384 132h9v9h-9zM396 132h9v9h-9zM408 132h9v9h-9zM420 132h9v9h-9zM432 132h9v9h-9zM444 132h9v9h-9zM456 132h9v9h-9zM468 132h9v9h-9zM24 144h9v9h-9zM36 144h9v9h-9zM48 144h9v9h-9zM60 144h9v9h-9zM72 144h9v9h-9zM108 144h9v9h-9zM120 144h9v9h-9zM132 144h9v9h-9zM144 144h9v9h-9zM300 144h9v9h-9zM312 144h9v9h-9zM324 144h9v9h-9zM336 144h9v9h-9zM360 144h9v9h-9zM372 144h9v9h-9zM384 144h9v9h-9zM396 144h9v9h-9zM408 144h9v9h-9zM420 144h9v9h-9zM432 144h9v9h-9zM444 144h9v9h-9zM456 144h9v9h-9zM468 144h9v9h-9zM24 156h9v9h-9zM36 156h9v9h-9zM48 156h9v9h-9zM60 156h9v9h-9zM84 156h9v9h-9zM108 156h9v9h-9zM120 156h9v9h-9zM132 156h9v9h-9zM144 156h9v9h-9zM156 156h9v9h-9zM168 156h9v9h-9zM180 156h9v9h-9zM192 156h9v9h-9zM204 156h9v9h-9zM216 156h9v9h-9zM228 156h9v9h-9zM300 156h9v9h-9zM312 156h9v9h-9zM324 156h9v9h-9zM336 156h9v9h-9zM360 156h9v9h-9zM372 156h9v9h-9zM384 156h9v9h-9zM396 156h9v9h-9zM408 156h9v9h-9zM432 156h9v9h-9zM444 156h9v9h-9zM456 156h9v9h-9zM468 156h9v9h-9zM24 168h9v9h-9zM36 168h9v9h-9zM48 168h9v9h-9zM72 168h9v9h-9zM84 168h9v9h-9zM96 168h9v9h-9zM108 168h9v9h-9zM120 168h9v9h-9zM132 168h9v9h-9zM144 168h9v9h-9zM156 168h9v9h-9zM168 168h9v9h-9zM180 168h9v9h-9zM192 168h9v9h-9zM204 168h9v9h-9zM216 168h9v9h-9zM228 168h9v9h-9zM288 168h9v9h-9zM300 168h9v9h-9zM312 168h9v9h-9zM324 168h9v9h-9zM336 168h9v9h-9zM360 168h9v9h-9zM372 168h9v9h-9zM384 168h9v9h-9zM396 168h9v9h-9zM408 168h9v9h-9zM420 168h9v9h-9zM432 168h9v9h-9zM444 168h9v9h-9zM456 168h9v9h-9zM468 168h9v9h-9zM24 180h9v9h-9zM36 180h9v9h-9zM60 180h9v9h-9zM72 180h9v9h-9zM84 180h9v9h-9zM96 180h9v9h-9zM108 180h9v9h-9zM120 180h9v9h-9zM132 180h9v9h-9zM144 180h9v9h-9zM156 180h9v9h-9zM168 180h9v9h-9zM180 180h9v9h-9zM192 180h9v9h-9zM204 180h9v9h-9zM216 180h9v9h-9zM228 180h9v9h-9zM252 180h9v9h-9zM264 180h9v9h-9zM276 180h9v9h-9zM288 180h9v9h-9zM300 180h9v9h-9zM312 180h9v9h-9zM324 180h9v9h-9zM336 180h9v9h-9zM348 180h9v9h-9zM360 180h9v9h-9zM372 180h9v9h-9zM384 180h9v9h-9zM396 180h9v9h-9zM24 192h9v9h-9zM48 192h9v9h-9zM60 192h9v9h-9zM72 192h9v9h-9zM84 192h9v9h-9zM108 192h9v9h-9zM120 192h9v9h-9zM216 192h9v9h-9zM228 192h9v9h-9zM252 192h9v9h-9zM264 192h9v9h-9zM276 192h9v9h-9zM288 192h9v9h-9zM300 192h9v9h-9zM348 192h9v9h-9zM360 192h9v9h-9zM372 192h9v9h-9zM384 192h9v9h-9zM396 192h9v9h-9zM36 204h9v9h-9zM48 204h9v9h-9zM60 204h9v9h-9zM72 204h9v9h-9zM84 204h9v9h-9zM108 204h9v9h-9zM120 204h9v9h-9zM144 204h9v9h-9zM156 204h9v9h-9zM180 204h9v9h-9zM192 204h9v9h-9zM204 204h9v9h-9zM216 204h9v9h-9zM228 204h9v9h-9zM240 204h9v9h-9zM252 204h9v9h-9zM264 204h9v9h-9zM276 204h9v9h-9zM288 204h9v9h-9zM300 204h9v9h-9zM324 204h9v9h-9zM336 204h9v9h-9zM348 204h9v9h-9zM360 204h9v9h-9zM372 204h9v9h-9zM384 204h9v9h-9zM396 204h9v9h-9zM420 204h9v9h-9zM432 204h9v9h-9zM444 204h9v9h-9zM456 204h9v9h-9zM468 204h9v9h-9zM24 216h9v9h-9zM36 216h9v9h-9zM48 216h9v9h-9zM60 216h9v9h-9zM72 216h9v9h-9zM84 216h9v9h-9zM108 216h9v9h-9zM120 216h9v9h-9zM132 216h9v9h-9zM144 216h9v9h-9zM156 216h9v9h-9zM168 216h9v9h-9zM180 216h9v9h-9zM192 216h9v9h-9zM204 216h9v9h-9zM216 216h9v9h-9zM228 216h9v9h-9zM240 216h9v9h-9zM252 216h9v9h-9zM264 216h9v9h-9zM276 216h9v9h-9zM288 216h9v9h-9zM300 216h9v9h-9zM324 216h9v9h-9zM336 216h9v9h-9zM348 216h9v9h-9zM360 216h9v9h-9zM372 216h9v9h-9zM384 216h9v9h-9zM396 216h9v9h-9zM444 216h9v9h-9zM456 216h9v9h-9zM468 216h9v9h-9zM24 228h9v9h-9zM48 228h9v9h-9zM60 228h9v9h-9zM72 228h9v9h-9zM84 228h9v9h-9zM108 228h9v9h-9zM120 228h9v9h-9zM132 228h9v9h-9zM144 228h9v9h-9zM168 228h9v9h-9zM180 228h9v9h-9zM192 228h9v9h-9zM204 228h9v9h-9zM216 228h9v9h-9zM228 228h9v9h-9zM240 228h9v9h-9zM252 228h9v9h-9zM264 228h9v9h-9zM276 228h9v9h-9zM288 228h9v9h-9zM300 228h9v9h-9zM324 228h9v9h-9zM336 228h9v9h-9zM348 228h9v9h-9zM360 228h9v9h-9zM372 228h9v9h-9zM384 228h9v9h-9zM396 228h9v9h-9zM444 228h9v9h-9zM468 228h9v9h-9z"><title>Floor</title></path>
+<path class="t k-e1 k-en" fill="#ef8fc0" stroke="#ef8fc0" d="M456 12h9v9h-9zM36 228h9v9h-9zM456 228h9v9h-9z"><title>Enemy spawn · The Pirate</title></path>
+<path class="t k-o1" fill="#f17306" stroke="#f17306" d="M324 96h9v9h-9z"><title>Inverted Stop Sign</title></path>
+<path class="t k-o2" fill="#a4e590" stroke="#a4e590" d="M384 12h9v9h-9zM396 12h9v9h-9zM408 12h9v9h-9zM420 12h9v9h-9zM432 12h9v9h-9zM444 12h9v9h-9zM468 12h9v9h-9zM384 24h9v9h-9zM396 24h9v9h-9zM408 24h9v9h-9zM420 24h9v9h-9zM432 24h9v9h-9zM444 24h9v9h-9zM456 24h9v9h-9zM468 24h9v9h-9zM372 36h9v9h-9zM384 36h9v9h-9zM396 36h9v9h-9zM408 36h9v9h-9zM420 36h9v9h-9zM432 36h9v9h-9zM444 36h9v9h-9zM456 36h9v9h-9zM468 36h9v9h-9zM372 48h9v9h-9zM384 48h9v9h-9zM396 48h9v9h-9zM408 48h9v9h-9zM420 48h9v9h-9zM432 48h9v9h-9zM444 48h9v9h-9zM456 48h9v9h-9zM468 48h9v9h-9zM384 60h9v9h-9zM396 60h9v9h-9zM408 60h9v9h-9zM420 60h9v9h-9zM432 60h9v9h-9zM444 60h9v9h-9zM456 60h9v9h-9zM468 60h9v9h-9zM384 72h9v9h-9zM396 72h9v9h-9zM408 72h9v9h-9zM420 72h9v9h-9zM432 72h9v9h-9zM444 72h9v9h-9zM456 72h9v9h-9zM468 72h9v9h-9zM432 84h9v9h-9zM444 84h9v9h-9zM456 84h9v9h-9z"><title>False Exterior</title></path>
+<path class="t k-o3" fill="#c098fb" stroke="#c098fb" d="M36 24h9v9h-9zM72 24h9v9h-9zM60 48h9v9h-9zM24 60h9v9h-9zM72 72h9v9h-9zM312 72h9v9h-9zM120 108h9v9h-9zM468 120h9v9h-9zM288 156h9v9h-9zM420 156h9v9h-9zM156 228h9v9h-9z"><title>Chair</title></path>
+<path class="t k-o4" fill="#2dedf9" stroke="#2dedf9" d="M180 0h9v9h-9zM192 0h9v9h-9zM228 240h9v9h-9zM240 240h9v9h-9z"><title>Door</title></path>
+<path class="t k-o5" fill="#b3816a" stroke="#b3816a" d="M276 24h9v9h-9zM288 24h9v9h-9zM300 24h9v9h-9zM312 24h9v9h-9zM108 36h9v9h-9zM120 36h9v9h-9zM132 36h9v9h-9zM144 36h9v9h-9zM276 36h9v9h-9zM288 36h9v9h-9zM300 36h9v9h-9zM312 36h9v9h-9zM108 48h9v9h-9zM120 48h9v9h-9zM132 48h9v9h-9zM144 48h9v9h-9zM108 60h9v9h-9zM120 60h9v9h-9zM132 60h9v9h-9zM144 60h9v9h-9zM108 72h9v9h-9zM120 72h9v9h-9zM132 72h9v9h-9zM144 72h9v9h-9zM216 132h9v9h-9zM228 132h9v9h-9zM240 132h9v9h-9zM252 156h9v9h-9zM264 156h9v9h-9zM276 156h9v9h-9zM252 168h9v9h-9zM264 168h9v9h-9zM276 168h9v9h-9zM420 216h9v9h-9zM432 216h9v9h-9zM420 228h9v9h-9zM432 228h9v9h-9z"><title>Pile of Furniture</title></path>
+<path class="t k-o6" fill="#e3dcca" stroke="#e3dcca" d="M252 24h9v9h-9zM84 36h9v9h-9zM252 36h9v9h-9zM84 48h9v9h-9zM252 84h9v9h-9zM144 96h9v9h-9zM156 96h9v9h-9zM168 96h9v9h-9zM252 96h9v9h-9zM48 108h9v9h-9zM60 108h9v9h-9zM252 108h9v9h-9zM252 120h9v9h-9zM156 144h9v9h-9zM168 144h9v9h-9zM180 144h9v9h-9zM192 144h9v9h-9zM348 144h9v9h-9zM348 156h9v9h-9zM348 168h9v9h-9zM96 192h9v9h-9zM144 192h9v9h-9zM156 192h9v9h-9zM96 204h9v9h-9zM312 204h9v9h-9zM312 216h9v9h-9zM312 228h9v9h-9z"><title>Half-Wall</title></path>
+<path class="t k-o7" fill="#98af9b" stroke="#98af9b" d="M420 180h9v9h-9zM432 180h9v9h-9zM444 180h9v9h-9zM456 180h9v9h-9zM468 180h9v9h-9zM420 192h9v9h-9zM432 192h9v9h-9zM444 192h9v9h-9zM456 192h9v9h-9zM468 192h9v9h-9z"><title>Couches</title></path>
+<path class="t k-o8" fill="#878a90" stroke="#878a90" d="M168 0h9v9h-9zM204 0h9v9h-9zM372 0h9v9h-9zM384 0h9v9h-9zM396 0h9v9h-9zM408 0h9v9h-9zM420 0h9v9h-9zM432 0h9v9h-9zM444 0h9v9h-9zM456 0h9v9h-9zM468 0h9v9h-9zM480 0h9v9h-9zM12 12h9v9h-9zM24 12h9v9h-9zM36 12h9v9h-9zM48 12h9v9h-9zM60 12h9v9h-9zM72 12h9v9h-9zM84 12h9v9h-9zM96 12h9v9h-9zM108 12h9v9h-9zM120 12h9v9h-9zM132 12h9v9h-9zM144 12h9v9h-9zM156 12h9v9h-9zM168 12h9v9h-9zM204 12h9v9h-9zM216 12h9v9h-9zM228 12h9v9h-9zM240 12h9v9h-9zM252 12h9v9h-9zM264 12h9v9h-9zM276 12h9v9h-9zM288 12h9v9h-9zM300 12h9v9h-9zM312 12h9v9h-9zM324 12h9v9h-9zM336 12h9v9h-9zM348 12h9v9h-9zM360 12h9v9h-9zM372 12h9v9h-9zM480 12h9v9h-9zM12 24h9v9h-9zM84 24h9v9h-9zM324 24h9v9h-9zM372 24h9v9h-9zM480 24h9v9h-9zM12 36h9v9h-9zM324 36h9v9h-9zM480 36h9v9h-9zM12 48h9v9h-9zM204 48h9v9h-9zM324 48h9v9h-9zM480 48h9v9h-9zM12 60h9v9h-9zM84 60h9v9h-9zM204 60h9v9h-9zM324 60h9v9h-9zM372 60h9v9h-9zM480 60h9v9h-9zM12 72h9v9h-9zM84 72h9v9h-9zM204 72h9v9h-9zM324 72h9v9h-9zM372 72h9v9h-9zM480 72h9v9h-9zM12 84h9v9h-9zM204 84h9v9h-9zM372 84h9v9h-9zM384 84h9v9h-9zM396 84h9v9h-9zM408 84h9v9h-9zM420 84h9v9h-9zM468 84h9v9h-9zM480 84h9v9h-9zM12 96h9v9h-9zM180 96h9v9h-9zM192 96h9v9h-9zM204 96h9v9h-9zM216 96h9v9h-9zM408 96h9v9h-9zM480 96h9v9h-9zM12 108h9v9h-9zM24 108h9v9h-9zM36 108h9v9h-9zM72 108h9v9h-9zM84 108h9v9h-9zM408 108h9v9h-9zM480 108h9v9h-9zM12 120h9v9h-9zM480 120h9v9h-9zM12 132h9v9h-9zM252 132h9v9h-9zM324 132h9v9h-9zM336 132h9v9h-9zM348 132h9v9h-9zM360 132h9v9h-9zM372 132h9v9h-9zM480 132h9v9h-9zM12 144h9v9h-9zM84 144h9v9h-9zM96 144h9v9h-9zM204 144h9v9h-9zM216 144h9v9h-9zM228 144h9v9h-9zM240 144h9v9h-9zM252 144h9v9h-9zM264 144h9v9h-9zM276 144h9v9h-9zM288 144h9v9h-9zM480 144h9v9h-9zM12 156h9v9h-9zM72 156h9v9h-9zM96 156h9v9h-9zM240 156h9v9h-9zM480 156h9v9h-9zM12 168h9v9h-9zM60 168h9v9h-9zM240 168h9v9h-9zM480 168h9v9h-9zM12 180h9v9h-9zM48 180h9v9h-9zM240 180h9v9h-9zM408 180h9v9h-9zM480 180h9v9h-9zM12 192h9v9h-9zM36 192h9v9h-9zM132 192h9v9h-9zM168 192h9v9h-9zM180 192h9v9h-9zM192 192h9v9h-9zM204 192h9v9h-9zM240 192h9v9h-9zM312 192h9v9h-9zM324 192h9v9h-9zM336 192h9v9h-9zM408 192h9v9h-9zM480 192h9v9h-9zM12 204h9v9h-9zM24 204h9v9h-9zM132 204h9v9h-9zM168 204h9v9h-9zM408 204h9v9h-9zM480 204h9v9h-9zM12 216h9v9h-9zM96 216h9v9h-9zM408 216h9v9h-9zM480 216h9v9h-9zM12 228h9v9h-9zM96 228h9v9h-9zM408 228h9v9h-9zM480 228h9v9h-9zM12 240h9v9h-9zM24 240h9v9h-9zM36 240h9v9h-9zM48 240h9v9h-9zM60 240h9v9h-9zM72 240h9v9h-9zM84 240h9v9h-9zM96 240h9v9h-9zM108 240h9v9h-9zM120 240h9v9h-9zM132 240h9v9h-9zM144 240h9v9h-9zM156 240h9v9h-9zM168 240h9v9h-9zM180 240h9v9h-9zM192 240h9v9h-9zM204 240h9v9h-9zM216 240h9v9h-9zM252 240h9v9h-9zM264 240h9v9h-9zM276 240h9v9h-9zM288 240h9v9h-9zM300 240h9v9h-9zM312 240h9v9h-9zM324 240h9v9h-9zM336 240h9v9h-9zM348 240h9v9h-9zM360 240h9v9h-9zM372 240h9v9h-9zM384 240h9v9h-9zM396 240h9v9h-9zM408 240h9v9h-9zM420 240h9v9h-9zM432 240h9v9h-9zM444 240h9v9h-9zM456 240h9v9h-9zM468 240h9v9h-9zM480 240h9v9h-9z"><title>Wall</title></path>
+</g>
+</g>
+<path class="bf-edge" d="M168 0H216M372 0H492M12 12H168M216 12H372M12 252H492M12 12V252M168 0V12M216 0V12M372 0V12M492 0V252"><title>Sealed: the map ends here</title></path>
+<g class="bf-marks" aria-hidden="true" transform="translate(6 8)">
+<g class="k-e1 k-en" fill="#0b0d10"><text x="456" y="12">!</text><text x="36 456" y="228">!!</text></g>
+<g class="k-o1" fill="#0b0d10"><text x="324" y="96">S</text></g>
+<g class="k-o2" fill="#0b0d10"><text x="420" y="48">E</text></g>
+<g class="k-o3" fill="#0b0d10"><text x="36 72" y="24">CC</text><text x="60" y="48">C</text><text x="24" y="60">C</text><text x="72 312" y="72">CC</text><text x="120" y="108">C</text><text x="468" y="120">C</text><text x="288 420" y="156">CC</text><text x="156" y="228">C</text></g>
+<g class="k-o4" fill="#0b0d10"><text class="two" x="180" y="0">D¹</text><text class="two" x="228" y="240">D²</text></g>
+<g class="k-o5" fill="#0b0d10"><text x="288" y="24">F</text><text x="120" y="48">F</text><text x="228" y="132">F</text><text x="264" y="156">F</text><text x="420" y="216">F</text></g>
+<g class="k-o6" fill="#0b0d10"><text x="252" y="24">H</text><text x="84" y="36">H</text><text x="156 252" y="96">HH</text><text x="48" y="108">H</text><text x="168" y="144">H</text><text x="348" y="156">H</text><text x="96 144" y="192">HH</text><text x="312" y="216">H</text></g>
+<g class="k-o7" fill="#0b0d10"><text class="two" x="444" y="180">Co</text></g>
+</g>
+</svg>
+</div></div>
+<div class="bf-floor f2" style="--cols:42"><div class="bf-scroll">
+<svg class="bf-svg" viewBox="-1 -1 506 254" role="img" aria-label="Floor 2 · The Street, 42 by 21 panels" preserveAspectRatio="xMidYMid meet">
+<g id="bf-f2">
+<g transform="translate(1.5 1.5)">
+<path class="t k-fl" fill="#2a3340" stroke="#2a3340" d="M12 60h9v9h-9zM24 60h9v9h-9zM36 60h9v9h-9zM48 60h9v9h-9zM60 60h9v9h-9zM120 60h9v9h-9zM132 60h9v9h-9zM144 60h9v9h-9zM156 60h9v9h-9zM168 60h9v9h-9zM180 60h9v9h-9zM192 60h9v9h-9zM204 60h9v9h-9zM216 60h9v9h-9zM228 60h9v9h-9zM300 60h9v9h-9zM312 60h9v9h-9zM324 60h9v9h-9zM336 60h9v9h-9zM348 60h9v9h-9zM360 60h9v9h-9zM372 60h9v9h-9zM384 60h9v9h-9zM396 60h9v9h-9zM408 60h9v9h-9zM420 60h9v9h-9zM432 60h9v9h-9zM444 60h9v9h-9zM456 60h9v9h-9zM468 60h9v9h-9zM480 60h9v9h-9zM12 72h9v9h-9zM24 72h9v9h-9zM36 72h9v9h-9zM48 72h9v9h-9zM60 72h9v9h-9zM72 72h9v9h-9zM84 72h9v9h-9zM96 72h9v9h-9zM108 72h9v9h-9zM120 72h9v9h-9zM132 72h9v9h-9zM144 72h9v9h-9zM156 72h9v9h-9zM168 72h9v9h-9zM180 72h9v9h-9zM192 72h9v9h-9zM204 72h9v9h-9zM216 72h9v9h-9zM228 72h9v9h-9zM300 72h9v9h-9zM312 72h9v9h-9zM324 72h9v9h-9zM372 72h9v9h-9zM384 72h9v9h-9zM396 72h9v9h-9zM408 72h9v9h-9zM420 72h9v9h-9zM432 72h9v9h-9zM444 72h9v9h-9zM456 72h9v9h-9zM468 72h9v9h-9zM480 72h9v9h-9zM12 84h9v9h-9zM36 84h9v9h-9zM60 84h9v9h-9zM72 84h9v9h-9zM84 84h9v9h-9zM96 84h9v9h-9zM144 84h9v9h-9zM156 84h9v9h-9zM168 84h9v9h-9zM180 84h9v9h-9zM192 84h9v9h-9zM204 84h9v9h-9zM216 84h9v9h-9zM228 84h9v9h-9zM240 84h9v9h-9zM252 84h9v9h-9zM264 84h9v9h-9zM276 84h9v9h-9zM288 84h9v9h-9zM300 84h9v9h-9zM312 84h9v9h-9zM324 84h9v9h-9zM372 84h9v9h-9zM384 84h9v9h-9zM396 84h9v9h-9zM408 84h9v9h-9zM420 84h9v9h-9zM432 84h9v9h-9zM456 84h9v9h-9zM480 84h9v9h-9zM12 96h9v9h-9zM24 96h9v9h-9zM36 96h9v9h-9zM48 96h9v9h-9zM60 96h9v9h-9zM72 96h9v9h-9zM84 96h9v9h-9zM96 96h9v9h-9zM144 96h9v9h-9zM156 96h9v9h-9zM168 96h9v9h-9zM180 96h9v9h-9zM192 96h9v9h-9zM204 96h9v9h-9zM216 96h9v9h-9zM228 96h9v9h-9zM240 96h9v9h-9zM252 96h9v9h-9zM264 96h9v9h-9zM276 96h9v9h-9zM288 96h9v9h-9zM300 96h9v9h-9zM312 96h9v9h-9zM324 96h9v9h-9zM372 96h9v9h-9zM384 96h9v9h-9zM396 96h9v9h-9zM408 96h9v9h-9zM420 96h9v9h-9zM432 96h9v9h-9zM444 96h9v9h-9zM456 96h9v9h-9zM468 96h9v9h-9zM480 96h9v9h-9zM12 108h9v9h-9zM24 108h9v9h-9zM36 108h9v9h-9zM48 108h9v9h-9zM60 108h9v9h-9zM72 108h9v9h-9zM84 108h9v9h-9zM96 108h9v9h-9zM144 108h9v9h-9zM156 108h9v9h-9zM168 108h9v9h-9zM180 108h9v9h-9zM192 108h9v9h-9zM204 108h9v9h-9zM216 108h9v9h-9zM228 108h9v9h-9zM240 108h9v9h-9zM252 108h9v9h-9zM264 108h9v9h-9zM276 108h9v9h-9zM288 108h9v9h-9zM300 108h9v9h-9zM312 108h9v9h-9zM324 108h9v9h-9zM372 108h9v9h-9zM384 108h9v9h-9zM396 108h9v9h-9zM408 108h9v9h-9zM420 108h9v9h-9zM432 108h9v9h-9zM444 108h9v9h-9zM456 108h9v9h-9zM468 108h9v9h-9zM480 108h9v9h-9zM12 120h9v9h-9zM36 120h9v9h-9zM60 120h9v9h-9zM72 120h9v9h-9zM84 120h9v9h-9zM96 120h9v9h-9zM144 120h9v9h-9zM156 120h9v9h-9zM168 120h9v9h-9zM180 120h9v9h-9zM192 120h9v9h-9zM204 120h9v9h-9zM216 120h9v9h-9zM228 120h9v9h-9zM240 120h9v9h-9zM252 120h9v9h-9zM264 120h9v9h-9zM276 120h9v9h-9zM288 120h9v9h-9zM300 120h9v9h-9zM312 120h9v9h-9zM324 120h9v9h-9zM372 120h9v9h-9zM384 120h9v9h-9zM396 120h9v9h-9zM408 120h9v9h-9zM420 120h9v9h-9zM432 120h9v9h-9zM456 120h9v9h-9zM480 120h9v9h-9zM12 132h9v9h-9zM24 132h9v9h-9zM36 132h9v9h-9zM48 132h9v9h-9zM60 132h9v9h-9zM72 132h9v9h-9zM84 132h9v9h-9zM96 132h9v9h-9zM144 132h9v9h-9zM156 132h9v9h-9zM168 132h9v9h-9zM180 132h9v9h-9zM192 132h9v9h-9zM204 132h9v9h-9zM252 132h9v9h-9zM264 132h9v9h-9zM276 132h9v9h-9zM288 132h9v9h-9zM300 132h9v9h-9zM312 132h9v9h-9zM324 132h9v9h-9zM336 132h9v9h-9zM348 132h9v9h-9zM360 132h9v9h-9zM372 132h9v9h-9zM384 132h9v9h-9zM396 132h9v9h-9zM408 132h9v9h-9zM420 132h9v9h-9zM432 132h9v9h-9zM444 132h9v9h-9zM456 132h9v9h-9zM468 132h9v9h-9zM480 132h9v9h-9zM12 144h9v9h-9zM24 144h9v9h-9zM36 144h9v9h-9zM48 144h9v9h-9zM60 144h9v9h-9zM72 144h9v9h-9zM84 144h9v9h-9zM96 144h9v9h-9zM144 144h9v9h-9zM156 144h9v9h-9zM168 144h9v9h-9zM180 144h9v9h-9zM192 144h9v9h-9zM204 144h9v9h-9zM252 144h9v9h-9zM264 144h9v9h-9zM276 144h9v9h-9zM288 144h9v9h-9zM300 144h9v9h-9zM312 144h9v9h-9zM324 144h9v9h-9zM336 144h9v9h-9zM348 144h9v9h-9zM360 144h9v9h-9zM372 144h9v9h-9zM384 144h9v9h-9zM432 144h9v9h-9zM444 144h9v9h-9zM456 144h9v9h-9zM468 144h9v9h-9zM480 144h9v9h-9zM12 156h9v9h-9zM36 156h9v9h-9zM60 156h9v9h-9zM72 156h9v9h-9zM84 156h9v9h-9zM96 156h9v9h-9zM108 156h9v9h-9zM120 156h9v9h-9zM132 156h9v9h-9zM144 156h9v9h-9zM156 156h9v9h-9zM168 156h9v9h-9zM180 156h9v9h-9zM192 156h9v9h-9zM204 156h9v9h-9zM252 156h9v9h-9zM264 156h9v9h-9zM276 156h9v9h-9zM288 156h9v9h-9zM300 156h9v9h-9zM312 156h9v9h-9zM324 156h9v9h-9zM336 156h9v9h-9zM348 156h9v9h-9zM360 156h9v9h-9zM372 156h9v9h-9zM384 156h9v9h-9zM432 156h9v9h-9zM456 156h9v9h-9zM480 156h9v9h-9zM12 168h9v9h-9zM24 168h9v9h-9zM36 168h9v9h-9zM48 168h9v9h-9zM60 168h9v9h-9zM72 168h9v9h-9zM84 168h9v9h-9zM96 168h9v9h-9zM108 168h9v9h-9zM120 168h9v9h-9zM132 168h9v9h-9zM144 168h9v9h-9zM156 168h9v9h-9zM168 168h9v9h-9zM180 168h9v9h-9zM192 168h9v9h-9zM204 168h9v9h-9zM216 168h9v9h-9zM228 168h9v9h-9zM240 168h9v9h-9zM252 168h9v9h-9zM264 168h9v9h-9zM276 168h9v9h-9zM288 168h9v9h-9zM300 168h9v9h-9zM312 168h9v9h-9zM324 168h9v9h-9zM336 168h9v9h-9zM348 168h9v9h-9zM360 168h9v9h-9zM372 168h9v9h-9zM384 168h9v9h-9zM432 168h9v9h-9zM444 168h9v9h-9zM456 168h9v9h-9zM468 168h9v9h-9zM480 168h9v9h-9zM12 180h9v9h-9zM24 180h9v9h-9zM36 180h9v9h-9zM48 180h9v9h-9zM60 180h9v9h-9zM72 180h9v9h-9zM228 180h9v9h-9zM240 180h9v9h-9zM252 180h9v9h-9zM264 180h9v9h-9zM276 180h9v9h-9zM288 180h9v9h-9zM300 180h9v9h-9zM372 180h9v9h-9zM384 180h9v9h-9zM396 180h9v9h-9zM408 180h9v9h-9zM420 180h9v9h-9zM432 180h9v9h-9zM444 180h9v9h-9zM456 180h9v9h-9zM468 180h9v9h-9zM480 180h9v9h-9z"><title>Floor</title></path>
+<path class="t k-sa" fill="#3e76fd" stroke="#3e76fd" d="M24 84h9v9h-9zM48 84h9v9h-9zM24 120h9v9h-9zM48 120h9v9h-9zM24 156h9v9h-9zM48 156h9v9h-9z"><title>Spawn point · Team A</title></path>
+<path class="t k-sb" fill="#e3002f" stroke="#e3002f" d="M444 84h9v9h-9zM468 84h9v9h-9zM444 120h9v9h-9zM468 120h9v9h-9zM444 156h9v9h-9zM468 156h9v9h-9z"><title>Spawn point · Team B</title></path>
+<path class="t k-o4" fill="#2dedf9" stroke="#2dedf9" d="M216 48h9v9h-9zM228 48h9v9h-9zM288 192h9v9h-9zM300 192h9v9h-9z"><title>Door</title></path>
+<path class="t k-o5" fill="#b3816a" stroke="#b3816a" d="M72 60h9v9h-9zM84 60h9v9h-9zM96 60h9v9h-9zM108 60h9v9h-9zM240 60h9v9h-9zM252 60h9v9h-9zM264 60h9v9h-9zM276 60h9v9h-9zM288 60h9v9h-9zM240 72h9v9h-9zM252 72h9v9h-9zM264 72h9v9h-9zM276 72h9v9h-9zM288 72h9v9h-9zM336 72h9v9h-9zM348 72h9v9h-9zM360 72h9v9h-9zM108 84h9v9h-9zM120 84h9v9h-9zM132 84h9v9h-9zM336 84h9v9h-9zM348 84h9v9h-9zM360 84h9v9h-9zM108 96h9v9h-9zM120 96h9v9h-9zM132 96h9v9h-9zM336 96h9v9h-9zM348 96h9v9h-9zM360 96h9v9h-9zM108 108h9v9h-9zM120 108h9v9h-9zM132 108h9v9h-9zM336 108h9v9h-9zM348 108h9v9h-9zM360 108h9v9h-9zM108 120h9v9h-9zM120 120h9v9h-9zM132 120h9v9h-9zM336 120h9v9h-9zM348 120h9v9h-9zM360 120h9v9h-9zM108 132h9v9h-9zM120 132h9v9h-9zM132 132h9v9h-9zM216 132h9v9h-9zM228 132h9v9h-9zM240 132h9v9h-9zM108 144h9v9h-9zM120 144h9v9h-9zM132 144h9v9h-9zM216 144h9v9h-9zM228 144h9v9h-9zM240 144h9v9h-9zM396 144h9v9h-9zM408 144h9v9h-9zM420 144h9v9h-9zM216 156h9v9h-9zM228 156h9v9h-9zM240 156h9v9h-9zM396 156h9v9h-9zM408 156h9v9h-9zM420 156h9v9h-9zM396 168h9v9h-9zM408 168h9v9h-9zM420 168h9v9h-9zM84 180h9v9h-9zM96 180h9v9h-9zM108 180h9v9h-9zM120 180h9v9h-9zM132 180h9v9h-9zM144 180h9v9h-9zM156 180h9v9h-9zM168 180h9v9h-9zM180 180h9v9h-9zM192 180h9v9h-9zM204 180h9v9h-9zM216 180h9v9h-9zM312 180h9v9h-9zM324 180h9v9h-9zM336 180h9v9h-9zM348 180h9v9h-9zM360 180h9v9h-9z"><title>Pile of Furniture</title></path>
+<path class="t k-o8" fill="#878a90" stroke="#878a90" d="M0 48h9v9h-9zM12 48h9v9h-9zM24 48h9v9h-9zM36 48h9v9h-9zM48 48h9v9h-9zM60 48h9v9h-9zM72 48h9v9h-9zM84 48h9v9h-9zM96 48h9v9h-9zM108 48h9v9h-9zM120 48h9v9h-9zM132 48h9v9h-9zM144 48h9v9h-9zM156 48h9v9h-9zM168 48h9v9h-9zM180 48h9v9h-9zM192 48h9v9h-9zM204 48h9v9h-9zM240 48h9v9h-9zM252 48h9v9h-9zM264 48h9v9h-9zM276 48h9v9h-9zM288 48h9v9h-9zM300 48h9v9h-9zM312 48h9v9h-9zM324 48h9v9h-9zM336 48h9v9h-9zM348 48h9v9h-9zM360 48h9v9h-9zM372 48h9v9h-9zM384 48h9v9h-9zM396 48h9v9h-9zM408 48h9v9h-9zM420 48h9v9h-9zM432 48h9v9h-9zM444 48h9v9h-9zM456 48h9v9h-9zM468 48h9v9h-9zM480 48h9v9h-9zM492 48h9v9h-9zM0 60h9v9h-9zM492 60h9v9h-9zM0 72h9v9h-9zM492 72h9v9h-9zM0 84h9v9h-9zM492 84h9v9h-9zM0 96h9v9h-9zM492 96h9v9h-9zM0 108h9v9h-9zM492 108h9v9h-9zM0 120h9v9h-9zM492 120h9v9h-9zM0 132h9v9h-9zM492 132h9v9h-9zM0 144h9v9h-9zM492 144h9v9h-9zM0 156h9v9h-9zM492 156h9v9h-9zM0 168h9v9h-9zM492 168h9v9h-9zM0 180h9v9h-9zM492 180h9v9h-9zM0 192h9v9h-9zM12 192h9v9h-9zM24 192h9v9h-9zM36 192h9v9h-9zM48 192h9v9h-9zM60 192h9v9h-9zM72 192h9v9h-9zM84 192h9v9h-9zM96 192h9v9h-9zM108 192h9v9h-9zM120 192h9v9h-9zM132 192h9v9h-9zM144 192h9v9h-9zM156 192h9v9h-9zM168 192h9v9h-9zM180 192h9v9h-9zM192 192h9v9h-9zM204 192h9v9h-9zM216 192h9v9h-9zM228 192h9v9h-9zM240 192h9v9h-9zM252 192h9v9h-9zM264 192h9v9h-9zM276 192h9v9h-9zM312 192h9v9h-9zM324 192h9v9h-9zM336 192h9v9h-9zM348 192h9v9h-9zM360 192h9v9h-9zM372 192h9v9h-9zM384 192h9v9h-9zM396 192h9v9h-9zM408 192h9v9h-9zM420 192h9v9h-9zM432 192h9v9h-9zM444 192h9v9h-9zM456 192h9v9h-9zM468 192h9v9h-9zM480 192h9v9h-9zM492 192h9v9h-9z"><title>Wall</title></path>
+</g>
+</g>
+<path class="bf-edge" d="M0 48H504M0 204H504M0 48V204M504 48V204"><title>Sealed: the map ends here</title></path>
+<g class="bf-marks" aria-hidden="true" transform="translate(6 8)">
+<g class="k-sa" fill="#0b0d10"><text x="24 48" y="84">AA</text><text x="24 48" y="120">AA</text><text x="24 48" y="156">AA</text></g>
+<g class="k-sb" fill="#ffffff"><text x="444 468" y="84">BB</text><text x="444 468" y="120">BB</text><text x="444 468" y="156">BB</text></g>
+<g class="k-o4" fill="#0b0d10"><text class="two" x="216" y="48">D¹</text><text class="two" x="288" y="192">D²</text></g>
+<g class="k-o5" fill="#0b0d10"><text x="84 264" y="60">FF</text><text x="348" y="96">F</text><text x="120" y="108">F</text><text x="228" y="144">F</text><text x="408" y="156">F</text><text x="144 336" y="180">FF</text></g>
+</g>
+</svg>
+</div></div>
+</div>
+<div class="bf-keys"><span class="bf-key" data-k="sa"><span class="bf-lt" style="--c:#3e76fd;--i:#0b0d10" aria-hidden="true">A</span>Spawn point · Team A</span><span class="bf-key" data-k="sb"><span class="bf-lt" style="--c:#e3002f;--i:#ffffff" aria-hidden="true">B</span>Spawn point · Team B</span><span class="bf-key" data-k="en"><span class="bf-lt" style="--c:#ef8fc0;--i:#0b0d10" aria-hidden="true">!</span>Enemy spawn</span></div>
+<p class="bf-keynote">A small number beside a letter pairs the Access Points that lead to each other.</p>
+</div>
+<aside class="bf-insp has-2">
+<section class="bf-panel bf-on"><h2>On this map <span>8</span></h2>
+<ul class="bf-list">
+<li><a class="bf-row" href="#inverted-stop-sign" data-k="o1"><span class="bf-lt" style="--c:#f17306;--i:#0b0d10" aria-hidden="true">S</span><span class="n">Inverted Stop Sign</span><span class="k">Hazard</span><span class="c">× 1</span></a></li>
+<li><a class="bf-row" href="#false-exterior" data-k="o2"><span class="bf-lt" style="--c:#a4e590;--i:#0b0d10" aria-hidden="true">E</span><span class="n">False Exterior</span><span class="k">Special Tile</span><span class="c">× 52</span></a></li>
+<li><a class="bf-row" href="#chair" data-k="o3"><span class="bf-lt" style="--c:#c098fb;--i:#0b0d10" aria-hidden="true">C</span><span class="n">Chair</span><span class="k">Interactive</span><span class="c">× 11</span></a></li>
+<li><a class="bf-row" href="#door" data-k="o4"><span class="bf-lt" style="--c:#2dedf9;--i:#0b0d10" aria-hidden="true">D</span><span class="n">Door</span><span class="k">Access Point</span><span class="c">× 4</span></a></li>
+<li><a class="bf-row" href="#pile-of-furniture" data-k="o5"><span class="bf-lt" style="--c:#b3816a;--i:#0b0d10" aria-hidden="true">F</span><span class="n">Pile of Furniture</span><span class="k">Cover</span><span class="c">119 panels</span></a></li>
+<li><a class="bf-row" href="#half-wall" data-k="o6"><span class="bf-lt" style="--c:#e3dcca;--i:#0b0d10" aria-hidden="true">H</span><span class="n">Half-Wall</span><span class="k">Half Obstacle</span><span class="c">27 panels</span></a></li>
+<li><a class="bf-row" href="#couches" data-k="o7"><span class="bf-lt" style="--c:#98af9b;--i:#0b0d10" aria-hidden="true">Co</span><span class="n">Couches</span><span class="k">Low Obstacle</span><span class="c">× 1</span></a></li>
+<li><a class="bf-row" href="#wall" data-k="o8"><span class="bf-lt" style="--c:#878a90;--i:#0b0d10" aria-hidden="true"></span><span class="n">Wall</span><span class="k">Wall</span><span class="c">292 panels</span></a></li>
+</ul>
+</section>
+<section class="bf-panel bf-here"><h2>Found here</h2>
+<a class="cs-ent bf-found" href="../enemies/the-pirate.html" data-k="e1"><span class="bf-lt" style="--c:#ef8fc0;--i:#0b0d10" aria-hidden="true">!</span><span class="cs-ent-icon"><img src="../images/enemy-images/the-pirate.jpg" alt="" loading="lazy"></span><span class="cs-ent-text"><span class="cs-ent-name">The Pirate</span><span class="cs-ent-desc">Enemy · 1 of 3 tiles · Hostile to All</span></span><span class="cs-ent-go" aria-hidden="true">→</span></a>
+</section>
+</aside>
+</section>
+<section class="bf-panel bf-rulesec" id="rules"><h2>Stage Rules</h2>
+<ul class="bf-rules">
+<li class="bf-rule"><strong>Floor 1:</strong> <span class="bf-rl">Airborne movement is disabled. Flight, levitation and hovering effects are suppressed by the dimension's ceiling — affected Champions revert to ground-level movement while standing on Floor 1.</span></li>
+<li class="bf-rule"><strong>Floor 2:</strong> <span class="bf-rl">Airborne movement is allowed by default.</span></li>
+<li class="bf-rule"><strong>The Pirate:</strong> <span class="bf-rl">A neutral hostile enemy may spawn at one of the three pink tiles once a Champion has reached Floor 1 and at least 3 turns have passed.</span> <span class="bf-rl">Hostile to both teams. Spawns once only. A team can win regardless of his presence on the field.</span></li>
+</ul>
+</section>
+<section class="bf-obs" id="obstacles"><h2>Obstacles &amp; Terrain</h2>
+<div class="bf-flow">
+<h3 class="bf-gh">Hazard <span>1</span></h3>
+<article class="cs-ab bf-ob" id="inverted-stop-sign" style="--acc:#f17306"><header class="cs-ab-head"><span class="bf-lt" style="--c:#f17306;--i:#0b0d10" aria-hidden="true">S</span><h4 class="cs-ab-name">Inverted Stop Sign</h4><span class="cs-ab-slot">Hazard</span></header>
+<dl class="bf-fields"><div><dt>Footprint</dt><dd>1 panel</dd></div><div><dt>HP</dt><dd>200</dd></div><div><dt>Blocks</dt><dd>Nothing</dd></div><div><dt>Range</dt><dd>3 panels</dd></div></dl>
+<details open><summary>What it does</summary><ul class="cs-ab-effects">
+<li>Any Champion entering or starting their turn within 3 panels of an Inverted Stop Sign is inflicted with Disorient for 2 turns.</li>
+<li>The infliction applies once per Champion per battle — repeated exposure does not refresh or stack.</li>
+<li>Destroying the sign disables the hazard for the rest of the battle.</li>
+</ul></details></article>
+<h3 class="bf-gh">Special Tile <span>1</span></h3>
+<article class="cs-ab bf-ob" id="false-exterior" style="--acc:#a4e590"><header class="cs-ab-head"><span class="bf-lt" style="--c:#a4e590;--i:#0b0d10" aria-hidden="true">E</span><h4 class="cs-ab-name">False Exterior</h4><span class="cs-ab-slot">Special Tile</span></header>
+<dl class="bf-fields"><div><dt>Footprint</dt><dd>1 panel</dd></div><div><dt>HP</dt><dd>Indestructible</dd></div><div><dt>Blocks</dt><dd>Nothing</dd></div></dl>
+<details open><summary>What it does</summary><ul class="cs-ab-effects">
+<li>A Champion standing on a False Exterior tile restores 5 EN and 1 STA at the start of each of their turns.</li>
+<li>Each Champion standing on a False Exterior tile increases The Pirate's spawn chance by +3% that turn — up to +15% (raising the base 5% chance to a maximum of 20% per turn).</li>
+<li>The bonus is counted per Champion, not per tile.</li>
+</ul></details></article>
+<h3 class="bf-gh">Interactive <span>1</span></h3>
+<article class="cs-ab bf-ob" id="chair" style="--acc:#c098fb"><header class="cs-ab-head"><span class="bf-lt" style="--c:#c098fb;--i:#0b0d10" aria-hidden="true">C</span><h4 class="cs-ab-name">Chair</h4><span class="cs-ab-slot">Interactive</span></header>
+<dl class="bf-fields"><div><dt>Footprint</dt><dd>1 panel</dd></div><div><dt>Blocks</dt><dd>Nothing</dd></div><div><dt>Throw Range</dt><dd>3 panels</dd></div></dl>
+<details open><summary>What it does</summary><ul class="cs-ab-effects">
+<li>A Champion adjacent to a chair may pick it up and throw it at the nearest enemy within 3 panels as a free action.</li>
+<li>The throw deals 100 ATK damage and reduces the target's STA by 1.</li>
+<li>Throwing destroys the chair — the panel converts to Floor.</li>
+</ul></details></article>
+<h3 class="bf-gh">Access Point <span>1</span></h3>
+<article class="cs-ab bf-ob" id="door" style="--acc:#2dedf9"><header class="cs-ab-head"><span class="bf-lt" style="--c:#2dedf9;--i:#0b0d10" aria-hidden="true">D</span><h4 class="cs-ab-name">Door</h4><span class="cs-ab-slot">Access Point</span></header>
+<dl class="bf-fields"><div><dt>Footprint</dt><dd>2 × 1 panels</dd></div><div><dt>HP</dt><dd>Indestructible</dd></div><div><dt>Blocks</dt><dd>Nothing</dd></div></dl>
+<details open><summary>What it does</summary><ul class="cs-ab-effects">
+<li>A Champion can interact with a door while adjacent to it at the cost of 2 STA.</li>
+<li>Interacting with a door teleports the Champion to its paired door on the other floor: top doors connect to each other; bottom doors connect to each other.</li>
+<li>A Champion cannot use the same door twice in a row; they must use the other door (or another effect) before re-using a previously taken door.</li>
+<li>Doors are impassable (like walls).</li>
+</ul></details></article>
+<h3 class="bf-gh">Cover <span>1</span></h3>
+<article class="cs-ab bf-ob" id="pile-of-furniture" style="--acc:#b3816a"><header class="cs-ab-head"><span class="bf-lt" style="--c:#b3816a;--i:#0b0d10" aria-hidden="true">F</span><h4 class="cs-ab-name">Pile of Furniture</h4><span class="cs-ab-slot">Cover</span></header>
+<dl class="bf-fields"><div><dt>Footprint</dt><dd>Varies</dd></div><div><dt>HP</dt><dd>800</dd></div><div><dt>Blocks</dt><dd>Movement, Line of Sight, Projectiles</dd></div></dl>
+<details open><summary>What it does</summary><ul class="cs-ab-effects">
+<li>Acts as a full wall while standing — cannot be moved through, attacked through, or shot over.</li>
+<li>When destroyed, the panel converts to Floor with no debris field.</li>
+</ul></details></article>
+<h3 class="bf-gh">Half Obstacle <span>1</span></h3>
+<article class="cs-ab bf-ob" id="half-wall" style="--acc:#e3dcca"><header class="cs-ab-head"><span class="bf-lt" style="--c:#e3dcca;--i:#0b0d10" aria-hidden="true">H</span><h4 class="cs-ab-name">Half-Wall</h4><span class="cs-ab-slot">Half Obstacle</span></header>
+<dl class="bf-fields"><div><dt>Footprint</dt><dd>Varies</dd></div><div><dt>HP</dt><dd>300</dd></div><div><dt>Blocks</dt><dd>Line of Sight (Partial)</dd></div></dl>
+<details open><summary>What it does</summary><ul class="cs-ab-effects">
+<li>Cuts the accuracy of any ranged ability shot over it in half. If the attack misses the target, it'll hit the obstacle.</li>
+<li>Champions may jump over this obstacle at the normal cost of jumping a 1-wide gap (3 STA).</li>
+</ul></details></article>
+<h3 class="bf-gh">Low Obstacle <span>1</span></h3>
+<article class="cs-ab bf-ob" id="couches" style="--acc:#98af9b"><header class="cs-ab-head"><span class="bf-lt" style="--c:#98af9b;--i:#0b0d10" aria-hidden="true">Co</span><h4 class="cs-ab-name">Couches</h4><span class="cs-ab-slot">Low Obstacle</span></header>
+<dl class="bf-fields"><div><dt>Footprint</dt><dd>5 × 2 panels</dd></div><div><dt>HP</dt><dd>1,500</dd></div><div><dt>Blocks</dt><dd>Normal Movement</dd></div></dl>
+<details open><summary>What it does</summary><ul class="cs-ab-effects">
+<li>Champions may pass over couches at a cost of 3 STA.</li>
+<li>Does not block line of sight or projectiles — only normal movement.</li>
+</ul></details></article>
+<h3 class="bf-gh">Wall <span>1</span></h3>
+<article class="cs-ab bf-ob" id="wall" style="--acc:#878a90"><header class="cs-ab-head"><span class="bf-lt" style="--c:#878a90;--i:#0b0d10" aria-hidden="true"></span><h4 class="cs-ab-name">Wall</h4><span class="cs-ab-slot">Wall</span></header>
+<dl class="bf-fields"><div><dt>Footprint</dt><dd>Varies</dd></div><div><dt>HP</dt><dd>Indestructible</dd></div><div><dt>Blocks</dt><dd>Movement, Line of Sight, Projectiles</dd></div></dl>
+<details open><summary>What it does</summary><ul class="cs-ab-effects">
+<li>Cannot be moved through, attacked through, flown over or destroyed by any means.</li>
+</ul></details></article>
+</div>
+</section>
+<section class="bf-about" id="about">
+<div class="bf-panel bf-desc"><h2>About this place</h2>
+<p>A parallel dimension primarily consisting of ginormous interconnected complexes of segmented and mostly non-unique rooms, halls and or doorways. God save you if you hear something wandering around nearby, because it sure as hell has heard you.</p>
+<blockquote class="cs-quote">“It's like describing a dog to someone who has never seen one and then asking them to draw it.”</blockquote>
+<p class="cs-credit bf-credit">Photo: <span class="cr-n">the original Backrooms photo</span> &middot; <span class="cr-w">Oshkosh, Wisconsin (2002); photographer reportedly Bill Magritz Sr.</span></p>
+<div class="bf-side is-about"><div class="bf-fought"><span class="bf-k">Fought in</span><div class="en-modes"><a class="en-mode" style="--mc:#c084fc" href="../catechism.html#event-story" aria-label="Event Story: what this mode is, in The Catechism">Event Story</a><a class="en-mode" style="--mc:#fca5a5" href="../catechism.html#arena" aria-label="Arena: what this mode is, in The Catechism">Arena</a></div></div><div class="cs-theme bf-theme" data-track="battlefield-the-backrooms"><button class="cs-theme-btn" type="button" aria-label="Play theme: Forgotten Memory" hidden><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button><div class="cs-theme-meta"><div class="cs-eyebrow">Theme</div><div class="cs-theme-title">Forgotten Memory</div><div class="cs-theme-og">Original: “Handprint”</div><div class="cs-theme-by">Kane Parsons &amp; Edo Van Breemen · Backrooms (2026)</div><div class="cs-theme-note"></div></div></div></div>
+</div>
+<div class="bf-panel bf-layout"><h2>Layout</h2>
+<dl class="bf-nums"><div><dt>Size</dt><dd>42 × 21</dd></div><div><dt>Floors</dt><dd>2</dd></div><div><dt>Panels in play</dt><dd>1,360</dd></div><div><dt>Spawn points</dt><dd>6 a team</dd></div><div><dt>Item spawns</dt><dd>0</dd></div><div><dt>Enemy spawns</dt><dd>3</dd></div><div><dt>Height levels</dt><dd>1</dd></div><div><dt>Obstacles</dt><dd>8</dd></div></dl>
+<h2 class="h-2">Features</h2>
+<div class="cs-pills"><span class="cs-pill" title="Has more than one floor. Units on different floors cannot interact.">Multi-Floor</span><span class="cs-pill" title="Has obstacles that can be destroyed.">Destructible Obstacles</span><span class="cs-pill" title="Has obstacles that deal damage or inflict statuses themselves.">Hazards</span><span class="cs-pill" title="Has panels with rules of their own.">Special Tiles</span><span class="cs-pill" title="An enemy can appear here, hostile to both teams.">Enemy Spawns</span><span class="cs-pill" title="Airborne movement is disabled on at least one floor.">Airborne Disabled</span></div>
+</div>
+</section>
+</main>
+<script src="../data/statuses.js"></script>
+<script src="../js/term-tips.js"></script>
+<script src="../js/battlefield-sheet.js"></script>
+<script src="../js/theme-box.js"></script>
 <script src="../js/site-page.js"></script>
+<script src="../lore/archive-shell.js"></script>
 </body>
 </html>

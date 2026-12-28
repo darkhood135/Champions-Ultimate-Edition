@@ -20,7 +20,7 @@ and the same for `summons.html`, `items.html` and their sheets (part of each pag
 and the battlefield pages (their own check, since 2026-12-25).
 The bar is written with the page's own line endings (15 Champion stubs have Windows ones), so a page's line endings never
 change; a page with mixed line endings stops the run. `AS` in the script names a page that is stamped as if it were somewhere
-else: `battlefield-template.html` gets the bar its copy in `battlefields/` needs, like the rest of its paths.
+else (none today: `battlefield-template.html`, the last one, was deleted 2026-12-27, when the battlefield sheets became generated).
 A page whose section is `None` in `PAGES` belongs to no section: nothing is marked as current (the home page, where the brand
 itself is the current page).
 
@@ -114,8 +114,10 @@ the data and run this. Plan and results: Project doc `claude/items-pages-plan.md
   (a name may not be in both files). A filter pill that would match nothing is not written.
 - **Pictures:** a picture with no entry in `data/image-credits.js` is not shown and never requested: the card, the spotlight
   and the sheet draw a lettered tile in the type's colour. The build does not depend on any picture file.
-- **Found on:** `foundOn` in the item's file, with the words the battlefield page shows after "Spawns: ". The battlefield
-  pages are still hand-written, so add the item to "Items on Map" there too; `check_roster.js` compares the two both ways.
+- **Found on** (since 2026-12-27, part 1 of the battlefields rework): written once, in the battlefield's file
+  (`data/battlefields/<slug>.js`, `items`), and read through `tools/site/battlefield_data.py`. An item's file has no `foundOn`
+  (one that has is refused). Since part 2 (2026-12-27) the battlefield sheets are written from the same files by
+  `tools/site/sync_battlefields.py` ("Found here" on a sheet), so nothing is typed twice; `battlefields.html` is still the old page.
 - **Statuses** (2026-12-24): a status's name in "quotes" on an effect line or a kit card is written as the term a Champion
   sheet draws (`effect()` in `sync_summons.py`, which the summon sheets use too), and `js/term-tips.js` opens its box. See
   "A sheet of one entry" below. Other quoted names (the item's own, "Acid Spill", "Item") stay plain words.
@@ -144,7 +146,7 @@ enemy over: "What an enemy needs" in the Project doc `claude/champion-kit-spec.m
   `slug`, `name`, `role`, `universe`, `release`, optional `rank` (`'Boss'` or `'Mini-Boss'`) and `champion`, `finished`. The
   order of the lines does not matter: the pages sort by release, then A to Z (a leading "The" ignored).
 - **`data/enemies/<slug>.js`** (`window.ENEMY_DATA`), one per finished enemy, from `data/enemies/_template.js`: `subtitle`,
-  `disposition`, `art`, `focus`, `colors`, `summary`, `description`, `quote`, `stats`, `vitals`, `tags`, `modes`, `appearsOn`,
+  `disposition`, `art`, `focus`, `colors`, `summary`, `description`, `quote`, `stats`, `vitals`, `tags`, `modes`,
   `behaviour`, `rewards`, `kit`, `changelog`. Name, role, universe, release and rank are only in the roster line; a file that
   repeats one is refused. No `data/enemies.js` is written: nothing reads one.
 - **`data/enemy-tags.js`**: the tags only an enemy can carry (Boss and Mini-Boss, in the Rank category, which only the
@@ -156,8 +158,10 @@ enemy over: "What an enemy needs" in the Project doc `claude/champion-kit-spec.m
   `catechism.html#hostile`, `#neutral-hostile`), and each mode chip to its mode (`MODES`).
 - **`enemies.html`:** one card per roster line. A finished enemy's card is a link with a spotlight panel; a planned enemy's
   is a placeholder (see "An index of sheets" below). The count is the finished of all.
-- A battlefield's name and picture come from its hand-written page and `images/battlefields/<slug>.jpg`; `appearsOn` must be
-  that page's own words (`check_roster.js` compares them both ways).
+- Where an enemy appears, its spawn line, its rule lines and (for an enemy a battlefield holds) its release come from the
+  battlefield data since 2026-12-27 (`data/battlefield-roster.js`, `data/battlefields/<slug>.js`, read through
+  `tools/site/battlefield_data.py`); an enemy's file has no `appearsOn` and such an enemy's roster line no `release` (either is
+  refused). Record: Project doc `claude/battlefields-pages-plan.md`, "Part 1 results".
 
 It stops with nothing written when a file is missing or cut short, a role, universe, tag, mode, battlefield or disposition is
 unknown, a `behaviour` line is not a line of the kit, the Rank tag and the roster's `rank` disagree, or The Catechism lacks an
@@ -279,9 +283,9 @@ battlefield page) and `damage_test2.py` (`enemies.html`, the shared script and s
     python tools/site/test_bar_pages.py [--only bar,menu,keys,nojs] [--pages champions/goku.html,battlefields.html]
 
 The site bar on the pages that have no test of their own (2026-12-25; record: Project doc `claude/site-bar-sheets-plan.md`):
-the 40 Champion sheets and the 5 battlefield pages (`battlefields.html`, `battlefields/*.html`, `battlefield-template.html`,
-which is served as a copy in `battlefields/`, where its paths work). Setup as `test_link_pages.py`. 9 checks, 8 of them over all 45
-pages:
+the 40 Champion sheets and the 4 battlefield pages (`battlefields.html`, hand-written until its rework, and `battlefields/*.html`,
+written by `sync_battlefields.py` since 2026-12-27; `battlefield-template.html` was deleted that day). Setup as `test_link_pages.py`.
+9 checks, 8 of them over all 44 pages:
 
 - `bar` at 2000, 1040, 1039 and 390px: nothing fails to load, the bar is first and as wide as the window, the page starts under
   it, its section is marked, the links are on one row down to 1040px and behind the Menu button under that
@@ -419,8 +423,9 @@ pressing a form's name does (`TermTips.onGo`). A link's name on a summon sheet i
   rest of the sheet behind them, the bar is not made inert
 - a battlefield page is hand-written with its own `<style>`: `css/site-bar.css` on the line before it, no padding on `body`
   (the sheet's wrapper has it, so the bar runs the full width), `id="main" tabindex="-1"` on the wrapper (`.sheet`: the name
-  and description sit above `<main>`; `.container` on `battlefields.html`), `js/site-page.js` as the last script. A new
-  battlefield page is a copy of `battlefield-template.html`: run `sync_site_bar.py --apply` after copying it
+  and description sit above `<main>`; `.container` on `battlefields.html`), `js/site-page.js` as the last script. That is
+  `battlefields.html` alone since 2026-12-27: a battlefield sheet is written whole by `sync_battlefields.py` from a line of
+  `data/battlefield-roster.js` and a file from `data/battlefields/_template.js`, never from a copied page
 
 What any such page needs:
 

@@ -25,7 +25,6 @@ window.ITEM_DATA['chemical-canister'] = {
     ] },
 
   tags: ['Terrain Creation', 'Damage Over Time', 'Area of Effect'],
-  foundOn: [{ battlefield: 'ace-chemicals', spawn: '2 tiles' }],
 
   changelog: []
 };

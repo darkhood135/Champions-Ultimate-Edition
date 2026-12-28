@@ -6,14 +6,21 @@
    written by hand. Plan: Project doc claude/enemies-pages-plan.md.
 
    What is NOT in this file, because it has one source somewhere else:
-     name, role, universe, release, rank
+     name, role, universe, rank
          the enemy's line in data/enemy-roster.js (add `finished: true` there)
+     release
+         that of the battlefield that holds it (data/battlefield-roster.js);
+         its line in data/enemy-roster.js for an enemy a story brings
      its place in the order
          worked out: release, then A to Z (a leading "The" ignored)
      the backdrop and the music
          its universe's (Multiversal's for 'multiversal')
-     a battlefield's name and picture
-         the battlefield's page (battlefields/<slug>.html) and images/battlefields/<slug>.jpg
+     the battlefields it appears on, its spawn line and its rule lines
+         the battlefields' files: every battlefield whose `enemies` lists
+         this slug (data/battlefields/<slug>.js), with the `spawn` written
+         there; the rule lines are that file's Stage Rule marked with this
+         enemy and every obstacle line that names it. This file has no
+         `appearsOn`: one that has is refused.
      the art credit
          data/image-credits.js, keyed by the `art` path. A picture with no
          entry there is not shown: the sheet draws a lettered tile
@@ -57,12 +64,6 @@ window.ENEMY_DATA['new-enemy'] = {
   // (MODES in tools/site/sync_enemies.py; each chip leads to that mode in The Catechism). Missions by name are not shown.
   modes: ['Main Story'],
 
-  // The battlefields it appears on ([] when it only comes with missions or waves). `spawn` is, word for word, the line
-  // under its name in that battlefield page's "Enemies on Map"; each `rule` line is one or more whole sentences that page
-  // writes about it in a list entry. The battlefield pages are still hand-written: check_roster.js compares the two, both ways.
-  appearsOn: [
-    // { battlefield: 'the-backrooms', spawn: '1 of 3 tiles · Hostile to All', rule: ['May spawn at …'] }
-  ],
   // Lines of its own kit that say whom it targets and how it moves: `from` is the ability's name, `line` one of its
   // effect lines, word for word (the line stays in the kit too). [] for none: the sheet then has no Behaviour panel.
   behaviour: [

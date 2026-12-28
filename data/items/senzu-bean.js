@@ -24,7 +24,6 @@ window.ITEM_DATA['senzu-bean'] = {
     ] },
 
   tags: ['Healing', 'Resource Refill'],
-  foundOn: [],
 
   changelog: []
 };

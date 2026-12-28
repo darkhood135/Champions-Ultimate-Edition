@@ -10,13 +10,18 @@ Plan: Project doc claude/enemies-pages-plan.md (the sheets: part 1; enemies.html
 
 Every page is written whole, in LF; nothing on one is written by hand. To change a page, change the data:
   which enemies exist, finished or planned; name, role,
-  universe, release, rank (Boss / Mini-Boss)       its line in data/enemy-roster.js (edited by hand, like data/roster.js)
+  universe, release, rank (Boss / Mini-Boss)       its line in data/enemy-roster.js (edited by hand, like data/roster.js). An enemy a
+                                                   battlefield holds carries no release there: it is that battlefield's
   subtitle, disposition, picture, colours, summary,
-  description, quote, stats, tags, modes, appearsOn,
+  description, quote, stats, tags, modes,
   behaviour, rewards, kit, changelog               data/enemies/<slug>.js (new ones start from data/enemies/_template.js)
+  the battlefields it appears on, each one's name
+  and picture, its spawn line and rule lines,
+  and such an enemy's release                      the battlefields' data, through tools/site/battlefield_data.py: every battlefield whose
+                                                   file lists the enemy (data/battlefields/<slug>.js, `enemies`). An enemy's own file has
+                                                   no `appearsOn` (since 2026-12-27), and no battlefield page is read
   the order (previous / next, "2 / 5")             worked out: release, then A to Z, a leading "The" ignored
-  a battlefield's name and picture                 battlefields/<slug>.html (its title) and images/battlefields/<slug>.jpg
-  a mode's colour and where its chip leads         MODES below: the mode's id in catechism.html
+  a mode's colour and where its chip leads         MODES in tools/site/battlefield_data.py: the mode's id in catechism.html
   the universe's title, colour, mark, backdrop
   and music                                        lore/data/archive-index.js + lore/data/ambience.js
   tag categories and definitions                   data/tags.js, and data/enemy-tags.js for tags only an enemy carries
@@ -55,6 +60,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import sync_site_bar
+import battlefield_data as BD     # where an enemy appears, its spawn and rule lines, its release; the modes table
 import sync_summons as SS        # the helpers that are not about summons: md, prose, status_term (through prose), fmt_stat, fmt_date, divider, letter
 from sync_summons import E, A, md, fmt_date
 
@@ -74,9 +80,7 @@ RANK_CAT = ("Rank", "#e9c46a")                                                  
 TAG_CATS = [RANK_CAT] + SS.TAG_CATS
 # The modes an enemy can be fought in: name, colour, the id of the mode in The Catechism (Content Types). A chip leads there.
 CATECHISM = "catechism.html"
-MODES = [("Main Story", "#6bb4ff", "main-story"), ("Event Story", "#c084fc", "event-story"), ("Arena", "#fca5a5", "arena"), ("Clash", "#fdba74", "clash-mode"),
-         ("The Dark Dimension", "#a78bfa", "dark-dimension"), ("Crisis on Infinite Earths", "#fde047", "crisis-on-infinite-earths"), ("Flashpoint", "#f5b921", "flashpoint"),
-         ("Danger Room", "#67e8f9", "danger-room")]
+MODES = BD.MODES                                                                  # one table for enemies and battlefields (tools/site/battlefield_data.py)
 LAUNCH = "v1.0.0"
 # ids enemies.html uses itself: no enemy's slug may be one of them, since each spotlight panel's anchor is the slug
 RESERVED = {"main", "toolbar", "search", "filter-toggle", "filter-count", "count", "total", "roster-layout", "filter-panel", "filters-title", "clear-filters",
@@ -144,6 +148,8 @@ def build(root):
     """Everything the sheets and enemies.html say, worked out from the data. Returns (model, problems)."""
     root = Path(root).resolve()
     D, problems = read(root), []
+    BF, bf_problems = BD.build(root)       # the battlefields: which hold an enemy, with what spawn and rule lines, and when they release
+    problems += bf_problems
     title, ucolor, emblem = {}, {}, {}
     for u in D["universes"]:
         for k, into in (("title", title), ("color", ucolor), ("emblem", emblem)):
@@ -179,8 +185,11 @@ def build(root):
         if r.get("role") not in ROLES: bad('unknown role "%s"' % r.get("role"))
         u = r.get("universe")
         if u not in title or u not in ucolor: bad('unknown universe "%s"' % u)
-        rel = r.get("release")
-        if not (isinstance(rel, dict) and re.fullmatch(r"v\d+\.\d+\.\d+", rel.get("version") or "") and re.fullmatch(r"\d{4}-\d{2}-\d{2}", rel.get("date") or "")):
+        rel, held = r.get("release"), BD.enemy_release(BF, slug)       # an enemy a battlefield holds releases with it (the earliest, if several)
+        if held:
+            if "release" in r: bad("a battlefield holds it, so its release is that battlefield's (data/battlefield-roster.js): take `release` off this line")
+            rel = held
+        elif not (isinstance(rel, dict) and re.fullmatch(r"v\d+\.\d+\.\d+", rel.get("version") or "") and re.fullmatch(r"\d{4}-\d{2}-\d{2}", rel.get("date") or "")):
             bad("release reads { version: 'v1.29.0', date: '2029-09-28' }"); rel = dict(version=LAUNCH, date="")
         if r.get("rank") is not None and r["rank"] not in RANKS: bad("rank is 'Boss' or 'Mini-Boss' (or left out)")
         for k in r:
@@ -199,14 +208,6 @@ def build(root):
         if f[:-3] not in D["enemies"]: problems.append("data/enemies/%s defines no ENEMY_DATA['%s'] (the key is the file's name)" % (f, f[:-3]))
     for sid in D["enemies"]:
         if sid not in by_slug or not by_slug[sid]["finished"]: problems.append("data/enemies/%s.js: no finished line for it in %s" % (sid, ROSTER))
-
-    fields = {}
-    def field(slug):
-        if slug not in fields:
-            p = root / "battlefields" / (slug + ".html"); t = p.read_text(encoding="utf-8") if p.is_file() else ""
-            m = re.search(r'<h1 class="name">(.*?)</h1>', t, re.S)
-            fields[slug] = dict(slug=slug, name=text(m.group(1)), href="battlefields/%s.html" % slug, img="images/battlefields/%s.jpg" % slug) if m and t.count("</html>") == 1 else None
-        return fields[slug]
 
     out = []
     for r in lines:
@@ -281,18 +282,9 @@ def build(root):
             if b.get("line") not in hit[3]["effects"]: bad('behaviour: "%s" is not, word for word, a line of %s' % (str(b.get("line"))[:70], b["from"])); continue
             if (b["from"], b["line"]) in [(x["from"], x["line"]) for x in beh]: bad("behaviour lists a line twice")
             beh.append(dict(src="%s \u00b7 %s" % (b["from"], hit[1]), line=b["line"], **{"from": b["from"]}))
-        # appears on
-        found = []
-        if not isinstance(s.get("appearsOn"), list): bad("appearsOn is a list ([] when no battlefield holds it)")
-        for x in s.get("appearsOn") or []:
-            b = field(str(x.get("battlefield"))) if isinstance(x, dict) else None
-            if not b: bad("appearsOn: battlefields/%s.html does not exist, is cut short or has no title" % (x.get("battlefield") if isinstance(x, dict) else x)); continue
-            if not isinstance(x.get("spawn"), str) or not x["spawn"].strip(): bad('appearsOn: %s needs `spawn`, the line under the enemy\'s name in that page\'s "Enemies on Map"' % b["slug"])
-            rule = x.get("rule", [])
-            if not (isinstance(rule, list) and all(isinstance(l, str) and l.strip() for l in rule)): bad("appearsOn: %s: rule is a list of lines" % b["slug"]); rule = []
-            if not (root / b["img"]).is_file(): bad("appearsOn: %s does not exist" % b["img"])
-            if b["slug"] in [f["slug"] for f in found]: bad("appearsOn lists %s twice" % b["slug"])
-            found.append(dict(b, spawn=str(x.get("spawn") or ""), rule=rule))
+        # appears on: every battlefield whose file lists it, with the spawn line and the rule lines that file gives it
+        if "appearsOn" in s: bad("`appearsOn` is not written here any more: an enemy appears where a battlefield's file lists it (data/battlefields/<slug>.js, `enemies`)")
+        found = BD.where_enemy(BF, sid)
         # rewards: only when the file has them
         rewards = []
         if "rewards" in s:
@@ -303,7 +295,7 @@ def build(root):
         for e in s.get("changelog") or []:
             if not e.get("version") or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", e.get("date") or ""): bad("a changelog entry needs a version and a date like 2029-10-12")
             if any(x.get("type") == "release" for x in e.get("changes") or []): bad("the release is not a changelog entry: it is the badge")
-        known = {"slug", "subtitle", "disposition", "art", "focus", "colors", "summary", "description", "quote", "stats", "vitals", "tags", "modes", "appearsOn", "behaviour", "rewards", "kit", "changelog"}
+        known = {"slug", "subtitle", "disposition", "art", "focus", "colors", "summary", "description", "quote", "stats", "vitals", "tags", "modes", "behaviour", "rewards", "kit", "changelog"}
         for k in s:
             if k not in known and k not in ("name", "role", "universe", "release", "rank", "boss", "champion", "phases"): bad('unknown field "%s"' % k)
         out.append(dict(r,

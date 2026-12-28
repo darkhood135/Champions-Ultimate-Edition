@@ -7,7 +7,10 @@
    (enemies/<slug>.html, tools/site/sync_enemies.py; plan: claude/enemies-pages-plan.md).
    A page loads css/site-bar.css, css/champion-sheet.css, this file, then its own
    (css/summon-sheet.css, css/item-sheet.css, css/enemy-sheet.css). Everything here is scoped to <body class="entity-sheet …">,
-   so a Champion sheet is never touched. These rules came out of css/summon-sheet.css unchanged
+   so a Champion sheet is never touched. Since 2026-12-27 a battlefield sheet (battlefields/<slug>.html, tools/site/sync_battlefields.py;
+   <body class="battlefield-sheet">, with a layout of its own in css/battlefield-sheet.css) loads this file too, for the pieces it
+   borrows: the rules that say :is(.entity-sheet, .battlefield-sheet): previous / next, the breadcrumb's and the release badge's
+   colours, the entity row, the focus rings, a status's press area on a phone. These rules came out of css/summon-sheet.css unchanged
    (the summon sheets' renders are the proof: 0 pixels differ); that is why some classes still
    start with ss- (.ss-by, .ss-quiet, .ss-kitnote, and .ss-more, "Read full description", which came out of
    css/summon-sheet.css on 2026-12-25 for the enemy sheets). The pages have no script of their own; the box a status name opens
@@ -22,33 +25,33 @@
 .entity-sheet .cs-crumbs, .entity-sheet .cs-pn-count, .entity-sheet .cs-portrait-credit, .entity-sheet .cs-kit-title, .entity-sheet .cs-divider span {
   background: #14161a; border: 1px solid var(--line); text-shadow: none; }
 .entity-sheet .cs-crumbs { border-radius: 999px; padding: 0 16px; min-height: 44px; color: #a3a8b3; }
-.entity-sheet .cs-crumbs li + li::before { color: #8b919c; }
-.entity-sheet .cs-pn-btn { background: #14161a; }
-.entity-sheet .cs-pn-k, .entity-sheet .cs-pn-arrow { color: #a3a8b3; }
+:is(.entity-sheet, .battlefield-sheet) .cs-crumbs li + li::before { color: #8b919c; }
+:is(.entity-sheet, .battlefield-sheet) .cs-pn-btn { background: #14161a; }
+:is(.entity-sheet, .battlefield-sheet) .cs-pn-k, :is(.entity-sheet, .battlefield-sheet) .cs-pn-arrow { color: #a3a8b3; }
 .entity-sheet .cs-pn-count { border-radius: 999px; padding: 7px 12px; color: #a3a8b3; }
 .entity-sheet .cs-portrait-credit { margin-top: 8px; border-radius: 10px; padding: 8px 12px; color: #a3a8b3; }
-.entity-sheet .cs-credit a { color: #c5c8d0; }
+:is(.entity-sheet, .battlefield-sheet) .cs-credit a { color: #c5c8d0; }
 .entity-sheet .cs-kit-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; border-radius: 12px; padding: 12px 18px; }
 .entity-sheet .cs-divider span { border-radius: 999px; padding: 5px 12px; color: #a3a8b3; }
-.entity-sheet .cs-ent-go { color: #8b919c; }
+:is(.entity-sheet, .battlefield-sheet) .cs-ent-go { color: #8b919c; }
 
 /* the last panel ends above the music pill and the backdrop's credit button, which stay at the bottom of the window */
 .entity-sheet .cs-page { padding-bottom: 84px; }
 
 /* previous / next: the label is 10px here (9.5px on Champion sheets) */
-.entity-sheet .cs-pn-k { font-size: 10px; }
-.entity-sheet .cs-pn-btn:focus-visible, .entity-sheet .cs-crumbs a:focus-visible, .entity-sheet .cs-ent:focus-visible,
-.entity-sheet .cs-credit a:focus-visible, .entity-sheet a.cs-pill:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
+:is(.entity-sheet, .battlefield-sheet) .cs-pn-k { font-size: 10px; }
+:is(.entity-sheet, .battlefield-sheet) .cs-pn-btn:focus-visible, :is(.entity-sheet, .battlefield-sheet) .cs-crumbs a:focus-visible, :is(.entity-sheet, .battlefield-sheet) .cs-ent:focus-visible,
+:is(.entity-sheet, .battlefield-sheet) .cs-credit a:focus-visible, .entity-sheet a.cs-pill:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
 
 /* side column */
-.entity-sheet .cs-ent-desc { color: #a3a8b3; }
+:is(.entity-sheet, .battlefield-sheet) .cs-ent-desc { color: #a3a8b3; }
 .entity-sheet .ss-quiet { margin: 12px 0 0; font-size: 12px; line-height: 1.5; color: #8b919c; }
-.entity-sheet span.cs-pill { cursor: default; }           /* tags have no tooltip here: their definition is the title */
+:is(.entity-sheet, .battlefield-sheet) span.cs-pill { cursor: default; }           /* tags have no tooltip here: their definition is the title */
 
 /* identity: no tier box, so the text has the panel's whole width */
 .entity-sheet .cs-identity { padding-right: 30px; min-height: 0; }
-.entity-sheet .cs-release { color: #a3a8b3; }
-.entity-sheet .cs-release.is-upcoming { color: #f5c46a; }
+:is(.entity-sheet, .battlefield-sheet) .cs-release { color: #a3a8b3; }
+:is(.entity-sheet, .battlefield-sheet) .cs-release.is-upcoming { color: #f5c46a; }
 /* the full description opens without a script (a summon's and an enemy's: <details class="ss-more">; an item's is short and shown whole) */
 .entity-sheet .ss-more { margin-top: 16px; }
 .entity-sheet .ss-more summary { display: inline-flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; }
@@ -63,7 +66,7 @@
 .entity-sheet .cs-term--link { text-decoration: none; }
 
 /* changelog: every entry is shown (there is no "earlier versions" button) */
-.entity-sheet .cs-log-date { color: #a3a8b3; }
+:is(.entity-sheet, .battlefield-sheet) .cs-log-date { color: #a3a8b3; }
 
 @media (max-width: 999px) {
   /* the kit is short: on a phone it comes before the side column's panels (stats, links, tags) */
@@ -72,14 +75,14 @@
   .entity-sheet .cs-identity { padding-right: 20px; }
   .entity-sheet .ss-kitnote { flex-basis: 100%; }
   /* a long ability name beside a long slot label ("Passive — Reserve") was wider than a 320px phone */
-  .entity-sheet .cs-ab-head { flex-wrap: wrap; }
+  :is(.entity-sheet, .battlefield-sheet) .cs-ab-head { flex-wrap: wrap; }
   .entity-sheet .cs-kit, .entity-sheet .cs-identity { min-width: 0; }
   /* 40px targets */
-  .entity-sheet .cs-crumbs a { display: inline-flex; align-items: center; min-height: 40px; }
+  :is(.entity-sheet, .battlefield-sheet) .cs-crumbs a { display: inline-flex; align-items: center; min-height: 40px; }
   .entity-sheet a.cs-pill { min-height: 40px; display: inline-flex; align-items: center; }
   .entity-sheet .ss-more summary { min-height: 40px; display: inline-flex; align-items: center; }
   /* a link inside a sentence (an artist in the credit, a link named in an effect line) keeps its line's height: the
      40px is a touch area around it, not a taller line. A status named in an effect line is pressed too (its box) */
-  .entity-sheet .cs-credit a, .entity-sheet .cs-term--link, .entity-sheet .cs-term--status { position: relative; }
-  .entity-sheet .cs-credit a::after, .entity-sheet .cs-term--link::after, .entity-sheet .cs-term--status::after { content: ""; position: absolute; left: -10px; right: -10px; top: -13px; bottom: -13px; }
+  :is(.entity-sheet, .battlefield-sheet) .cs-credit a, .entity-sheet .cs-term--link, :is(.entity-sheet, .battlefield-sheet) .cs-term--status { position: relative; }
+  :is(.entity-sheet, .battlefield-sheet) .cs-credit a::after, .entity-sheet .cs-term--link::after, :is(.entity-sheet, .battlefield-sheet) .cs-term--status::after { content: ""; position: absolute; left: -10px; right: -10px; top: -13px; bottom: -13px; }
 }

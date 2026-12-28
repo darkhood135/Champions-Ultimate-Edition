@@ -29,7 +29,6 @@ window.ITEM_DATA['explosive-gel'] = {
     ] },
 
   tags: ['EN Drain', 'STA Drain', 'Area of Effect'],
-  foundOn: [{ battlefield: 'ace-chemicals', spawn: '2 tiles' }],
 
   changelog: []
 };

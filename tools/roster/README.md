@@ -73,7 +73,7 @@ Checks `data/roster.js` against the 40 data files, the sheets, the images, `LINK
   - every item file has its fields, a known type and universe, and tags that are in `data/tags.js` or `data/item-tags.js`
     (never both; an item-only tag needs one of the six categories and a definition); a Trinket has no target or range
   - an item's creators (the Champions with a kit line that Gains or Grants it) are exactly the Champions whose `items` list it
-  - `foundOn` equals the battlefield pages' "Items on Map" both ways, spawn text included
+  - where it is found comes from the battlefields' files (since 2026-12-27); a file that still has `foundOn` is refused
   - `data/items.js` is in step with the item files, A to Z
   - each sheet's frame (body tag, stylesheets, its four scripts in order, site bar), and each sheet word for word: names,
     lines, tags, colours, credits, creators, battlefields, links, statuses and bold, with no words left over.
@@ -100,10 +100,11 @@ Checks `data/roster.js` against the 40 data files, the sheets, the images, `LINK
     are in `data/tags.js` or `data/enemy-tags.js` (never two tag files; an enemy-only tag needs a category and a
     definition); each `behaviour` line equals a line of the ability it names, word for word; a finished enemy's Rank tag
     equals the `rank` of its roster line
-  - **`appearsOn` against the battlefield pages, both ways:** the enemy is under "Enemies on Map" on each page it names and
-    on no other; `spawn` equals the line under its name there; each `rule` line is a list entry of that page, and every
-    sentence the page writes about the enemy, in any list entry that names it, is in a `rule` line. A new line about the
-    enemy on a battlefield page therefore fails until the file has it
+  - where it appears, its spawn line and its rule lines come from the battlefields' files (since 2026-12-27); a file that
+    still has `appearsOn`, or a battlefield's enemy with a `release` on its roster line, is refused. **The battlefield checks**
+    (`data/battlefield-roster.js`, `data/battlefields/<slug>.js`, the tables of `tools/site/battlefield_data.py`) are described
+    in the Project doc `claude/battlefields-pages-plan.md`, "Part 1 results"; the battlefield sheets' checks (their frame;
+    every word, tile, mark, count and number against the data; no words left over) in its "Part 2 results"
   - each sheet's frame (body tag, the four stylesheets, the four scripts in order, site bar; `css/enemy-sheet.css` and
     `css/entity-sheet.css` whole)
   - each sheet word for word: names, numbers, lines, tags and their definitions, colours, the credit, battlefields, modes,
@@ -346,7 +347,7 @@ doc `claude/site-bar-sheets-plan.md`):
   `lore/archive-shell.js`, no `data-page` and no `id="main"` of its own
 - `js/champion-sheet.js` writes `<main class="cs-right" id="main" tabindex="-1">` and puts the sheet after the bar;
   nothing sticky in `css/champion-sheet.css` has a `z-index` of 30 or more (the form bar's is 29)
-- `battlefields.html`, `battlefields/*.html` and `battlefield-template.html`: `css/site-bar.css` on the line before the page's
+- `battlefields.html` (the battlefield sheets are generated since 2026-12-27 and have their own frame check): `css/site-bar.css` on the line before the page's
   `<style>`, the bar first in the body with Battlefields marked, one skip link and one `id="main" tabindex="-1"`,
   `js/site-page.js` as the last script, no padding or margin on `body`
 

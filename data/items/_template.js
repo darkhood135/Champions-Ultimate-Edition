@@ -14,9 +14,9 @@
      the item's place in the order
          A to Z by name, a leading "The" ignored
      the release badge
-         the earliest release among the Champions who create it, else the
-         launch (set `release` below only when the item must differ, as one
-         that arrives with a later battlefield does)
+         the earliest release among the Champions who create it; else the
+         earliest among the battlefields that spawn it; else the launch (set
+         `release` below only when the item must differ)
      the type's colour, how the type is used, its Catechism address
          the TYPES table at the top of tools/site/sync_items.py
      the backdrop, the music and the universe link
@@ -24,16 +24,20 @@
      the art credit
          data/image-credits.js, keyed by the `art` path. A picture with no
          entry there is not shown: the sheet draws a lettered tile.
-     the battlefield's name and picture
-         the battlefield page's title and images/battlefields/<slug>.jpg
+     where it is found
+         the battlefields' files: an item is found on every battlefield whose
+         `items` lists this slug (data/battlefields/<slug>.js), with the spawn
+         text that file gives it; the battlefield's name is its line in
+         data/battlefield-roster.js and its picture its file's `art`. This
+         file has no `foundOn`: one that has is refused.
 
    After copying: rename 'new-item' below to the slug, fill every field,
    delete what doesn't apply and delete these instructions. Then
      python3 tools/site/sync_items.py --apply
      python3 tools/site/sync_home.py --apply      (the count of items)
      node tools/roster/check_roster.js --strict
-   and add the item to "Items on Map" on every battlefield page in `foundOn`
-   (those pages are still written by hand; the check compares the two).
+   An item a battlefield spawns is added to that battlefield's `items`
+   (data/battlefields/<slug>.js), not here.
 
    Text: effect lines follow the Kit Spec (claude/champion-kit-spec.md,
    "Wording"): **bold** amounts, *italic* conditions, and statuses and
@@ -62,10 +66,8 @@ window.ITEM_DATA['new-item'] = {
     ] },
 
   tags: ['Area of Effect'],                   // names from data/tags.js, or data/item-tags.js for tags only an item carries
-  // every battlefield that spawns it, with the words its page shows after "Spawns: " ([] when none does)
-  foundOn: [{ battlefield: 'ace-chemicals', spawn: '2 tiles' }],
 
-  // Optional, only when the item must differ from the Champions who create it (or has none and is not at launch):
+  // Optional, only when the item must differ from the Champions who create it and the battlefields that spawn it:
   // release: { version: 'v1.12.0', date: '2028-04-28' },
 
   // Balance changes after release, newest first (types: buff, nerf, rework). The release itself is not an

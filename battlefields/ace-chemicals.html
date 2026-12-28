@@ -6,914 +6,15 @@
 <title>ACE Chemicals — Champions Ultimate Edition</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/site-bar.css">
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background: #0d0e11;
-    color: #f0f1f3;
-    line-height: 1.55;
-    min-height: 100vh;
-  }
-
-  /* the page's padding is the sheet's, not the body's, so the site bar above it runs the full width (1376px = 1320px + the two sides) */
-  .sheet {
-    max-width: 1376px;
-    margin: 0 auto;
-    padding: 36px 28px;
-  }
-  .sheet:focus { outline: none; }      /* the skip link's target */
-
-  /* ====================== BACK LINK ====================== */
-  .back-link {
-    color: #a3a8b3;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: 0.5px;
-    margin-bottom: 20px;
-    display: inline-block;
-    transition: color 0.15s ease;
-  }
-
-  .back-link:hover { color: #9ee34b; }
-
-  /* ====================== HERO BAR ====================== */
-  .hero-bar {
-    display: grid;
-    grid-template-columns: 340px 1fr;
-    gap: 18px;
-    margin-bottom: 18px;
-  }
-
-  .stage-image {
-    background: #17181c;
-    border-radius: 14px;
-    aspect-ratio: 1 / 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #4f535c;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 2.5px;
-    border: 1px solid #2c3038;
-    overflow: hidden;
-  }
-
-  .stage-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .identity {
-    background: #14161a;
-    border-radius: 14px;
-    padding: 28px 32px;
-    border: 1px solid #2c3038;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-
-  .name {
-    font-size: 40px;
-    font-weight: 800;
-    color: #9ee34b;
-    letter-spacing: -0.5px;
-    line-height: 1.1;
-    margin-bottom: 4px;
-  }
-
-  .subtitle {
-    font-size: 15px;
-    color: #a3a8b3;
-    font-weight: 500;
-    font-style: italic;
-    margin-bottom: 14px;
-  }
-
-  .universe-badge {
-    display: inline-block;
-    background: rgba(74, 163, 255, 0.12);
-    color: #6bb4ff;
-    font-size: 12px;
-    font-weight: 700;
-    padding: 4px 12px;
-    border-radius: 999px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    margin-bottom: 18px;
-    border: 1px solid rgba(74, 163, 255, 0.3);
-    align-self: flex-start;
-  }
-
-  .universe-badge[data-universe="Marvel"] {
-    background: rgba(255, 91, 91, 0.12);
-    color: #ff8585;
-    border-color: rgba(255, 91, 91, 0.3);
-  }
-
-  .universe-badge[data-universe="DC"] {
-    background: rgba(74, 163, 255, 0.12);
-    color: #6bb4ff;
-    border-color: rgba(74, 163, 255, 0.3);
-  }
-
-  .universe-badge[data-universe="Multiversal"] {
-    background: rgba(192, 132, 252, 0.12);
-    color: #c084fc;
-    border-color: rgba(192, 132, 252, 0.3);
-  }
-
-  .description {
-    color: #c5c8d0;
-    font-size: 15px;
-    line-height: 1.6;
-    margin-bottom: 16px;
-  }
-
-  .quote {
-    font-style: italic;
-    color: #f0f1f3;
-    font-size: 15px;
-    font-weight: 600;
-    border-left: 3px solid #9ee34b;
-    padding-left: 14px;
-    line-height: 1.5;
-  }
-
-  /* ====================== MAP SECTION ====================== */
-  .map-section {
-    background: #14161a;
-    border-radius: 14px;
-    padding: 24px 28px 26px;
-    border: 1px solid #2c3038;
-    margin-bottom: 18px;
-  }
-
-  .map-section .section-divider {
-    margin: 0 0 18px;
-  }
-
-  /* Two-column layout — narrow key on left, maps on right */
-  .map-layout-grid {
-    display: grid;
-    grid-template-columns: 220px 1fr;
-    gap: 24px;
-    align-items: start;
-  }
-
-  /* ---------- KEY / LEGEND (left column) ---------- */
-  .map-key {
-    background: #1c1d20;
-    border: 1px solid #2c3038;
-    border-radius: 10px;
-    padding: 16px 18px 18px;
-    position: sticky;
-    top: 16px;
-  }
-
-  .map-key-title {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
-    color: #6b7280;
-    margin-bottom: 14px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #2c3038;
-  }
-
-  .key-group { margin-bottom: 14px; }
-  .key-group:last-child { margin-bottom: 0; }
-
-  .key-group-title {
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 1.8px;
-    text-transform: uppercase;
-    color: #4f535c;
-    margin-bottom: 8px;
-  }
-
-  .key-item {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    font-size: 12px;
-    color: #c5c8d0;
-    padding: 3px 0;
-    line-height: 1.3;
-  }
-
-  .key-swatch {
-    width: 16px;
-    height: 16px;
-    border-radius: 3px;
-    flex-shrink: 0;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
-  /* ---------- MAP FLOORS (right column) ---------- */
-  .map-floors {
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-    min-width: 0;
-    overflow-x: auto;
-  }
-
-  .floor-block { min-width: 0; }
-
-  .floor-label {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
-    margin-bottom: 12px;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 4px 12px;
-    background: rgba(158, 227, 75, 0.1);
-    border: 1px solid rgba(158, 227, 75, 0.3);
-    border-radius: 6px;
-    color: #c4f07a;
-  }
-
-  .floor-label-suffix {
-    font-size: 9.5px;
-    color: #a3a8b3;
-    font-weight: 600;
-    letter-spacing: 1.2px;
-    padding-left: 10px;
-    border-left: 1px solid rgba(158, 227, 75, 0.3);
-  }
-
-  .map-grid {
-    display: grid;
-    gap: 3px;
-    background: #0a0b0e;
-    border: 1px solid #2c3038;
-    border-radius: 8px;
-    padding: 10px;
-    width: max-content;
-    max-width: 100%;
-  }
-
-  /* Stack for Floor 2 — ghost layer of Floor 1 beneath the upper floor */
-  .floor-stack {
-    position: relative;
-    display: inline-block;
-    max-width: 100%;
-  }
-
-  .floor-stack .map-grid--ghost {
-    position: absolute;
-    inset: 0;
-    opacity: 0.22;
-    filter: saturate(0.35) blur(0.25px);
-    pointer-events: none;
-    z-index: 0;
-    /* Disable hover scaling on ghost panels */
-  }
-
-  .floor-stack .map-grid--ghost .panel { pointer-events: none; }
-
-  .floor-stack .map-grid--upper {
-    position: relative;
-    z-index: 1;
-    /* Subtle drop-shadow signals "raised above" */
-    box-shadow:
-      0 -2px 0 rgba(158, 227, 75, 0.15) inset,
-      0 4px 14px rgba(0, 0, 0, 0.45);
-    background: rgba(10, 11, 14, 0.92);
-  }
-
-  /* Upper-floor solid panels get a faint top highlight, emphasizing elevation */
-  .floor-stack .map-grid--upper .panel:not(.panel--void) {
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset;
-  }
-
-  .panel {
-    width: 22px;
-    height: 22px;
-    border-radius: 3px;
-    position: relative;
-    transition: transform 0.1s ease, outline 0.1s ease;
-  }
-
-  .panel:hover {
-    transform: scale(1.18);
-    outline: 1px solid #f0f1f3;
-    z-index: 2;
-  }
-
-  /* ========== PANEL TYPES ========== */
-  /* Structural — universal across every stage */
-  .panel--floor      { background: #2a3340; }
-  .panel--elevation-plus      { background: #e4aca2; }
-  .panel--elevation-minus      { background: #a2bce4; }
-  .panel--spawn-a    { background: #3b82f6; }
-  .panel--spawn-b    { background: #e11d48; }
-  .panel--item       { background: #facc15; }
-  .panel--void       { background: transparent; }
-  .panel--void:hover { transform: none; outline: none; }
-
-  /* Stage-specific — ACE Chemicals palette.
-     Panel, key swatch and obstacle card share one token per feature. */
-  .panel--wall            { background: #7c8aa3; }
-  .panel--silo            { background: #78716c; }
-  .panel--reactor         { background: #a8a29e; }
-  .panel--pipe-run        { background: #ec4899; }
-  .panel--vat             { background: #3f6212; }
-  .panel--drum            { background: #e2e8f0; }
-  .panel--stairs          { background: #f97316; }
-  .panel--gantry          { background: #2dd4bf; }
-  .panel--gantry-control  { background: #6366f1; }
-  .panel--console         { background: #a855f7; }
-  .panel--valve           { background: #d946ef; }
-  .panel--locker          { background: #7dd3fc; }
-  .panel--acid-spill      { background: #a3e635; }
-  .panel--catwalk         { background: #c2410c; }
-  /* Gantry panels show both positions; only one arm is ever extended */
-  .panel--gantry { box-shadow: inset 0 0 0 2px rgba(19, 78, 74, 0.85); }
-
-  /* ========== KEY SWATCH COLORS (must match panel colors) ========== */
-  .key-swatch--floor           { background: #2a3340; }
-  .key-swatch--elevation-plus  { background: #e4aca2; }
-  .key-swatch--spawn-a         { background: #3b82f6; }
-  .key-swatch--spawn-b         { background: #e11d48; }
-  .key-swatch--item            { background: #facc15; }
-  .key-swatch--wall            { background: #7c8aa3; }
-  .key-swatch--silo            { background: #78716c; }
-  .key-swatch--reactor         { background: #a8a29e; }
-  .key-swatch--pipe-run        { background: #ec4899; }
-  .key-swatch--vat             { background: #3f6212; }
-  .key-swatch--drum            { background: #e2e8f0; }
-  .key-swatch--stairs          { background: #f97316; }
-  .key-swatch--gantry          { background: #2dd4bf; }
-  .key-swatch--gantry-control  { background: #6366f1; }
-  .key-swatch--console         { background: #a855f7; }
-  .key-swatch--valve           { background: #d946ef; }
-  .key-swatch--locker          { background: #7dd3fc; }
-  .key-swatch--acid-spill      { background: #a3e635; }
-  .key-swatch--catwalk         { background: #c2410c; }
-  .key-swatch--gantry          { box-shadow: inset 0 0 0 2px rgba(19, 78, 74, 0.85); }
-
-  /* ====================== MAIN GRID ====================== */
-  .main-grid {
-    display: grid;
-    grid-template-columns: 340px 1fr;
-    gap: 18px;
-  }
-
-  .left-col, .right-col {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  /* ====================== SIDE PANELS ====================== */
-  .panel-box {
-    background: #14161a;
-    border-radius: 14px;
-    padding: 18px 22px;
-    border: 1px solid #2c3038;
-  }
-
-  .panel-title {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
-    color: #6b7280;
-    margin-bottom: 12px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #2c3038;
-  }
-
-  .stat-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 5px 0;
-    font-size: 14px;
-  }
-
-  .stat-row .label {
-    color: #a3a8b3;
-    font-weight: 500;
-  }
-
-  .stat-row .value {
-    color: #f0f1f3;
-    font-weight: 600;
-  }
-
-  .pill-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .pill {
-    background: rgba(255, 255, 255, 0.06);
-    color: #d0d3da;
-    font-size: 12px;
-    font-weight: 500;
-    padding: 4px 11px;
-    border-radius: 6px;
-    border: 1px solid #2c3038;
-  }
-
-  a.pill {
-    text-decoration: none;
-    cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-  }
-
-  a.pill:hover {
-    background: rgba(158, 227, 75, 0.1);
-    border-color: #9ee34b;
-    color: #f0f1f3;
-  }
-
-  /* Stage Rules list */
-  .rules-list { list-style: none; padding: 0; }
-  .rules-list li {
-    position: relative;
-    padding-left: 16px;
-    font-size: 13px;
-    color: #c5c8d0;
-    line-height: 1.5;
-    margin-bottom: 8px;
-  }
-  .rules-list li:last-child { margin-bottom: 0; }
-  .rules-list li::before {
-    content: '•';
-    position: absolute;
-    left: 4px;
-    color: #9ee34b;
-    font-weight: 700;
-  }
-  .rules-list strong { color: #f0f1f3; font-weight: 700; }
-
-  /* Flood sector chips inside the Stage Rules */
-  .sector-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
-  .sector-chip {
-    font-size: 11px; font-weight: 600; color: #d9f99d;
-    background: rgba(158, 227, 75, 0.08);
-    border: 1px solid rgba(158, 227, 75, 0.28);
-    border-radius: 6px; padding: 3px 9px;
-  }
-
-  .empty-note {
-    font-size: 13px; color: #6b7280; font-style: italic;
-    padding: 14px 18px; border: 1px dashed #2c3038; border-radius: 10px;
-  }
-
-  /* ====================== ITEMS ON MAP ====================== */
-  .items-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    padding-top: 4px;
-  }
-
-  .item-card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-decoration: none;
-    cursor: pointer;
-  }
-
-  .item-image {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    border-radius: 8px;
-    background: #1c1d20;
-    border: 2px solid #2c3038;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    transition: border-color 0.15s ease, transform 0.15s ease;
-    color: #6b7280;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-align: center;
-    padding: 4px;
-    line-height: 1.2;
-  }
-
-  .item-card:hover .item-image {
-    border-color: #9ee34b;
-    transform: scale(1.06);
-  }
-
-  .item-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .item-tooltip {
-    position: absolute;
-    bottom: calc(100% + 10px);
-    left: 50%;
-    transform: translateX(-50%) translateY(4px);
-    background: #0a0b0e;
-    border: 1px solid #3c4047;
-    border-radius: 8px;
-    padding: 10px 14px;
-    white-space: nowrap;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.15s ease, visibility 0.15s ease, transform 0.15s ease;
-    z-index: 10;
-    pointer-events: none;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-  }
-
-  .item-card:hover .item-tooltip {
-    opacity: 1;
-    visibility: visible;
-    transform: translateX(-50%) translateY(0);
-  }
-
-  .item-tooltip strong {
-    color: #f0f1f3;
-    font-size: 13px;
-    font-weight: 700;
-  }
-
-  .item-tooltip .item-meta {
-    color: #c4f07a;
-    font-size: 10px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1.2px;
-    margin-top: 4px;
-    padding-top: 6px;
-    border-top: 1px solid #2c3038;
-    width: 100%;
-    text-align: center;
-  }
-
-  .item-tooltip::after {
-    content: '';
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-    border: 6px solid transparent;
-    border-top-color: #3c4047;
-  }
-
-  /* ====================== OBSTACLES SECTION ====================== */
-  .right-col-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    padding: 4px 6px 0;
-  }
-
-  .right-col-header h2 {
-    font-size: 22px;
-    font-weight: 700;
-  }
-
-  .stack-note {
-    font-size: 12px;
-    color: #6b7280;
-    font-weight: 500;
-  }
-
-  .section-divider {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin: 14px 6px 0;
-    color: #6b7280;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2.5px;
-    text-transform: uppercase;
-  }
-
-  .section-divider::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: #2c3038;
-  }
-
-  .obstacle {
-    border-radius: 14px;
-    padding: 20px 24px;
-    border: 1px solid transparent;
-    display: grid;
-    grid-template-columns: 64px 1fr;
-    gap: 18px;
-    align-items: start;
-  }
-
-  .obstacle-icon {
-    width: 64px;
-    height: 64px;
-    border-radius: 10px;
-    background: #0a0b0e;
-    border: 1px solid rgba(0, 0, 0, 0.45);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    color: #f0f1f3;
-    font-size: 22px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
-    flex-shrink: 0;
-  }
-
-  .obstacle-icon img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  /* Hue strip on the icon matches the panel/key swatch */
-  .obstacle--wall            .obstacle-icon { box-shadow: inset 0 0 0 2px rgba(124, 138, 163, 0.7); }
-  .obstacle--silo            .obstacle-icon { box-shadow: inset 0 0 0 2px rgba(120, 113, 108, 0.7); }
-  .obstacle--reactor         .obstacle-icon { box-shadow: inset 0 0 0 2px rgba(168, 162, 158, 0.7); }
-  .obstacle--pipe-run        .obstacle-icon { box-shadow: inset 0 0 0 2px rgba(236, 72, 153, 0.7); }
-  .obstacle--vat             .obstacle-icon { box-shadow: inset 0 0 0 2px rgba(63, 98, 18, 0.7); }
-  .obstacle--drum            .obstacle-icon { box-shadow: inset 0 0 0 2px rgba(226, 232, 240, 0.7); }
-  .obstacle--stairs          .obstacle-icon { box-shadow: inset 0 0 0 2px rgba(249, 115, 22, 0.7); }
-  .obstacle--gantry          .obstacle-icon { box-shadow: inset 0 0 0 2px rgba(45, 212, 191, 0.7); }
-  .obstacle--gantry-control  .obstacle-icon { box-shadow: inset 0 0 0 2px rgba(99, 102, 241, 0.7); }
-  .obstacle--console         .obstacle-icon { box-shadow: inset 0 0 0 2px rgba(168, 85, 247, 0.7); }
-  .obstacle--valve           .obstacle-icon { box-shadow: inset 0 0 0 2px rgba(217, 70, 239, 0.7); }
-  .obstacle--locker          .obstacle-icon { box-shadow: inset 0 0 0 2px rgba(125, 211, 252, 0.7); }
-  .obstacle--acid-spill      .obstacle-icon { box-shadow: inset 0 0 0 2px rgba(163, 230, 53, 0.7); }
-  .obstacle--catwalk         .obstacle-icon { box-shadow: inset 0 0 0 2px rgba(194, 65, 12, 0.7); }
-
-  .obstacle-body {
-    min-width: 0;
-  }
-
-  .obstacle-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: 6px;
-    gap: 12px;
-  }
-
-  .obstacle-name {
-    font-size: 17px;
-    font-weight: 700;
-    letter-spacing: -0.2px;
-  }
-
-  .obstacle-tag {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    opacity: 0.75;
-    white-space: nowrap;
-  }
-
-  .obstacle-meta {
-    font-size: 13px;
-    font-style: italic;
-    font-weight: 500;
-    margin-bottom: 12px;
-    opacity: 0.85;
-  }
-
-  .obstacle ul {
-    list-style: none;
-    padding: 0;
-  }
-
-  .obstacle ul li {
-    position: relative;
-    padding-left: 18px;
-    font-size: 14px;
-    margin-bottom: 6px;
-    line-height: 1.5;
-  }
-
-  .obstacle ul li::before {
-    content: '•';
-    position: absolute;
-    left: 4px;
-    font-weight: 700;
-  }
-
-  em.kw { font-style: normal; font-weight: 700; }
-
-  /* ====================== OBSTACLE COLOR VARIANTS ======================
-     One color per obstacle. The panel color, key swatch and card hue all
-     share a token so the eye can connect them at a glance. */
-
-  .obstacle--wall { background: #1e293b; color: #e2e8f0; }
-  .obstacle--wall .obstacle-tag { color: #94a3b8; }
-
-  .obstacle--silo { background: #292524; color: #f5f5f4; }
-  .obstacle--silo .obstacle-tag { color: #d6d3d1; }
-
-  .obstacle--reactor { background: #44403c; color: #fafaf9; }
-  .obstacle--reactor .obstacle-tag { color: #e7e5e4; }
-
-  .obstacle--pipe-run { background: #831843; color: #fce7f3; }
-  .obstacle--pipe-run .obstacle-tag { color: #f9a8d4; }
-
-  .obstacle--vat { background: #1a2e05; color: #ecfccb; }
-  .obstacle--vat .obstacle-tag { color: #a3e635; }
-
-  .obstacle--drum { background: #334155; color: #f1f5f9; }
-  .obstacle--drum .obstacle-tag { color: #e2e8f0; }
-
-  .obstacle--stairs { background: #7c2d12; color: #fed7aa; }
-  .obstacle--stairs .obstacle-tag { color: #fdba74; }
-
-  .obstacle--gantry { background: #134e4a; color: #ccfbf1; }
-  .obstacle--gantry .obstacle-tag { color: #5eead4; }
-
-  .obstacle--gantry-control { background: #312e81; color: #e0e7ff; }
-  .obstacle--gantry-control .obstacle-tag { color: #a5b4fc; }
-
-  .obstacle--console { background: #4c1d95; color: #ede9fe; }
-  .obstacle--console .obstacle-tag { color: #c4b5fd; }
-
-  .obstacle--valve { background: #701a75; color: #fae8ff; }
-  .obstacle--valve .obstacle-tag { color: #f0abfc; }
-
-  .obstacle--locker { background: #0c4a6e; color: #e0f2fe; }
-  .obstacle--locker .obstacle-tag { color: #7dd3fc; }
-
-  .obstacle--acid-spill { background: #365314; color: #ecfccb; }
-  .obstacle--acid-spill .obstacle-tag { color: #bef264; }
-
-  .obstacle--catwalk { background: #431407; color: #ffedd5; }
-  .obstacle--catwalk .obstacle-tag { color: #fb923c; }
-
-  /* ====================== CHANGELOG ====================== */
-  .changelog-section {
-    margin-top: 18px;
-    background: #14161a;
-    border-radius: 14px;
-    padding: 28px 32px;
-    border: 1px solid #2c3038;
-  }
-
-  .changelog-section .section-divider {
-    margin: 0 0 20px;
-  }
-
-  .changelog-intro {
-    font-size: 13px;
-    color: #6b7280;
-    font-style: italic;
-    margin-bottom: 22px;
-  }
-
-  .changelog-entries {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .changelog-entry {
-    background: #1c1d20;
-    border-radius: 10px;
-    padding: 16px 20px 18px;
-    border-left: 3px solid #2c3038;
-  }
-
-  .changelog-entry.release { border-left-color: #4aa3ff; }
-
-  .entry-meta {
-    display: flex;
-    align-items: baseline;
-    gap: 14px;
-    margin-bottom: 12px;
-  }
-
-  .entry-meta .version {
-    font-size: 15px;
-    font-weight: 700;
-    color: #f0f1f3;
-  }
-
-  .entry-meta .date {
-    font-size: 12px;
-    color: #6b7280;
-    font-style: italic;
-  }
-
-  .changes {
-    list-style: none;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-bottom: 0;
-  }
-
-  .changes li {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    font-size: 13.5px;
-    line-height: 1.55;
-    color: #c5c8d0;
-  }
-
-  .change-tag {
-    flex-shrink: 0;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1.2px;
-    padding: 3px 8px;
-    border-radius: 4px;
-    text-transform: uppercase;
-    line-height: 1.4;
-    min-width: 64px;
-    text-align: center;
-  }
-
-  .changes li.buff    .change-tag { background: rgba(63, 177, 108, 0.15); color: #5fd189; border: 1px solid rgba(63, 177, 108, 0.4); }
-  .changes li.nerf    .change-tag { background: rgba(214, 58, 58, 0.15);  color: #ff7878; border: 1px solid rgba(214, 58, 58, 0.4); }
-  .changes li.rework  .change-tag { background: rgba(139, 63, 219, 0.15); color: #b378f0; border: 1px solid rgba(139, 63, 219, 0.4); }
-  .changes li.release .change-tag { background: rgba(74, 163, 255, 0.15); color: #6bb4ff; border: 1px solid rgba(74, 163, 255, 0.4); }
-
-  .rationale {
-    font-size: 12.5px;
-    color: #a3a8b3;
-    font-style: italic;
-    line-height: 1.55;
-    margin-top: 12px;
-    padding: 10px 14px;
-    background: rgba(255, 255, 255, 0.025);
-    border-left: 2px solid #3c4047;
-    border-radius: 4px;
-  }
-
-  .rationale::before {
-    content: 'Rationale: ';
-    color: #6b7280;
-    font-weight: 700;
-    font-style: normal;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    font-size: 10px;
-    margin-right: 4px;
-  }
-
-  /* ====================== RESPONSIVE ====================== */
-  @media (max-width: 1000px) {
-    .hero-bar, .main-grid {
-      grid-template-columns: 1fr;
-    }
-    .stage-image {
-      max-width: 400px;
-      margin: 0 auto;
-    }
-    /* Stack key above maps on narrow viewports */
-    .map-layout-grid {
-      grid-template-columns: 1fr;
-      gap: 16px;
-    }
-    .map-key { position: static; }
-  }
-
-  @media (max-width: 600px) {
-    .panel { width: 22px; height: 22px; }
-    .obstacle { grid-template-columns: 48px 1fr; gap: 14px; padding: 16px 18px; }
-    .obstacle-icon { width: 48px; height: 48px; font-size: 18px; }
-    .obstacle-header { flex-wrap: wrap; }
-    .obstacle-tag { white-space: normal; }
-    .items-grid { grid-template-columns: repeat(3, 1fr); }
-  }
-</style>
+<link rel="stylesheet" href="../css/champion-sheet.css">
+<link rel="stylesheet" href="../css/entity-sheet.css">
+<link rel="stylesheet" href="../css/enemy-sheet.css">
+<link rel="stylesheet" href="../css/battlefield-sheet.css">
 </head>
-<body>
+<body class="battlefield-sheet" data-page="battlefield" data-universe="dc" data-battlefield="ace-chemicals" data-track="battlefield-ace-chemicals" data-backdrop="images/battlefields/ace-chemicals.jpg" style="--accent:#2f9be0">
+<!-- Written by tools/site/sync_battlefields.py from data/battlefields/ace-chemicals.js and its line in data/battlefield-roster.js. Edit the data, not this page. -->
 <!-- SITE BAR: written by tools/site/sync_site_bar.py from data/site-nav.js -->
 <a class="skip-link" href="#main">Skip to the content</a>
 <header class="site-bar"><div class="site-bar-in">
@@ -943,523 +44,255 @@
     </nav></details>
 </div></header>
 <!-- /SITE BAR -->
-<div class="sheet" id="main" tabindex="-1">
-
-  <a href="../battlefields.html" class="back-link">← Back to Battlefields</a>
-
-  <!-- =============================================
-       HERO BAR — Stage icon and identity
-       ============================================= -->
-  <div class="hero-bar">
-    <div class="stage-image">
-      <img src="../images/battlefields/ace-chemicals.jpg" alt="ACE Chemicals">
-    </div>
-
-    <div class="identity">
-      <h1 class="name">ACE Chemicals</h1>
-      <p class="subtitle">Gotham City, New Jersey</p>
-      <span class="universe-badge" data-universe="DC">DC</span>
-      <p class="description">
-        The ACE Chemicals processing plant on Gotham&rsquo;s industrial waterfront, closed for years and still leaking. Pipes hiss overhead, alarms nobody maintains still go off, and the Great Vat at the heart of the plant never quite drains. Raised catwalks and a rotating gantry are the only dry routes to the center, and every few turns the broken pumps flood another wing of the plant with acid. Hold the high ground and you decide who has to wade; lose it, and you&rsquo;d better have found a hazmat suit first.
-      </p>
-      <p class="quote">"I know where we are immediately. The chemical smell gives it away... Ace. Where he was born."</p>
-    </div>
-  </div>
-
-  <!-- =============================================
-       MAP — Two-column section: key on left, floor grid on right.
-       Each .panel is one battlefield tile, colored by class.
-       The map mirrors west/east (Team A / Team B).
-       ============================================= -->
-  <section class="map-section">
-    <div class="section-divider">Map Layout</div>
-
-    <div class="map-layout-grid">
-
-      <!-- ============== LEGEND (left column) ============== -->
-      <aside class="map-key">
-        <div class="map-key-title">Legend</div>
-
-        <div class="key-group">
-          <div class="key-group-title">Structural</div>
-          <div class="key-item"><span class="key-swatch key-swatch--floor"></span>Floor</div>
-          <div class="key-item"><span class="key-swatch key-swatch--elevation-plus"></span>+1 Elevation</div>
-          <div class="key-item"><span class="key-swatch key-swatch--spawn-a"></span>Spawn · Team A</div>
-          <div class="key-item"><span class="key-swatch key-swatch--spawn-b"></span>Spawn · Team B</div>
-          <div class="key-item"><span class="key-swatch key-swatch--item"></span>Item Spawn</div>
-        </div>
-
-        <div class="key-group">
-          <div class="key-group-title">Stage Features</div>
-          <div class="key-item"><span class="key-swatch key-swatch--wall"></span>Plant Wall</div>
-          <div class="key-item"><span class="key-swatch key-swatch--silo"></span>Storage Silo</div>
-          <div class="key-item"><span class="key-swatch key-swatch--reactor"></span>Mixing Reactor</div>
-          <div class="key-item"><span class="key-swatch key-swatch--pipe-run"></span>Pipe Run</div>
-          <div class="key-item"><span class="key-swatch key-swatch--vat"></span>The Great Vat</div>
-          <div class="key-item"><span class="key-swatch key-swatch--drum"></span>Chemical Drum</div>
-          <div class="key-item"><span class="key-swatch key-swatch--stairs"></span>Stairs</div>
-          <div class="key-item"><span class="key-swatch key-swatch--gantry"></span>Rotating Gantry</div>
-          <div class="key-item"><span class="key-swatch key-swatch--gantry-control"></span>Gantry Control</div>
-          <div class="key-item"><span class="key-swatch key-swatch--console"></span>Flood Control Console</div>
-          <div class="key-item"><span class="key-swatch key-swatch--valve"></span>Pipe Valve</div>
-          <div class="key-item"><span class="key-swatch key-swatch--locker"></span>Hazmat Locker</div>
-          <div class="key-item"><span class="key-swatch key-swatch--acid-spill"></span>Acid Spill</div>
-          <div class="key-item"><span class="key-swatch key-swatch--catwalk"></span>Corroded Catwalk</div>
-        </div>
-      </aside>
-
-      <!-- ============== MAP FLOORS (right column) ============== -->
-      <div class="map-floors">
-
-        <!-- FLOOR 1 — The Plant (36 × 20) -->
-        <div class="floor-block">
-          <div class="floor-label">
-            <span>Floor 1 · The Plant</span>
-            <span class="floor-label-suffix">Sealed · No Void Edges</span>
-          </div>
-          <div class="map-grid" style="grid-template-columns: repeat(36, 22px);">
-            <!-- Row 1 -->
-            <div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--valve" title="Pipe Valve"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--locker" title="Hazmat Locker"></div><div class="panel panel--locker" title="Hazmat Locker"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--valve" title="Pipe Valve"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div>
-            <!-- Row 2 -->
-            <div class="panel panel--floor" title="Floor"></div><div class="panel panel--silo" title="Storage Silo"></div><div class="panel panel--silo" title="Storage Silo"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--item" title="Item Spawn · Chemical Canister"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--pipe-run" title="Pipe Run"></div><div class="panel panel--pipe-run" title="Pipe Run"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--pipe-run" title="Pipe Run"></div><div class="panel panel--pipe-run" title="Pipe Run"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--item" title="Item Spawn · Chemical Canister"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--silo" title="Storage Silo"></div><div class="panel panel--silo" title="Storage Silo"></div><div class="panel panel--floor" title="Floor"></div>
-            <!-- Row 3 -->
-            <div class="panel panel--floor" title="Floor"></div><div class="panel panel--silo" title="Storage Silo"></div><div class="panel panel--silo" title="Storage Silo"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--acid-spill" title="Acid Spill"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--acid-spill" title="Acid Spill"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--silo" title="Storage Silo"></div><div class="panel panel--silo" title="Storage Silo"></div><div class="panel panel--floor" title="Floor"></div>
-            <!-- Row 4 -->
-            <div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--drum" title="Chemical Drum"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--drum" title="Chemical Drum"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div>
-            <!-- Row 5 -->
-            <div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--drum" title="Chemical Drum"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--acid-spill" title="Acid Spill"></div><div class="panel panel--acid-spill" title="Acid Spill"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--stairs" title="Stairs"></div><div class="panel panel--stairs" title="Stairs"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--acid-spill" title="Acid Spill"></div><div class="panel panel--acid-spill" title="Acid Spill"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--drum" title="Chemical Drum"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div>
-            <!-- Row 6 -->
-            <div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--pipe-run" title="Pipe Run"></div><div class="panel panel--pipe-run" title="Pipe Run"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--catwalk" title="Corroded Catwalk"></div><div class="panel panel--catwalk" title="Corroded Catwalk"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--pipe-run" title="Pipe Run"></div><div class="panel panel--pipe-run" title="Pipe Run"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div>
-            <!-- Row 7 -->
-            <div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--item" title="Item Spawn · Explosive Gel"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--stairs" title="Stairs"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--catwalk" title="Corroded Catwalk"></div><div class="panel panel--catwalk" title="Corroded Catwalk"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--stairs" title="Stairs"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--item" title="Item Spawn · Explosive Gel"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div>
-            <!-- Row 8 -->
-            <div class="panel panel--floor" title="Floor"></div><div class="panel panel--spawn-a" title="Spawn · Team A"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--gantry-control" title="Gantry Control"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--drum" title="Chemical Drum"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--drum" title="Chemical Drum"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--gantry-control" title="Gantry Control"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--spawn-b" title="Spawn · Team B"></div><div class="panel panel--floor" title="Floor"></div>
-            <!-- Row 9 -->
-            <div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--spawn-a" title="Spawn · Team A"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--console" title="Flood Control Console"></div><div class="panel panel--console" title="Flood Control Console"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--spawn-b" title="Spawn · Team B"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div>
-            <!-- Row 10 -->
-            <div class="panel panel--floor" title="Floor"></div><div class="panel panel--spawn-a" title="Spawn · Team A"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--stairs" title="Stairs"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--gantry" title="Rotating Gantry (retracted at start)"></div><div class="panel panel--gantry" title="Rotating Gantry (retracted at start)"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--reactor" title="Mixing Reactor"></div><div class="panel panel--reactor" title="Mixing Reactor"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--gantry" title="Rotating Gantry (retracted at start)"></div><div class="panel panel--gantry" title="Rotating Gantry (retracted at start)"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--stairs" title="Stairs"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--spawn-b" title="Spawn · Team B"></div><div class="panel panel--floor" title="Floor"></div>
-            <!-- Row 11 -->
-            <div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--spawn-a" title="Spawn · Team A"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--stairs" title="Stairs"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--gantry" title="Rotating Gantry (retracted at start)"></div><div class="panel panel--gantry" title="Rotating Gantry (retracted at start)"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--reactor" title="Mixing Reactor"></div><div class="panel panel--reactor" title="Mixing Reactor"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--gantry" title="Rotating Gantry (retracted at start)"></div><div class="panel panel--gantry" title="Rotating Gantry (retracted at start)"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--stairs" title="Stairs"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--spawn-b" title="Spawn · Team B"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div>
-            <!-- Row 12 -->
-            <div class="panel panel--floor" title="Floor"></div><div class="panel panel--spawn-a" title="Spawn · Team A"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--spawn-b" title="Spawn · Team B"></div><div class="panel panel--floor" title="Floor"></div>
-            <!-- Row 13 -->
-            <div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--spawn-a" title="Spawn · Team A"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--drum" title="Chemical Drum"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--elevation-plus" title="+1 Elevation"></div><div class="panel panel--drum" title="Chemical Drum"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--spawn-b" title="Spawn · Team B"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div>
-            <!-- Row 14 -->
-            <div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--item" title="Item Spawn · Medkit"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--stairs" title="Stairs"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--catwalk" title="Corroded Catwalk"></div><div class="panel panel--catwalk" title="Corroded Catwalk"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--stairs" title="Stairs"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--item" title="Item Spawn · Medkit"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div>
-            <!-- Row 15 -->
-            <div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--pipe-run" title="Pipe Run"></div><div class="panel panel--pipe-run" title="Pipe Run"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--catwalk" title="Corroded Catwalk"></div><div class="panel panel--catwalk" title="Corroded Catwalk"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--vat" title="The Great Vat"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--pipe-run" title="Pipe Run"></div><div class="panel panel--pipe-run" title="Pipe Run"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div>
-            <!-- Row 16 -->
-            <div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--drum" title="Chemical Drum"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--acid-spill" title="Acid Spill"></div><div class="panel panel--acid-spill" title="Acid Spill"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--stairs" title="Stairs"></div><div class="panel panel--stairs" title="Stairs"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--acid-spill" title="Acid Spill"></div><div class="panel panel--acid-spill" title="Acid Spill"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--drum" title="Chemical Drum"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div>
-            <!-- Row 17 -->
-            <div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--drum" title="Chemical Drum"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--wall" title="Plant Wall"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--drum" title="Chemical Drum"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div>
-            <!-- Row 18 -->
-            <div class="panel panel--floor" title="Floor"></div><div class="panel panel--silo" title="Storage Silo"></div><div class="panel panel--silo" title="Storage Silo"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--acid-spill" title="Acid Spill"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--acid-spill" title="Acid Spill"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--silo" title="Storage Silo"></div><div class="panel panel--silo" title="Storage Silo"></div><div class="panel panel--floor" title="Floor"></div>
-            <!-- Row 19 -->
-            <div class="panel panel--floor" title="Floor"></div><div class="panel panel--silo" title="Storage Silo"></div><div class="panel panel--silo" title="Storage Silo"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--item" title="Item Spawn · Smoke Grenade"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--pipe-run" title="Pipe Run"></div><div class="panel panel--pipe-run" title="Pipe Run"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--pipe-run" title="Pipe Run"></div><div class="panel panel--pipe-run" title="Pipe Run"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--item" title="Item Spawn · Smoke Grenade"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--silo" title="Storage Silo"></div><div class="panel panel--silo" title="Storage Silo"></div><div class="panel panel--floor" title="Floor"></div>
-            <!-- Row 20 -->
-            <div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--valve" title="Pipe Valve"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--locker" title="Hazmat Locker"></div><div class="panel panel--locker" title="Hazmat Locker"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--valve" title="Pipe Valve"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div><div class="panel panel--floor" title="Floor"></div>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- =============================================
-       MAIN GRID — Layout / Stage Rules / Mode Rotation / Tags / Items | Obstacles
-       ============================================= -->
-  <div class="main-grid">
-
-    <!-- LEFT COLUMN ============================ -->
-    <aside class="left-col">
-
-      <!-- Layout -->
-      <div class="panel-box">
-        <div class="panel-title">Layout</div>
-        <div class="stat-row"><span class="label">MAP SIZE</span><span class="value">36 × 20</span></div>
-        <div class="stat-row"><span class="label">FLOORS</span><span class="value">1</span></div>
-        <div class="stat-row"><span class="label">ITEM SPAWNS</span><span class="value">8</span></div>
-        <div class="stat-row"><span class="label">OBSTACLES</span><span class="value">19</span></div>
-        <div class="stat-row"><span class="label">HAZARDS</span><span class="value">13</span></div>
-        <div class="stat-row"><span class="label">INTERACTIVES</span><span class="value">10</span></div>
-        <div class="stat-row"><span class="label">ELEVATION TIERS</span><span class="value">2</span></div>
-        <div class="stat-row"><span class="label">SPECIAL TILES</span><span class="value">20</span></div>
-        <div class="stat-row"><span class="label">ENEMY SPAWNS</span><span class="value">0</span></div>
-      </div>
-
-      <!-- Stage Rules -->
-      <div class="panel-box">
-        <div class="panel-title">Stage Rules</div>
-        <ul class="rules-list">
-          <li><strong>Sealed Plant:</strong> The outer edge of the map is wall, not void &mdash; nothing falls off the map. The only fall on this battlefield is into the Great Vat.</li>
-          <li><strong>Chemical Floods:</strong> The plant is divided into five sectors:
-            <div class="sector-list">
-              <span class="sector-chip">West Bay</span><span class="sector-chip">East Bay</span><span class="sector-chip">North Corridor</span><span class="sector-chip">South Corridor</span><span class="sector-chip">Vat Hall floor</span>
-            </div>
-          </li>
-          <li><strong>Alarm:</strong> At the start of battle turn 3 the alarm sounds and the chosen sector&rsquo;s panels flash. The flood arrives at the start of turn 4 and lasts 2 battle turns. The cycle repeats every 3 battle turns (alarms on turns 3, 6, 9&hellip;).</li>
-          <li><strong>Flooding:</strong> While a sector is flooded, every elevation-0 panel in it is Acid Spill. Raised panels and Stairs never flood.</li>
-          <li><strong>Sector choice:</strong> The same sector never floods twice in a row, and the first flood can never target a spawn bay. Otherwise the sector is random, unless it was locked at the Flood Control Console.</li>
-          <li><strong>No respawns:</strong> Each item spawn tile holds one item per battle. Once it is picked up, nothing respawns there.</li>
-          <li><strong>Hazmat gear:</strong> Hazmat Suits only come from the two Hazmat Lockers; they never appear on item spawn tiles.</li>
-          <li><strong>Environmental damage:</strong> Damage from Acid Spill, Chemical Drums and the Great Vat is <a href="../catechism.html#environmental-damage" style="color:#c4f07a;">environmental damage</a> &mdash; flat, and it skips the attack calculation.</li>
-        </ul>
-      </div>
-
-      <!-- Mode Rotation -->
-      <div class="panel-box">
-        <div class="panel-title">Mode Rotation</div>
-        <div class="pill-group">
-          <a href="../battlefields.html#mode-main-story" class="pill">Main Story</a>
-          <a href="../battlefields.html#mode-event-story" class="pill">Event Story</a>
-          <a href="../battlefields.html#mode-arena" class="pill">Arena</a>
-          <a href="../battlefields.html#mode-danger-room" class="pill">Danger Room</a>
-        </div>
-      </div>
-
-      <!-- Tags -->
-      <div class="panel-box">
-        <div class="panel-title">Tags</div>
-        <div class="pill-group">
-          <span class="pill">Verticality</span>
-          <span class="pill">Destructible Obstacles</span>
-          <span class="pill">Environmental Damage</span>
-          <span class="pill">Item Spawns</span>
-          <span class="pill">Stage Events</span>
-          <span class="pill">Indoor</span>
-          <span class="pill">Special Tiles</span>
-        </div>
-      </div>
-
-      <!-- Items Available on Map -->
-      <div class="panel-box">
-        <div class="panel-title">Items on Map</div>
-        <div class="items-grid">
-
-          <a href="../items/hazmat-suit.html" class="item-card">
-            <div class="item-image"><img src="../images/item-images/hazmat-suit.png" alt="Hazmat Suit"></div>
-            <div class="item-tooltip">
-              <strong>Hazmat Suit</strong>
-              <span class="item-meta">Hazmat Lockers: 4 suits</span>
-            </div>
-          </a>
-          <a href="../items/chemical-canister.html" class="item-card">
-            <div class="item-image"><img src="../images/item-images/chemical-canister.png" alt="Chemical Canister"></div>
-            <div class="item-tooltip">
-              <strong>Chemical Canister</strong>
-              <span class="item-meta">Spawns: 2 tiles</span>
-            </div>
-          </a>
-          <a href="../items/explosive-gel.html" class="item-card">
-            <div class="item-image"><img src="../images/item-images/explosive-gel.png" alt="Explosive Gel"></div>
-            <div class="item-tooltip">
-              <strong>Explosive Gel</strong>
-              <span class="item-meta">Spawns: 2 tiles</span>
-            </div>
-          </a>
-          <a href="../items/smoke-grenade.html" class="item-card">
-            <div class="item-image"><img src="../images/item-images/smoke-grenade.png" alt="Smoke Grenade"></div>
-            <div class="item-tooltip">
-              <strong>Smoke Grenade</strong>
-              <span class="item-meta">Spawns: 2 tiles</span>
-            </div>
-          </a>
-          <a href="../items/medkit.html" class="item-card">
-            <div class="item-image"><img src="../images/item-images/medkit.png" alt="Medkit"></div>
-            <div class="item-tooltip">
-              <strong>Medkit</strong>
-              <span class="item-meta">Spawns: 2 tiles</span>
-            </div>
-          </a>
-
-        </div>
-      </div>
-    </aside>
-
-    <!-- RIGHT COLUMN ============================ -->
-    <main class="right-col">
-
-      <div class="right-col-header">
-        <h2>Obstacles &amp; Terrain</h2>
-        <span class="stack-note">Each obstacle's color matches its map panel and key swatch</span>
-      </div>
-
-      <div class="section-divider">Walls</div>
-
-      <div class="obstacle obstacle--wall">
-        <div class="obstacle-icon">
-          <img src="../images/obstacles/plant-wall.jpg" alt="Plant Wall">
-        </div>
-        <div class="obstacle-body">
-          <div class="obstacle-header">
-            <span class="obstacle-name">Plant Wall</span>
-            <span class="obstacle-tag">Impassable Wall</span>
-          </div>
-          <div class="obstacle-meta">Footprint: Varying Sizes &middot; Blocks: Movement, Line of Sight, Projectiles &middot; HP: Indestructible</div>
-          <ul>
-            <li>Cannot be moved through, attacked through, flown over or destroyed by any means.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="obstacle obstacle--silo">
-        <div class="obstacle-icon">
-          <img src="../images/obstacles/storage-silo.jpg" alt="Storage Silo">
-        </div>
-        <div class="obstacle-body">
-          <div class="obstacle-header">
-            <span class="obstacle-name">Storage Silo</span>
-            <span class="obstacle-tag">Impassable Wall</span>
-          </div>
-          <div class="obstacle-meta">Footprint: 2x2 panels &middot; Blocks: Movement, Line of Sight, Projectiles &middot; HP: Indestructible</div>
-          <ul>
-            <li>Cannot be moved through, attacked through or destroyed by any means.</li>
-            <li>The silos run to the ceiling: unlike the Water Tower, Champions with <em class="kw">Elevation Bypass</em> cannot path over them.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="obstacle obstacle--reactor">
-        <div class="obstacle-icon">
-          <img src="../images/obstacles/mixing-reactor.jpg" alt="Mixing Reactor">
-        </div>
-        <div class="obstacle-body">
-          <div class="obstacle-header">
-            <span class="obstacle-name">Mixing Reactor</span>
-            <span class="obstacle-tag">Impassable Wall</span>
-          </div>
-          <div class="obstacle-meta">Footprint: 2x2 panels &middot; Blocks: Movement, Line of Sight, Projectiles &middot; HP: Indestructible</div>
-          <ul>
-            <li>The plant&rsquo;s central mixing machine. Cannot be moved through, attacked through or destroyed by any means.</li>
-            <li>Breaks line of sight across the central platform, so a Champion holding the center cannot cover both gantry decks from one panel.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="obstacle obstacle--pipe-run">
-        <div class="obstacle-icon">
-          <img src="../images/obstacles/pipe-run.jpg" alt="Pipe Run">
-        </div>
-        <div class="obstacle-body">
-          <div class="obstacle-header">
-            <span class="obstacle-name">Pipe Run</span>
-            <span class="obstacle-tag">Half Obstacle</span>
-          </div>
-          <div class="obstacle-meta">Footprint: 2x1 panels &middot; Blocks: Line of Sight (Partial) &middot; HP: 400</div>
-          <ul>
-            <li>Cuts the accuracy of any ranged ability shot over it in half. If the attack misses the target, it&rsquo;ll hit the obstacle.</li>
-            <li>Champions may stand on top of this obstacle (this does not change their elevation tier).</li>
-            <li>When destroyed, the pipes rupture: both panels become <em class="kw">Acid Spill</em> for 2 battle turns.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="section-divider">Hazards</div>
-
-      <div class="obstacle obstacle--vat">
-        <div class="obstacle-icon">
-          <img src="../images/obstacles/the-great-vat.jpg" alt="The Great Vat">
-        </div>
-        <div class="obstacle-body">
-          <div class="obstacle-header">
-            <span class="obstacle-name">The Great Vat</span>
-            <span class="obstacle-tag">Hazard</span>
-          </div>
-          <div class="obstacle-meta">Footprint: 48 panels (2-wide ring around the center) &middot; Blocks: Movement &middot; HP: Indestructible</div>
-          <ul>
-            <li>Behaves as <em class="kw">Void</em> for movement: it cannot be walked into, and the normal Gap Jumping rules apply (crossing the 2-wide vat between a gantry deck and the central platform costs 5 STA).</li>
-            <li>A unit pushed, pulled or knocked into the vat is <em class="kw">Submerged</em> instead of falling: it takes <em class="kw">1,200 damage</em>, is inflicted with <em class="kw">&quot;Vulnerable&quot;</em> for 1 turn and <em class="kw">&quot;Poison&quot;</em> for 2 turns (using a fixed ATK and MAG of 200 in place of the inflictor&rsquo;s stats), then returns on the vat-edge panel it was knocked from.</li>
-            <li>As with Void, a unit that was not standing on a vat-edge panel catches itself on the edge instead (no damage).</li>
-            <li>Non-playable enemies are defeated outright when Submerged.</li>
-            <li>Airborne Champions cannot be Submerged; if pushed into the vat, they stop on the edge panel.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="obstacle obstacle--drum">
-        <div class="obstacle-icon">
-          <img src="../images/obstacles/chemical-drum.jpg" alt="Chemical Drum">
-        </div>
-        <div class="obstacle-body">
-          <div class="obstacle-header">
-            <span class="obstacle-name">Chemical Drum</span>
-            <span class="obstacle-tag">Hazard &middot; Explosive Container</span>
-          </div>
-          <div class="obstacle-meta">Footprint: 1 panel &middot; Blocks: Movement, Line of Sight (Partial) &middot; HP: 300</div>
-          <ul>
-            <li>Acts as a half obstacle: it cuts the accuracy of ranged abilities shot over it in half, and a missed attack hits the drum.</li>
-            <li>When destroyed, it explodes: every unit within <em class="kw">1 panel</em> (allies and enemies) takes <em class="kw">800 damage</em>, and those panels become <em class="kw">Acid Spill</em> for 2 battle turns.</li>
-            <li>Any other Chemical Drum within the blast detonates as well (chain reaction). Corroded Catwalk panels in the blast lose 1 Integrity.</li>
-            <li>All damage from the chain is credited to whoever destroyed the first drum.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="section-divider">Elevation Features</div>
-
-      <div class="obstacle obstacle--stairs">
-        <div class="obstacle-icon">
-          <img src="../images/obstacles/stairs.jpg" alt="Stairs">
-        </div>
-        <div class="obstacle-body">
-          <div class="obstacle-header">
-            <span class="obstacle-name">Stairs</span>
-            <span class="obstacle-tag">Traversable Elevation</span>
-          </div>
-          <div class="obstacle-meta">Footprint: 1 panel &middot; Connects: Elevation 0 and +1 &middot; HP: Indestructible</div>
-          <ul>
-            <li>Moving onto or off a Stairs panel costs the normal 1 STA per panel, with no surcharge.</li>
-            <li>A Champion standing on Stairs counts as being on <em class="kw">both</em> tiers for targeting: they can target, and be targeted by, units on either tier without elevation restrictions.</li>
-            <li>Stairs never flood.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="section-divider">Interactive Elements</div>
-
-      <div class="obstacle obstacle--gantry">
-        <div class="obstacle-icon">
-          <img src="../images/obstacles/rotating-gantry.jpg" alt="Rotating Gantry">
-        </div>
-        <div class="obstacle-body">
-          <div class="obstacle-header">
-            <span class="obstacle-name">Rotating Gantry</span>
-            <span class="obstacle-tag">Interactive</span>
-          </div>
-          <div class="obstacle-meta">Footprint: 2x2 panels &middot; Blocks: Nothing &middot; HP: Indestructible</div>
-          <ul>
-            <li>A +1 walkway that connects the central platform to one gantry deck at a time: West or East. Both possible positions are shown on the map.</li>
-            <li>Starts the battle <em class="kw">retracted</em>: both positions are Great Vat panels until a Gantry Control is used.</li>
-            <li>Moves at most <em class="kw">once per battle turn</em>, and never while a unit is standing on it.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="obstacle obstacle--gantry-control">
-        <div class="obstacle-icon">
-          <img src="../images/obstacles/gantry-control.jpg" alt="Gantry Control">
-        </div>
-        <div class="obstacle-body">
-          <div class="obstacle-header">
-            <span class="obstacle-name">Gantry Control</span>
-            <span class="obstacle-tag">Interactive</span>
-          </div>
-          <div class="obstacle-meta">Footprint: 1 panel &middot; Blocks: Movement &middot; HP: Indestructible</div>
-          <ul>
-            <li>A Champion adjacent to a Gantry Control may spend <em class="kw">2 STA</em> to swing the Rotating Gantry to this side, or to retract it if it is already extended to this side.</li>
-            <li>One Gantry Control sits on each gantry deck.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="obstacle obstacle--console">
-        <div class="obstacle-icon">
-          <img src="../images/obstacles/flood-control-console.jpg" alt="Flood Control Console">
-        </div>
-        <div class="obstacle-body">
-          <div class="obstacle-header">
-            <span class="obstacle-name">Flood Control Console</span>
-            <span class="obstacle-tag">Interactive</span>
-          </div>
-          <div class="obstacle-meta">Footprint: 2x1 panels &middot; Blocks: Movement &middot; HP: Indestructible</div>
-          <ul>
-            <li>A Champion adjacent to the console may spend <em class="kw">2 STA</em> to lock in the sector for the <em class="kw">next</em> Chemical Flood. It cannot lock the sector that flooded most recently.</li>
-            <li>The last lock made before the alarm sounds wins.</li>
-            <li>Locking a sector does not shorten the warning: the alarm still gives every Champion one full turn of notice.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="obstacle obstacle--valve">
-        <div class="obstacle-icon">
-          <img src="../images/obstacles/pipe-valve.jpg" alt="Pipe Valve">
-        </div>
-        <div class="obstacle-body">
-          <div class="obstacle-header">
-            <span class="obstacle-name">Pipe Valve</span>
-            <span class="obstacle-tag">Interactive &middot; Cooldown</span>
-          </div>
-          <div class="obstacle-meta">Footprint: 1 panel &middot; Blocks: Movement &middot; HP: Indestructible</div>
-          <ul>
-            <li>A Champion adjacent to a Pipe Valve may spend <em class="kw">2 STA</em> to spray acid east or west along the corridor in a 3-wide, 4-long line (covering the corridor&rsquo;s full width).</li>
-            <li>Panels in the line become <em class="kw">Acid Spill</em> for 2 battle turns. Units in the line take the spill&rsquo;s effect immediately (this counts as their entry for the turn).</li>
-            <li>Each valve then has a 3-battle-turn cooldown.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="obstacle obstacle--locker">
-        <div class="obstacle-icon">
-          <img src="../images/obstacles/hazmat-locker.jpg" alt="Hazmat Locker">
-        </div>
-        <div class="obstacle-body">
-          <div class="obstacle-header">
-            <span class="obstacle-name">Hazmat Locker</span>
-            <span class="obstacle-tag">Interactive &middot; Limited</span>
-          </div>
-          <div class="obstacle-meta">Footprint: 2x1 panels &middot; Blocks: Movement &middot; HP: Indestructible</div>
-          <ul>
-            <li>A Champion adjacent to a locker may spend <em class="kw">1 STA</em> to take a <em class="kw">Hazmat Suit</em>. Each locker holds 2 suits (4 per battle).</li>
-            <li>A Champion can only carry one Hazmat Suit at a time.</li>
-            <li>An empty locker becomes an inert full obstacle.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="section-divider">Special Tiles</div>
-
-      <div class="obstacle obstacle--acid-spill">
-        <div class="obstacle-icon">
-          <img src="../images/obstacles/acid-spill.jpg" alt="Acid Spill">
-        </div>
-        <div class="obstacle-body">
-          <div class="obstacle-header">
-            <span class="obstacle-name">Acid Spill</span>
-            <span class="obstacle-tag">Special Tile &middot; Environmental Damage</span>
-          </div>
-          <div class="obstacle-meta">Footprint: 1 panel &middot; Blocks: Nothing &middot; HP: Indestructible</div>
-          <ul>
-            <li>A Champion who enters an Acid Spill (once per battle turn) or starts their turn on one takes <em class="kw">400 damage</em> and is inflicted with <em class="kw">&quot;Poison&quot;</em> for 2 turns (using a fixed ATK and MAG of 200 in place of the inflictor&rsquo;s stats).</li>
-            <li>Airborne Champions take half damage and are not inflicted with &quot;Poison&quot;.</li>
-            <li>A <em class="kw">Hazmat Suit</em> negates the damage and the infliction entirely.</li>
-            <li>The 12 permanent spills on the map are vat leaks. Floods, drums, valves, ruptured pipes and Chemical Canisters create temporary spills; a temporary spill on an existing spill refreshes its duration instead of stacking.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="obstacle obstacle--catwalk">
-        <div class="obstacle-icon">
-          <img src="../images/obstacles/corroded-catwalk.jpg" alt="Corroded Catwalk">
-        </div>
-        <div class="obstacle-body">
-          <div class="obstacle-header">
-            <span class="obstacle-name">Corroded Catwalk</span>
-            <span class="obstacle-tag">Special Tile</span>
-          </div>
-          <div class="obstacle-meta">Footprint: 1 panel (+1, over the Great Vat) &middot; Blocks: Nothing &middot; HP: Integrity 3</div>
-          <ul>
-            <li>Each time a non-airborne Champion enters a Corroded Catwalk panel, it loses 1 Integrity. Explosions and acid landing on it also remove 1.</li>
-            <li>At 0 Integrity the panel <em class="kw">collapses</em> once the current move resolves: any unit on it is Submerged, and the panel becomes part of the Great Vat for the rest of the battle.</li>
-          </ul>
-        </div>
-      </div>
-
-
-    </main>
-  </div>
-
-  <!-- =============================================
-       CHANGELOG — filled from the release data once versions exist
-       ============================================= -->
-  <section class="changelog-section" data-changelog="battlefield:ace-chemicals">
-    <div class="section-divider">Changelog</div>
-    <p class="changelog-intro">Balance changes since this Battlefield's release. Newest first.</p>
-
-    <div class="changelog-entries">
-      <p class="empty-note">No changes yet.</p>
-    </div>
-  </section>
+<main class="bf" id="main" tabindex="-1">
+<header class="bf-head">
+<nav class="cs-top" aria-label="Battlefield navigation">
+<ol class="cs-crumbs"><li><a href="../index.html">Home</a></li><li><a href="../battlefields.html">Battlefields</a></li><li><span aria-current="page">ACE Chemicals</span></li></ol>
+<div class="cs-pn"><a class="cs-pn-btn is-prev" rel="prev" href="../battlefields/the-backrooms.html" aria-label="Previous battlefield: The Backrooms"><span class="cs-pn-arrow" aria-hidden="true">←</span><img class="cs-pn-face" src="../images/battlefields/the-backrooms.jpg" alt="" loading="lazy"><span class="cs-pn-text"><span class="cs-pn-k">Previous</span><span class="cs-pn-name">The Backrooms</span></span></a><span class="cs-pn-count">1 / 3</span><a class="cs-pn-btn is-next" rel="next" href="../battlefields/brooklyn-rooftops.html" aria-label="Next battlefield: Brooklyn Rooftops"><span class="cs-pn-arrow" aria-hidden="true">→</span><img class="cs-pn-face" src="../images/battlefields/brooklyn-rooftops.jpg" alt="" loading="lazy"><span class="cs-pn-text"><span class="cs-pn-k">Next</span><span class="cs-pn-name">Brooklyn Rooftops</span></span></a></div>
+</nav>
+<div class="bf-id">
+<div class="bf-pic"><img src="../images/battlefields/ace-chemicals.jpg" alt=""></div>
+<div class="bf-t"><h1 class="bf-name">ACE Chemicals</h1><p class="bf-place">Gotham City, New Jersey · Acid vats and flooding wings</p>
+<div class="cs-badges"><span class="cs-badge en-uni" style="--uc:#2f9be0"><img alt="" src="../images/lore/logos/dc.png">DC</span><span class="cs-badge cs-release" title="April 28, 2027">Launch · v1.0.0</span><a class="bf-more" href="#about">About this place <span aria-hidden="true">↓</span></a></div></div>
+<div class="bf-side is-head"><div class="bf-fought"><span class="bf-k">Fought in</span><div class="en-modes"><a class="en-mode" style="--mc:#6bb4ff" href="../catechism.html#main-story" aria-label="Main Story: what this mode is, in The Catechism">Main Story</a><a class="en-mode" style="--mc:#c084fc" href="../catechism.html#event-story" aria-label="Event Story: what this mode is, in The Catechism">Event Story</a><a class="en-mode" style="--mc:#fca5a5" href="../catechism.html#arena" aria-label="Arena: what this mode is, in The Catechism">Arena</a><a class="en-mode" style="--mc:#67e8f9" href="../catechism.html#danger-room" aria-label="Danger Room: what this mode is, in The Catechism">Danger Room</a></div></div><div class="cs-theme bf-theme" data-track="battlefield-ace-chemicals"><button class="cs-theme-btn" type="button" aria-label="Play theme: Under the Hood" hidden><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button><div class="cs-theme-meta"><div class="cs-eyebrow">Theme</div><div class="cs-theme-title">Under the Hood</div><div class="cs-theme-og">Original: “Remnants”</div><div class="cs-theme-by">Nick Arundel · Batman: Arkham Knight (2015)</div><div class="cs-theme-note"></div></div></div></div>
 </div>
+</header>
+<section class="bf-stage" id="map" aria-label="The map">
+<div class="bf-mapcol">
+<div class="bf-tabs"><p class="bf-one"><b>Floor 1 · The Plant</b><i>Sealed</i></p><label class="bf-zoom"><input class="bf-z" type="checkbox">Zoom</label></div>
+<div class="bf-floors">
+<div class="bf-floor f1" style="--cols:36"><div class="bf-scroll">
+<svg class="bf-svg" viewBox="-1 -1 434 242" role="img" aria-label="Floor 1 · The Plant, 36 by 20 panels" preserveAspectRatio="xMidYMid meet">
+<g id="bf-f1">
+<g transform="translate(1.5 1.5)">
+<path class="t k-fl" fill="#2a3340" stroke="#2a3340" d="M0 0h9v9h-9zM12 0h9v9h-9zM24 0h9v9h-9zM36 0h9v9h-9zM48 0h9v9h-9zM60 0h9v9h-9zM72 0h9v9h-9zM84 0h9v9h-9zM96 0h9v9h-9zM108 0h9v9h-9zM120 0h9v9h-9zM144 0h9v9h-9zM156 0h9v9h-9zM168 0h9v9h-9zM180 0h9v9h-9zM192 0h9v9h-9zM228 0h9v9h-9zM240 0h9v9h-9zM252 0h9v9h-9zM264 0h9v9h-9zM276 0h9v9h-9zM300 0h9v9h-9zM312 0h9v9h-9zM324 0h9v9h-9zM336 0h9v9h-9zM348 0h9v9h-9zM360 0h9v9h-9zM372 0h9v9h-9zM384 0h9v9h-9zM396 0h9v9h-9zM408 0h9v9h-9zM420 0h9v9h-9zM0 12h9v9h-9zM36 12h9v9h-9zM48 12h9v9h-9zM60 12h9v9h-9zM72 12h9v9h-9zM84 12h9v9h-9zM96 12h9v9h-9zM108 12h9v9h-9zM132 12h9v9h-9zM144 12h9v9h-9zM180 12h9v9h-9zM192 12h9v9h-9zM204 12h9v9h-9zM216 12h9v9h-9zM228 12h9v9h-9zM240 12h9v9h-9zM276 12h9v9h-9zM288 12h9v9h-9zM312 12h9v9h-9zM324 12h9v9h-9zM336 12h9v9h-9zM348 12h9v9h-9zM360 12h9v9h-9zM372 12h9v9h-9zM384 12h9v9h-9zM420 12h9v9h-9zM0 24h9v9h-9zM36 24h9v9h-9zM48 24h9v9h-9zM60 24h9v9h-9zM72 24h9v9h-9zM84 24h9v9h-9zM96 24h9v9h-9zM108 24h9v9h-9zM120 24h9v9h-9zM132 24h9v9h-9zM144 24h9v9h-9zM156 24h9v9h-9zM168 24h9v9h-9zM180 24h9v9h-9zM204 24h9v9h-9zM216 24h9v9h-9zM240 24h9v9h-9zM252 24h9v9h-9zM264 24h9v9h-9zM276 24h9v9h-9zM288 24h9v9h-9zM300 24h9v9h-9zM312 24h9v9h-9zM324 24h9v9h-9zM336 24h9v9h-9zM348 24h9v9h-9zM360 24h9v9h-9zM372 24h9v9h-9zM384 24h9v9h-9zM420 24h9v9h-9zM0 36h9v9h-9zM12 36h9v9h-9zM24 36h9v9h-9zM36 36h9v9h-9zM48 36h9v9h-9zM60 36h9v9h-9zM84 36h9v9h-9zM120 36h9v9h-9zM132 36h9v9h-9zM288 36h9v9h-9zM300 36h9v9h-9zM336 36h9v9h-9zM360 36h9v9h-9zM372 36h9v9h-9zM384 36h9v9h-9zM396 36h9v9h-9zM408 36h9v9h-9zM420 36h9v9h-9zM0 48h9v9h-9zM12 48h9v9h-9zM24 48h9v9h-9zM36 48h9v9h-9zM48 48h9v9h-9zM60 48h9v9h-9zM72 48h9v9h-9zM84 48h9v9h-9zM120 48h9v9h-9zM132 48h9v9h-9zM144 48h9v9h-9zM180 48h9v9h-9zM192 48h9v9h-9zM228 48h9v9h-9zM240 48h9v9h-9zM276 48h9v9h-9zM288 48h9v9h-9zM300 48h9v9h-9zM336 48h9v9h-9zM348 48h9v9h-9zM360 48h9v9h-9zM372 48h9v9h-9zM384 48h9v9h-9zM396 48h9v9h-9zM408 48h9v9h-9zM420 48h9v9h-9zM0 60h9v9h-9zM12 60h9v9h-9zM24 60h9v9h-9zM60 60h9v9h-9zM72 60h9v9h-9zM84 60h9v9h-9zM108 60h9v9h-9zM120 60h9v9h-9zM132 60h9v9h-9zM144 60h9v9h-9zM276 60h9v9h-9zM288 60h9v9h-9zM300 60h9v9h-9zM312 60h9v9h-9zM336 60h9v9h-9zM348 60h9v9h-9zM360 60h9v9h-9zM396 60h9v9h-9zM408 60h9v9h-9zM420 60h9v9h-9zM0 72h9v9h-9zM12 72h9v9h-9zM24 72h9v9h-9zM36 72h9v9h-9zM48 72h9v9h-9zM60 72h9v9h-9zM72 72h9v9h-9zM84 72h9v9h-9zM120 72h9v9h-9zM144 72h9v9h-9zM276 72h9v9h-9zM300 72h9v9h-9zM336 72h9v9h-9zM348 72h9v9h-9zM360 72h9v9h-9zM372 72h9v9h-9zM384 72h9v9h-9zM396 72h9v9h-9zM408 72h9v9h-9zM420 72h9v9h-9zM0 84h9v9h-9zM24 84h9v9h-9zM36 84h9v9h-9zM48 84h9v9h-9zM60 84h9v9h-9zM72 84h9v9h-9zM84 84h9v9h-9zM336 84h9v9h-9zM348 84h9v9h-9zM360 84h9v9h-9zM372 84h9v9h-9zM384 84h9v9h-9zM396 84h9v9h-9zM420 84h9v9h-9zM0 96h9v9h-9zM12 96h9v9h-9zM24 96h9v9h-9zM48 96h9v9h-9zM60 96h9v9h-9zM72 96h9v9h-9zM84 96h9v9h-9zM336 96h9v9h-9zM348 96h9v9h-9zM360 96h9v9h-9zM372 96h9v9h-9zM396 96h9v9h-9zM408 96h9v9h-9zM420 96h9v9h-9zM0 108h9v9h-9zM24 108h9v9h-9zM36 108h9v9h-9zM48 108h9v9h-9zM60 108h9v9h-9zM72 108h9v9h-9zM348 108h9v9h-9zM360 108h9v9h-9zM372 108h9v9h-9zM384 108h9v9h-9zM396 108h9v9h-9zM420 108h9v9h-9zM0 120h9v9h-9zM12 120h9v9h-9zM24 120h9v9h-9zM48 120h9v9h-9zM60 120h9v9h-9zM72 120h9v9h-9zM348 120h9v9h-9zM360 120h9v9h-9zM372 120h9v9h-9zM396 120h9v9h-9zM408 120h9v9h-9zM420 120h9v9h-9zM0 132h9v9h-9zM24 132h9v9h-9zM36 132h9v9h-9zM48 132h9v9h-9zM60 132h9v9h-9zM72 132h9v9h-9zM84 132h9v9h-9zM336 132h9v9h-9zM348 132h9v9h-9zM360 132h9v9h-9zM372 132h9v9h-9zM384 132h9v9h-9zM396 132h9v9h-9zM420 132h9v9h-9zM0 144h9v9h-9zM12 144h9v9h-9zM24 144h9v9h-9zM48 144h9v9h-9zM60 144h9v9h-9zM72 144h9v9h-9zM84 144h9v9h-9zM336 144h9v9h-9zM348 144h9v9h-9zM360 144h9v9h-9zM372 144h9v9h-9zM396 144h9v9h-9zM408 144h9v9h-9zM420 144h9v9h-9zM0 156h9v9h-9zM12 156h9v9h-9zM24 156h9v9h-9zM36 156h9v9h-9zM48 156h9v9h-9zM72 156h9v9h-9zM84 156h9v9h-9zM108 156h9v9h-9zM120 156h9v9h-9zM144 156h9v9h-9zM276 156h9v9h-9zM300 156h9v9h-9zM312 156h9v9h-9zM336 156h9v9h-9zM348 156h9v9h-9zM372 156h9v9h-9zM384 156h9v9h-9zM396 156h9v9h-9zM408 156h9v9h-9zM420 156h9v9h-9zM0 168h9v9h-9zM12 168h9v9h-9zM24 168h9v9h-9zM60 168h9v9h-9zM72 168h9v9h-9zM84 168h9v9h-9zM108 168h9v9h-9zM120 168h9v9h-9zM132 168h9v9h-9zM144 168h9v9h-9zM276 168h9v9h-9zM288 168h9v9h-9zM300 168h9v9h-9zM312 168h9v9h-9zM336 168h9v9h-9zM348 168h9v9h-9zM360 168h9v9h-9zM396 168h9v9h-9zM408 168h9v9h-9zM420 168h9v9h-9zM0 180h9v9h-9zM12 180h9v9h-9zM24 180h9v9h-9zM36 180h9v9h-9zM48 180h9v9h-9zM60 180h9v9h-9zM72 180h9v9h-9zM84 180h9v9h-9zM120 180h9v9h-9zM132 180h9v9h-9zM144 180h9v9h-9zM180 180h9v9h-9zM192 180h9v9h-9zM228 180h9v9h-9zM240 180h9v9h-9zM276 180h9v9h-9zM288 180h9v9h-9zM300 180h9v9h-9zM336 180h9v9h-9zM348 180h9v9h-9zM360 180h9v9h-9zM372 180h9v9h-9zM384 180h9v9h-9zM396 180h9v9h-9zM408 180h9v9h-9zM420 180h9v9h-9zM0 192h9v9h-9zM12 192h9v9h-9zM24 192h9v9h-9zM36 192h9v9h-9zM48 192h9v9h-9zM60 192h9v9h-9zM84 192h9v9h-9zM120 192h9v9h-9zM132 192h9v9h-9zM288 192h9v9h-9zM300 192h9v9h-9zM336 192h9v9h-9zM360 192h9v9h-9zM372 192h9v9h-9zM384 192h9v9h-9zM396 192h9v9h-9zM408 192h9v9h-9zM420 192h9v9h-9zM0 204h9v9h-9zM36 204h9v9h-9zM48 204h9v9h-9zM60 204h9v9h-9zM72 204h9v9h-9zM84 204h9v9h-9zM96 204h9v9h-9zM108 204h9v9h-9zM120 204h9v9h-9zM132 204h9v9h-9zM144 204h9v9h-9zM156 204h9v9h-9zM168 204h9v9h-9zM180 204h9v9h-9zM204 204h9v9h-9zM216 204h9v9h-9zM240 204h9v9h-9zM252 204h9v9h-9zM264 204h9v9h-9zM276 204h9v9h-9zM288 204h9v9h-9zM300 204h9v9h-9zM312 204h9v9h-9zM324 204h9v9h-9zM336 204h9v9h-9zM348 204h9v9h-9zM360 204h9v9h-9zM372 204h9v9h-9zM384 204h9v9h-9zM420 204h9v9h-9zM0 216h9v9h-9zM36 216h9v9h-9zM48 216h9v9h-9zM60 216h9v9h-9zM72 216h9v9h-9zM84 216h9v9h-9zM96 216h9v9h-9zM108 216h9v9h-9zM132 216h9v9h-9zM144 216h9v9h-9zM180 216h9v9h-9zM192 216h9v9h-9zM204 216h9v9h-9zM216 216h9v9h-9zM228 216h9v9h-9zM240 216h9v9h-9zM276 216h9v9h-9zM288 216h9v9h-9zM312 216h9v9h-9zM324 216h9v9h-9zM336 216h9v9h-9zM348 216h9v9h-9zM360 216h9v9h-9zM372 216h9v9h-9zM384 216h9v9h-9zM420 216h9v9h-9zM0 228h9v9h-9zM12 228h9v9h-9zM24 228h9v9h-9zM36 228h9v9h-9zM48 228h9v9h-9zM60 228h9v9h-9zM72 228h9v9h-9zM84 228h9v9h-9zM96 228h9v9h-9zM108 228h9v9h-9zM120 228h9v9h-9zM144 228h9v9h-9zM156 228h9v9h-9zM168 228h9v9h-9zM180 228h9v9h-9zM192 228h9v9h-9zM228 228h9v9h-9zM240 228h9v9h-9zM252 228h9v9h-9zM264 228h9v9h-9zM276 228h9v9h-9zM300 228h9v9h-9zM312 228h9v9h-9zM324 228h9v9h-9zM336 228h9v9h-9zM348 228h9v9h-9zM360 228h9v9h-9zM372 228h9v9h-9zM384 228h9v9h-9zM396 228h9v9h-9zM408 228h9v9h-9zM420 228h9v9h-9z"><title>Floor</title></path>
+<path class="t k-lp1" fill="#55657c" stroke="#55657c" d="M204 60h9v9h-9zM216 60h9v9h-9zM204 72h9v9h-9zM216 72h9v9h-9zM96 84h9v9h-9zM108 84h9v9h-9zM120 84h9v9h-9zM132 84h9v9h-9zM144 84h9v9h-9zM180 84h9v9h-9zM192 84h9v9h-9zM204 84h9v9h-9zM216 84h9v9h-9zM228 84h9v9h-9zM240 84h9v9h-9zM276 84h9v9h-9zM288 84h9v9h-9zM300 84h9v9h-9zM312 84h9v9h-9zM324 84h9v9h-9zM96 96h9v9h-9zM108 96h9v9h-9zM120 96h9v9h-9zM132 96h9v9h-9zM144 96h9v9h-9zM180 96h9v9h-9zM192 96h9v9h-9zM204 96h9v9h-9zM216 96h9v9h-9zM228 96h9v9h-9zM240 96h9v9h-9zM276 96h9v9h-9zM288 96h9v9h-9zM300 96h9v9h-9zM312 96h9v9h-9zM324 96h9v9h-9zM96 108h9v9h-9zM108 108h9v9h-9zM120 108h9v9h-9zM132 108h9v9h-9zM144 108h9v9h-9zM156 108h9v9h-9zM168 108h9v9h-9zM180 108h9v9h-9zM192 108h9v9h-9zM204 108h9v9h-9zM216 108h9v9h-9zM228 108h9v9h-9zM240 108h9v9h-9zM252 108h9v9h-9zM264 108h9v9h-9zM276 108h9v9h-9zM288 108h9v9h-9zM300 108h9v9h-9zM312 108h9v9h-9zM324 108h9v9h-9zM96 120h9v9h-9zM108 120h9v9h-9zM120 120h9v9h-9zM132 120h9v9h-9zM144 120h9v9h-9zM156 120h9v9h-9zM168 120h9v9h-9zM180 120h9v9h-9zM192 120h9v9h-9zM204 120h9v9h-9zM216 120h9v9h-9zM228 120h9v9h-9zM240 120h9v9h-9zM252 120h9v9h-9zM264 120h9v9h-9zM276 120h9v9h-9zM288 120h9v9h-9zM300 120h9v9h-9zM312 120h9v9h-9zM324 120h9v9h-9zM96 132h9v9h-9zM108 132h9v9h-9zM120 132h9v9h-9zM132 132h9v9h-9zM144 132h9v9h-9zM180 132h9v9h-9zM192 132h9v9h-9zM204 132h9v9h-9zM216 132h9v9h-9zM228 132h9v9h-9zM240 132h9v9h-9zM276 132h9v9h-9zM288 132h9v9h-9zM300 132h9v9h-9zM312 132h9v9h-9zM324 132h9v9h-9zM96 144h9v9h-9zM108 144h9v9h-9zM120 144h9v9h-9zM132 144h9v9h-9zM144 144h9v9h-9zM180 144h9v9h-9zM192 144h9v9h-9zM204 144h9v9h-9zM216 144h9v9h-9zM228 144h9v9h-9zM240 144h9v9h-9zM276 144h9v9h-9zM288 144h9v9h-9zM300 144h9v9h-9zM312 144h9v9h-9zM324 144h9v9h-9zM204 156h9v9h-9zM216 156h9v9h-9zM204 168h9v9h-9zM216 168h9v9h-9z"><title>Raised ground (+1)</title></path>
+<path class="t k-sa" fill="#3e76fd" stroke="#3e76fd" d="M12 84h9v9h-9zM36 96h9v9h-9zM12 108h9v9h-9zM36 120h9v9h-9zM12 132h9v9h-9zM36 144h9v9h-9z"><title>Spawn point · Team A</title></path>
+<path class="t k-sb" fill="#e3002f" stroke="#e3002f" d="M408 84h9v9h-9zM384 96h9v9h-9zM408 108h9v9h-9zM384 120h9v9h-9zM408 132h9v9h-9zM384 144h9v9h-9z"><title>Spawn point · Team B</title></path>
+<path class="t k-i1 k-it" fill="#f2c300" stroke="#f2c300" d="M120 12h9v9h-9zM300 12h9v9h-9z"><title>Item spawn 1 · Chemical Canister</title></path>
+<path class="t k-i2 k-it" fill="#f2c300" stroke="#f2c300" d="M108 72h9v9h-9zM312 72h9v9h-9z"><title>Item spawn 2 · Explosive Gel</title></path>
+<path class="t k-i3 k-it" fill="#f2c300" stroke="#f2c300" d="M120 216h9v9h-9zM300 216h9v9h-9z"><title>Item spawn 3 · Smoke Grenade</title></path>
+<path class="t k-i4 k-it" fill="#f2c300" stroke="#f2c300" d="M60 156h9v9h-9zM360 156h9v9h-9z"><title>Item spawn 4 · Medkit</title></path>
+<path class="t k-o1" fill="#f17306" stroke="#f17306" d="M156 60h9v9h-9zM168 60h9v9h-9zM180 60h9v9h-9zM192 60h9v9h-9zM228 60h9v9h-9zM240 60h9v9h-9zM252 60h9v9h-9zM264 60h9v9h-9zM156 72h9v9h-9zM168 72h9v9h-9zM180 72h9v9h-9zM192 72h9v9h-9zM228 72h9v9h-9zM240 72h9v9h-9zM252 72h9v9h-9zM264 72h9v9h-9zM156 84h9v9h-9zM168 84h9v9h-9zM252 84h9v9h-9zM264 84h9v9h-9zM156 96h9v9h-9zM168 96h9v9h-9zM252 96h9v9h-9zM264 96h9v9h-9zM156 132h9v9h-9zM168 132h9v9h-9zM252 132h9v9h-9zM264 132h9v9h-9zM156 144h9v9h-9zM168 144h9v9h-9zM252 144h9v9h-9zM264 144h9v9h-9zM156 156h9v9h-9zM168 156h9v9h-9zM180 156h9v9h-9zM192 156h9v9h-9zM228 156h9v9h-9zM240 156h9v9h-9zM252 156h9v9h-9zM264 156h9v9h-9zM156 168h9v9h-9zM168 168h9v9h-9zM180 168h9v9h-9zM192 168h9v9h-9zM228 168h9v9h-9zM240 168h9v9h-9zM252 168h9v9h-9zM264 168h9v9h-9z"><title>The Great Vat</title></path>
+<path class="t k-o2" fill="#f6a865" stroke="#f6a865" d="M72 36h9v9h-9zM348 36h9v9h-9zM108 48h9v9h-9zM312 48h9v9h-9zM108 180h9v9h-9zM312 180h9v9h-9zM72 192h9v9h-9zM348 192h9v9h-9z"><title>Chemical Drum</title></path>
+<path class="t k-o4" fill="#a4e590" stroke="#a4e590" d="M192 24h9v9h-9zM228 24h9v9h-9zM156 48h9v9h-9zM168 48h9v9h-9zM252 48h9v9h-9zM264 48h9v9h-9zM156 180h9v9h-9zM168 180h9v9h-9zM252 180h9v9h-9zM264 180h9v9h-9zM192 204h9v9h-9zM228 204h9v9h-9z"><title>Acid Spill</title></path>
+<path class="t k-o8" fill="#8c6fb7" stroke="#8c6fb7" d="M132 0h9v9h-9zM288 0h9v9h-9zM132 228h9v9h-9zM288 228h9v9h-9z"><title>Pipe Valve</title></path>
+<path class="t k-o9" fill="#d8bffd" stroke="#d8bffd" d="M204 0h9v9h-9zM216 0h9v9h-9zM204 228h9v9h-9zM216 228h9v9h-9z"><title>Hazmat Locker</title></path>
+<path class="t k-o10" fill="#2dedf9" stroke="#2dedf9" d="M204 48h9v9h-9zM216 48h9v9h-9zM132 72h9v9h-9zM288 72h9v9h-9zM84 108h9v9h-9zM336 108h9v9h-9zM84 120h9v9h-9zM336 120h9v9h-9zM132 156h9v9h-9zM288 156h9v9h-9zM204 180h9v9h-9zM216 180h9v9h-9z"><title>Stairs</title></path>
+<path class="t k-o11" fill="#e3dcca" stroke="#e3dcca" d="M156 12h9v9h-9zM168 12h9v9h-9zM252 12h9v9h-9zM264 12h9v9h-9zM36 60h9v9h-9zM48 60h9v9h-9zM372 60h9v9h-9zM384 60h9v9h-9zM36 168h9v9h-9zM48 168h9v9h-9zM372 168h9v9h-9zM384 168h9v9h-9zM156 216h9v9h-9zM168 216h9v9h-9zM252 216h9v9h-9zM264 216h9v9h-9z"><title>Pipe Run</title></path>
+<path class="t k-o12" fill="#878a90" stroke="#878a90" d="M96 36h9v9h-9zM108 36h9v9h-9zM144 36h9v9h-9zM156 36h9v9h-9zM168 36h9v9h-9zM180 36h9v9h-9zM192 36h9v9h-9zM204 36h9v9h-9zM216 36h9v9h-9zM228 36h9v9h-9zM240 36h9v9h-9zM252 36h9v9h-9zM264 36h9v9h-9zM276 36h9v9h-9zM312 36h9v9h-9zM324 36h9v9h-9zM96 48h9v9h-9zM324 48h9v9h-9zM96 60h9v9h-9zM324 60h9v9h-9zM96 72h9v9h-9zM324 72h9v9h-9zM96 156h9v9h-9zM324 156h9v9h-9zM96 168h9v9h-9zM324 168h9v9h-9zM96 180h9v9h-9zM324 180h9v9h-9zM96 192h9v9h-9zM108 192h9v9h-9zM144 192h9v9h-9zM156 192h9v9h-9zM168 192h9v9h-9zM180 192h9v9h-9zM192 192h9v9h-9zM204 192h9v9h-9zM216 192h9v9h-9zM228 192h9v9h-9zM240 192h9v9h-9zM252 192h9v9h-9zM264 192h9v9h-9zM276 192h9v9h-9zM312 192h9v9h-9zM324 192h9v9h-9z"><title>Plant Wall</title></path>
+<path class="t k-o13" fill="#b5b6ba" stroke="#b5b6ba" d="M12 12h9v9h-9zM24 12h9v9h-9zM396 12h9v9h-9zM408 12h9v9h-9zM12 24h9v9h-9zM24 24h9v9h-9zM396 24h9v9h-9zM408 24h9v9h-9zM12 204h9v9h-9zM24 204h9v9h-9zM396 204h9v9h-9zM408 204h9v9h-9zM12 216h9v9h-9zM24 216h9v9h-9zM396 216h9v9h-9zM408 216h9v9h-9z"><title>Storage Silo</title></path>
+</g>
+<g transform="translate(3 3)">
+<path class="t k-o2" fill="#f6a865" stroke="#f6a865" d="M180 84h6v6h-6zM240 84h6v6h-6zM96 144h6v6h-6zM324 144h6v6h-6z"><title>Chemical Drum, on raised ground (+1)</title></path>
+<path class="t k-o3" fill="#6c975f" stroke="#6c975f" d="M156 108h6v6h-6zM168 108h6v6h-6zM252 108h6v6h-6zM264 108h6v6h-6zM156 120h6v6h-6zM168 120h6v6h-6zM252 120h6v6h-6zM264 120h6v6h-6z"><title>Rotating Gantry, on raised ground (+1)</title></path>
+<path class="t k-o5" fill="#c7efba" stroke="#c7efba" d="M204 60h6v6h-6zM216 60h6v6h-6zM204 72h6v6h-6zM216 72h6v6h-6zM204 156h6v6h-6zM216 156h6v6h-6zM204 168h6v6h-6zM216 168h6v6h-6z"><title>Corroded Catwalk, on raised ground (+1)</title></path>
+<path class="t k-o6" fill="#c098fb" stroke="#c098fb" d="M144 84h6v6h-6zM276 84h6v6h-6z"><title>Gantry Control, on raised ground (+1)</title></path>
+<path class="t k-o7" fill="#d8bffd" stroke="#d8bffd" d="M204 96h6v6h-6zM216 96h6v6h-6z"><title>Flood Control Console, on raised ground (+1)</title></path>
+<path class="t k-o14" fill="#787b80" stroke="#787b80" d="M204 108h6v6h-6zM216 108h6v6h-6zM204 120h6v6h-6zM216 120h6v6h-6z"><title>Mixing Reactor, on raised ground (+1)</title></path>
+</g>
+</g>
+<path class="bf-edge" d="M0 0H432M0 240H432M0 0V240M432 0V240"><title>Sealed: the map ends here</title></path>
+<g class="bf-areas">
+<path class="bf-area a1" d="M1 37h94v166h-94z"><title>West Bay</title></path>
+<path class="bf-area a2" d="M337 37h94v166h-94z"><title>East Bay</title></path>
+<path class="bf-area a3" d="M1 1h430v34h-430z"><title>North Corridor</title></path>
+<path class="bf-area a4" d="M1 205h430v34h-430z"><title>South Corridor</title></path>
+<path class="bf-area a5" d="M97 37h238v166h-238z"><title>Vat Hall floor</title></path>
+</g>
+<g class="bf-marks" aria-hidden="true" transform="translate(6 8)">
+<g class="k-lp1" fill="#ffffff"><text x="96 108 120 132 192 204 216 228 288 300 312 324" y="84">++++++++++++</text><text x="96 108 120 132 144 180 192 228 240 276 288 300 312 324" y="96">++++++++++++++</text><text x="96 108 120 132 144 180 192 228 240 276 288 300 312 324" y="108">++++++++++++++</text><text x="96 108 120 132 144 180 192 228 240 276 288 300 312 324" y="120">++++++++++++++</text><text x="96 108 120 132 144 180 192 204 216 228 240 276 288 300 312 324" y="132">++++++++++++++++</text><text x="108 120 132 144 180 192 204 216 228 240 276 288 300 312" y="144">++++++++++++++</text></g>
+<g class="k-sa" fill="#0b0d10"><text x="12" y="84">A</text><text x="36" y="96">A</text><text x="12" y="108">A</text><text x="36" y="120">A</text><text x="12" y="132">A</text><text x="36" y="144">A</text></g>
+<g class="k-sb" fill="#ffffff"><text x="408" y="84">B</text><text x="384" y="96">B</text><text x="408" y="108">B</text><text x="384" y="120">B</text><text x="408" y="132">B</text><text x="384" y="144">B</text></g>
+<g class="k-i1 k-it" fill="#0b0d10"><text x="120 300" y="12">11</text></g>
+<g class="k-i2 k-it" fill="#0b0d10"><text x="108 312" y="72">22</text></g>
+<g class="k-i3 k-it" fill="#0b0d10"><text x="120 300" y="216">33</text></g>
+<g class="k-i4 k-it" fill="#0b0d10"><text x="60 360" y="156">44</text></g>
+<g class="k-o1" fill="#0b0d10"><text x="168 252" y="72">VV</text><text x="168 252" y="156">VV</text></g>
+<g class="k-o2" fill="#0b0d10"><text x="72 348" y="36">DD</text><text x="108 312" y="48">DD</text><text x="180 240" y="84">DD</text><text x="96 324" y="144">DD</text><text x="108 312" y="180">DD</text><text x="72 348" y="192">DD</text></g>
+<g class="k-o3" fill="#0b0d10"><text x="156 252" y="108">RR</text></g>
+<g class="k-o4" fill="#0b0d10"><text class="two" x="192" y="24">Ac</text><text class="two" x="228" y="24">Ac</text><text class="two" x="156" y="48">Ac</text><text class="two" x="252" y="48">Ac</text><text class="two" x="156" y="180">Ac</text><text class="two" x="252" y="180">Ac</text><text class="two" x="192" y="204">Ac</text><text class="two" x="228" y="204">Ac</text></g>
+<g class="k-o5" fill="#0b0d10"><text x="204" y="60">C</text><text x="204" y="156">C</text></g>
+<g class="k-o6" fill="#0b0d10"><text x="144 276" y="84">GG</text></g>
+<g class="k-o7" fill="#0b0d10"><text x="204" y="96">F</text></g>
+<g class="k-o8" fill="#0b0d10"><text class="two" x="132" y="0">Pv</text><text class="two" x="288" y="0">Pv</text><text class="two" x="132" y="228">Pv</text><text class="two" x="288" y="228">Pv</text></g>
+<g class="k-o9" fill="#0b0d10"><text x="204" y="0">H</text><text x="204" y="228">H</text></g>
+<g class="k-o10" fill="#0b0d10"><text class="two" x="204" y="48">St</text><text class="two" x="132" y="72">St</text><text class="two" x="288" y="72">St</text><text class="two" x="84" y="108">St</text><text class="two" x="336" y="108">St</text><text class="two" x="132" y="156">St</text><text class="two" x="288" y="156">St</text><text class="two" x="204" y="180">St</text></g>
+<g class="k-o11" fill="#0b0d10"><text x="156 252" y="12">PP</text><text x="36 372" y="60">PP</text><text x="36 372" y="168">PP</text><text x="156 252" y="216">PP</text></g>
+<g class="k-o13" fill="#0b0d10"><text x="12 396" y="12">SS</text><text x="12 396" y="204">SS</text></g>
+<g class="k-o14" fill="#0b0d10"><text x="204" y="108">M</text></g>
+</g>
+</svg>
+</div></div>
+</div>
+<div class="bf-keys"><span class="bf-key" data-k="sa"><span class="bf-lt" style="--c:#3e76fd;--i:#0b0d10" aria-hidden="true">A</span>Spawn point · Team A</span><span class="bf-key" data-k="sb"><span class="bf-lt" style="--c:#e3002f;--i:#ffffff" aria-hidden="true">B</span>Spawn point · Team B</span><span class="bf-key" data-k="it"><span class="bf-lt" style="--c:#f2c300;--i:#0b0d10" aria-hidden="true">#</span>Item spawn</span><span class="bf-key" data-k="lp1"><span class="bf-lt" style="--c:#55657c;--i:#ffffff" aria-hidden="true">+</span>Raised ground (+1)</span></div>
+<p class="bf-keynote">What stands on raised or sunken ground is drawn smaller, with that ground around it.</p>
+</div>
+<aside class="bf-insp has-2">
+<section class="bf-panel bf-on"><h2>On this map <span>14</span></h2>
+<ul class="bf-list">
+<li><a class="bf-row" href="#the-great-vat" data-k="o1"><span class="bf-lt" style="--c:#f17306;--i:#0b0d10" aria-hidden="true">V</span><span class="n">The Great Vat</span><span class="k">Hazard</span><span class="c">48 panels</span></a></li>
+<li><a class="bf-row" href="#chemical-drum" data-k="o2"><span class="bf-lt" style="--c:#f6a865;--i:#0b0d10" aria-hidden="true">D</span><span class="n">Chemical Drum</span><span class="k">Hazard</span><span class="c">× 12</span></a></li>
+<li><a class="bf-row" href="#rotating-gantry" data-k="o3"><span class="bf-lt" style="--c:#6c975f;--i:#0b0d10" aria-hidden="true">R</span><span class="n">Rotating Gantry</span><span class="k">Special Tile</span><span class="c">× 2</span></a></li>
+<li><a class="bf-row" href="#acid-spill" data-k="o4"><span class="bf-lt" style="--c:#a4e590;--i:#0b0d10" aria-hidden="true">Ac</span><span class="n">Acid Spill</span><span class="k">Special Tile</span><span class="c">× 12</span></a></li>
+<li><a class="bf-row" href="#corroded-catwalk" data-k="o5"><span class="bf-lt" style="--c:#c7efba;--i:#0b0d10" aria-hidden="true">C</span><span class="n">Corroded Catwalk</span><span class="k">Special Tile</span><span class="c">× 8</span></a></li>
+<li><a class="bf-row" href="#gantry-control" data-k="o6"><span class="bf-lt" style="--c:#c098fb;--i:#0b0d10" aria-hidden="true">G</span><span class="n">Gantry Control</span><span class="k">Interactive</span><span class="c">× 2</span></a></li>
+<li><a class="bf-row" href="#flood-control-console" data-k="o7"><span class="bf-lt" style="--c:#d8bffd;--i:#0b0d10" aria-hidden="true">F</span><span class="n">Flood Control Console</span><span class="k">Interactive</span><span class="c">× 1</span></a></li>
+<li><a class="bf-row" href="#pipe-valve" data-k="o8"><span class="bf-lt" style="--c:#8c6fb7;--i:#0b0d10" aria-hidden="true">Pv</span><span class="n">Pipe Valve</span><span class="k">Interactive</span><span class="c">× 4</span></a></li>
+<li><a class="bf-row" href="#hazmat-locker" data-k="o9"><span class="bf-lt" style="--c:#d8bffd;--i:#0b0d10" aria-hidden="true">H</span><span class="n">Hazmat Locker</span><span class="k">Interactive</span><span class="c">× 2</span></a></li>
+<li><a class="bf-row" href="#stairs" data-k="o10"><span class="bf-lt" style="--c:#2dedf9;--i:#0b0d10" aria-hidden="true">St</span><span class="n">Stairs</span><span class="k">Access Point</span><span class="c">× 12</span></a></li>
+<li><a class="bf-row" href="#pipe-run" data-k="o11"><span class="bf-lt" style="--c:#e3dcca;--i:#0b0d10" aria-hidden="true">P</span><span class="n">Pipe Run</span><span class="k">Half Obstacle</span><span class="c">× 8</span></a></li>
+<li><a class="bf-row" href="#plant-wall" data-k="o12"><span class="bf-lt" style="--c:#878a90;--i:#0b0d10" aria-hidden="true"></span><span class="n">Plant Wall</span><span class="k">Wall</span><span class="c">44 panels</span></a></li>
+<li><a class="bf-row" href="#storage-silo" data-k="o13"><span class="bf-lt" style="--c:#b5b6ba;--i:#0b0d10" aria-hidden="true">S</span><span class="n">Storage Silo</span><span class="k">Wall</span><span class="c">× 4</span></a></li>
+<li><a class="bf-row" href="#mixing-reactor" data-k="o14"><span class="bf-lt" style="--c:#787b80;--i:#0b0d10" aria-hidden="true">M</span><span class="n">Mixing Reactor</span><span class="k">Wall</span><span class="c">× 1</span></a></li>
+</ul>
+</section>
+<section class="bf-panel bf-here"><h2>Found here</h2>
+<a class="cs-ent bf-found" href="../items/chemical-canister.html" data-k="i1"><span class="bf-lt" style="--c:#f2c300;--i:#0b0d10" aria-hidden="true">1</span><span class="cs-ent-icon"><img src="../images/item-images/chemical-canister.png" alt="" loading="lazy"></span><span class="cs-ent-text"><span class="cs-ent-name">Chemical Canister</span><span class="cs-ent-desc">Item · 2 tiles</span></span><span class="cs-ent-go" aria-hidden="true">→</span></a>
+<a class="cs-ent bf-found" href="../items/explosive-gel.html" data-k="i2"><span class="bf-lt" style="--c:#f2c300;--i:#0b0d10" aria-hidden="true">2</span><span class="cs-ent-icon"><img src="../images/item-images/explosive-gel.png" alt="" loading="lazy"></span><span class="cs-ent-text"><span class="cs-ent-name">Explosive Gel</span><span class="cs-ent-desc">Item · 2 tiles</span></span><span class="cs-ent-go" aria-hidden="true">→</span></a>
+<a class="cs-ent bf-found" href="../items/smoke-grenade.html" data-k="i3"><span class="bf-lt" style="--c:#f2c300;--i:#0b0d10" aria-hidden="true">3</span><span class="cs-ent-icon"><img src="../images/item-images/smoke-grenade.png" alt="" loading="lazy"></span><span class="cs-ent-text"><span class="cs-ent-name">Smoke Grenade</span><span class="cs-ent-desc">Item · 2 tiles</span></span><span class="cs-ent-go" aria-hidden="true">→</span></a>
+<a class="cs-ent bf-found" href="../items/medkit.html" data-k="i4"><span class="bf-lt" style="--c:#f2c300;--i:#0b0d10" aria-hidden="true">4</span><span class="cs-ent-icon"><img src="../images/item-images/medkit.png" alt="" loading="lazy"></span><span class="cs-ent-text"><span class="cs-ent-name">Medkit</span><span class="cs-ent-desc">Item · 2 tiles</span></span><span class="cs-ent-go" aria-hidden="true">→</span></a>
+<a class="cs-ent bf-found" href="../items/hazmat-suit.html" data-k="o9"><span class="bf-lt" style="--c:#d8bffd;--i:#0b0d10" aria-hidden="true">H</span><span class="cs-ent-icon"><span class="bf-noimg" aria-hidden="true">HS</span></span><span class="cs-ent-text"><span class="cs-ent-name">Hazmat Suit</span><span class="cs-ent-desc">Item · Hazmat Lockers: 4 suits</span></span><span class="cs-ent-go" aria-hidden="true">→</span></a>
+</section>
+</aside>
+</section>
+<section class="bf-panel bf-rulesec" id="rules"><h2>Stage Rules</h2>
+<ul class="bf-rules">
+<li class="bf-rule"><strong>Sealed Plant:</strong> <span class="bf-rl">The outer edge of the map is wall, not void — nothing falls off the map. The only fall on this battlefield is into the Great Vat.</span></li>
+<li class="bf-rule"><strong>Chemical Floods:</strong> <span class="bf-rl">The plant is divided into five sectors:</span> <span class="bf-chips"><a class="bf-chip" href="#map" data-a="a1" data-floor="1">West Bay</a><a class="bf-chip" href="#map" data-a="a2" data-floor="1">East Bay</a><a class="bf-chip" href="#map" data-a="a3" data-floor="1">North Corridor</a><a class="bf-chip" href="#map" data-a="a4" data-floor="1">South Corridor</a><a class="bf-chip" href="#map" data-a="a5" data-floor="1">Vat Hall floor</a></span></li>
+<li class="bf-rule"><strong>Alarm:</strong> <span class="bf-rl">At the start of battle turn 3 the alarm sounds and the chosen sector’s panels flash. The flood arrives at the start of turn 4 and lasts 2 battle turns. The cycle repeats every 3 battle turns (alarms on turns 3, 6, 9…).</span></li>
+<li class="bf-rule"><strong>Flooding:</strong> <span class="bf-rl">While a sector is flooded, every elevation-0 panel in it is Acid Spill. Raised panels and Stairs never flood.</span></li>
+<li class="bf-rule"><strong>Sector choice:</strong> <span class="bf-rl">The same sector never floods twice in a row, and the first flood can never target a spawn bay. Otherwise the sector is random, unless it was locked at the Flood Control Console.</span></li>
+<li class="bf-rule"><strong>No respawns:</strong> <span class="bf-rl">Each item spawn tile holds one item per battle. Once it is picked up, nothing respawns there.</span></li>
+<li class="bf-rule"><strong>Hazmat gear:</strong> <span class="bf-rl">Hazmat Suits only come from the two Hazmat Lockers; they never appear on item spawn tiles.</span></li>
+<li class="bf-rule"><strong>Environmental damage:</strong> <span class="bf-rl">Damage from Acid Spill, Chemical Drums and the Great Vat is environmental damage — flat, and it skips the attack calculation.</span></li>
+</ul>
+</section>
+<section class="bf-obs" id="obstacles"><h2>Obstacles &amp; Terrain</h2>
+<div class="bf-flow">
+<h3 class="bf-gh">Hazard <span>2</span></h3>
+<article class="cs-ab bf-ob" id="the-great-vat" style="--acc:#f17306"><header class="cs-ab-head"><span class="bf-lt" style="--c:#f17306;--i:#0b0d10" aria-hidden="true">V</span><h4 class="cs-ab-name">The Great Vat</h4><span class="cs-ab-slot">Hazard</span></header>
+<dl class="bf-fields"><div><dt>Footprint</dt><dd>48 panels (2-wide ring around the center)</dd></div><div><dt>HP</dt><dd>Indestructible</dd></div><div><dt>Blocks</dt><dd>Movement</dd></div></dl>
+<details open><summary>What it does</summary><ul class="cs-ab-effects">
+<li>Behaves as Void for movement: it cannot be walked into, and the normal Gap Jumping rules apply (crossing the 2-wide vat between a gantry deck and the central platform costs 5 STA).</li>
+<li>A unit pushed, pulled or knocked into the vat is Submerged instead of falling: it takes 1,200 damage, is inflicted with "<span class="cs-term cs-term--status" tabindex="0" data-term="status" data-name="Vulnerable" style="--tc:#b378f0">Vulnerable</span>" for 1 turn and "<span class="cs-term cs-term--status" tabindex="0" data-term="status" data-name="Poison" style="--tc:#5fd189">Poison</span>" for 2 turns (using a fixed ATK and MAG of 200 in place of the inflictor’s stats), then returns on the vat-edge panel it was knocked from.</li>
+<li>As with Void, a unit that was not standing on a vat-edge panel catches itself on the edge instead (no damage).</li>
+<li>Non-playable enemies are defeated outright when Submerged.</li>
+<li>Airborne Champions cannot be Submerged; if pushed into the vat, they stop on the edge panel.</li>
+</ul></details></article>
+<article class="cs-ab bf-ob" id="chemical-drum" style="--acc:#f6a865"><header class="cs-ab-head"><span class="bf-lt" style="--c:#f6a865;--i:#0b0d10" aria-hidden="true">D</span><h4 class="cs-ab-name">Chemical Drum</h4><span class="cs-ab-slot">Hazard</span></header>
+<dl class="bf-fields"><div><dt>Footprint</dt><dd>1 panel</dd></div><div><dt>HP</dt><dd>300</dd></div><div><dt>Blocks</dt><dd>Movement, Line of Sight (Partial)</dd></div></dl>
+<details open><summary>What it does</summary><ul class="cs-ab-effects">
+<li>Acts as a half obstacle: it cuts the accuracy of ranged abilities shot over it in half, and a missed attack hits the drum.</li>
+<li>When destroyed, it explodes: every unit within 1 panel (allies and enemies) takes 800 damage, and those panels become Acid Spill for 2 battle turns.</li>
+<li>Any other Chemical Drum within the blast detonates as well (chain reaction). Corroded Catwalk panels in the blast lose 1 Integrity.</li>
+<li>All damage from the chain is credited to whoever destroyed the first drum.</li>
+</ul></details></article>
+<h3 class="bf-gh">Special Tile <span>3</span></h3>
+<article class="cs-ab bf-ob" id="rotating-gantry" style="--acc:#6c975f"><header class="cs-ab-head"><span class="bf-lt" style="--c:#6c975f;--i:#0b0d10" aria-hidden="true">R</span><h4 class="cs-ab-name">Rotating Gantry</h4><span class="cs-ab-slot">Special Tile</span></header>
+<dl class="bf-fields"><div><dt>Footprint</dt><dd>2 × 2 panels</dd></div><div><dt>HP</dt><dd>Indestructible</dd></div><div><dt>Blocks</dt><dd>Nothing</dd></div></dl>
+<details open><summary>What it does</summary><ul class="cs-ab-effects">
+<li>A +1 walkway that connects the central platform to one gantry deck at a time: West or East. Both possible positions are shown on the map.</li>
+<li>Starts the battle retracted: both positions are Great Vat panels until a Gantry Control is used.</li>
+<li>Moves at most once per battle turn, and never while a unit is standing on it.</li>
+</ul></details></article>
+<article class="cs-ab bf-ob" id="acid-spill" style="--acc:#a4e590"><header class="cs-ab-head"><span class="bf-lt" style="--c:#a4e590;--i:#0b0d10" aria-hidden="true">Ac</span><h4 class="cs-ab-name">Acid Spill</h4><span class="cs-ab-slot">Special Tile</span></header>
+<dl class="bf-fields"><div><dt>Footprint</dt><dd>1 panel</dd></div><div><dt>HP</dt><dd>Indestructible</dd></div><div><dt>Blocks</dt><dd>Nothing</dd></div></dl>
+<details open><summary>What it does</summary><ul class="cs-ab-effects">
+<li>A Champion who enters an Acid Spill (once per battle turn) or starts their turn on one takes 400 damage and is inflicted with "<span class="cs-term cs-term--status" tabindex="0" data-term="status" data-name="Poison" style="--tc:#5fd189">Poison</span>" for 2 turns (using a fixed ATK and MAG of 200 in place of the inflictor’s stats).</li>
+<li>Airborne Champions take half damage and are not inflicted with "<span class="cs-term cs-term--status" tabindex="0" data-term="status" data-name="Poison" style="--tc:#5fd189">Poison</span>".</li>
+<li>A Hazmat Suit negates the damage and the infliction entirely.</li>
+<li>The 12 permanent spills on the map are vat leaks. Floods, drums, valves, ruptured pipes and Chemical Canisters create temporary spills; a temporary spill on an existing spill refreshes its duration instead of stacking.</li>
+</ul></details></article>
+<article class="cs-ab bf-ob" id="corroded-catwalk" style="--acc:#c7efba"><header class="cs-ab-head"><span class="bf-lt" style="--c:#c7efba;--i:#0b0d10" aria-hidden="true">C</span><h4 class="cs-ab-name">Corroded Catwalk</h4><span class="cs-ab-slot">Special Tile</span></header>
+<dl class="bf-fields"><div><dt>Footprint</dt><dd>1 panel (+1, over the Great Vat)</dd></div><div><dt>Integrity</dt><dd>3</dd></div><div><dt>Blocks</dt><dd>Nothing</dd></div></dl>
+<details open><summary>What it does</summary><ul class="cs-ab-effects">
+<li>Each time a non-airborne Champion enters a Corroded Catwalk panel, it loses 1 Integrity. Explosions and acid landing on it also remove 1.</li>
+<li>At 0 Integrity the panel collapses once the current move resolves: any unit on it is Submerged, and the panel becomes part of the Great Vat for the rest of the battle.</li>
+</ul></details></article>
+<h3 class="bf-gh">Interactive <span>4</span></h3>
+<article class="cs-ab bf-ob" id="gantry-control" style="--acc:#c098fb"><header class="cs-ab-head"><span class="bf-lt" style="--c:#c098fb;--i:#0b0d10" aria-hidden="true">G</span><h4 class="cs-ab-name">Gantry Control</h4><span class="cs-ab-slot">Interactive</span></header>
+<dl class="bf-fields"><div><dt>Footprint</dt><dd>1 panel</dd></div><div><dt>HP</dt><dd>Indestructible</dd></div><div><dt>Blocks</dt><dd>Movement</dd></div></dl>
+<details open><summary>What it does</summary><ul class="cs-ab-effects">
+<li>A Champion adjacent to a Gantry Control may spend 2 STA to swing the Rotating Gantry to this side, or to retract it if it is already extended to this side.</li>
+<li>One Gantry Control sits on each gantry deck.</li>
+</ul></details></article>
+<article class="cs-ab bf-ob" id="flood-control-console" style="--acc:#d8bffd"><header class="cs-ab-head"><span class="bf-lt" style="--c:#d8bffd;--i:#0b0d10" aria-hidden="true">F</span><h4 class="cs-ab-name">Flood Control Console</h4><span class="cs-ab-slot">Interactive</span></header>
+<dl class="bf-fields"><div><dt>Footprint</dt><dd>2 × 1 panels</dd></div><div><dt>HP</dt><dd>Indestructible</dd></div><div><dt>Blocks</dt><dd>Movement</dd></div></dl>
+<details open><summary>What it does</summary><ul class="cs-ab-effects">
+<li>A Champion adjacent to the console may spend 2 STA to lock in the sector for the next Chemical Flood. It cannot lock the sector that flooded most recently.</li>
+<li>The last lock made before the alarm sounds wins.</li>
+<li>Locking a sector does not shorten the warning: the alarm still gives every Champion one full turn of notice.</li>
+</ul></details></article>
+<article class="cs-ab bf-ob" id="pipe-valve" style="--acc:#8c6fb7"><header class="cs-ab-head"><span class="bf-lt" style="--c:#8c6fb7;--i:#0b0d10" aria-hidden="true">Pv</span><h4 class="cs-ab-name">Pipe Valve</h4><span class="cs-ab-slot">Interactive</span></header>
+<dl class="bf-fields"><div><dt>Footprint</dt><dd>1 panel</dd></div><div><dt>HP</dt><dd>Indestructible</dd></div><div><dt>Blocks</dt><dd>Movement</dd></div></dl>
+<details open><summary>What it does</summary><ul class="cs-ab-effects">
+<li>A Champion adjacent to a Pipe Valve may spend 2 STA to spray acid east or west along the corridor in a 3-wide, 4-long line (covering the corridor’s full width).</li>
+<li>Panels in the line become Acid Spill for 2 battle turns. Units in the line take the spill’s effect immediately (this counts as their entry for the turn).</li>
+<li>Each valve then has a 3-battle-turn cooldown.</li>
+</ul></details></article>
+<article class="cs-ab bf-ob" id="hazmat-locker" style="--acc:#d8bffd"><header class="cs-ab-head"><span class="bf-lt" style="--c:#d8bffd;--i:#0b0d10" aria-hidden="true">H</span><h4 class="cs-ab-name">Hazmat Locker</h4><span class="cs-ab-slot">Interactive</span></header>
+<dl class="bf-fields"><div><dt>Footprint</dt><dd>2 × 1 panels</dd></div><div><dt>HP</dt><dd>Indestructible</dd></div><div><dt>Blocks</dt><dd>Movement</dd></div></dl>
+<details open><summary>What it does</summary><ul class="cs-ab-effects">
+<li>A Champion adjacent to a locker may spend 1 STA to take a Hazmat Suit. Each locker holds 2 suits (4 per battle).</li>
+<li>A Champion can only carry one Hazmat Suit at a time.</li>
+<li>An empty locker becomes an inert full obstacle.</li>
+</ul></details></article>
+<h3 class="bf-gh">Access Point <span>1</span></h3>
+<article class="cs-ab bf-ob" id="stairs" style="--acc:#2dedf9"><header class="cs-ab-head"><span class="bf-lt" style="--c:#2dedf9;--i:#0b0d10" aria-hidden="true">St</span><h4 class="cs-ab-name">Stairs</h4><span class="cs-ab-slot">Access Point</span></header>
+<dl class="bf-fields"><div><dt>Footprint</dt><dd>1 panel</dd></div><div><dt>HP</dt><dd>Indestructible</dd></div><div><dt>Connects</dt><dd>Elevation 0 and +1</dd></div></dl>
+<details open><summary>What it does</summary><ul class="cs-ab-effects">
+<li>Moving onto or off a Stairs panel costs the normal 1 STA per panel, with no surcharge.</li>
+<li>A Champion standing on Stairs counts as being on both tiers for targeting: they can target, and be targeted by, units on either tier without elevation restrictions.</li>
+<li>Stairs never flood.</li>
+</ul></details></article>
+<h3 class="bf-gh">Half Obstacle <span>1</span></h3>
+<article class="cs-ab bf-ob" id="pipe-run" style="--acc:#e3dcca"><header class="cs-ab-head"><span class="bf-lt" style="--c:#e3dcca;--i:#0b0d10" aria-hidden="true">P</span><h4 class="cs-ab-name">Pipe Run</h4><span class="cs-ab-slot">Half Obstacle</span></header>
+<dl class="bf-fields"><div><dt>Footprint</dt><dd>2 × 1 panels</dd></div><div><dt>HP</dt><dd>400</dd></div><div><dt>Blocks</dt><dd>Line of Sight (Partial)</dd></div></dl>
+<details open><summary>What it does</summary><ul class="cs-ab-effects">
+<li>Cuts the accuracy of any ranged ability shot over it in half. If the attack misses the target, it’ll hit the obstacle.</li>
+<li>Champions may stand on top of this obstacle (this does not change their elevation tier).</li>
+<li>When destroyed, the pipes rupture: both panels become Acid Spill for 2 battle turns.</li>
+</ul></details></article>
+<h3 class="bf-gh">Wall <span>3</span></h3>
+<article class="cs-ab bf-ob" id="plant-wall" style="--acc:#878a90"><header class="cs-ab-head"><span class="bf-lt" style="--c:#878a90;--i:#0b0d10" aria-hidden="true"></span><h4 class="cs-ab-name">Plant Wall</h4><span class="cs-ab-slot">Wall</span></header>
+<dl class="bf-fields"><div><dt>Footprint</dt><dd>Varies</dd></div><div><dt>HP</dt><dd>Indestructible</dd></div><div><dt>Blocks</dt><dd>Movement, Line of Sight, Projectiles</dd></div></dl>
+<details open><summary>What it does</summary><ul class="cs-ab-effects">
+<li>Cannot be moved through, attacked through, flown over or destroyed by any means.</li>
+</ul></details></article>
+<article class="cs-ab bf-ob" id="storage-silo" style="--acc:#b5b6ba"><header class="cs-ab-head"><span class="bf-lt" style="--c:#b5b6ba;--i:#0b0d10" aria-hidden="true">S</span><h4 class="cs-ab-name">Storage Silo</h4><span class="cs-ab-slot">Wall</span></header>
+<dl class="bf-fields"><div><dt>Footprint</dt><dd>2 × 2 panels</dd></div><div><dt>HP</dt><dd>Indestructible</dd></div><div><dt>Blocks</dt><dd>Movement, Line of Sight, Projectiles</dd></div></dl>
+<details open><summary>What it does</summary><ul class="cs-ab-effects">
+<li>Cannot be moved through, attacked through or destroyed by any means.</li>
+<li>The silos run to the ceiling: unlike the Water Tower, Champions with Elevation Bypass cannot path over them.</li>
+</ul></details></article>
+<article class="cs-ab bf-ob" id="mixing-reactor" style="--acc:#787b80"><header class="cs-ab-head"><span class="bf-lt" style="--c:#787b80;--i:#0b0d10" aria-hidden="true">M</span><h4 class="cs-ab-name">Mixing Reactor</h4><span class="cs-ab-slot">Wall</span></header>
+<dl class="bf-fields"><div><dt>Footprint</dt><dd>2 × 2 panels</dd></div><div><dt>HP</dt><dd>Indestructible</dd></div><div><dt>Blocks</dt><dd>Movement, Line of Sight, Projectiles</dd></div></dl>
+<details open><summary>What it does</summary><ul class="cs-ab-effects">
+<li>The plant’s central mixing machine. Cannot be moved through, attacked through or destroyed by any means.</li>
+<li>Breaks line of sight across the central platform, so a Champion holding the center cannot cover both gantry decks from one panel.</li>
+</ul></details></article>
+</div>
+</section>
+<section class="bf-about" id="about">
+<div class="bf-panel bf-desc"><h2>About this place</h2>
+<p>The ACE Chemicals processing plant on Gotham’s industrial waterfront, closed for years and still leaking. Pipes hiss overhead, alarms nobody maintains still go off, and the Great Vat at the heart of the plant never quite drains. Raised catwalks and a rotating gantry are the only dry routes to the center, and every few turns the broken pumps flood another wing of the plant with acid. Hold the high ground and you decide who has to wade; lose it, and you’d better have found a hazmat suit first.</p>
+<blockquote class="cs-quote">“I know where we are immediately. The chemical smell gives it away... Ace. Where he was born.”</blockquote>
+<p class="cs-credit bf-credit">Art by <span class="cr-n">Gray Rogers</span> &middot; <span class="cr-w">Batman: The Enemy Within concept art (Telltale)</span></p>
+<div class="bf-side is-about"><div class="bf-fought"><span class="bf-k">Fought in</span><div class="en-modes"><a class="en-mode" style="--mc:#6bb4ff" href="../catechism.html#main-story" aria-label="Main Story: what this mode is, in The Catechism">Main Story</a><a class="en-mode" style="--mc:#c084fc" href="../catechism.html#event-story" aria-label="Event Story: what this mode is, in The Catechism">Event Story</a><a class="en-mode" style="--mc:#fca5a5" href="../catechism.html#arena" aria-label="Arena: what this mode is, in The Catechism">Arena</a><a class="en-mode" style="--mc:#67e8f9" href="../catechism.html#danger-room" aria-label="Danger Room: what this mode is, in The Catechism">Danger Room</a></div></div><div class="cs-theme bf-theme" data-track="battlefield-ace-chemicals"><button class="cs-theme-btn" type="button" aria-label="Play theme: Under the Hood" hidden><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button><div class="cs-theme-meta"><div class="cs-eyebrow">Theme</div><div class="cs-theme-title">Under the Hood</div><div class="cs-theme-og">Original: “Remnants”</div><div class="cs-theme-by">Nick Arundel · Batman: Arkham Knight (2015)</div><div class="cs-theme-note"></div></div></div></div>
+</div>
+<div class="bf-panel bf-layout"><h2>Layout</h2>
+<dl class="bf-nums"><div><dt>Size</dt><dd>36 × 20</dd></div><div><dt>Floors</dt><dd>1</dd></div><div><dt>Panels in play</dt><dd>720</dd></div><div><dt>Spawn points</dt><dd>6 a team</dd></div><div><dt>Item spawns</dt><dd>8</dd></div><div><dt>Enemy spawns</dt><dd>0</dd></div><div><dt>Height levels</dt><dd>2</dd></div><div><dt>Obstacles</dt><dd>14</dd></div></dl>
+<h2 class="h-2">Features</h2>
+<div class="cs-pills"><span class="cs-pill" title="Has raised or sunken ground: height decides who can reach and target whom.">Elevation</span><span class="cs-pill" title="Has obstacles that can be destroyed.">Destructible Obstacles</span><span class="cs-pill" title="Has obstacles that deal damage or inflict statuses themselves.">Hazards</span><span class="cs-pill" title="Has panels with rules of their own.">Special Tiles</span><span class="cs-pill" title="Items can be picked up here.">Item Spawns</span><span class="cs-pill" title="The map itself changes on a schedule.">Stage Events</span></div>
+</div>
+</section>
+</main>
+<script src="../data/statuses.js"></script>
+<script src="../js/term-tips.js"></script>
+<script src="../js/battlefield-sheet.js"></script>
+<script src="../js/theme-box.js"></script>
 <script src="../js/site-page.js"></script>
+<script src="../lore/archive-shell.js"></script>
 </body>
 </html>

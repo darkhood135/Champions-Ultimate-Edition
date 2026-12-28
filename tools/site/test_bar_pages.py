@@ -5,8 +5,9 @@ Record: Project doc claude/site-bar-sheets-plan.md.
   python test_bar_pages.py [--root SITE] [--fonts DIR] [--only bar,keys] [--pages champions/goku.html,battlefields.html]
 
 Setup and options as test_link_pages.py (beside this file), whose helpers it borrows.
-The pages: the Champion sheets (champions/*.html; js/champion-sheet.js draws the sheet under the bar) and the hand-written
-battlefield pages (battlefields.html, battlefields/*.html, battlefield-template.html). Whether each page's bar says what
+The pages: the Champion sheets (champions/*.html; js/champion-sheet.js draws the sheet under the bar) and the battlefield
+pages (battlefields.html, hand-written until its rework, and battlefields/*.html, written by tools/site/sync_battlefields.py since
+2026-12-27; battlefield-template.html was deleted that day). Whether each page's bar says what
 data/site-nav.js says is tools/roster/check_roster.js's job; this is what only a browser can tell.
 
 bar    at 2000, 1040, 1039 and 390px: no request to the site fails and no page error; the bar is the first thing on the
@@ -30,7 +31,7 @@ from playwright.sync_api import sync_playwright
 SIZES = [(2000, 1100), (1040, 900), (1039, 900), (390, 844)]
 SECTION = {'champions': 'Champions', 'battlefields': 'Battlefields'}
 # pages that were wider than a phone's window before they had the bar, and why: listed in the results, not failed. The bar itself must still fit.
-KNOWN_WIDE = {'battlefields/the-backrooms.html': 'one obstacle tag ("Special Tile \u00b7 Resource Restore") does not wrap, so the page is 36px wider than a 390px window'}
+KNOWN_WIDE = {}      # empty since 2026-12-27: the hand-written sheet of The Backrooms was 36px wider than a phone; the generated one is not
 
 LOOK = """() => {
   const W = document.documentElement.clientWidth, vis = e => e.getClientRects().length > 0, bar = document.querySelector('body > .site-bar'), b = bar.getBoundingClientRect();
@@ -49,8 +50,7 @@ MENU = """() => [...document.querySelectorAll('.site-menu nav a')].map(a => { co
 def pages(root):
     out = [('champions/' + p.name, 'champions') for p in sorted((root / 'champions').glob('*.html'))]
     out += [('battlefields.html', 'battlefields')] + [('battlefields/' + p.name, 'battlefields') for p in sorted((root / 'battlefields').glob('*.html'))]
-    # the template is written to be copied into battlefields/: its paths only work from there, so it is tested from a copy served there
-    return out + [('battlefield-template.html', 'battlefields')]
+    return out
 
 
 def main():
@@ -58,19 +58,16 @@ def main():
     want = set(a.only.split(',')) if a.only else set('bar menu keys nojs'.split())
     R, root = C.Report('bar_pages'), Path(a.root)
     todo = [p for p in pages(root) if not a.pages or p[0] in a.pages.split(',')]
-    R.check(len(todo) >= 1 and (a.pages or len(todo) >= 45), '%d pages to test (the Champion sheets and the battlefield pages)' % len(todo))
-    template = (root / 'battlefield-template.html').read_bytes()
+    R.check(len(todo) >= 1 and (a.pages or len(todo) >= 44), '%d pages to test (the Champion sheets and the battlefield pages)' % len(todo))
 
     with C.Server(a) as S, sync_playwright() as p:
         b = p.chromium.launch()
 
         def context(w, h, js=True):
             c = b.new_context(viewport={'width': w, 'height': h}, java_script_enabled=js); fonts(c, a.fonts)
-            # the template, served where a copy of it would live
-            c.route('**/battlefields/template-as-copied.html', lambda r: r.fulfill(content_type='text/html; charset=utf-8', body=template))
             return c
 
-        def url(page): return S.base + ('battlefields/template-as-copied.html' if page == 'battlefield-template.html' else page)
+        def url(page): return S.base + page
 
         def arrive(pg, page):
             pg.goto(url(page))

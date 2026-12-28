@@ -10,7 +10,7 @@ Plan: Project doc claude/items-pages-plan.md.
 
 Everything is written whole, in LF; nothing on items.html or an item sheet is written by hand. To change one, change the data:
   name, type, universe, art, summary, description,
-  the effect, tags, foundOn, changelog           data/items/<slug>.js (new ones start from data/items/_template.js)
+  the effect, tags, changelog                    data/items/<slug>.js (new ones start from data/items/_template.js)
   the order of the sheets                        A to Z by name, a leading "The" ignored
   who creates it, and "In <Champion>'s kit"      the Champions' data files: every ability of a Leader Ability or a kit, in
                                                  every form, with a line that names the item ("Medkit" in quotes, or
@@ -18,12 +18,15 @@ Everything is written whole, in LF; nothing on items.html or an item sheet is wr
                                                  the creators must be exactly the Champions whose `items` list the slug.
   a creator's name, role, portrait               data/roster.js
   the release badge                              the item's own `release`; else the earliest among the Champions who create
-                                                 it; else the launch
+                                                 it; else the earliest among the battlefields that spawn it; else the launch
   a type's colour, how it is used, its address   TYPES below
   the backdrop, the music, the universe link     the item's `universe`, else Multiversal (lore/data/ambience.js, data/links.js)
   the index's filter pills                       the types, sources, universes and tags the items have: a pill that would
                                                  match nothing is not written, and every count is worked out here
-  a battlefield's name and picture               the battlefield page's title and images/battlefields/<slug>.jpg
+  where it is found: the battlefields, each
+  one's name and picture, the spawn text         the battlefields' data, through tools/site/battlefield_data.py: every battlefield
+                                                 whose file lists the item (data/battlefields/<slug>.js, `items`). An item's own
+                                                 file has no `foundOn` (since 2026-12-27), and no battlefield page is read
   tag categories and definitions                 data/tags.js, and data/item-tags.js for tags only an item carries
   the art credit                                 data/image-credits.js. A picture with no entry there is NOT shown: the sheet
                                                  draws a lettered tile in the type's colour instead.
@@ -65,6 +68,7 @@ HERE = Path(__file__).resolve().parent
 sys.dont_write_bytecode = True
 sys.path[:0] = [str(HERE)]
 import sync_site_bar
+import battlefield_data as BD     # where an item is found: the battlefields' files
 import sync_summons as SS        # the helpers that are not about summons: md, effect, summoner_slots, fmt_date, js_str
 
 E, A, md, plain, fmt_date, js_str = SS.E, SS.A, SS.md, SS.plain, SS.fmt_date, SS.js_str
@@ -193,13 +197,9 @@ def build(root):
         for i in c["items"]:
             if i not in D["items"]: problems.append("data/champions/%s.js lists the item %s, which has no data/items/%s.js" % (slug, i, i))
 
-    fields, out, elsewhere = {}, [], []
-    def field(slug):
-        if slug not in fields:
-            p = root / "battlefields" / (slug + ".html"); t = p.read_text(encoding="utf-8") if p.is_file() else ""
-            m = re.search(r'<h1 class="name">(.*?)</h1>', t, re.S)
-            fields[slug] = dict(slug=slug, name=text(m.group(1)), href="battlefields/%s.html" % slug, img="images/battlefields/%s.jpg" % slug) if m and t.count("</html>") == 1 else None
-        return fields[slug]
+    out, elsewhere = [], []
+    BF, bf_problems = BD.build(root)       # the battlefields: which hold an item, with what spawn text
+    problems += bf_problems
 
     for sid in sorted(D["items"], key=lambda s: (az(str(D["items"][s].get("name") or s)), s)):
         s = D["items"][sid]
@@ -239,16 +239,9 @@ def build(root):
         for t in tags:
             if t not in tag_cat: bad('the tag "%s" is in neither data/tags.js nor data/item-tags.js' % t)
         if len(set(tags)) != len(tags): bad("a tag is listed twice")
-        # found on
-        found = []
-        if not isinstance(s.get("foundOn"), list): bad("foundOn is a list ([] when no battlefield spawns it)")
-        for x in s.get("foundOn") or []:
-            b = field(str(x.get("battlefield")))
-            if not b: bad("foundOn: battlefields/%s.html does not exist, is cut short or has no title" % x.get("battlefield")); continue
-            if not isinstance(x.get("spawn"), str) or not x["spawn"].strip() or x["spawn"].startswith("Spawns:"): bad('foundOn: %s needs `spawn`, the words after "Spawns: "' % b["slug"])
-            if not (root / b["img"]).is_file(): bad("foundOn: %s does not exist" % b["img"])
-            if b["slug"] in [f["slug"] for f in found]: bad("foundOn lists %s twice" % b["slug"])
-            found.append(dict(b, spawn=str(x.get("spawn") or "")))
+        # found on: every battlefield whose file lists it, with the spawn text that file gives it
+        if "foundOn" in s: bad("`foundOn` is not written here any more: an item is found where a battlefield's file lists it (data/battlefields/<slug>.js, `items`)")
+        found = BD.where_item(BF, sid)
         # in Champions' kits, in roster order: every ability with a line that names the item
         kits = []
         for r in D["roster"]:
@@ -269,12 +262,12 @@ def build(root):
                 kits.append(dict(slug=r["slug"], name=r["name"], role=r["role"], portrait=r.get("portrait") or "", accent=(c["colors"] or {}).get("accent") or "#9aa0ab",
                                  release=c.get("release"), creator=creator, cards=cards, grants=["%s \u00b7 %s" % (k["slot"], k["name"]) for k in cards if k["grants"]]))
         creators = [k for k in kits if k["creator"]]
-        # release: its own, else the earliest among the Champions who create it, else the launch
+        # release: its own, else the earliest among the Champions who create it, else the earliest among the battlefields that spawn it, else the launch
         own = s.get("release")
         if own is not None and not (isinstance(own, dict) and re.fullmatch(r"v\d+\.\d+\.\d+", own.get("version") or "") and re.fullmatch(r"\d{4}-\d{2}-\d{2}", own.get("date") or "")):
             bad("release reads { version: 'v1.12.0', date: '2028-04-28' }"); own = None
         rels = [k["release"] for k in creators if (k["release"] or {}).get("version")]
-        rel = own or (min(rels, key=lambda x: key(x["version"])) if rels else dict(version=LAUNCH, date=launch_date))
+        rel = own or (min(rels, key=lambda x: key(x["version"])) if rels else BD.item_release(BF, sid) or dict(version=LAUNCH, date=launch_date))
         v = rel["version"]
         came = bool(D["current"]) and key(v) <= key(D["current"])
         release = dict(text="Launch \u00b7 %s" % LAUNCH if v == LAUNCH else ("Added in " if came else "Coming in ") + v, upcoming=v != LAUNCH and not came, date=fmt_date(rel.get("date")), own=bool(own), version=v)

@@ -559,7 +559,8 @@ const KNOWN = new Map();
   }
   /* ---- d2. The Champion sheets and the battlefield pages took the site bar on 2026-12-25 (tools/site/sync_site_bar.py stamps it;
           record: Project doc claude/site-bar-sheets-plan.md). A stub's bar is in the page; js/champion-sheet.js draws the sheet
-          under it. The battlefield pages are hand-written: only what the bar needs is checked. ---- */
+          under it. battlefields.html is hand-written until part 4 of the battlefields rework: only what the bar needs is checked.
+          The battlefield sheets are generated since 2026-12-27 (their frame: section 7i) and battlefield-template.html is gone. ---- */
   const barPages = [];
   {
     const navOf = (html) => all(/<nav[^>]*aria-label="Site">([\s\S]*?)<\/nav>/g, html).map((m) => all(/<a ([^>]*)>([^<]*)<\/a>/g, m[1])
@@ -588,11 +589,10 @@ const KNOWN = new Map();
       if (!/siteBar \? siteBar\.nextSibling : document\.body\.firstChild/.test(js)) barPages.push('js/champion-sheet.js: should put the sheet after the site bar, not before it');
       for (const m of all(/\{([^{}]*position:\s*sticky[^{}]*)\}/g, css)) { const z = /z-index:\s*(-?\d+)/.exec(m[1]); if (z && +z[1] >= 30) barPages.push('css/champion-sheet.css: something sticky has z-index ' + z[1] + ' (30 or more lies over the site bar\'s open menu)'); }
     }
-    // the template is stamped as the copy it will become (battlefields/<slug>.html): its other paths are written for there too
-    const fields = ['battlefields.html', 'battlefield-template.html'].concat(fs.existsSync(path.join(ROOT, 'battlefields')) ? fs.readdirSync(path.join(ROOT, 'battlefields')).filter((f) => /\.html$/.test(f)).sort().map((f) => 'battlefields/' + f) : []);
+    const fields = ['battlefields.html'];
     for (const page of fields) {
       if (lookup(page) !== 'ok') { barPages.push(page + ': missing'); continue; }
-      const html = fs.readFileSync(path.join(ROOT, page), 'utf8'), up = page === 'battlefields.html' ? '' : '../';
+      const html = fs.readFileSync(path.join(ROOT, page), 'utf8'), up = '';
       if (!whole(html)) { barPages.push(page + ': does not end with one </html>'); continue; }
       if (all(new RegExp('<link rel="stylesheet" href="' + up.replace(/\./g, '\\.') + 'css/site-bar\\.css">\\r?\\n<style>', 'g'), html).length !== 1) barPages.push(page + ': should load ' + up + 'css/site-bar.css on the line before its own <style>');
       common(page, html, up, 'battlefields');
@@ -712,8 +712,9 @@ const KNOWN = new Map();
   /* ---- 7f. the summons (summons pages rework, 2026-12-23): the data files, data/summons.js, every sheet and summons.html.
           Worked out here on its own: it must never share code with tools/site/sync_summons.py ---- */
   const sumOwner = [], sumData = [], sumIndex = [], sumFrame = [], sumSheet = [], sumArt = [], sumPageFrame = [], sumPage = [], tipsFrame = [];
-  const itemData = [], itemMakers = [], itemElsewhere = [], itemFields = [], itemIndex = [], itemFrame = [], itemSheet = [], itemArt = [], itemCase = [], itemPageFrame = [], itemPage = [];
-  const enemyRoster = [], enemyData = [], enemyFields = [], enemyFrame = [], enemySheet = [], enemyArt = [], enemyDraft = [], enemyPageFrame = [], enemyPage = [];
+  const itemData = [], itemMakers = [], itemElsewhere = [], itemIndex = [], itemFrame = [], itemSheet = [], itemArt = [], itemCase = [], itemPageFrame = [], itemPage = [];
+  const bfRoster = [], bfFiles = [], bfTables = [], bfOwn = [], bfPages = [], bfArt = [], bfKinds = [], bfFrame = [], bfSheet = [];
+  const enemyRoster = [], enemyData = [], enemyFrame = [], enemySheet = [], enemyArt = [], enemyDraft = [], enemyPageFrame = [], enemyPage = [];
   {
     const FIXS = ' (run tools/site/sync_summons.py --apply)';
     if (fs.existsSync(path.join(ROOT, 'data/summon-tags.js'))) load('data/summon-tags.js', true);
@@ -1040,6 +1041,290 @@ const KNOWN = new Map();
       (off.length ? off : ['the order']).forEach((id) => sumIndex.push('data/summons.js: ' + id + ' differs from the data files and the summons lists' + FIXS));
     }
 
+    /* ---- 7f2. the battlefields (battlefields pages rework, part 1, 2026-12-27): data/battlefield-roster.js and data/battlefields/<slug>.js.
+            Where an item is found, where an enemy appears, their spawn text, an enemy's rule lines and its release are written
+            there once; the item and enemy checks below read them from BFD. Worked out here on its own: it must never share code
+            with tools/site/battlefield_data.py (only its tables are held against this copy of them).
+            The sheets written from these files are checked in section 7i (part 2), after the enemies. ---- */
+    const BFD = (() => {
+      const BDIR = 'data/battlefields', BRFILE = 'data/battlefield-roster.js', BPY = 'tools/site/battlefield_data.py';
+      const catHtmlB = lookup('catechism.html') === 'ok' ? fs.readFileSync(path.join(ROOT, 'catechism.html'), 'utf8') : '';
+      try { if (!load(BRFILE, false)) bfRoster.push(BRFILE + ' does not exist'); } catch (e) { bfRoster.push(BRFILE + ': ' + e.message); }
+      const bFiles = (entries(path.join(ROOT, BDIR)) || []).filter((f) => f.endsWith('.js') && !f.startsWith('_')).sort();
+      bFiles.forEach((f) => { try { load(BDIR + '/' + f, true); } catch (e) { bfFiles.push(BDIR + '/' + f + ': ' + e.message); } });
+      if (!Array.isArray(ctx.ENEMY_ROSTER)) { try { load('data/enemy-roster.js', false); } catch (e) { /* the enemies' own check says so */ } }
+      const BR = Array.isArray(ctx.BATTLEFIELD_ROSTER) ? ctx.BATTLEFIELD_ROSTER : [], BF = ctx.BATTLEFIELD_DATA || {};
+      if (fs.existsSync(path.join(ROOT, BRFILE)) && !Array.isArray(ctx.BATTLEFIELD_ROSTER)) bfRoster.push(BRFILE + ' defines no BATTLEFIELD_ROSTER');
+      const enemyName = {}; (Array.isArray(ctx.ENEMY_ROSTER) ? ctx.ENEMY_ROSTER : []).forEach((r) => { if (r && r.slug) enemyName[r.slug] = r.name; });
+
+      /* the tables: a copy of tools/site/battlefield_data.py's, compared with it below */
+      const BKINDS = [['Hazard', 'kind-hazard', '#f17306'], ['Special Tile', 'kind-special-tile', '#a4e590'], ['Interactive', 'kind-interactive', '#c098fb'], ['Access Point', 'kind-access-point', '#2dedf9'],
+        ['Cover', 'kind-cover', '#b3816a'], ['Half Obstacle', 'kind-half-obstacle', '#e3dcca'], ['Low Obstacle', 'kind-low-obstacle', '#98af9b'], ['Wall', 'kind-wall', '#878a90']];
+      const BTONES = [['light', '#ffffff', '38'], ['dark', '#000000', '34']], BINKS = ['#0b0d10', '#ffffff'], BLEVELS = [['+', '#55657c'], ['-', '#171d26']];
+      const BPLACE = ['Access Point', 'Special Tile', 'Interactive', 'Hazard', 'Half Obstacle', 'Low Obstacle', 'Cover', 'Wall'];
+      const BFIXED = [['.', 'floor', 'Floor', '#2a3340'], ['_', 'void', 'Void'], ['A', 'spawn-a', 'Spawn point · Team A', '#3e76fd'], ['B', 'spawn-b', 'Spawn point · Team B', '#e3002f'],
+        ['123456789', 'item', 'Item spawn', '#f2c300'], ['?', 'item-random', 'Item spawn (random)', '#f2c300'], ['!', 'enemy', 'Enemy spawn', '#ef8fc0']];
+      const BBLOCKS = ['Movement', 'Normal Movement', 'Line of Sight', 'Line of Sight (Partial)', 'Projectiles'];
+      const BMODES = [['Main Story', '#6bb4ff', 'main-story'], ['Event Story', '#c084fc', 'event-story'], ['Arena', '#fca5a5', 'arena'], ['Clash', '#fdba74', 'clash-mode'], ['The Dark Dimension', '#a78bfa', 'dark-dimension'],
+        ['Crisis on Infinite Earths', '#fde047', 'crisis-on-infinite-earths'], ['Flashpoint', '#f5b921', 'flashpoint'], ['Danger Room', '#67e8f9', 'danger-room']];
+      const BFEATURES = [['Elevation', 'Has raised or sunken ground: height decides who can reach and target whom.'], ['Multi-Floor', 'Has more than one floor. Units on different floors cannot interact.'],
+        ['Void Gaps', 'Has void to jump across or be pushed into.'], ['Destructible Obstacles', 'Has obstacles that can be destroyed.'], ['Hazards', 'Has obstacles that deal damage or inflict statuses themselves.'],
+        ['Special Tiles', 'Has panels with rules of their own.'], ['Item Spawns', 'Items can be picked up here.'], ['Enemy Spawns', 'An enemy can appear here, hostile to both teams.'],
+        ['Stage Events', 'The map itself changes on a schedule.'], ['Airborne Disabled', 'Airborne movement is disabled on at least one floor.']];
+      const FIXEDCH = BFIXED.map((f) => f[0]).join('');
+      if (lookup(BPY) !== 'ok') bfTables.push(BPY + ' is ' + lookup(BPY));
+      else {
+        const py = fs.readFileSync(path.join(ROOT, BPY), 'utf8');
+        // every quoted string of a table, in order (a \uXXXX escape read as its character)
+        const table = (name) => { const m = new RegExp('^' + name + ' = \\[([\\s\\S]*?)\\]\\s*(?:#[^\\n]*)?\\n(?=\\S)', 'm').exec(py); if (!m) return null;
+          return [...m[1].replace(/#(?![0-9a-fA-F]{6}")[^\n]*/g, '').matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((q) => q[1].replace(/\\u([0-9a-fA-F]{4})/g, (x, h) => String.fromCharCode(parseInt(h, 16)))); };
+        const flat = (a) => [].concat(...a.map((x) => (Array.isArray(x) ? x : [x])));
+        [['KINDS', BKINDS, 'the kinds, their Catechism ids and colours'], ['TONE_STEPS', BTONES, 'the lighter and darker step of a kind'], ['INKS', BINKS, 'the two inks of a mark'], ['LEVELS', BLEVELS, 'the floor raised and sunken'],
+          ['PLACE_ORDER', BPLACE, 'the order to place a kind in'], ['FIXED', BFIXED, 'the fixed tiles'], ['BLOCKS', BBLOCKS, 'what an obstacle can block'],
+          ['MODES', BMODES, 'the modes'], ['FEATURES', BFEATURES, 'the features and their hover text']].forEach(([name, mine, what]) => {
+          const theirs = table(name);
+          if (!theirs) bfTables.push(BPY + ': no ' + name + ' table was found');
+          else if (theirs.join(' | ') !== flat(mine).join(' | ')) bfTables.push(name + ' (' + what + '): ' + BPY + ' and tools/roster/check_roster.js differ; change both');
+        });
+      }
+
+      const verB = (v) => (String(v || '').match(/\d+/g) || []).map(Number), cmpB = (a, b) => { const x = verB(a), y = verB(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
+      const isRel = (x) => !!x && typeof x === 'object' && /^v\d+\.\d+\.\d+$/.test(x.version || '') && /^\d{4}-\d{2}-\d{2}$/.test(x.date || '');
+      const slugOf = (n) => String(n).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+      const escB = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const namesEnemy = (line, name) => new RegExp('(?<![\\w-])' + escB(name) + '(?![\\w-])').test(String(line));
+      const tilesB = (n) => n + (n === 1 ? ' tile' : ' tiles');
+      const str = (v) => typeof v === 'string' && !!v.trim();
+      const uniIds = (IDX.universes || []).concat(AMB.universes || []).map((u) => u.id);
+
+      /* 1. the roster */
+      const seenB = new Set(), linesB = [];
+      BR.forEach((r, i) => {
+        const at = BRFILE + ', ' + ((r && r.slug) || 'line ' + (i + 1)) + ': ', bad = (m) => bfRoster.push(at + m);
+        if (!r || typeof r.slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(r.slug)) { bad('the slug is lower case, with - for spaces'); return; }
+        if (seenB.has(r.slug)) { bad('the slug is in the roster twice'); return; }
+        seenB.add(r.slug);
+        if (!str(r.name)) bad('no name');
+        if (!uniIds.includes(r.universe)) bad('unknown universe "' + r.universe + '"');
+        if (!('release' in r)) bad('no release ({ version: \'v1.29.0\', date: \'2029-09-28\' }, or null for one that comes with its mode)');
+        else if (r.release !== null && !isRel(r.release)) bad('release reads { version: \'v1.29.0\', date: \'2029-09-28\' }, or null');
+        Object.keys(r).filter((k) => !['slug', 'name', 'universe', 'release', 'finished'].includes(k)).forEach((k) => bad('unknown field "' + k + '"'));
+        if ('finished' in r && r.finished !== true) bad('finished is true, or left out');
+        if (r.finished === true && !BF[r.slug]) bad('is finished but has no ' + BDIR + '/' + r.slug + '.js');
+        if (r.finished === true && lookup('battlefields/' + r.slug + '.html') !== 'ok') bad('is finished but battlefields/' + r.slug + '.html is ' + lookup('battlefields/' + r.slug + '.html'));
+        linesB.push({ r, line: i, rel: isRel(r.release) ? r.release : null });
+      });
+      bFiles.filter((f) => !BF[f.slice(0, -3)]).forEach((f) => bfRoster.push(BDIR + '/' + f + ': defines no BATTLEFIELD_DATA["' + f.slice(0, -3) + '"] (the key is the file\'s name)'));
+      Object.keys(BF).filter((id) => !linesB.some((x) => x.r.slug === id && x.r.finished === true)).forEach((id) => bfRoster.push(BDIR + '/' + id + '.js: no finished line for it in ' + BRFILE));
+
+      /* 2. the files */
+      const FKEYS = ['slug', 'place', 'tagline', 'art', 'focus', 'backdrop', 'description', 'quote', 'modes', 'floors', 'obstacles', 'items', 'enemies', 'rules', 'areas', 'pairs', 'changelog'];
+      const OKEYS = ['id', 'name', 'kind', 'letter', 'key', 'tone', 'footprint', 'note', 'hp', 'integrity', 'blocks', 'fields', 'lines'];
+      const doneB = linesB.filter((x) => x.r.finished === true && BF[x.r.slug] && typeof BF[x.r.slug] === 'object');
+      doneB.forEach((x) => {
+        const id = x.r.slug, d = BF[id], at = BDIR + '/' + id + '.js: ', bad = (m) => bfFiles.push(at + m);
+        if (d.slug !== id) bad('slug should be \'' + id + '\'');
+        Object.keys(d).forEach((k) => { if (['name', 'universe', 'release'].includes(k)) bad('`' + k + '` is only in ' + BRFILE + ': take it out of this file'); else if (!FKEYS.includes(k)) bad('unknown field "' + k + '"'); });
+        ['place', 'tagline', 'art', 'quote'].forEach((k) => { if (!str(d[k])) bad('no ' + k); });
+        if (str(d.tagline) && /\.\s*$/.test(d.tagline)) bad('tagline ends with a full stop');
+        if (!Array.isArray(d.description) || !d.description.length || d.description.some((p) => !str(p))) bad('description is a list of paragraphs');
+        if (str(d.art) && lookup(d.art) !== 'ok') bad(d.art + ' is ' + lookup(d.art));
+        if (str(d.art) && !(CRD && CRD.get(d.art))) bfArt.push(x.r.name + ': ' + d.art);
+        if ('focus' in d && !/^\d{1,3}% \d{1,3}%$/.test(String(d.focus))) bad('focus should read like \'50% 40%\'');
+        if ('backdrop' in d) { if (!str(d.backdrop) || lookup(d.backdrop) !== 'ok') bad('backdrop: ' + d.backdrop + ' is ' + lookup(String(d.backdrop))); else if (!(CRD && CRD.get(d.backdrop))) bad('backdrop: ' + d.backdrop + ' has no entry in data/image-credits.js'); }
+        const ms = Array.isArray(d.modes) ? d.modes : [];
+        if (!ms.length) bad('modes is a list of at least one mode');
+        ms.forEach((m) => { if (!BMODES.some((k) => k[0] === m)) bad('unknown mode "' + m + '"'); });
+        if (new Set(ms).size !== ms.length) bad('a mode is listed twice');
+
+        // the obstacles
+        const obst = [], byKey = {}, byId = {};
+        if (!Array.isArray(d.obstacles)) bad('obstacles is a list');
+        (Array.isArray(d.obstacles) ? d.obstacles : []).forEach((o, i) => {
+          const ob = (m) => bad('obstacle ' + ((o && o.name) || i + 1) + ': ' + m);
+          if (!o || typeof o !== 'object') { ob('is not an object'); return; }
+          Object.keys(o).filter((k) => !OKEYS.includes(k)).forEach((k) => ob('unknown field "' + k + '"'));
+          if (!str(o.name)) { ob('no name'); return; }
+          if (o.id !== slugOf(o.name)) ob('id should be \'' + slugOf(o.name) + '\' (the name as a slug)');
+          if (o.id in byId) ob('its id is on this map twice');
+          if (!BKINDS.some((k) => k[0] === o.kind)) ob('unknown kind "' + o.kind + '" (' + BPLACE.join(', ') + ')');
+          let letter = o.letter, key = o.key;
+          if (letter != null && !(typeof letter === 'string' && /^[A-Za-z0-9]{1,2}$/.test(letter))) { ob('letter is one or two characters'); letter = null; }
+          if (letter === 'A' || letter === 'B') ob('the letter ' + letter + ' is a team\'s spawn point');
+          if (letter && obst.some((p) => p.letter === letter)) ob('the letter ' + letter + ' is taken on this map');
+          if (key != null && !(typeof key === 'string' && key.length === 1)) { ob('key is one character'); key = null; }
+          if (key != null && key === letter) ob('leave `key` out when it is the letter');
+          const k = key || letter || '';
+          if (!k) ob('has no letter and no key: nothing says where it is on the map');
+          else if (k.length !== 1) ob('a letter of two characters needs a `key`, its one character in `rows`');
+          else if (FIXEDCH.includes(k)) ob('its character in `rows`, ' + k + ', is a fixed one');
+          else if (byKey[k]) ob('its character in `rows`, ' + k + ', is ' + byKey[k].name + '\'s too');
+          if ('tone' in o && !['light', 'dark'].includes(o.tone)) ob('tone is \'light\' or \'dark\' (or left out)');
+          let fp = o.footprint;
+          if (!(fp === 'varies' || (Array.isArray(fp) && fp.length === 2 && fp.every((n) => Number.isInteger(n) && n > 0)))) { ob('footprint is [w, h] or \'varies\''); fp = 'varies'; }
+          if ('note' in o && !str(o.note)) ob('note is a few words (or left out)');
+          if ('hp' in o && !(o.hp === null || (Number.isInteger(o.hp) && o.hp > 0))) ob('hp is a number, or null for Indestructible');
+          if ('integrity' in o && !(Number.isInteger(o.integrity) && o.integrity > 0)) ob('integrity is a number');
+          if ('hp' in o && 'integrity' in o) ob('has both hp and integrity');
+          if ('blocks' in o) { if (!Array.isArray(o.blocks) || o.blocks.some((b) => !BBLOCKS.includes(b))) ob('blocks is a list of: ' + BBLOCKS.join(', ') + ' ([] is Nothing)'); else if (new Set(o.blocks).size !== o.blocks.length) ob('blocks lists one twice'); }
+          if ('fields' in o && !(Array.isArray(o.fields) && o.fields.length && o.fields.every((f) => Array.isArray(f) && f.length === 2 && f.every(str)))) ob('fields is a list of [name, value]');
+          if (!Array.isArray(o.lines) || !o.lines.length || o.lines.some((l) => !str(l))) ob('lines is a list of at least one line');
+          const e = { o, name: o.name, id: o.id, kind: o.kind, letter, key: k.length === 1 ? k : '', fp, lines: (Array.isArray(o.lines) ? o.lines : []).filter((l) => typeof l === 'string') };
+          obst.push(e);
+          if (e.key && !byKey[e.key] && !FIXEDCH.includes(e.key)) byKey[e.key] = e;
+          if (!(o.id in byId)) byId[o.id] = e;
+        });
+        obst.forEach((e) => { const K = BKINDS.find((k) => k[0] === e.kind); if (K && !catHtmlB.includes('id="' + K[1] + '"') && !bfKinds.includes(K[0] + ': catechism.html has no id="' + K[1] + '"')) bfKinds.push(K[0] + ': catechism.html has no id="' + K[1] + '"'); });
+
+        // the enemies and the items
+        const enemies = [], ekeys = {};
+        if (!Array.isArray(d.enemies)) bad('enemies is a list');
+        (Array.isArray(d.enemies) ? d.enemies : []).forEach((e) => {
+          const eid = e && e.enemy;
+          if (typeof eid !== 'string') { bad('enemies: an entry reads { enemy: \'the-pirate\', spawn: \'…\' }'); return; }
+          if (!(eid in enemyName)) bad('enemies: ' + eid + ' is not in data/enemy-roster.js');
+          if (enemies.some((y) => y.enemy === eid)) { bad('enemies lists ' + eid + ' twice'); return; }
+          if (!str(e.spawn)) bad('enemies: ' + eid + ' needs `spawn`, the line its sheet shows');
+          Object.keys(e).filter((k) => !['enemy', 'spawn', 'key'].includes(k)).forEach((k) => bad('enemies: ' + eid + ': unknown field "' + k + '"'));
+          let key = '';
+          if ('key' in e) { if (!(typeof e.key === 'string' && e.key.length === 1) || FIXEDCH.includes(e.key) || byKey[e.key] || ekeys[e.key]) bad('enemies: ' + eid + ': key is one character of `rows` that nothing else uses'); else { ekeys[e.key] = eid; key = e.key; } }
+          enemies.push({ enemy: eid, spawn: String(e.spawn || ''), key });
+        });
+        const items = [];
+        if (!Array.isArray(d.items)) bad('items is a list');
+        (Array.isArray(d.items) ? d.items : []).forEach((e) => {
+          const iid = e && e.item;
+          if (typeof iid !== 'string') { bad('items: an entry reads { item: \'medkit\' }'); return; }
+          if (!ITEM[iid]) bad('items: ' + iid + ' has no data/items/' + iid + '.js');
+          if (items.some((y) => y.item === iid)) { bad('items lists ' + iid + ' twice'); return; }
+          Object.keys(e).filter((k) => !['item', 'count', 'from', 'spawn'].includes(k)).forEach((k) => bad('items: ' + iid + ': unknown field "' + k + '"'));
+          const how = 'from' in e ? 'from' : 'count' in e ? 'count' : 'panels';
+          let count = 0;
+          if (how === 'from') {
+            if (!(e.from in byId)) bad('items: ' + iid + ': from names ' + e.from + ', which is not an obstacle of this battlefield');
+            if (!str(e.spawn) || /^Spawns:/.test(e.spawn)) bad('items: ' + iid + ': an item an obstacle gives needs `spawn`, its words');
+            if ('count' in e) bad('items: ' + iid + ' has both from and count');
+          } else {
+            if ('spawn' in e) bad('items: ' + iid + ': `spawn` is written only for an item an obstacle gives; the rest is counted');
+            if (how === 'count') { if (!(Number.isInteger(e.count) && e.count > 0)) bad('items: ' + iid + ': count is a number'); else count = e.count; }
+          }
+          items.push({ item: iid, how, count, from: how === 'from' ? e.from : null, spawn: how === 'from' ? String(e.spawn || '') : '' });
+        });
+        const numbered = items.filter((i) => i.how === 'panels');
+        numbered.forEach((i, n) => { i.number = n + 1; });
+        if (numbered.length && items.some((i) => i.how === 'count')) bad('items: a map has numbered item panels or random ones with counts, not both');
+        if (numbered.length > 9) bad('items: more than nine items with panels of their own');
+
+        // the floors
+        const floors = [], used = new Set();
+        if (!Array.isArray(d.floors) || !d.floors.length) bad('floors is a list of at least one floor');
+        (Array.isArray(d.floors) ? d.floors : []).forEach((f, fi) => {
+          const fb = (m) => bad('floor ' + (fi + 1) + ': ' + m);
+          if (!f || typeof f !== 'object') { fb('is not an object'); return; }
+          Object.keys(f).filter((k) => !['name', 'edge', 'airborne', 'rows', 'height'].includes(k)).forEach((k) => fb('unknown field "' + k + '"'));
+          if (!str(f.name)) fb('no name');
+          if (!['sealed', 'void'].includes(f.edge)) fb('edge is \'sealed\' or \'void\'');
+          if ('airborne' in f && f.airborne !== false) fb('airborne is false, or left out');
+          const rows = f.rows;
+          if (!Array.isArray(rows) || !rows.length || rows.some((r) => typeof r !== 'string' || !r)) { fb('rows is a list of strings, one a row'); return; }
+          if (new Set(rows.map((r) => r.length)).size !== 1) { fb('its rows are not all the same length (' + rows.map((r) => r.length).join(', ') + ')'); return; }
+          const W = rows[0].length, H = rows.length;
+          rows.forEach((r, y) => [...r].forEach((ch, xx) => {
+            if (byKey[ch] || ekeys[ch]) used.add(ch);
+            else if (!FIXEDCH.includes(ch)) fb('column ' + xx + ' row ' + y + ': the character ' + ch + ' is neither a fixed one nor an obstacle\'s');
+            else if (/[1-9]/.test(ch) && +ch > numbered.length) fb('column ' + xx + ' row ' + y + ': item spawn ' + ch + ', but `items` has ' + numbered.length + ' item' + (numbered.length === 1 ? '' : 's') + ' with panels of their own');
+          }));
+          let height = f.height;
+          const flat = Array.from({ length: H }, () => '.'.repeat(W));
+          if (height == null) height = flat;
+          else if (!(Array.isArray(height) && height.length === H && height.every((r) => typeof r === 'string' && r.length === W))) { fb('height is rows the same size as `rows` (or left out when the floor is flat)'); height = flat; }
+          else if (height.some((r) => /[^+\-.2-9]/.test(r))) { fb('height holds . for 0, + for +1, - for -1 (a digit for a higher level)'); height = flat; }
+          else if (height.every((r) => /^\.+$/.test(r))) fb('leave `height` out when the floor is flat');
+          if (rows.some((r, y) => [...r].some((ch, xx) => ch === '_' && height[y][xx] !== '.'))) fb('a void panel has a height');
+          floors.push({ name: String(f.name || ''), rows, height, W, H, edge: f.edge, airborne: f.airborne === false ? false : true });
+        });
+        const text = floors.map((f) => f.rows.join('')).join(''), count = (ch) => text.split(ch).length - 1;
+        Object.keys(byKey).forEach((k) => { if (floors.length && !used.has(k)) bad('obstacle ' + byKey[k].name + ' is not on the map (no ' + k + ' in `rows`)'); });
+        obst.forEach((e) => { e.panels = e.key && byKey[e.key] === e ? count(e.key) : 0;
+          if (e.fp !== 'varies' && e.panels % (e.fp[0] * e.fp[1])) bad('obstacle ' + e.name + ': its footprint, ' + e.fp[0] + ' x ' + e.fp[1] + ', does not divide its ' + e.panels + ' panels'); });
+        const randoms = count('?');
+        items.forEach((i) => {
+          if (i.how === 'panels') { const n = count(String(i.number)); if (floors.length && !n) bad('items: ' + i.item + ' has no panel (no ' + i.number + ' in `rows`), no count and no from'); i.spawn = tilesB(n); }
+          else if (i.how === 'count') i.spawn = tilesB(i.count);
+        });
+        const counts = items.filter((i) => i.how === 'count').reduce((a, i) => a + i.count, 0);
+        if (floors.length && counts !== randoms) bad('items: the counts add up to ' + counts + ', the map has ' + randoms + ' random item panel' + (randoms === 1 ? '' : 's') + ' (?)');
+        if (floors.length && count('!') && !enemies.some((e) => !e.key)) bad('the map has an enemy spawn (!) and `enemies` names no enemy for it');
+        if (floors.length && enemies.filter((e) => !e.key).length > 1) bad('enemies: two enemies share the ! panels: give all but one a `key`');
+        enemies.forEach((e) => { if (floors.length && e.key && !used.has(e.key)) bad('enemies: ' + e.enemy + ': no ' + e.key + ' in `rows`'); });
+        if (floors.length && count('A') !== count('B')) bad('the teams\' spawn points differ: ' + count('A') + ' A, ' + count('B') + ' B');
+
+        // the Stage Rules, the areas, the pairs, the changelog
+        const rules = [];
+        if (!Array.isArray(d.rules)) bad('rules is a list');
+        (Array.isArray(d.rules) ? d.rules : []).forEach((r, i) => {
+          const who = 'rule ' + ((r && r.title) || i + 1) + ': ';
+          if (!r || !str(r.title)) { bad(who + 'a rule reads { title, lines: [] }'); return; }
+          if (!Array.isArray(r.lines) || !r.lines.length || r.lines.some((l) => !str(l))) { bad(who + 'lines is a list of at least one line'); return; }
+          Object.keys(r).filter((k) => !['title', 'lines', 'event', 'areas', 'enemy'].includes(k)).forEach((k) => bad(who + 'unknown field "' + k + '"'));
+          ['event', 'areas'].forEach((k) => { if (k in r && r[k] !== true) bad(who + k + ' is true, or left out'); });
+          if ('enemy' in r && !enemies.some((e) => e.enemy === r.enemy)) bad(who + 'enemy names ' + r.enemy + ', which `enemies` does not hold');
+          if (r.areas === true && !(d.areas && Array.isArray(d.areas.list) && d.areas.list.length)) bad(who + 'lists the areas, and the file has none');
+          rules.push(r);
+        });
+        const inside = (fl, xx, y) => Number.isInteger(fl) && fl >= 1 && fl <= floors.length && Number.isInteger(xx) && Number.isInteger(y) && xx >= 0 && y >= 0 && xx < floors[fl - 1].W && y < floors[fl - 1].H;
+        if ('areas' in d) {
+          const a = d.areas;
+          if (!(a && str(a.noun) && Array.isArray(a.list) && a.list.length)) bad('areas reads { noun: \'sector\', list: [{ id, name, floor, rect }] }');
+          else { const ids = [];
+            a.list.forEach((e) => {
+              const who = 'area ' + ((e && e.name) || '?') + ': ';
+              if (!e || !str(e.name)) { bad(who + 'an area reads { id, name, floor, rect: [x0, y0, x1, y1] }'); return; }
+              if (e.id !== slugOf(e.name)) bad(who + 'id is the name as a slug');
+              if (ids.includes(e.id)) bad(who + 'its id is listed twice');
+              ids.push(e.id);
+              const rects = 'rect' in e ? [e.rect] : e.rects;
+              if (('rect' in e) === ('rects' in e) || !(Array.isArray(rects) && rects.length && rects.every((q) => Array.isArray(q) && q.length === 4))) { bad(who + 'has one `rect`, [x0, y0, x1, y1], or `rects`, a list of them'); return; }
+              if (floors.length && rects.some((q) => !(inside(e.floor, q[0], q[1]) && inside(e.floor, q[2], q[3]) && q[0] <= q[2] && q[1] <= q[3]))) bad(who + 'a rect is not inside its floor\'s grid, corner to corner');
+              Object.keys(e).filter((k) => !['id', 'name', 'floor', 'rect', 'rects'].includes(k)).forEach((k) => bad(who + 'unknown field "' + k + '"'));
+            }); }
+        }
+        if ('pairs' in d) {
+          if (!Array.isArray(d.pairs) || !d.pairs.length) bad('pairs is a list of { a: [floor, x, y], b: [floor, x, y] } (or left out)');
+          (Array.isArray(d.pairs) ? d.pairs : []).forEach((p, i) => {
+            const ends = p && typeof p === 'object' ? [p.a, p.b] : [];
+            if (ends.length !== 2 || ends.some((e) => !(Array.isArray(e) && e.length === 3))) { bad('pair ' + (i + 1) + ' reads { a: [floor, x, y], b: [floor, x, y] }'); return; }
+            if (!floors.length) return;
+            if (ends.some((e) => !inside(e[0], e[1], e[2]))) { bad('pair ' + (i + 1) + ': an end is not inside its floor\'s grid'); return; }
+            if (ends.some((e) => { const o = byKey[floors[e[0] - 1].rows[e[2]][e[1]]]; return !o || o.kind !== 'Access Point'; })) bad('pair ' + (i + 1) + ' does not join two Access Points');
+          });
+        }
+        if (!Array.isArray(d.changelog)) bad('changelog is a list');
+        (Array.isArray(d.changelog) ? d.changelog : []).forEach((e) => { if (!e || !e.version || !/^\d{4}-\d{2}-\d{2}$/.test(e.date || '')) bad('a changelog entry needs a version and a date like 2027-04-28');
+          else if ((e.changes || []).some((c) => c.type === 'release')) bad('the release is not a changelog entry: it is the badge'); });
+
+        // an enemy's rule lines: of every rule marked with it the first line, then every obstacle line that names it, then those rules' other lines
+        enemies.forEach((e) => { const mine = rules.filter((r) => r.enemy === e.enemy), nm = enemyName[e.enemy];
+          e.rule = mine.map((r) => r.lines[0]).concat(...obst.map((o) => o.lines.filter((l) => nm && namesEnemy(l, nm))), ...mine.map((r) => r.lines.slice(1))); });
+        x.items = items; x.enemies = enemies; x.art = str(d.art) ? d.art : '';
+        x.d = d; x.obst = obst; x.byKey = byKey; x.floors = floors; x.rules = rules; x.ekeys = ekeys;      // for the sheets (section 7i)
+      });
+
+      /* 3. a sheet with no finished line and data file (the sheets themselves: section 7i, after the enemies) */
+      (entries(path.join(ROOT, 'battlefields')) || []).filter((f) => f.endsWith('.html')).sort().forEach((f) => {
+        if (!doneB.some((y) => y.r.slug === f.slice(0, -5))) bfPages.push('battlefields/' + f + ': no finished line and data file for it (' + BRFILE + ', ' + BDIR + '/' + f.slice(0, -5) + '.js); a sheet is written from them by tools/site/sync_battlefields.py'); });
+
+      /* what the item and enemy checks ask: by release, then in the order of the roster's lines */
+      const held = (group, key, id) => doneB.filter((x) => x[group]).slice().sort((a, b) => (a.rel ? 0 : 1) - (b.rel ? 0 : 1) || cmpB((a.rel || {}).version, (b.rel || {}).version) || a.line - b.line)
+        .map((x) => [x, x[group].find((e) => e[key] === id)]).filter((p) => p[1]);
+      const fields = {}; linesB.forEach((x) => { fields[x.r.slug] = { name: x.r.name, art: x.art || '', whole: true }; });
+      const release = (pairs) => pairs.map((p) => p[0].rel).filter(Boolean).sort((a, b) => cmpB(a.version, b.version))[0] || null;
+      return { fields, done: doneB, cmp: cmpB, tables: { KINDS: BKINDS, TONES: BTONES, INKS: BINKS, LEVELS: BLEVELS, FIXED: BFIXED, MODES: BMODES, FEATURES: BFEATURES },
+        whereItem: (id) => held('items', 'item', id).map(([x, e]) => ({ battlefield: x.r.slug, spawn: e.spawn })),
+        whereEnemy: (id) => held('enemies', 'enemy', id).map(([x, e]) => ({ battlefield: x.r.slug, spawn: e.spawn, rule: e.rule })),
+        itemRelease: (id) => release(held('items', 'item', id)), enemyRelease: (id) => release(held('enemies', 'enemy', id)) };
+    })();
+
     /* ---- 7g. the items (items pages rework, 2026-12-23): the data files, data/items.js, every sheet and items.html.
             Worked out here on its own: it must never share code with tools/site/sync_items.py ---- */
     {
@@ -1066,13 +1351,8 @@ const KNOWN = new Map();
       itemFiles.filter((f) => !ITEM[f.slice(0, -3)]).forEach((f) => itemData.push('data/items/' + f + ': defines no ITEM_DATA["' + f.slice(0, -3) + '"] (the key is the file\'s name)'));
       if (!catId('items')) itemData.push('catechism.html has no id="items" (where a type badge leads until its own definition is written)');
 
-      // the battlefield pages: title, and "Items on Map" (hand-written until the battlefields' own rework)
-      const fields = {}, onMap = {};
-      (entries(path.join(ROOT, 'battlefields')) || []).filter((f) => f.endsWith('.html')).forEach((f) => {
-        const h = fs.readFileSync(path.join(ROOT, 'battlefields', f), 'utf8'), slug = f.slice(0, -5);
-        fields[slug] = { name: txt((/<h1 class="name">([\s\S]*?)<\/h1>/.exec(h) || ['', ''])[1]), whole: (h.match(/<\/html>/g) || []).length === 1 };
-        all(/<a href="\.\.\/items\/([^"]+)\.html" class="item-card">[\s\S]*?<span class="item-meta">([\s\S]*?)<\/span>/g, h).forEach((m) => { (onMap[slug] = onMap[slug] || {})[m[1]] = txt(m[2]).replace(/^Spawns: /, ''); });
-      });
+      // the battlefields: each one's name and picture, from the roster and its file (BFD, above); no battlefield page is read
+      const fields = BFD.fields;
 
       // every string of a Champion file that is not an effect line of the Leader Ability or of a kit
       const outside = (c) => { const o = [], walk = (v, at) => { if (typeof v === 'string') o.push([at, v]); else if (Array.isArray(v)) v.forEach((x, i) => walk(x, at + '[' + i + ']')); else if (v && typeof v === 'object') Object.keys(v).forEach((k) => walk(v[k], at ? at + '.' + k : k)); };
@@ -1116,18 +1396,9 @@ const KNOWN = new Map();
           if ((x.changes || []).some((c) => c.type === 'release')) bad('the release is not a changelog entry: it is the badge'); });
         if (s.release != null && !(/^v\d+\.\d+\.\d+$/.test(s.release.version || '') && /^\d{4}-\d{2}-\d{2}$/.test(s.release.date || ''))) bad('release reads { version: \'v1.12.0\', date: \'2028-04-28\' }');
 
-        /* 2. found on: the file and the battlefield pages agree, both ways, spawn text included */
-        if (!Array.isArray(s.foundOn)) bad('foundOn is a list');
-        const found = (s.foundOn || []).filter((x) => x && fields[x.battlefield] && fields[x.battlefield].whole && fields[x.battlefield].name);
-        (s.foundOn || []).forEach((x) => {
-          if (!found.includes(x)) { itemFields.push(at + 'foundOn names battlefields/' + (x && x.battlefield) + '.html, which does not exist, is cut short or has no title'); return; }
-          const there = (onMap[x.battlefield] || {})[id];
-          if (there == null) itemFields.push(id + ': the file says it is found on ' + x.battlefield + ', but battlefields/' + x.battlefield + '.html does not list it under "Items on Map"');
-          else if (there !== x.spawn) itemFields.push(id + ' on ' + x.battlefield + ': the file says "' + x.spawn + '", the battlefield page says "' + there + '"');
-          if (lookup('images/battlefields/' + x.battlefield + '.jpg') !== 'ok') itemFields.push(id + ': images/battlefields/' + x.battlefield + '.jpg is ' + lookup('images/battlefields/' + x.battlefield + '.jpg'));
-        });
-        if (new Set(found.map((x) => x.battlefield)).size !== found.length) bad('foundOn lists a battlefield twice');
-        Object.keys(onMap).forEach((b) => { if (id in onMap[b] && !(s.foundOn || []).some((x) => x.battlefield === b)) itemFields.push(id + ': battlefields/' + b + '.html lists it under "Items on Map", but the file\'s foundOn does not name ' + b); });
+        /* 2. found on: every battlefield whose file holds it, with the spawn text that file gives it (BFD). Its own file says nothing of it */
+        if ('foundOn' in s) bfOwn.push(at + '`foundOn` is not written in an item\'s file any more: an item is found where a battlefield\'s file lists it (data/battlefields/<slug>.js, `items`)');
+        const found = BFD.whereItem(id);
 
         /* 3. who creates it: the kits and the `items` lists agree, both ways */
         const kits = [];
@@ -1142,7 +1413,7 @@ const KNOWN = new Map();
         }
         const makers = kits.filter((k) => k.creator);
         const rels = makers.map((k) => k.c.release).filter((r) => r && r.version).sort((a, b) => { const x = ver(a.version), y = ver(b.version); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; });
-        const rel = s.release || rels[0] || { version: 'v1.0.0', date: launch };
+        const rel = s.release || rels[0] || BFD.itemRelease(id) || { version: 'v1.0.0', date: launch };      // its own, its creators', its battlefields', the launch
         wantItems[id] = { name: s.name, img: s.art, href, type: s.type, desc: s.type + ' · ' + s.summary };
         // what items.html says of it (read further down)
         onItemPage.push({ id, s, tcol, held, uni, U, tags, href, e, pic: shown(s), credit: shown(s) ? txt(CRD.html(s.art)) : 'No picture yet',
@@ -1179,7 +1450,7 @@ const KNOWN = new Map();
           .concat(shown(s) ? ['art: ../' + s.art + ' | ' + s.name + ' | ' + (s.focus || ''), 'credit: ' + txt(CRD.html(s.art))] : ['tile: ' + initials(s.name) + ' | ' + s.name, 'credit: No picture yet'])
           .concat(makers.length ? ['panel: Created by'].concat(makers.map((k) => { const g = k.cards.filter((x) => x.grants).map((x) => x.slot + ' · ' + x.a.name), n = g.length - 1;
             return 'by: ../champions/' + k.slug + '.html | ../' + k.r.portrait + ' | ' + k.r.name + ' | ' + g.join('; ') + ' | ' + (n ? k.r.name + ': ' + g[0] + ' and ' + n + ' more ' + (n === 1 ? 'ability' : 'abilities') : ''); })) : [])
-          .concat(found.length ? ['panel: Found on'].concat(found.map((x) => 'on: ../battlefields/' + x.battlefield + '.html | ../images/battlefields/' + x.battlefield + '.jpg | ' + fields[x.battlefield].name + ' | ' + x.spawn + ' | ')) : [])
+          .concat(found.length ? ['panel: Found on'].concat(found.map((x) => 'on: ../battlefields/' + x.battlefield + '.html | ../' + fields[x.battlefield].art + ' | ' + fields[x.battlefield].name + ' | ' + x.spawn + ' | ')) : [])
           .concat(none.length ? ['note: ' + none.join('. ') + '.'] : [])
           .concat(link ? ['panel: Links', 'pill: ../' + LINKS[link].href + ' | ' + link + ' | ' + LCOL.universe] : [])
           .concat(tags.length ? ['panel: Tags'] : [], ...CATS.filter(([cat]) => tags.some((t) => icat(t) === cat)).map(([cat, col]) => ['tags: ' + cat + ' | ' + col].concat(tags.filter((t) => icat(t) === cat).map((t) => 'tag: ' + t + ' | ' + ((TAGS[t] || ITAGS[t]).def || '')))))
@@ -1295,7 +1566,7 @@ const KNOWN = new Map();
                 'badges: ' + [o.s.type, o.U.title + ' ' + o.U.color + ' ' + markU(o.U), o.rel.cls, o.rel.text, o.rel.date].join(' | '), 'open: ' + o.href, 'summary: ' + o.s.summary + '.', 'h: Effect · ' + o.e.name],
                 o.held ? ['fact: USE | Held, not used'] : ['fact: TARGET | ' + o.e.target].concat(o.e.range ? ['fact: RANGE | ' + o.e.range] : []),
                 o.makers.length ? ['h: Created by'].concat(o.makers.map(byLine)) : [],
-                o.found.length ? ['h: Found on'].concat(o.found.map((b) => 'on: battlefields/' + b.slug + '.html | images/battlefields/' + b.slug + '.jpg | ' + b.name + ' | ' + b.spawn + ' | ')) : [],
+                o.found.length ? ['h: Found on'].concat(o.found.map((b) => 'on: battlefields/' + b.slug + '.html | ' + fields[b.slug].art + ' | ' + b.name + ' | ' + b.spawn + ' | ')) : [],
                 o.tags.length ? ['h: Tags'] : [], ...CATS.map(([cat, col]) => o.tags.filter((x) => icat(x) === cat).map((x) => 'tag: ' + x + ' | ' + col + ' | ' + ((TAGS[x] || ITAGS[x]).def || ''))))));
 
           // what the page says, read in the order it is written
@@ -1416,7 +1687,9 @@ const KNOWN = new Map();
         if (!ROLES.includes(r.role)) bad('unknown role "' + r.role + '"');
         const U = eUni(r.universe);
         if (!U.title || !U.color) bad('unknown universe "' + r.universe + '"');
-        const okRel = r.release && /^v\d+\.\d+\.\d+$/.test(r.release.version || '') && /^\d{4}-\d{2}-\d{2}$/.test(r.release.date || '');
+        const heldRel = BFD.enemyRelease(r.slug);       // an enemy a battlefield holds releases with it: its line carries no release
+        if (heldRel && 'release' in r) bfOwn.push(at + 'a battlefield holds it, so its release is that battlefield\'s (data/battlefield-roster.js): take `release` off this line');
+        const okRel = !!heldRel || (r.release && /^v\d+\.\d+\.\d+$/.test(r.release.version || '') && /^\d{4}-\d{2}-\d{2}$/.test(r.release.date || ''));
         if (!okRel) bad('release reads { version: \'v1.29.0\', date: \'2029-09-28\' }');
         if (r.rank != null && !RANKS.includes(r.rank)) bad('rank is \'Boss\' or \'Mini-Boss\' (or left out)');
         if (r.champion != null && !bySlug[r.champion]) bad('champion "' + r.champion + '" is not a slug of data/roster.js');
@@ -1424,7 +1697,7 @@ const KNOWN = new Map();
         if ('finished' in r && r.finished !== true) bad('finished is true, or left out');
         if (r.finished === true && !EN[r.slug]) bad('is finished but has no ' + EDIR + '/' + r.slug + '.js');
         if (r.finished === true && lookup('enemies/' + r.slug + '.html') !== 'ok') bad('is finished but enemies/' + r.slug + '.html is ' + lookup('enemies/' + r.slug + '.html') + FIXE);
-        linesE.push({ r, U, rel: okRel ? r.release : { version: 'v1.0.0', date: '' } });
+        linesE.push({ r, U, rel: heldRel || (okRel ? r.release : { version: 'v1.0.0', date: '' }) });
       });
       enemyFiles.filter((f) => !EN[f.slice(0, -3)]).forEach((f) => enemyRoster.push(EDIR + '/' + f + ': defines no ENEMY_DATA["' + f.slice(0, -3) + '"] (the key is the file\'s name)'));
       Object.keys(EN).filter((id) => !linesE.some((x) => x.r.slug === id && x.r.finished === true)).forEach((id) => enemyRoster.push(EDIR + '/' + id + '.js: no finished line for it in ' + RFILE));
@@ -1432,14 +1705,8 @@ const KNOWN = new Map();
       linesE.sort((a, b) => cmpVer(a.rel.version, b.rel.version) || (azE(a.r.name) < azE(b.r.name) ? -1 : azE(a.r.name) > azE(b.r.name) ? 1 : a.r.slug < b.r.slug ? -1 : 1));
       const doneE = linesE.filter((x) => x.r.finished === true && EN[x.r.slug]);
 
-      /* the battlefield pages (hand-written until their own rework): the title, "Enemies on Map", and every list entry */
-      const efields = {}, enemiesOn = {};
-      (entries(path.join(ROOT, 'battlefields')) || []).filter((f) => f.endsWith('.html')).forEach((f) => {
-        const h = fs.readFileSync(path.join(ROOT, 'battlefields', f), 'utf8'), slug = f.slice(0, -5);
-        efields[slug] = { name: txt((/<h1 class="name">([\s\S]*?)<\/h1>/.exec(h) || ['', ''])[1]), whole: (h.match(/<\/html>/g) || []).length === 1, items: all(/<li>([\s\S]*?)<\/li>/g, h).map((m) => plainE(m[1])) };
-        all(/<a href="\.\.\/enemies\/([^"]+)\.html" class="item-card">[\s\S]*?<span class="item-meta">([\s\S]*?)<\/span>/g, h).forEach((m) => { (enemiesOn[slug] = enemiesOn[slug] || {})[m[1]] = plainE(m[2]); });
-      });
-      Object.keys(enemiesOn).forEach((b) => Object.keys(enemiesOn[b]).forEach((id) => { if (!doneE.some((x) => x.r.slug === id)) enemyFields.push('battlefields/' + b + '.html lists enemies/' + id + '.html under "Enemies on Map", but ' + RFILE + ' has no finished enemy ' + id); }));
+      /* the battlefields: each one's name and picture, from the roster and its file (BFD, above); no battlefield page is read */
+      const efields = BFD.fields;
 
       const shownE = (s) => !!(s.art && CRD && CRD.get(s.art) && lookup(s.art) === 'ok');
       const faceE = (x) => (shownE(EN[x.r.slug]) ? '../' + EN[x.r.slug].art : 'letter ' + initialsE(x.r.name)[0] + ' ' + (((EN[x.r.slug].colors || {}).accent) || '#9aa0ab'));
@@ -1454,8 +1721,8 @@ const KNOWN = new Map();
         if (/\.\s*$/.test(s.summary || '')) bad('summary ends with a full stop (the sheet adds it)');
         if (!Array.isArray(s.description) || !s.description.length || s.description.some((p) => typeof p !== 'string' || !p.trim())) bad('description is a list of paragraphs');
         if ('phases' in s) bad('phases are not built yet: leave the field out');
-        const KNOWN = ['slug', 'subtitle', 'disposition', 'art', 'focus', 'colors', 'summary', 'description', 'quote', 'stats', 'vitals', 'tags', 'modes', 'appearsOn', 'behaviour', 'rewards', 'kit', 'changelog'];
-        Object.keys(s).filter((k) => !KNOWN.includes(k) && !['name', 'role', 'universe', 'release', 'rank', 'boss', 'champion', 'phases'].includes(k)).forEach((k) => bad('unknown field "' + k + '"'));
+        const KNOWN = ['slug', 'subtitle', 'disposition', 'art', 'focus', 'colors', 'summary', 'description', 'quote', 'stats', 'vitals', 'tags', 'modes', 'behaviour', 'rewards', 'kit', 'changelog'];
+        Object.keys(s).filter((k) => !KNOWN.includes(k) && !['name', 'role', 'universe', 'release', 'rank', 'boss', 'champion', 'phases', 'appearsOn'].includes(k)).forEach((k) => bad('unknown field "' + k + '"'));
         if ('focus' in s && !/^\d{1,3}% \d{1,3}%$/.test(String(s.focus))) bad('focus should read like \'50% 22%\'');
         const colors = (s.colors && typeof s.colors === 'object') ? s.colors : {};
         if (!hex(colors.accent)) bad('colors.accent is a colour like \'#facc15\'');
@@ -1500,24 +1767,10 @@ const KNOWN = new Map();
         (s.changelog || []).forEach((e) => { if (!e.version || !/^\d{4}-\d{2}-\d{2}$/.test(e.date || '')) bad('a changelog entry needs a version and a date like 2029-10-12');
           if ((e.changes || []).some((c) => c.type === 'release')) bad('the release is not a changelog entry: it is the badge'); });
 
-        /* 4. appears on: the file and the battlefield pages agree, both ways. `spawn` is the line under the enemy's name in
-              "Enemies on Map"; the `rule` lines are, together, every sentence that page writes about the enemy in a list entry */
-        if (!Array.isArray(s.appearsOn)) bad('appearsOn is a list');
-        const found = (Array.isArray(s.appearsOn) ? s.appearsOn : []).filter((y) => y && efields[y.battlefield] && efields[y.battlefield].whole && efields[y.battlefield].name);
-        (Array.isArray(s.appearsOn) ? s.appearsOn : []).forEach((y) => {
-          if (!found.includes(y)) { enemyFields.push(at + 'appearsOn names battlefields/' + (y && y.battlefield) + '.html, which does not exist, is cut short or has no title'); return; }
-          const b = y.battlefield, there = (enemiesOn[b] || {})[id], rule = Array.isArray(y.rule) ? y.rule.filter((l) => typeof l === 'string') : [];
-          if (!Array.isArray(y.rule || [])) enemyFields.push(at + 'appearsOn: ' + b + ': rule is a list of lines');
-          if (there == null) enemyFields.push(id + ': the file says it appears on ' + b + ', but battlefields/' + b + '.html does not list it under "Enemies on Map"');
-          else if (there !== y.spawn) enemyFields.push(id + ' on ' + b + ': the file says "' + y.spawn + '", the battlefield page says "' + there + '"');
-          if (lookup('images/battlefields/' + b + '.jpg') !== 'ok') enemyFields.push(id + ': images/battlefields/' + b + '.jpg is ' + lookup('images/battlefields/' + b + '.jpg'));
-          const about = efields[b].items.filter((t) => t.includes(r.name)).map((t) => t.replace(new RegExp('^' + r.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ':\\s*'), ''));
-          rule.forEach((l) => { if (!about.some((t) => t.includes(squash(bare(l))))) enemyFields.push(id + ' on ' + b + ': the rule line "' + squash(bare(l)).slice(0, 70) + '" is not, word for word, what battlefields/' + b + '.html says of ' + r.name); });
-          about.forEach((t) => { let left = t; rule.map((l) => squash(bare(l))).sort((p, q) => q.length - p.length).forEach((l) => { left = left.split(l).join(' '); });
-            if (left.trim()) enemyFields.push(id + ' on ' + b + ': battlefields/' + b + '.html says of ' + r.name + ' "' + squash(left).slice(0, 70) + '", which no rule line of the file holds'); });
-        });
-        if (new Set(found.map((y) => y.battlefield)).size !== found.length) bad('appearsOn lists a battlefield twice');
-        Object.keys(enemiesOn).forEach((b) => { if (id in enemiesOn[b] && !(Array.isArray(s.appearsOn) ? s.appearsOn : []).some((y) => y && y.battlefield === b)) enemyFields.push(id + ': battlefields/' + b + '.html lists it under "Enemies on Map", but the file\'s appearsOn does not name ' + b); });
+        /* 4. appears on: every battlefield whose file holds it, with the spawn line and the rule lines that file gives it (BFD).
+              Its own file says nothing of it */
+        if ('appearsOn' in s) bfOwn.push(at + '`appearsOn` is not written in an enemy\'s file any more: an enemy appears where a battlefield\'s file lists it (data/battlefields/<slug>.js, `enemies`)');
+        const found = BFD.whereEnemy(id);
 
         /* 5. its sheet: the frame */
         if (lookup(href) !== 'ok') { enemySheet.push(href + ' does not exist' + FIXE); return; }
@@ -1556,7 +1809,7 @@ const KNOWN = new Map();
             'summary: ' + s.summary + '.'], proseWant(s.summary), ['quote: “' + s.quote + '”'], ...(s.description || []).map((p) => ['description: ' + p].concat(proseWant(p))))
           .concat(panels ? ['briefing: ' + panels + ' panels'] : [])
           .concat(beh.length ? ['panel: Behaviour'].concat(...beh.map((b) => ['behaviour: ' + b.src, '  line: ' + b.line].concat(proseWant(b.line)))) : [])
-          .concat(found.length ? ['panel: Appears on'].concat(...found.map((y) => ['on: ../battlefields/' + y.battlefield + '.html | ../images/battlefields/' + y.battlefield + '.jpg | ' + efields[y.battlefield].name + ' | ' + y.spawn]
+          .concat(found.length ? ['panel: Appears on'].concat(...found.map((y) => ['on: ../battlefields/' + y.battlefield + '.html | ../' + efields[y.battlefield].art + ' | ' + efields[y.battlefield].name + ' | ' + y.spawn]
             .concat(...(Array.isArray(y.rule) ? y.rule : []).map((l) => ['rule: ' + l].concat(proseWant(l))))), modes.length ? ['sub: Fought in'] : [], modeWant) : modes.length ? ['panel: Fought in'].concat(modeWant) : [])
           .concat(rewards.length ? ['panel: Rewards'].concat(...rewards.map((y) => ['reward: ' + y.when + ' | ' + y.what].concat(proseWant(y.what)))) : [])
           .concat(['kit: Combat Kit Fixed kit — enemies don’t swap abilities'])
@@ -1664,7 +1917,7 @@ const KNOWN = new Map();
           const markU = (U2) => U2.emblem || 'letter ' + String(U2.title).replace(/^the\s+/i, '')[0].toUpperCase();
           const P = doneE.map((x) => { const s = EN[x.r.slug], st = s.stats || {}, vi = s.vitals || {};
             return { x, r: x.r, s, id: x.r.slug, U: x.U, accent: hex((s.colors || {}).accent) ? s.colors.accent : '#9aa0ab', pic: shownE(s),
-              found: (Array.isArray(s.appearsOn) ? s.appearsOn : []).filter((y) => y && efields[y.battlefield] && efields[y.battlefield].whole && efields[y.battlefield].name),
+              found: BFD.whereEnemy(x.r.slug),
               modes: (Array.isArray(s.modes) ? s.modes : []).filter((m) => EMODES[m]), tags: (Array.isArray(s.tags) ? s.tags : []).filter((t) => ecat(t)),
               stats: [...STAT, ...VITAL].filter(([k]) => (k in st) || (k in vi)).map(([k, lab]) => 'stat: ' + lab + ' | ' + num(k, k in st ? st[k] : vi[k])) }; });
           const byId = {}; P.forEach((o) => { byId[o.id] = o; });
@@ -1695,7 +1948,7 @@ const KNOWN = new Map();
                   ['name: ' + o.r.name, 'subtitle: ' + o.s.subtitle,
                    'badges: ' + [o.r.role, o.U.title + ' ' + o.U.color + ' ' + markU(o.U), o.s.disposition + ' > catechism.html#' + DISPID[o.s.disposition] + ' > ' + dispLabel(o.s.disposition), 'sp-release' + (up ? ' is-upcoming' : ''), rel.version === 'v1.0.0' ? 'Launch · v1.0.0' : (out(rel.version) ? 'Coming in ' : 'Added in ') + rel.version, day(rel.date)].join(' | '),
                    'open: enemies/' + o.id + '.html', 'summary: ' + o.s.summary + '.'],
-                  o.found.length ? ['h: Appears on'].concat(o.found.map((y) => 'on: battlefields/' + y.battlefield + '.html | images/battlefields/' + y.battlefield + '.jpg | ' + efields[y.battlefield].name + ' | ' + y.spawn)) : [],
+                  o.found.length ? ['h: Appears on'].concat(o.found.map((y) => 'on: battlefields/' + y.battlefield + '.html | ' + efields[y.battlefield].art + ' | ' + efields[y.battlefield].name + ' | ' + y.spawn)) : [],
                   o.modes.length ? ['h: Fought in'].concat(o.modes.map((m) => 'mode: ' + m + ' | ' + EMODES[m][0] + ' | catechism.html#' + EMODES[m][1] + ' | ' + m + ': what this mode is, in The Catechism')) : [],
                   ['h: Stats'], o.stats, o.tags.length ? ['h: Tags'] : [], ...ECATS.map(([cat, col]) => o.tags.filter((t) => ecat(t) === cat).map((t) => 'tag: ' + t + ' | ' + col + ' | ' + ((TAGS[t] || ETAGS[t]).def || '')))); }));
 
@@ -1771,6 +2024,292 @@ const KNOWN = new Map();
         (f === 'css/enemy-sheet.css' ? ['.enemy-sheet .en-brief {', '.enemy-sheet .en-brief { display: contents; }', '.enemy-sheet .en-appears { order: 3; }', '.enemy-sheet a.en-disp:focus-visible {', '.enemy-sheet a.en-disp { min-height: 40px;'] : ['.entity-sheet .ss-more {', '.entity-sheet .ss-more summary::after {', '.entity-sheet .ss-more[open] summary::after {'])
           .filter((rule) => !c.includes(rule)).forEach((rule) => enemyFrame.push(f + ': no rule ' + rule.replace(/ \{.*$/, ''))); });
     }
+
+    /* ---- 7i. the battlefield sheets (battlefields pages rework, part 2, 2026-12-27): battlefields/<slug>.html, written whole by
+            tools/site/sync_battlefields.py. The frame; then the sheet word for word and tile for tile: every word, every tile of every
+            <path> against the rows and the height, every mark, every count and number, and no words left over.
+            Worked out here on its own, from what section 7f2 read: it must never share code with tools/site/sync_battlefields.py
+            or tools/site/battlefield_data.py. battlefields.html is still the old page (part 4). ---- */
+    {
+      const FIXB = ' (run tools/site/sync_battlefields.py --apply)', T = BFD.tables;
+      const B_STYLES = ['../css/site-bar.css', '../css/champion-sheet.css', '../css/entity-sheet.css', '../css/enemy-sheet.css', '../css/battlefield-sheet.css'];
+      const B_SCRIPTS = ['../data/statuses.js', '../js/term-tips.js', '../js/battlefield-sheet.js', '../js/theme-box.js', '../js/site-page.js', '../lore/archive-shell.js'];
+      const B_RESERVED = ['main', 'map', 'rules', 'obstacles', 'about', 'changelog', 'bf-f1', 'bf-f2', 'bf-f3', 'bf-f4', 'bf-f5', 'bf-f6'];
+      const B_SLOTS = { obstacles: 24, enemies: 4, areas: 8, floors: 6, up: 3, down: 2 };      // what css/battlefield-sheet.css holds rules for
+      const NOTE_H = 'What stands on raised or sunken ground is drawn smaller, with that ground around it.', NOTE_P = 'A small number beside a letter pairs the Access Points that lead to each other.';
+      const SUPB = '⁰¹²³⁴⁵⁶⁷⁸⁹', UB = 12;
+      const rgbB = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+      const mixB = (c, o, t) => { const a = rgbB(c), b = rgbB(o); return '#' + a.map((v, i) => Math.floor(v + (b[i] - v) * t + 0.5).toString(16).padStart(2, '0')).join(''); };
+      const lumB = (c) => { const [r, g, b] = rgbB(c).map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      const conB = (a, b) => { const x = lumB(a), y = lumB(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+      const inkB = (c) => (conB(c, T.INKS[0]) >= conB(c, T.INKS[1]) ? T.INKS[0] : T.INKS[1]);
+      const toneB = (c, tone) => { const s = T.TONES.find((x) => x[0] === tone); if (!s) return c;      // the step stops where the tile would drop under 3:1 on the floor
+        for (let h = +s[2]; h >= 0; h--) { const m = mixB(c, s[1], h / 100); if (conB(m, fixedB('floor')[3]) >= 3) return m; } return c; };
+      const readB = (c) => { for (let t = 0; t <= 100; t++) { const m = mixB(c, '#ffffff', t / 100); if (conB(m, '#14161a') >= 4.5) return m; } return '#ffffff'; };
+      const lvOf = (ch) => (ch === '.' ? 0 : ch === '+' ? 1 : ch === '-' ? -1 : +ch);
+      const lvName = (lv) => (lv > 0 ? 'Raised' : 'Sunken') + ' ground (' + (lv > 0 ? '+' : '−') + Math.abs(lv) + ')';
+      const lvColour = (lv) => mixB(T.LEVELS[lv > 0 ? 0 : 1][1], lv > 0 ? '#ffffff' : '#000000', Math.min(0.66, 0.22 * (Math.abs(lv) - 1)));
+      const lvSlot = (lv) => 'l' + (lv > 0 ? 'p' : 'm') + Math.abs(lv), lvMark = (lv) => (lv > 0 ? '+' : '−') + (Math.abs(lv) > 1 ? Math.abs(lv) : '');
+      const fixedB = (id) => T.FIXED.find((f) => f[1] === id);
+      const initB = (n) => String(n).replace(/^the\s+/i, '').split(/\s+/).slice(0, 2).filter((w) => /^[a-z0-9]/i.test(w)).map((w) => w[0]).join('').toUpperCase();
+      const uniB = (u) => { const o = {}; (IDX.universes || []).concat(AMB.universes || []).filter((x) => x.id === u).forEach((x) => ['title', 'color', 'emblem'].forEach((k) => { if (x[k] && !o[k]) o[k] = x[k]; })); return o; };
+      const azB = (n) => String(n).replace(/^the\s+/i, '').toLowerCase();
+      const catHtmlS = lookup('catechism.html') === 'ok' ? fs.readFileSync(path.join(ROOT, 'catechism.html'), 'utf8') : '';
+      const cssB = lookup('css/battlefield-sheet.css') === 'ok' ? fs.readFileSync(path.join(ROOT, 'css/battlefield-sheet.css'), 'utf8') : '';
+      if (!cssB) bfFrame.push('css/battlefield-sheet.css does not exist');
+      else { const c = cssB.replace(/\/\*[\s\S]*?\*\//g, ''); if ((c.match(/\{/g) || []).length !== (c.match(/\}/g) || []).length || !/\}\s*$/.test(c)) bfFrame.push('css/battlefield-sheet.css: cut short'); }
+      ['js/battlefield-sheet.js', 'js/theme-box.js'].forEach((f) => { if (lookup(f) !== 'ok') { bfFrame.push(f + ' does not exist'); return; } if (!/\}\)\(\);\s*$/.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))) bfFrame.push(f + ': cut short'); });
+      if (lookup('js/site-page.js') === 'ok') { const sp = fs.readFileSync(path.join(ROOT, 'js/site-page.js'), 'utf8');
+        ['data-track', 'data-backdrop', 'e.track = track', 'e.backdrop = backdrop'].forEach((k) => { if (!sp.includes(k)) bfFrame.push('js/site-page.js: does not read ' + k.replace(/^e\.(\w+).*/, 'data-$1') + ' (a battlefield sheet\'s own track and backdrop)'); }); }
+      // a comparison that names the one tile or mark that differs, where a line holds hundreds
+      const firstB = (page, have, want, list) => { if (have.join('\n') === want.join('\n')) return; let i = 0; while (have[i] === want[i]) i++;
+        const h = have[i] || 'nothing', w = want[i] || 'nothing', cut = (s) => (s.length > 170 ? s.slice(0, 167) + '…' : s), hp = h.split(' | '), wp = w.split(' | ');
+        if (/^ {2}(?:tile|mark): /.test(h) && hp.slice(0, -1).join(' | ') === wp.slice(0, -1).join(' | ')) { const hs = hp[hp.length - 1].split(' '), ws = wp[wp.length - 1].split(' '), extra = hs.find((c) => !ws.includes(c)), gone = ws.find((c) => !hs.includes(c));
+          list.push(page + ': ' + hp.slice(0, -1).join(' | ').trim() + ': ' + (extra ? 'has ' + extra + ' (column,row), which the data does not give it' : gone ? 'lacks ' + gone + ' (column,row)' : 'is not in reading order') + FIXB); return; }
+        list.push(page + ': has "' + cut(h) + '", should be "' + cut(w) + '"' + FIXB); };
+
+      const sheetsB = BFD.done.slice().sort((a, b) => (a.rel ? 0 : 1) - (b.rel ? 0 : 1) || BFD.cmp((a.rel || {}).version, (b.rel || {}).version) || (azB(a.r.name) < azB(b.r.name) ? -1 : azB(a.r.name) > azB(b.r.name) ? 1 : a.r.slug < b.r.slug ? -1 : 1)).filter((x) => x.floors && x.floors.length);
+      const shownB = (x) => !!(x.art && CRD && CRD.get(x.art) && lookup(x.art) === 'ok');
+      const faceB = (x) => (shownB(x) ? '../' + x.art : 'letter ' + initB(x.r.name)[0] + ' ' + readB(uniB(x.r.universe).color || '#8b919c'));
+      const usedSlots = new Set(), usedAreas = new Set(); let maxFloors = 0;
+      sheetsB.forEach((x, pos) => {
+        const r = x.r, id = r.slug, d = x.d, href = 'battlefields/' + id + '.html', U = uniB(r.universe), accent = readB(U.color || '#8b919c'), floors = x.floors, n = sheetsB.length;
+        if (lookup(href) !== 'ok') { bfSheet.push(href + ' does not exist' + FIXB); return; }
+        const html = fs.readFileSync(path.join(ROOT, href), 'utf8');
+        if ((html.match(/<\/html>/g) || []).length !== 1 || !/<\/html>\s*$/.test(html) || html.includes('\r')) { bfSheet.push(href + ': does not end with one </html>, or has Windows line endings' + FIXB); return; }
+        const track = (AMB.tracks || []).find((t) => t.id === 'battlefield-' + id) || null, backdrop = typeof d.backdrop === 'string' ? d.backdrop : '';
+
+        /* 1. the frame */
+        const tag = (/<body[^>]*>/.exec(html) || [''])[0], tagWant = '<body class="battlefield-sheet" data-page="battlefield" data-universe="' + r.universe + '" data-battlefield="' + id + '"' + (track ? ' data-track="' + track.id + '"' : '') + (backdrop ? ' data-backdrop="' + backdrop + '"' : '') + ' style="--accent:' + accent + '">';
+        if (tag !== tagWant) bfFrame.push(href + ': ' + (tag || 'no body tag') + ' · should be ' + tagWant);
+        first(href + ' stylesheets', all(/<link rel="stylesheet" href="([^"]*)">/g, html).map((m) => m[1]), B_STYLES, bfFrame);
+        first(href + ' scripts', all(/<script\b([^>]*)>/g, html).map((m) => (/src="([^"]*)"/.exec(m[1]) || ['', 'a script written in the page'])[1]), B_SCRIPTS, bfFrame);
+        if (/<style\b/.test(html)) bfFrame.push(href + ': has a <style> of its own');
+        if (!/<\/script>\s*<\/body>\s*<\/html>\s*$/.test(html)) bfFrame.push(href + ': the shell should be the last thing in the body');
+        if (!new RegExp('<body[^>]*>\\n<!--[^\\n]*-->\\n<!-- SITE BAR: ').test(html)) bfFrame.push(href + ': the site bar should be the first thing in <body>, after the "Written by" comment');
+        const barWant = (ctx.SITE_NAV || []).map((v) => '../' + v.href + '|' + v.label + '|' + (v.id === 'battlefields' ? 'true' : '') + '|' + (/^lore/.test(v.href) ? 'no-swap' : '')).join('\n');
+        const navs = all(/<nav[^>]*aria-label="Site">([\s\S]*?)<\/nav>/g, html).map((m) => all(/<a ([^>]*)>([^<]*)<\/a>/g, m[1])
+          .map((a) => (/href="([^"]*)"/.exec(a[1]) || [])[1] + '|' + unesc(a[2]) + '|' + ((/aria-current="([^"]*)"/.exec(a[1]) || [])[1] || '') + '|' + (/data-no-swap/.test(a[1]) ? 'no-swap' : '')).join('\n'));
+        if (navs.length !== 2 || navs.some((v) => v !== barWant)) bfFrame.push(href + ': its site bar differs from data/site-nav.js');
+        if (all(/<a class="skip-link" href="#main">/g, html).length !== 1 || !/<main class="bf" id="main" tabindex="-1">/.test(html) || (html.match(/<h1\b/g) || []).length !== 1) bfFrame.push(href + ': needs one skip link, <main class="bf" id="main" tabindex="-1"> and one h1');
+        const idsB = all(/ id="([^"]*)"/g, html).map((m) => m[1]), twiceB = idsB.filter((v, i) => idsB.indexOf(v) !== i);
+        if (twiceB.length) bfFrame.push(href + ': the id "' + twiceB[0] + '" is there twice (an obstacle\'s id is its card\'s)');
+
+        /* 2. what the data says the sheet says */
+        const kindAt = (k) => T.KINDS.findIndex((y) => y[0] === k), obs = x.obst.slice().sort((a, b) => (kindAt(a.kind) < 0 ? 99 : kindAt(a.kind)) - (kindAt(b.kind) < 0 ? 99 : kindAt(b.kind)));
+        obs.forEach((o, i) => { o.slot = 'o' + (i + 1); o.colour = toneB((T.KINDS[kindAt(o.kind)] || [0, 0, '#8b93a1'])[2], o.o.tone); o.ink = inkB(o.colour);
+          if (B_RESERVED.includes(o.id)) bfSheet.push(href + ': the obstacle ' + o.name + ' has the id ' + o.id + ', which the sheet uses itself (give the obstacle another name)');
+          const fp = o.fp, per = fp === 'varies' ? 0 : fp[0] * fp[1];
+          o.countText = fp === 'varies' ? o.panels + (o.panels === 1 ? ' panel' : ' panels') : '× ' + o.panels / per;
+          const size = fp === 'varies' ? '' : fp[0] === 1 && fp[1] === 1 ? '1 panel' : fp[0] + ' × ' + fp[1] + ' panels';
+          o.fields = [['Footprint', fp === 'varies' ? (o.o.note ? o.countText + ' (' + o.o.note + ')' : 'Varies') : size + (o.o.note ? ' (' + o.o.note + ')' : '')]]
+            .concat('hp' in o.o ? [['HP', o.o.hp === null ? 'Indestructible' : Number(o.o.hp).toLocaleString('en-US')]] : [], 'integrity' in o.o ? [['Integrity', String(o.o.integrity)]] : [],
+              'blocks' in o.o ? [['Blocks', (o.o.blocks || []).join(', ') || 'Nothing']] : [], Array.isArray(o.o.fields) ? o.o.fields : []);
+          const K = T.KINDS[kindAt(o.kind)]; o.kindHref = K && new RegExp('\\bid="' + K[1] + '"').test(catHtmlS) ? '../catechism.html#' + K[1] : ''; });
+        if (obs.length > B_SLOTS.obstacles) bfSheet.push(href + ': ' + obs.length + ' obstacles, and css/battlefield-sheet.css holds highlight rules for ' + B_SLOTS.obstacles);
+        const itemC = fixedB('item')[3], enemyC = fixedB('enemy')[3];
+        const found = x.items.map((i) => { const s = ITEM[i.item] || {}, nm = s.name || i.item, giver = i.how === 'from' ? obs.find((o) => o.id === i.from) : null;
+          const tile = giver ? [giver.slot, giver.colour, giver.ink, giver.letter || ''] : [i.how === 'panels' ? 'i' + i.number : 'ir', itemC, inkB(itemC), i.how === 'panels' ? String(i.number) : '◆'];
+          return 'found: ../items/' + i.item + '.html | ' + tile.join(' | ') + ' | ' + (s.art && CRD && CRD.get(s.art) && lookup(s.art) === 'ok' ? '../' + s.art : 'letters ' + initB(nm)) + ' | ' + nm + ' | Item · ' + i.spawn; })
+          .concat(x.enemies.map((e, i) => { const s = (ctx.ENEMY_DATA || {})[e.enemy] || {}, line = (ctx.ENEMY_ROSTER || []).find((y) => y.slug === e.enemy) || {}, nm = line.name || e.enemy; e.slot = 'e' + (i + 1);
+            return 'found: ' + (line.finished === true ? '../enemies/' + e.enemy + '.html' : 'no sheet') + ' | ' + [e.slot, enemyC, inkB(enemyC), '!'].join(' | ') + ' | ' + (s.art && CRD && CRD.get(s.art) && lookup(s.art) === 'ok' ? '../' + s.art : 'letters ' + initB(nm)) + ' | ' + nm + ' | Enemy · ' + e.spawn; }));
+        if (x.enemies.length > B_SLOTS.enemies) bfSheet.push(href + ': ' + x.enemies.length + ' enemies, and css/battlefield-sheet.css holds highlight rules for ' + B_SLOTS.enemies);
+        const byKeyS = {}; obs.forEach((o) => { if (o.key && x.byKey[o.key] === o) byKeyS[o.key] = o; });
+        const enemyAt = {}; x.enemies.forEach((e) => { enemyAt[e.key || '!'] = e; });
+        const itemAt = {}; x.items.filter((i) => i.how === 'panels').forEach((i) => { itemAt[String(i.number)] = i; });
+        const areasB = (d.areas && Array.isArray(d.areas.list) ? d.areas.list : []).filter((a) => a && typeof a.name === 'string' && ('rect' in a) !== ('rects' in a)).map((a, i) => ({ slot: 'a' + (i + 1), name: a.name, floor: a.floor, rects: 'rect' in a ? [a.rect] : a.rects }));
+        if (areasB.length > B_SLOTS.areas) bfSheet.push(href + ': ' + areasB.length + ' areas, and css/battlefield-sheet.css holds outline rules for ' + B_SLOTS.areas);
+        const inB = (e) => Array.isArray(e) && e.length === 3 && Number.isInteger(e[0]) && e[0] >= 1 && e[0] <= floors.length && Number.isInteger(e[1]) && Number.isInteger(e[2]) && e[1] >= 0 && e[2] >= 0 && e[1] < floors[e[0] - 1].W && e[2] < floors[e[0] - 1].H;
+        const pairsB = (Array.isArray(d.pairs) ? d.pairs : []).filter((p) => p && inB(p.a) && inB(p.b) && [p.a, p.b].every((e) => { const o = x.byKey[floors[e[0] - 1].rows[e[2]][e[1]]]; return o && o.kind === 'Access Point'; }));
+        const pairAt = {}; pairsB.forEach((p, i) => [p.a, p.b].forEach((e) => { pairAt[e[0] + ':' + e[1] + ',' + e[2]] = i + 1; }));
+        const textB = floors.map((f) => f.rows.join('')).join(''), cnt = (ch) => textB.split(ch).length - 1;
+        const levels = [...new Set([].concat(...floors.map((f) => [].concat(...f.rows.map((row, y) => [...row].map((ch, xx) => (ch === '_' ? null : lvOf(f.height[y][xx]))))))).filter((v) => v !== null))].sort((a, b) => a - b);
+        levels.forEach((lv) => { if (lv > B_SLOTS.up || lv < -B_SLOTS.down) bfSheet.push(href + ': a panel at height ' + lv + ', and css/battlefield-sheet.css holds rules for +' + B_SLOTS.up + ' to -' + B_SLOTS.down); });
+        if (floors.length > B_SLOTS.floors) bfSheet.push(href + ': ' + floors.length + ' floors, and css/battlefield-sheet.css holds tab rules for ' + B_SLOTS.floors);
+        maxFloors = Math.max(maxFloors, floors.length);
+        const keyB = [].concat(cnt('A') ? [['sa', fixedB('spawn-a'), 'A']] : [], cnt('B') ? [['sb', fixedB('spawn-b'), 'B']] : [], /[1-9]/.test(textB) ? [['it', fixedB('item'), '#']] : [], cnt('?') ? [['it', fixedB('item-random'), '◆']] : [],
+          Object.keys(enemyAt).some((k) => cnt(k)) ? [['en', fixedB('enemy'), '!']] : []).map(([slot, f, mark]) => 'key: ' + [slot, f[3], inkB(f[3]), mark, f[2]].join(' | '))
+          .concat(levels.filter((l) => l > 0).concat(levels.filter((l) => l < 0).reverse()).map((lv) => 'key: ' + [lvSlot(lv), lvColour(lv), inkB(lvColour(lv)), lvMark(lv), lvName(lv)].join(' | ')));
+        const standsHigh = floors.some((f) => f.rows.some((row, y) => [...row].some((ch, xx) => f.height[y][xx] !== '.' && ch !== '.' && ch !== '_')));
+        const notesB = (standsHigh ? [NOTE_H] : []).concat(pairsB.length ? [NOTE_P] : []);
+        const labelB = (f, fi) => 'Floor ' + (fi + 1) + ' · ' + f.name;
+        const fnotes = (f, fi) => [].concat(fi ? ['Above Floor ' + fi] : [], f.airborne === false ? ['Airborne disabled'] : [], f.edge === 'sealed' ? ['Sealed'] : [], floors.length > 1 && f.rows.join('').includes('A') ? ['Spawn point'] : []).join(' · ');
+        const boxB = (f) => '-1 -1 ' + (f.W * UB + 2) + ' ' + (f.H * UB + 2);
+        // one floor as it is drawn: every panel is in one path of whole tiles (and its ground's, when it stands on raised or sunken ground)
+        const floorWant = (f, fi) => {
+          const slots = {}, order = [], full = {}, small = {}, marksW = {};
+          const slot = (sid, cls, colour, name) => { if (!slots[sid]) slots[sid] = { cls, colour, name }; return sid; };
+          const put = (into, sid, c) => { (into[sid] = into[sid] || []).push(c); };
+          const mark = (sid, xx, y, t) => { (marksW[sid] = marksW[sid] || []).push([y, xx, t]); };
+          slot('fl', 'k-fl', fixedB('floor')[3], fixedB('floor')[2]);
+          f.rows.forEach((row, y) => [...row].forEach((ch, xx) => {
+            if (ch === '_') return;
+            const lv = lvOf(f.height[y][xx]); let sid;
+            if (lv) { sid = slot(lvSlot(lv), 'k-' + lvSlot(lv), lvColour(lv), lvName(lv)); put(full, sid, xx + ',' + y); if (ch === '.') { mark(sid, xx, y, lvMark(lv)); return; } }
+            else if (ch === '.') { put(full, 'fl', xx + ',' + y); return; }
+            if (ch === 'A' || ch === 'B') { const fx = fixedB(ch === 'A' ? 'spawn-a' : 'spawn-b'); sid = slot(ch === 'A' ? 'sa' : 'sb', ch === 'A' ? 'k-sa' : 'k-sb', fx[3], fx[2]); mark(sid, xx, y, ch); }
+            else if (ch === '?') { const fx = fixedB('item-random'); sid = slot('ir', 'k-ir k-it', fx[3], fx[2]); mark(sid, xx, y, '◆'); }
+            else if (itemAt[ch]) { const fx = fixedB('item'); sid = slot('i' + ch, 'k-i' + ch + ' k-it', fx[3], fx[2] + ' ' + ch + ' · ' + ((ITEM[itemAt[ch].item] || {}).name || itemAt[ch].item)); mark(sid, xx, y, ch); }
+            else if (enemyAt[ch]) { const fx = fixedB('enemy'), e = enemyAt[ch]; sid = slot(e.slot, 'k-' + e.slot + ' k-en', fx[3], fx[2] + ' · ' + (((ctx.ENEMY_ROSTER || []).find((v) => v.slug === e.enemy) || {}).name || e.enemy)); mark(sid, xx, y, '!'); }
+            else { const o = byKeyS[ch]; if (!o) return; sid = slot(o.slot, 'k-' + o.slot, o.colour, o.name); }
+            if (lv) put(small, sid + '@' + lv, xx + ',' + y); else put(full, sid, xx + ',' + y);
+          }));
+          // a letter once a run of joined panels, on the panel nearest the run's middle; a pair's number beside it
+          Object.keys(byKeyS).forEach((k) => { const o = byKeyS[k]; if (!o.letter || !slots[o.slot]) return; const seen = new Set();
+            f.rows.forEach((row, y) => [...row].forEach((ch, xx) => { if (ch !== k || seen.has(y + ',' + xx)) return;
+              const grp = [], todo = [[y, xx]]; seen.add(y + ',' + xx);
+              while (todo.length) { const p = todo.pop(); grp.push(p); [[p[0] + 1, p[1]], [p[0] - 1, p[1]], [p[0], p[1] + 1], [p[0], p[1] - 1]].forEach((q) => { if (q[0] >= 0 && q[1] >= 0 && q[0] < f.H && q[1] < f.W && f.rows[q[0]][q[1]] === k && !seen.has(q[0] + ',' + q[1])) { seen.add(q[0] + ',' + q[1]); todo.push(q); } }); }
+              grp.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+              const cy = grp.reduce((s, p) => s + p[0], 0) / grp.length, cx = grp.reduce((s, p) => s + p[1], 0) / grp.length; let mid = grp[0], best = Infinity;
+              grp.forEach((p) => { const dd = (p[0] - cy) * (p[0] - cy) + (p[1] - cx) * (p[1] - cx); if (dd < best) { best = dd; mid = p; } });
+              const pn = (grp.map((p) => pairAt[(fi + 1) + ':' + p[1] + ',' + p[0]]).filter(Boolean))[0];
+              mark(o.slot, mid[1], mid[0], o.letter + (pn ? SUPB[pn] : '')); })); });
+          ['fl'].concat(levels.filter((l) => l).map(lvSlot), ['sa', 'sb'], [1, 2, 3, 4, 5, 6, 7, 8, 9].map((v) => 'i' + v), ['ir'], [1, 2, 3, 4].map((v) => 'e' + v), obs.map((o) => o.slot)).forEach((s) => { if (slots[s]) order.push(s); });
+          const out = ['map: ' + (fi + 1) + ' | ' + boxB(f) + ' | ' + labelB(f, fi) + ', ' + f.W + ' by ' + f.H + ' panels'];
+          order.forEach((s) => { if (full[s]) out.push('  tile: whole | ' + slots[s].cls + ' | ' + slots[s].colour + ' | ' + slots[s].name + ' | ' + full[s].join(' ')); });
+          order.forEach((s) => levels.forEach((lv) => { const c = small[s + '@' + lv]; if (c) out.push('  tile: small | ' + slots[s].cls + ' | ' + slots[s].colour + ' | ' + slots[s].name + ', on ' + lvName(lv)[0].toLowerCase() + lvName(lv).slice(1) + ' | ' + c.join(' ')); }));
+          // the border of a sealed floor: every side of a panel in play that faces void or the grid's edge, joined into runs
+          if (f.edge === 'sealed') { const play = (y, xx) => y >= 0 && xx >= 0 && y < f.H && xx < f.W && f.rows[y][xx] !== '_', hor = {}, ver = {};
+            for (let y = 0; y < f.H; y++) for (let xx = 0; xx < f.W; xx++) { if (!play(y, xx)) continue;
+              if (!play(y - 1, xx)) (hor[y] = hor[y] || []).push(xx); if (!play(y + 1, xx)) (hor[y + 1] = hor[y + 1] || []).push(xx);
+              if (!play(y, xx - 1)) (ver[xx] = ver[xx] || []).push(y); if (!play(y, xx + 1)) (ver[xx + 1] = ver[xx + 1] || []).push(y); }
+            const join = (at, dir) => Object.keys(at).map(Number).sort((a, b) => a - b).map((line) => { const v = [...new Set(at[line])].sort((a, b) => a - b), segs = []; let a = v[0], p = v[0];
+              v.slice(1).concat([null]).forEach((q) => { if (q !== p + 1) { segs.push(dir === 'h' ? 'M' + a * UB + ' ' + line * UB + 'H' + (p + 1) * UB : 'M' + line * UB + ' ' + a * UB + 'V' + (p + 1) * UB); a = q; } p = q; });
+              return segs.join(''); }).join('');
+            const dEdge = join(hor, 'h') + join(ver, 'v'); if (dEdge) out.push('  edge: ' + dEdge); }
+          areasB.filter((a) => a.floor === fi + 1).forEach((a) => { usedAreas.add(a.slot); out.push('  area: ' + a.slot + ' | ' + a.name + ' | ' + a.rects.map((q) => 'M' + (q[0] * UB + 1) + ' ' + (q[1] * UB + 1) + 'h' + ((q[2] - q[0] + 1) * UB - 2) + 'v' + ((q[3] - q[1] + 1) * UB - 2) + 'h-' + ((q[2] - q[0] + 1) * UB - 2) + 'z').join('')); });
+          order.forEach((s) => { if (s !== 'fl') usedSlots.add(s); if (marksW[s]) out.push('  mark: ' + slots[s].cls + ' | ' + inkB(slots[s].colour) + ' | ' + marksW[s].sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((v) => v[1] + ',' + v[0] + ':' + v[2] + ([...v[2]].length > 1 ? '*' : '')).join(' ')); });
+          return out;
+        };
+        obs.forEach((o) => usedSlots.add(o.slot)); x.enemies.forEach((e) => usedSlots.add(e.slot));
+        const prev = sheetsB[(pos + n - 1) % n], next = sheetsB[(pos + 1) % n], rel = x.rel;
+        const relText = !rel ? 'With its mode' : rel.version === 'v1.0.0' ? 'Launch · v1.0.0' : (out(rel.version) ? 'Coming in ' : 'Added in ') + rel.version, upcoming = !rel || (rel.version !== 'v1.0.0' && out(rel.version));
+        const modesB = (Array.isArray(d.modes) ? d.modes : []).filter((m) => T.MODES.some((k) => k[0] === m));
+        modesB.forEach((m) => { const k = T.MODES.find((y) => y[0] === m); if (!new RegExp('\\bid="' + k[2] + '"').test(catHtmlS)) bfSheet.push(href + ': catechism.html has no id="' + k[2] + '" (where the ' + m + ' chip leads)'); });
+        const sideWant = (where) => ['side: ' + where, 'sub: Fought in'].concat(modesB.map((m) => { const k = T.MODES.find((y) => y[0] === m); return 'mode: ' + m + ' | ' + k[1] + ' | ../catechism.html#' + k[2] + ' | ' + m + ': what this mode is, in The Catechism'; }),
+          track ? ['theme: ' + [track.id, 'Play theme: ' + track.title, 'Theme', track.title, track.original ? 'Original: “' + track.original + '”' : '', [track.by, track.work].filter(Boolean).join(' · ') + (track.year ? ' (' + track.year + ')' : '')].join(' | ')] : []);
+        // the numbers, counted; the features, each by its rule
+        const W = Math.max(...floors.map((f) => f.W)), H = Math.max(...floors.map((f) => f.H));
+        const numbers = [['Size', W + ' × ' + H], ['Floors', String(floors.length)], ['Panels in play', (textB.length - cnt('_')).toLocaleString('en-US')], ['Spawn points', cnt('A') + ' a team'],
+          ['Item spawns', String('123456789?'.split('').reduce((s, c) => s + cnt(c), 0))], ['Enemy spawns', String(cnt('!') + Object.keys(x.ekeys).reduce((s, k) => s + cnt(k), 0))], ['Height levels', String(levels.length)], ['Obstacles', String(obs.length)]];
+        const outside = (rows) => { const R = rows.length, C = rows[0].length, seen = new Set(), todo = [];
+          for (let y = 0; y < R; y++) for (let xx = 0; xx < C; xx++) if ((y === 0 || y === R - 1 || xx === 0 || xx === C - 1) && rows[y][xx] === '_') todo.push([y, xx]);
+          while (todo.length) { const p = todo.pop(), k = p[0] + ',' + p[1]; if (seen.has(k)) continue; seen.add(k);
+            [[p[0] + 1, p[1]], [p[0] - 1, p[1]], [p[0], p[1] + 1], [p[0], p[1] - 1]].forEach((q) => { if (q[0] >= 0 && q[1] >= 0 && q[0] < R && q[1] < C && rows[q[0]][q[1]] === '_' && !seen.has(q[0] + ',' + q[1])) todo.push(q); }); }
+          return seen.size; };
+        const has = { Elevation: levels.some((l) => l !== 0), 'Multi-Floor': floors.length > 1, 'Void Gaps': floors.some((f) => f.edge === 'void' || f.rows.join('').split('_').length - 1 > outside(f.rows)),
+          'Destructible Obstacles': obs.some((o) => Number.isInteger(o.o.hp)), Hazards: obs.some((o) => o.kind === 'Hazard'), 'Special Tiles': obs.some((o) => o.kind === 'Special Tile'), 'Item Spawns': x.items.length > 0,
+          'Enemy Spawns': x.enemies.length > 0, 'Stage Events': x.rules.some((v) => v.event === true), 'Airborne Disabled': floors.some((f) => f.airborne === false) };
+        const featB = T.FEATURES.filter((f) => has[f[0]]);
+        const log = Array.isArray(d.changelog) ? d.changelog.filter((e) => e && e.version) : [];
+        const want = ['title: ' + r.name + ' — Champions Ultimate Edition', 'crumb: ../index.html | Home', 'crumb: ../battlefields.html | Battlefields', 'crumb: here | ' + r.name]
+          .concat(n > 1 ? ['prev: ../battlefields/' + prev.r.slug + '.html | Previous battlefield: ' + prev.r.name + ' | ' + faceB(prev) + ' | ' + prev.r.name] : [], ['count: ' + (pos + 1) + ' / ' + n],
+            n > 1 ? ['next: ../battlefields/' + next.r.slug + '.html | Next battlefield: ' + next.r.name + ' | ' + faceB(next) + ' | ' + next.r.name] : [])
+          .concat(shownB(x) ? ['pic: ../' + x.art + ' | ' + (d.focus || '')] : [], ['name: ' + r.name, 'place: ' + d.place + ' · ' + d.tagline,
+            'universe: ' + U.title + ' | ' + U.color + ' | ' + (U.emblem ? '../' + U.emblem : 'letter ' + String(U.title).replace(/^the\s+/i, '')[0].toUpperCase()),
+            'release: cs-release' + (upcoming ? ' is-upcoming' : '') + ' | ' + relText + ' | ' + (rel ? day(rel.date) : ''), 'more: #about | About this place ↓'], sideWant('head'), ['stage: The map'])
+          .concat(floors.length > 1 ? ['tabs: Floor'].concat(floors.map((f, fi) => 'tab: ' + [fi + 1, fi ? '' : 'checked', labelB(f, fi), fnotes(f, fi), boxB(f), fi + 1].join(' | '))) : ['one: ' + labelB(floors[0], 0) + ' | ' + fnotes(floors[0], 0)], ['zoom: Zoom'])
+          .concat(...floors.map((f, fi) => ['floor: ' + (fi + 1) + ' | ' + f.W].concat(floorWant(f, fi))), keyB, notesB.map((v) => 'keynote: ' + v))
+          .concat(obs.length ? ['panel: On this map ' + obs.length].concat(obs.map((o) => 'row: ' + [o.id, o.slot, o.colour, o.ink, o.letter || '', o.name, o.kind, o.countText].join(' | '))) : [], found.length ? ['panel: Found here'].concat(found) : [])
+          .concat(x.rules.length ? ['panel: Stage Rules'].concat(...x.rules.map((v) => ['rule: ' + v.title].concat(...v.lines.map((l) => ['  line: ' + l].concat(proseWant(l))), v.areas === true ? areasB.map((a) => '  chip: ' + a.slot + ' | ' + a.floor + ' | ' + a.name) : []))) : [])
+          .concat(obs.length ? ['panel: Obstacles & Terrain'].concat(...T.KINDS.map((K) => { const mine = obs.filter((o) => o.kind === K[0]);
+            return mine.length ? ['group: ' + K[0] + ' | ' + mine.length].concat(...mine.map((o) => ['card: ' + [o.id, o.colour, o.colour, o.ink, o.letter || '', o.name, o.kind, o.kindHref].join(' | ')].concat(o.fields.map((v) => 'field: ' + v[0] + ' | ' + v[1]), ['fold: What it does'], ...o.lines.map((l) => ['  line: ' + l].concat(proseWant(l)))))) : []; })) : [])
+          .concat(['panel: About this place'], ...(Array.isArray(d.description) ? d.description : []).map((p) => ['description: ' + p].concat(proseWant(p))), ['quote: “' + d.quote + '”'], shownB(x) ? ['credit: ' + txt(CRD.html(x.art))] : [], sideWant('about'))
+          .concat(['panel: Layout'], numbers.map((v) => 'num: ' + v[0] + ' | ' + v[1]), featB.length ? ['panel: Features'].concat(featB.map((v) => 'feature: ' + v[0] + ' | ' + v[1])) : [])
+          .concat(log.length ? ['panel: Changelog'] : [], ...log.map((e) => ['log: ' + e.version + ' | ' + day(e.date)].concat((e.changes || []).map((c) => 'change: ' + c.type + ' | ' + ({ buff: 'Buff', nerf: 'Nerf', rework: 'Rework' }[c.type] || c.type) + ' | ' + c.text), e.rationale ? ['why: ' + e.rationale] : [])));
+
+        /* 3. what the sheet says, read in the order it is written */
+        const at2 = (re, s2) => (re.exec(s2) || [])[1] || '', LT = '<span class="bf-lt" style="--c:([^;"]*);--i:([^"]*)" aria-hidden="true">([^<]*)<\\/span>';
+        const tilesOf = (s, size, kind) => all(/<path class="t ([^"]*)" fill="([^"]*)" stroke="([^"]*)" d="([^"]*)"><title>([^<]*)<\/title><\/path>/g, s).map((p) => { const cells = []; let whole = true;
+          const rest = p[4].replace(new RegExp('M(\\d+) (\\d+)h' + size + 'v' + size + 'h-' + size + 'z', 'g'), (z, a, b) => { if (a % UB || b % UB) whole = false; cells.push(a / UB + ',' + b / UB); return ''; });
+          return '  tile: ' + kind + ' | ' + p[1] + ' | ' + p[2] + (p[3] !== p[2] ? ' (its stroke is ' + p[3] + ')' : '') + ' | ' + un(p[5]) + (whole && !rest ? '' : ' (not whole tiles: ' + rest.slice(0, 30) + ')') + ' | ' + cells.join(' '); });
+        const svgHave = (m) => { const inner = m[3], lines = ['map: ' + at2(/^\s*<g id="bf-f(\d+)">/, inner) + ' | ' + m[1] + ' | ' + un(m[2])];
+          const g1 = /<g transform="translate\(1\.5 1\.5\)">([\s\S]*?)<\/g>/.exec(inner), g2 = /<g transform="translate\(3 3\)">([\s\S]*?)<\/g>/.exec(inner);
+          const t1 = g1 ? tilesOf(g1[1], 9, 'whole') : [], t2 = g2 ? tilesOf(g2[1], 6, 'small') : [];
+          const edge = /<path class="bf-edge" d="([^"]*)"><title>Sealed: the map ends here<\/title><\/path>/.exec(inner);
+          const ar = all(/<path class="bf-area (a\d+)" d="([^"]*)"><title>([^<]*)<\/title><\/path>/g, inner).map((a) => '  area: ' + a[1] + ' | ' + un(a[3]) + ' | ' + a[2]);
+          let texts = 0;
+          const mk = all(/<g class="(k-[^"]*)" fill="([^"]*)">((?:<text[^>]*>[^<]*<\/text>)*)<\/g>/g, (/<g class="bf-marks" aria-hidden="true" transform="translate\(6 8\)">([\s\S]*)$/.exec(inner) || ['', ''])[1]).map((g) => { const got = [];
+            all(/<text( class="two")? x="([^"]*)" y="(\d+)">([^<]*)<\/text>/g, g[3]).forEach((t) => { texts++; const xs = t[2].split(' '), chars = t[1] ? [un(t[4])] : [...un(t[4])], y = +t[3];
+              if (xs.length !== chars.length || xs.some((v) => v % UB) || y % UB) got.push([y / UB, -1, 'a mark that is not on a panel']);
+              else xs.forEach((v, i) => got.push([y / UB, v / UB, chars[i] + ([...chars[i]].length > 1 ? '*' : (t[1] ? ' (written as two)' : ''))])); });
+            return '  mark: ' + g[1] + ' | ' + g[2] + ' | ' + got.sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((v) => v[1] + ',' + v[0] + ':' + v[2]).join(' '); });
+          const read = t1.length + t2.length + (edge ? 1 : 0) + ar.length, paths = (inner.match(/<path\b/g) || []).length, tt = (inner.match(/<text\b/g) || []).length;
+          return lines.concat(t1, t2, edge ? ['  edge: ' + edge[1]] : [], ar, mk, paths !== read || tt !== texts ? ['  ' + (paths - read) + ' paths and ' + (tt - texts) + ' marks that are not written as the script writes them'] : []); };
+        const READ = [
+          [/<title>([\s\S]*?)<\/title>(?=\s*<link)/g, (m) => ['title: ' + txt(m[1])]],
+          [/<ol class="cs-crumbs">([\s\S]*?)<\/ol>/g, (m) => all(/<li>([\s\S]*?)<\/li>/g, m[1]).map((y) => 'crumb: ' + (at2(/href="([^"]*)"/, y[1]) || 'here') + ' | ' + txt(y[1]))],
+          [/<a class="cs-pn-btn is-(prev|next)" rel="(prev|next)" href="([^"]*)" aria-label="([^"]*)"><span class="cs-pn-arrow" aria-hidden="true">[←→]<\/span>(?:<img class="cs-pn-face" src="([^"]*)" alt="" loading="lazy">|<span class="cs-pn-face en-pn-letter" aria-hidden="true" style="--acc:([^"]*)">([^<]*)<\/span>)<span class="cs-pn-text"><span class="cs-pn-k">(?:Previous|Next)<\/span><span class="cs-pn-name">([^<]*)<\/span><\/span><\/a>/g,
+            (m) => [(m[1] === m[2] ? m[1] : 'prev/next mixed') + ': ' + m[3] + ' | ' + un(m[4]) + ' | ' + (m[5] != null ? m[5] : 'letter ' + m[7] + ' ' + m[6]) + ' | ' + un(m[8])]],
+          [/<span class="cs-pn-count">([^<]*)<\/span>/g, (m) => ['count: ' + m[1]]],
+          [/<div class="bf-pic"><img src="([^"]*)" alt=""(?: style="object-position:([^"]*)")?><\/div>/g, (m) => ['pic: ' + m[1] + ' | ' + (m[2] || '')]],
+          [/<div class="bf-t"><h1 class="bf-name">([^<]*)<\/h1><p class="bf-place">([^<]*)<\/p>/g, (m) => ['name: ' + un(m[1]), 'place: ' + un(m[2])]],
+          [/<span class="cs-badge en-uni" style="--uc:([^"]*)">(?:<img alt="" src="([^"]*)">|<span class="en-uni-l" aria-hidden="true">([^<]*)<\/span>)([^<]*)<\/span>/g, (m) => ['universe: ' + un(m[4]) + ' | ' + m[1] + ' | ' + (m[2] != null ? m[2] : 'letter ' + m[3])]],
+          [/<span class="cs-badge (cs-release(?: is-upcoming)?)"(?: title="([^"]*)")?>([^<]*)<\/span>/g, (m) => ['release: ' + m[1] + ' | ' + un(m[3]) + ' | ' + un(m[2] || '')]],
+          [/<a class="bf-more" href="([^"]*)">([^<]*)<span aria-hidden="true">↓<\/span><\/a>/g, (m) => ['more: ' + m[1] + ' | ' + un(m[2]) + '↓']],
+          [/<div class="bf-side is-(head|about)"><div class="bf-fought"><span class="bf-k">([^<]*)<\/span><div class="en-modes">/g, (m) => ['side: ' + m[1], 'sub: ' + un(m[2])]],
+          [/<a class="en-mode" style="--mc:([^"]*)" href="([^"]*)" aria-label="([^"]*)">([^<]*)<\/a>/g, (m) => ['mode: ' + un(m[4]) + ' | ' + m[1] + ' | ' + m[2] + ' | ' + un(m[3])]],
+          [/<div class="cs-theme bf-theme" data-track="([^"]*)"><button class="cs-theme-btn" type="button" aria-label="([^"]*)" hidden>(?:<svg class="i-(?:play|pause)" viewBox="0 0 24 24" aria-hidden="true"><path d="[^"]*"\/><\/svg>){2}<\/button><div class="cs-theme-meta"><div class="cs-eyebrow">([^<]*)<\/div><div class="cs-theme-title">([^<]*)<\/div>(?:<div class="cs-theme-og">([^<]*)<\/div>)?(?:<div class="cs-theme-by">([^<]*)<\/div>)?<div class="cs-theme-note"><\/div><\/div><\/div>/g,
+            (m) => ['theme: ' + [m[1], un(m[2]), un(m[3]), un(m[4]), un(m[5] || ''), un(m[6] || '')].join(' | ')]],
+          [/<section class="bf-stage" id="map" aria-label="([^"]*)">/g, (m) => ['stage: ' + un(m[1])]],
+          [/<div class="bf-tabset" role="radiogroup" aria-label="([^"]*)">/g, (m) => ['tabs: ' + un(m[1])]],
+          [/<label class="bf-tab"><input class="bf-r r(\d+)" type="radio" name="floor"( checked)?><b>([^<]*)<\/b>(?:<i>([^<]*)<\/i>)?<span class="bf-thumb" aria-hidden="true"><svg class="bf-svg is-mini" viewBox="([^"]*)" focusable="false"><use href="#bf-f(\d+)"\/><\/svg><\/span><\/label>/g,
+            (m) => ['tab: ' + [m[1], m[2] ? 'checked' : '', un(m[3]), un(m[4] || ''), m[5], m[6]].join(' | ')]],
+          [/<p class="bf-one"><b>([^<]*)<\/b>(?:<i>([^<]*)<\/i>)?<\/p>/g, (m) => ['one: ' + un(m[1]) + ' | ' + un(m[2] || '')]],
+          [/<label class="bf-zoom"><input class="bf-z" type="checkbox">([^<]*)<\/label>/g, (m) => ['zoom: ' + un(m[1])]],
+          [/<div class="bf-floor f(\d+)" style="--cols:(\d+)"><div class="bf-scroll">/g, (m) => ['floor: ' + m[1] + ' | ' + m[2]]],
+          [/<svg class="bf-svg" viewBox="([^"]*)" role="img" aria-label="([^"]*)" preserveAspectRatio="xMidYMid meet">([\s\S]*?)<\/svg>/g, svgHave],
+          [new RegExp('<span class="bf-key" data-k="([^"]*)">' + LT + '([^<]*)<\\/span>', 'g'), (m) => ['key: ' + [m[1], m[2], m[3], un(m[4]), un(m[5])].join(' | ')]],
+          [/<p class="bf-keynote">([^<]*)<\/p>/g, (m) => ['keynote: ' + un(m[1])]],
+          [/<h2(?: class="h-2")?>([\s\S]*?)<\/h2>/g, (m) => ['panel: ' + txt(m[1])]],
+          [new RegExp('<li><a class="bf-row" href="#([^"]*)" data-k="([^"]*)">' + LT + '<span class="n">([^<]*)<\\/span><span class="k">([^<]*)<\\/span><span class="c">([^<]*)<\\/span><\\/a><\\/li>', 'g'), (m) => ['row: ' + [m[1], m[2], m[3], m[4], un(m[5]), un(m[6]), un(m[7]), un(m[8])].join(' | ')]],
+          [new RegExp('<(a|div) class="cs-ent bf-found"(?: href="([^"]*)")? data-k="([^"]*)">' + LT + '<span class="cs-ent-icon">(?:<img src="([^"]*)" alt="" loading="lazy">|<span class="bf-noimg" aria-hidden="true">([^<]*)<\\/span>)<\\/span><span class="cs-ent-text"><span class="cs-ent-name">([^<]*)<\\/span><span class="cs-ent-desc">([^<]*)<\\/span><\\/span>(?:<span class="cs-ent-go" aria-hidden="true">→<\\/span>)?<\\/\\1>', 'g'),
+            (m) => ['found: ' + [m[1] === 'a' && m[2] ? m[2] : 'no sheet', m[3], m[4], m[5], un(m[6]), m[7] != null ? m[7] : 'letters ' + m[8], un(m[9]), un(m[10])].join(' | ')]],
+          [/<li class="bf-rule"><strong>([^<]*):<\/strong> ([\s\S]*?)<\/li>/g, (m) => { const ci = m[2].indexOf(' <span class="bf-chips">'), body = ci < 0 ? m[2] : m[2].slice(0, ci), chips = ci < 0 ? '' : m[2].slice(ci);
+            const ls = /^<span class="bf-rl">[\s\S]*<\/span>$/.test(body) ? body.slice(20, -7).split('</span> <span class="bf-rl">') : ['(not written as lines) ' + body];
+            return ['rule: ' + un(m[1])].concat(...ls.map((l) => ['  line: ' + marks(l)].concat(quotedHave(l))), all(/<a class="bf-chip" href="#map" data-a="([^"]*)" data-floor="(\d+)">([^<]*)<\/a>/g, chips).map((c) => '  chip: ' + c[1] + ' | ' + c[2] + ' | ' + un(c[3]))); }],
+          [/<h3 class="bf-gh">([^<]*) <span>(\d+)<\/span><\/h3>/g, (m) => ['group: ' + un(m[1]) + ' | ' + m[2]]],
+          [new RegExp('<article class="cs-ab bf-ob" id="([^"]*)" style="--acc:([^"]*)"><header class="cs-ab-head">' + LT + '<h4 class="cs-ab-name">([^<]*)<\\/h4>(?:<a class="cs-ab-slot" href="([^"]*)">([^<]*)<\\/a>|<span class="cs-ab-slot">([^<]*)<\\/span>)<\\/header>\\n<dl class="bf-fields">([\\s\\S]*?)<\\/dl>\\n<details open><summary>([^<]*)<\\/summary><ul class="cs-ab-effects">([\\s\\S]*?)<\\/ul><\\/details><\\/article>', 'g'),
+            (m) => ['card: ' + [m[1], m[2], m[3], m[4], un(m[5]), un(m[6]), un(m[8] != null ? m[8] : m[9]), m[7] || ''].join(' | ')].concat(all(/<div><dt>([^<]*)<\/dt><dd>([^<]*)<\/dd><\/div>/g, m[10]).map((y) => 'field: ' + un(y[1]) + ' | ' + un(y[2])), ['fold: ' + un(m[11])],
+              ...all(/<li>([\s\S]*?)<\/li>/g, m[12]).map((y) => ['  line: ' + marks(y[1])].concat(quotedHave(y[1]))))],
+          [/<p>([\s\S]*?)<\/p>/g, (m) => ['description: ' + marks(m[1])].concat(quotedHave(m[1]))],
+          [/<blockquote class="cs-quote">([\s\S]*?)<\/blockquote>/g, (m) => ['quote: ' + marks(m[1])]],
+          [/<p class="cs-credit bf-credit">([\s\S]*?)<\/p>/g, (m) => ['credit: ' + txt(m[1])]],
+          [/<dl class="bf-nums">([\s\S]*?)<\/dl>/g, (m) => all(/<div><dt>([^<]*)<\/dt><dd>([^<]*)<\/dd><\/div>/g, m[1]).map((y) => 'num: ' + un(y[1]) + ' | ' + un(y[2]))],
+          [/<span class="cs-pill" title="([^"]*)">([^<]*)<\/span>/g, (m) => ['feature: ' + un(m[2]) + ' | ' + un(m[1])]],
+          [/<span class="cs-log-ver">([^<]*)<\/span><span class="cs-log-date">([^<]*)<\/span>/g, (m) => ['log: ' + un(m[1]) + ' | ' + un(m[2])]],
+          [/<li class="is-([a-z]+)"><span class="cs-log-tag">([^<]*)<\/span><span>([\s\S]*?)<\/span><\/li>/g, (m) => ['change: ' + m[1] + ' | ' + m[2] + ' | ' + marks(m[3])]],
+          [/<p class="cs-log-why">([\s\S]*?)<\/p>/g, (m) => ['why: ' + marks(m[1])]]
+        ];
+        const got = [];
+        READ.forEach(([re, say]) => all(re, html).forEach((m) => got.push([m.index, say(m), m[0].length])));
+        const have = [].concat(...got.sort((a, b) => a[0] - b[0]).map((y) => y[1]));
+        firstB(href, have, want, bfSheet);
+        // the order of the parts, and only what the battlefield has
+        const partsHave = all(/<(?:header|section|aside)\b[^>]*class="(bf-head|bf-stage|bf-insp[^"]*|bf-panel bf-on|bf-panel bf-here|bf-panel bf-rulesec|bf-obs|bf-about|bf-panel cs-changelog)"/g, html).map((m) => m[1]);
+        const partsWant = ['bf-head', 'bf-stage'].concat(obs.length || found.length ? ['bf-insp' + (obs.length && found.length ? ' has-2' : '')] : [], obs.length ? ['bf-panel bf-on'] : [], found.length ? ['bf-panel bf-here'] : [], x.rules.length ? ['bf-panel bf-rulesec'] : [], obs.length ? ['bf-obs'] : [], ['bf-about'], log.length ? ['bf-panel cs-changelog'] : []);
+        first(href + ' parts', partsHave, partsWant, bfSheet);
+        // and nothing else: with every part above taken out, no words are left in the page's body
+        let rest = html; got.forEach(([i, , len]) => { rest = rest.slice(0, i) + ' '.repeat(len) + rest.slice(i + len); });
+        const left = txt(rest.slice(rest.indexOf('<main class="bf"'), rest.lastIndexOf('<script'))).replace(/[←→]/g, '').trim();
+        if (left) bfSheet.push(href + ': has words the data does not give: "' + left.slice(0, 80) + '"' + FIXB);
+        // a term only where a line is: an obstacle's line, a Stage Rule and the description
+        if (/\bcs-term\b(?!-)/.test(html.replace(/<ul class="(?:cs-ab-effects|bf-rules)">[\s\S]*?<\/ul>/g, '').replace(/<div class="bf-panel bf-desc">[\s\S]*?<blockquote/g, '')))
+          bfSheet.push(href + ': has a term outside an obstacle\'s line, a Stage Rule and the description' + FIXB);
+        // a planned battlefield, an item or an enemy without a sheet is never linked
+        all(/href="\.\.\/(battlefields|items|enemies)\/([^"#]+)\.html"/g, html).forEach((m) => { if (lookup(m[1] + '/' + m[2] + '.html') !== 'ok') bfSheet.push(href + ': links to ' + m[1] + '/' + m[2] + '.html, which is ' + lookup(m[1] + '/' + m[2] + '.html')); });
+      });
+      // the stylesheet holds a rule for everything a sheet can point at
+      if (cssB) { [...usedSlots].filter((s) => !cssB.includes('[data-k="' + s + '"]') || !cssB.includes(':not(.k-' + s + ')')).forEach((s) => bfFrame.push('css/battlefield-sheet.css: no highlight rule for ' + s + ' ([data-k="' + s + '"] … :not(.k-' + s + '))'));
+        ['it', 'en'].filter((s) => !cssB.includes('[data-k="' + s + '"]')).forEach((s) => bfFrame.push('css/battlefield-sheet.css: no highlight rule for ' + s));
+        [...usedAreas].filter((s) => !cssB.includes('[data-a="' + s + '"]') || !cssB.includes('.bf-area.' + s)).forEach((s) => bfFrame.push('css/battlefield-sheet.css: no outline rule for the area ' + s));
+        for (let i = 1; i <= maxFloors; i++) if (!cssB.includes('.r' + i + ':checked) .f' + i)) bfFrame.push('css/battlefield-sheet.css: no tab rule for floor ' + i);
+        ['.bf-stage {', '.bf-floor { display: none;', '.bf-marks {', '.bf-ob summary { display: none; }', '.bf-side.is-about { display: grid; }', '.bf-stage:has(.bf-z:checked) .bf-floor .bf-svg {'].filter((rule) => !cssB.includes(rule)).forEach((rule) => bfFrame.push('css/battlefield-sheet.css: no rule ' + rule.replace(/ \{.*$/, ''))); }
+      ['css/entity-sheet.css', 'css/enemy-sheet.css'].forEach((f) => { if (lookup(f) !== 'ok') return; const c = fs.readFileSync(path.join(ROOT, f), 'utf8');
+        (f === 'css/entity-sheet.css' ? [':is(.entity-sheet, .battlefield-sheet) .cs-pn-btn {', ':is(.entity-sheet, .battlefield-sheet) .cs-release {', ':is(.entity-sheet, .battlefield-sheet) .cs-ent-desc {']
+          : [':is(.enemy-sheet, .battlefield-sheet) .cs-badge.en-uni {', ':is(.enemy-sheet, .battlefield-sheet) .en-mode {', ':is(.enemy-sheet, .battlefield-sheet) .en-pn-letter {'])
+          .filter((rule) => !c.includes('\n' + rule)).forEach((rule) => bfFrame.push(f + ': no rule ' + rule.replace(/ \{.*$/, '') + ' (a piece the battlefield sheet borrows)')); });
+    }
   }
   check('ERROR', 'Effect lines that name a link and no rule can place (answer them in ' + EXC + ', with a reason)', place);
   check('ERROR', 'Access lines not in the usual words: ' + usual, access);
@@ -1786,7 +2325,7 @@ const KNOWN = new Map();
   check('ERROR', 'Link pages whose effect rows differ from the data' + FIX, effects);
   check('ERROR', 'links.html with the wrong frame: body tag, stylesheets, scripts or site bar' + FIX, indexFrame);
   check('ERROR', 'champions.html with the wrong frame: stylesheets, scripts, skip link, site bar or grid', rosterFrame);
-  check('ERROR', 'Champion sheets or battlefield pages without what the site bar needs (stylesheet, bar, skip link and its target, scripts)', barPages);
+  check('ERROR', 'Champion sheets or battlefields.html without what the site bar needs (stylesheet, bar, skip link and its target, scripts)', barPages);
   check('ERROR', 'links.html differs from the data: categories, order, counts, portraits or Leaders' + FIX, index);
   check('ERROR', 'index.html (the home page) with the wrong frame: body tag, stylesheets, scripts or site bar (run tools/site/sync_home.py --apply)', homeFrame);
   check('ERROR', 'index.html (the home page) differs from the data: menu, counts, featured Champion, Archive pages or credits (run tools/site/sync_home.py --apply)', home);
@@ -1801,7 +2340,6 @@ const KNOWN = new Map();
   check('WARN', 'Summon art with no entry in data/image-credits.js (the sheet says "Artist uncredited")', sumArt);
   check('ERROR', 'Item data files with a missing or unknown field, type, universe or tag', itemData);
   check('ERROR', 'Items whose creators and the Champions\' `items` lists disagree (a creator has a kit line that Gains or Grants the item)', itemMakers);
-  check('ERROR', 'Items whose `foundOn` and the battlefield pages\' "Items on Map" disagree (the battlefield, or its spawn text)', itemFields);
   check('ERROR', 'data/items.js out of step with the item data files, or not A to Z (run tools/site/sync_items.py --apply)', itemIndex);
   check('ERROR', 'Item sheets with the wrong frame: body tag, stylesheets, scripts or site bar (run tools/site/sync_items.py --apply)', itemFrame);
   check('ERROR', 'Item sheets that differ from the data: any name, line, tag, colour, credit, creator, battlefield, status or link', itemSheet);
@@ -1812,13 +2350,21 @@ const KNOWN = new Map();
   check('WARN', 'Item pictures with no entry in data/image-credits.js (not shown: the sheet draws a lettered tile)', itemArt);
   check('ERROR', 'data/enemy-roster.js: a line with a missing or unknown slug, role, universe, release or rank; a finished line with no data file or sheet, or a data file with no finished line', enemyRoster);
   check('ERROR', 'Enemy data files with a missing or unknown field, stat, tag or mode, a `behaviour` line that is not a line of the kit, or a Rank tag that differs from the roster\'s `rank`', enemyData);
-  check('ERROR', 'Enemies whose `appearsOn` and the battlefield pages disagree ("Enemies on Map", its spawn line, or what the page says of the enemy)', enemyFields);
   check('ERROR', 'Enemy sheets with the wrong frame: body tag, stylesheets, scripts or site bar (run tools/site/sync_enemies.py --apply)', enemyFrame);
   check('ERROR', 'Enemy sheets that differ from the data: any name, number, line, tag, colour, credit, battlefield, mode, status or the order', enemySheet);
   check('ERROR', 'enemies.html with the wrong frame: body tag, stylesheets, scripts, site bar, the Finished only switch or an id its script needs (run tools/site/sync_enemies.py --apply)', enemyPageFrame);
   check('ERROR', 'enemies.html differs from the data: a card or a placeholder, the order, a filter pill or its count, or a spotlight (run tools/site/sync_enemies.py --apply)', enemyPage);
   check('WARN', 'Enemy pictures with no entry in data/image-credits.js (not shown: the sheet draws a lettered tile)', enemyArt);
   check('WARN', 'Enemy-only tags whose definition is still a draft (data/enemy-tags.js; settled in the re-tag pass)', enemyDraft);
+  check('ERROR', 'data/battlefield-roster.js: a line with a missing or unknown slug, universe or release; a finished line with no data file or sheet, or a data file with no finished line', bfRoster);
+  check('ERROR', 'Battlefield data files with a missing or unknown field, kind, letter or mode; a map whose rows, characters, obstacles, items, enemies, areas or pairs do not add up; an item or enemy that does not exist', bfFiles);
+  check('ERROR', 'The battlefield tables (kinds and their colours, fixed tiles, blocks, modes, features): tools/site/battlefield_data.py and this check\'s copy differ', bfTables);
+  check('ERROR', 'Item or enemy files that still say where they are found (`foundOn`, `appearsOn`), or an enemy a battlefield holds with a `release` on its roster line: the battlefield\'s file owns these', bfOwn);
+  check('ERROR', 'Battlefield sheets with no finished line in data/battlefield-roster.js and no data file', bfPages);
+  check('ERROR', 'Battlefield sheets with the wrong frame: body tag, stylesheets, scripts or site bar, or a stylesheet or script of theirs that is missing a rule (run tools/site/sync_battlefields.py --apply)', bfFrame);
+  check('ERROR', 'Battlefield sheets that differ from the data: any word, tile, mark, colour, count, number, credit, item, enemy, mode, status or the order', bfSheet);
+  check('WARN', 'Battlefield pictures with no entry in data/image-credits.js (not shown)', bfArt);
+  check('WARN', 'Obstacle kinds with no definition in The Catechism yet (the kind on a card is not a link until then)', bfKinds);
 }
 
 /* 8. size budget for the data files (Decision 4) */

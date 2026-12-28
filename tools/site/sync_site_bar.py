@@ -21,13 +21,14 @@ from pathlib import Path
 # (pages, section id); later page types join here. None: a page that belongs to no section, so the bar marks nothing as current (the home page)
 PAGES = [("links/*.html", "links"), ("links.html", "links"), ("champions.html", "champions"), ("index.html", None), ("summons.html", "summons"), ("summons/*.html", "summons"),
          ("items.html", "items"), ("items/*.html", "items"),
-         # 2026-12-25: the Champion sheets (stubs; js/champion-sheet.js draws the sheet under the bar) and the hand-written battlefield pages
-         ("champions/*.html", "champions"), ("battlefields.html", "battlefields"), ("battlefields/*.html", "battlefields"), ("battlefield-template.html", "battlefields"),
+         # 2026-12-25: the Champion sheets (stubs; js/champion-sheet.js draws the sheet under the bar) and the battlefield pages. Since 2026-12-27
+         # the battlefield sheets are written whole, bar included, by tools/site/sync_battlefields.py; battlefields.html is hand-written until its rework
+         ("champions/*.html", "champions"), ("battlefields.html", "battlefields"), ("battlefields/*.html", "battlefields"),
          # 2026-12-25: the enemy sheets and enemies.html (tools/site/sync_enemies.py writes them whole, bar included)
          ("enemies/*.html", "enemies"), ("enemies.html", "enemies")]
 SKIP = {"summons/template.html"}    # the old hand-written starting point, deleted 2026-12-26: a copy put back would get no bar
-# a page stamped as if it were somewhere else: the battlefield template is copied into battlefields/, and its other paths are already written for there
-AS = {"battlefield-template.html": "battlefields/template.html"}
+# a page stamped as if it were somewhere else (none today: battlefield-template.html, the last one, was deleted 2026-12-27)
+AS = {}
 HOME = "index.html"
 
 OPEN = "<!-- SITE BAR: written by tools/site/sync_site_bar.py from data/site-nav.js -->"

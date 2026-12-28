@@ -27,7 +27,6 @@ window.ITEM_DATA['hazmat-suit'] = {
     ] },
 
   tags: ['Hazard Protection'],
-  foundOn: [{ battlefield: 'ace-chemicals', spawn: 'Hazmat Lockers: 4 suits' }],
 
   changelog: []
 };

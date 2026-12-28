@@ -12,8 +12,10 @@
      role      one of the nine Champion roles
      universe  an id from lore/data/archive-index.js or lore/data/ambience.js:
                the badge, the filter, the backdrop and the music ('multiversal' when it has no home)
-     release   that of what brings it (its battlefield or story), set here by
-               hand until those carry release data: { version, date } (ISO date)
+     release   that of what brings it: { version, date } (ISO date). Set here by
+               hand for an enemy a story brings. LEFT OUT for an enemy a battlefield
+               holds (data/battlefields/<slug>.js, `enemies`): its release is that
+               battlefield's, in data/battlefield-roster.js (a line that carries one anyway is refused)
      rank      optional: 'Boss' or 'Mini-Boss'. What a planned enemy's card reads.
                A finished enemy must carry the tag of the same name (data/enemy-tags.js), and no rank means neither tag
      champion  optional, for a boss version of a Champion: that Champion's slug in
@@ -40,5 +42,5 @@ window.ENEMY_ROSTER = [
   { slug: 'soul-of-sin', name: 'Soul of Sin', role: 'Breaker', universe: 'drunken-goddess-reflux', release: { version: 'v1.29.0', date: '2029-09-28' } },
   { slug: 'armored-soul', name: 'Armored Soul', role: 'Striker', universe: 'drunken-goddess-reflux', release: { version: 'v1.29.0', date: '2029-09-28' } },
   /* ---- Season 30, with The Backrooms (battlefield) ---- */
-  { slug: 'the-pirate', name: 'The Pirate', role: 'Striker', universe: 'backrooms', release: { version: 'v1.29.0', date: '2029-09-28' }, rank: 'Mini-Boss', finished: true }
+  { slug: 'the-pirate', name: 'The Pirate', role: 'Striker', universe: 'backrooms', rank: 'Mini-Boss', finished: true }
 ];

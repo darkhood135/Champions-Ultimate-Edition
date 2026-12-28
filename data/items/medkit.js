@@ -22,7 +22,6 @@ window.ITEM_DATA['medkit'] = {
     ] },
 
   tags: ['Healing'],
-  foundOn: [{ battlefield: 'brooklyn-rooftops', spawn: '2 tiles' }, { battlefield: 'ace-chemicals', spawn: '2 tiles' }],
 
   changelog: []
 };
