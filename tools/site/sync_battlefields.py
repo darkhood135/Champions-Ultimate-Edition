@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-sync_battlefields.py - writes the battlefield sheets from the data (2026-12-27)
-Plan: Project doc claude/battlefields-pages-plan.md (the sheets: part 2; battlefields.html: part 4, still the old page).
+sync_battlefields.py - writes the battlefield sheets and battlefields.html from the data (2026-12-27; the index 2026-12-29)
+Plan: Project doc claude/battlefields-pages-plan.md (the sheets: part 2; battlefields.html: part 4).
 
   python3 tools/site/sync_battlefields.py                        report only; writes nothing
   python3 tools/site/sync_battlefields.py --apply                write
-  python3 tools/site/sync_battlefields.py --only the-backrooms   just these sheets (or several: a,b)
+  python3 tools/site/sync_battlefields.py --only the-backrooms   just these sheets (or several: a,b); battlefields.html is left alone
   --root SITE                                                    work on another copy of the site
 
-Every sheet is written whole, in LF; nothing on one is written by hand. To change a sheet, change the data:
+Every sheet and the index are written whole, in LF; nothing on them is written by hand. To change one, change the data:
   which battlefields exist; name, universe, release   its line in data/battlefield-roster.js
   place, tagline, picture, backdrop, description,
   quote, modes, the map (floors, rows, height),
@@ -39,13 +39,25 @@ is drawn as ground of that height (a lighter or darker tile), and whatever stand
 ("...h6v6h-6z" in a group moved by 3), so that ground shows around it. Then a thin border round a sealed floor, the areas a Stage
 Rule names (outlines, shown from their chips), and the marks: a letter once a run of joined panels, an item's number (a diamond
 on a random item panel), A and B, ! on an enemy spawn, + and - on raised and sunken floor, a pair's number beside the letter of
-two Access Points that lead to each other. Marks are drawn only when a letter would be 10px or more (css/battlefield-sheet.css).
+two Access Points that lead to each other. Marks are drawn only when a letter would be 10px or more (css/battlefield-sheet.css); wherever they are not, at any width, the
+Zoom button is there (part 4), and Zoom draws the map at 23px a panel inside a sideways scroll.
 Floors are tabs (radio buttons), Zoom is a checkbox and the highlight is :has(): none needs a script. The stylesheet holds the
 highlight's rules for a fixed number of things (SLOTS below); a map with more is refused.
 
 A status's name in quotes (a name in data/statuses.js) is the term a Champion sheet draws, in an obstacle's lines, a Stage Rule
 and the description: sync_summons.py's prose(), which writes it through status_term(). Run this again when a status is added,
 renamed or changes tier. The lines are the data's, verbatim.
+battlefields.html (the index, written after the sheets): the Champions page's frame as summons.html, items.html and enemies.html
+have it: css/site-bar.css + css/champions-roster.css + css/entity-index.css + css/battlefields-index.css; js/entity-index.js,
+js/theme-box.js, js/site-page.js and the shell. One card a line of the roster, by release then A to Z (a leading "The" ignored;
+"With its mode" last): a finished battlefield's card (its picture, its universe's mark, its name, "36 x 20 . 1 floor"; a link to its
+sheet, and a press shows its spotlight panel) or a planned one's placeholder (dashed and grey: not a link, not a Tab stop, no panel;
+shown while "Finished only" is off). A spotlight panel a finished battlefield: picture and credit, place, universe and release,
+Open sheet, the tagline, Map (each floor small, no letters: the sheet's own tiles), Fought in, Found here, Layout, Features, Theme.
+The filter: Universes (any), Fought in (any), Features (all); a pill only planned battlefields match is written hidden (the script
+shows it while the switch is off) and one nothing matches is not written. The search looks in a card's name and in what is found
+there (data-name, data-found). A card's data-backdrop is the battlefield's own backdrop, else its universe's id: pressing the card
+shows it, and the music stays Multiversal's unless the Theme box is pressed.
 If the data has a problem (battlefield_data.py lists it), nothing is written.
 Exit code: 0 in step (or written), 1 changes waiting (report only), 2 problems.
 Needs Node, to read the data files.
@@ -62,6 +74,20 @@ from sync_summons import E, A, md, fmt_date
 
 ROSTER = BD.ROSTER
 INDEX = "battlefields.html"
+INDEX_STYLES = ["css/site-bar.css", "css/champions-roster.css", "css/entity-index.css", "css/battlefields-index.css"]      # entity-index: shared with summons.html, items.html and enemies.html
+INDEX_SCRIPTS = ["js/entity-index.js", "js/theme-box.js", "js/site-page.js", "lore/archive-shell.js"]
+SECTION = "#6bb4ff"              # the Battlefields section's colour (css/home.css)
+SUBTITLE = "The stages Champions fight on, each with its own ground, obstacles and rules."
+NOJS = "Search, the filters, the Finished only switch and the spotlight need JavaScript. Every finished battlefield\u2019s card opens its sheet."
+HINT = "Click a battlefield to see it here."
+SWITCH_TITLE = "Show only battlefields whose sheets are finished"
+PLANNED = ", sheet not built yet"   # what a placeholder card says after its name, to a screen reader (the Champions and Enemies pages' words)
+NO_DATE = "With its mode"        # a roster line with no release: its placeholder says so under the name, and it is sorted last
+NO_PICTURE = "No picture yet"
+PH_ACCENT = "#b4b8c0"            # a placeholder card's grey (css/champions-roster.css)
+# ids battlefields.html uses itself: a battlefield's slug is its spotlight's id, so it may not be one of them
+INDEX_RESERVED = {"main", "toolbar", "search", "filter-toggle", "filter-count", "finished-toggle", "count", "total", "roster-layout", "filter-panel", "filters-title", "clear-filters", "filter-close",
+                  "filter-find", "filter-find-none", "active-chips", "flat-grid", "no-results", "clear-everything", "spotlight", "scrim", "battlefields-status"}
 STYLES = ["css/site-bar.css", "css/champion-sheet.css", "css/entity-sheet.css", "css/enemy-sheet.css", "css/battlefield-sheet.css"]
 SCRIPTS = ["data/statuses.js", "js/term-tips.js", "js/battlefield-sheet.js", "js/theme-box.js", "js/site-page.js", "lore/archive-shell.js"]
 CATECHISM = "catechism.html"
@@ -103,7 +129,7 @@ Object.keys(ctx.ITEM_DATA || {}).forEach((id) => { const s = ctx.ITEM_DATA[id] |
 (amb.tracks || []).forEach((t) => { tracks[t.id] = { title: t.title || '', original: t.original || '', by: t.by || '', work: t.work || '', year: t.year || '' }; });
 process.stdout.write(JSON.stringify({ credits, items, enemies, tracks, current: idx.current || null,
   statuses: Object.fromEntries(Object.keys(ctx.STATUSES || {}).map((n) => [n, ctx.STATUSES[n].tier])),      // a status's name > its tier
-  universes: (idx.universes || []).concat(amb.universes || []).map((u) => ({ id: u.id, title: u.title || null, color: u.color || null, emblem: u.emblem || null })) }));
+  universes: (idx.universes || []).concat(amb.universes || []).map((u) => ({ id: u.id, title: u.title || null, color: u.color || null, emblem: u.emblem || null, backdrop: !!u.backdrop })) }));
 """
 
 
@@ -167,6 +193,7 @@ def build(root):
     kind_order = [k[0] for k in BD.KINDS]; kind_colour = {k[0]: k[2] for k in BD.KINDS}; kind_id = {k[0]: k[1] for k in BD.KINDS}
     fixed = {f[1]: f for f in BD.FIXED}; modes = {m[0]: m for m in BD.MODES}; hover = dict(BD.FEATURES)
     cat = (root / CATECHISM).read_text(encoding="utf-8") if (root / CATECHISM).is_file() else ""
+    backdrops = {u["id"] for u in D["universes"] if u.get("backdrop")}
     done = [b for b in BF["fields"] if b["finished"] and b.get("floors")]
     sheets = []
     for pos, b in enumerate(done):
@@ -238,8 +265,24 @@ def build(root):
                  theme=dict(id=b["track"], title=track["title"], original=track["original"], by=" \u00b7 ".join(x for x in (track["by"], track["work"]) if x) + (" (%s)" % track["year"] if track["year"] else "")) if track else None,
                  obstacles=obst, by_key=by_key, found=found, enemy_of=enemy_of, item_of=item_of, area_list=areas, area_noun=(b["areas"] or {}).get("noun", ""), pair_at=pair_at, key=key, notes=notes,
                  features=[(n, hover[n]) for n in b["features"]], fixed=fixed)
+        # the index: pressing its card shows the battlefield's own backdrop, else its universe's (Multiversal is the page's own)
+        m["index_backdrop"] = b["backdrop"] or (u if u != "multiversal" and u in backdrops else "")
         sheets.append(m)
-    return dict(sheets=sheets, statuses=D["statuses"], links={}, roster=BF["fields"], model=BF), problems
+    # ---- battlefields.html: a card a roster line, in the roster's order (release, then A to Z); the filter holds only what a battlefield has
+    fin = {m["id"]: m for m in sheets}
+    cards = [fin.get(b["slug"]) or dict(id=b["slug"], name=b["name"], universe=b["universe"], universe_title=title.get(b["universe"]) or str(b["universe"]), universe_color=ucolor.get(b["universe"]) or "#8b919c",
+                                         emblem=emblem.get(b["universe"]) or "", letters=letters(b["name"]), dated=bool(b["release"]), planned=True) for b in BF["fields"]]
+    for c in cards:
+        if c["id"] in INDEX_RESERVED: problems.append("%s: the slug %s is an id %s uses itself" % (ROSTER, c["id"], INDEX))
+    n = lambda f: sum(1 for m in sheets if f(m))
+    unis = {}
+    for c in cards: unis.setdefault(c["universe"], (c["universe"], c["universe_title"], c["universe_color"]))
+    filt = dict(
+        # Multiversal first (the page's own universe), then A to Z by title, a leading "The" ignored; one only planned battlefields have is written hidden
+        universes=[(uid, t, col, n(lambda m: m["universe"] == uid)) for uid, t, col in sorted(unis.values(), key=lambda x: (x[0] != "multiversal", BD.az(x[1])))],
+        modes=[(x[0], x[1], n(lambda m: x[0] in [y["name"] for y in m["modes"]])) for x in BD.MODES if n(lambda m: x[0] in [y["name"] for y in m["modes"]])],
+        features=[(f, d, n(lambda m: f in [y[0] for y in m["features"]])) for f, d in BD.FEATURES if n(lambda m: f in [y[0] for y in m["features"]])])
+    return dict(sheets=sheets, statuses=D["statuses"], links={}, roster=BF["fields"], model=BF, cards=cards, filter=filt), problems
 
 
 # ---------- the map ----------
@@ -399,8 +442,9 @@ def sheet(m, M, nav):
     # ---- the stage: the map beside "On this map" and "Found here"
     floors = m["floors"]; drawn = [floor_svg(m, fi, f) for fi, f in enumerate(floors)]
     L.append('<section class="bf-stage" id="map" aria-label="The map">')
-    L.append('<div class="bf-mapcol">')
-    zoom = '<label class="bf-zoom"><input class="bf-z" type="checkbox">%s</label>' % ZOOM
+    # the map column knows each floor's columns (--c1, --c2 ...): css/battlefield-sheet.css shows Zoom wherever the shown floor's letters are not drawn
+    L.append('<div class="bf-mapcol" style="%s">' % ";".join("--c%d:%d" % (fi + 1, f["w"]) for fi, f in enumerate(floors)))
+    zoom = '<span class="bf-zoomer"><label class="bf-zoom"><input class="bf-z" type="checkbox">%s</label></span>' % ZOOM
     note = lambda f: '<i>%s</i>' % E(" \u00b7 ".join(f["notes"])) if f["notes"] else ""
     if len(floors) > 1:
         L.append('<div class="bf-tabs"><div class="bf-tabset" role="radiogroup" aria-label="Floor">')
@@ -479,6 +523,143 @@ def sheet(m, M, nav):
     return "\n".join(L) + "\n"
 
 
+# ---------- battlefields.html ----------
+def mini_svg(m, fi, f):
+    """One floor, small, for the index's spotlight: the sheet's own tiles (every panel, the ground at a height, the sealed border), with no marks, no areas and no id."""
+    slots, full, inset, order, marks, border = floor_parts(m, fi, f)
+    path = lambda s, cells, size, name: '<path class="t %s" fill="%s" stroke="%s" d="%s"><title>%s</title></path>' % (slots[s]["cls"], slots[s]["colour"], slots[s]["colour"], tiles(cells, size), E(name))
+    L = ['<svg class="bfi-svg" viewBox="-1 -1 %d %d" role="img" aria-label="%s, %d by %d panels" preserveAspectRatio="xMidYMid meet">' % (f["w"] * U + 2, f["h"] * U + 2, A(f["label"]), f["w"], f["h"]),
+         '<g transform="translate(1.5 1.5)">', *[path(s, full[s], 9, slots[s]["name"]) for s in order if s in full], '</g>']
+    small = []
+    for s in order:
+        for lv, cells in sorted(slots[s].get("on", {}).items()): small.append(path(s, cells, 6, "%s, on %s" % (slots[s]["name"], level_name(lv)[0].lower() + level_name(lv)[1:])))
+    if small: L += ['<g transform="translate(3 3)">', *small, '</g>']
+    if border: L.append('<path class="bfi-edge" d="%s"><title>Sealed: the map ends here</title></path>' % border)
+    L.append('</svg>')
+    return "".join(L)
+
+count_words = lambda n: "%d battlefield%s" % (n, "" if n == 1 else "s")
+def floors_text(n): return "%d floor%s" % (n, "" if n == 1 else "s")
+
+def page(M, nav):
+    """battlefields.html, whole: the Champions page's frame as the other indexes have it. One card a roster line, in release order then
+    A to Z; a finished battlefield also has a spotlight panel, a planned one is a placeholder card."""
+    I, R, F, CHEV = M["sheets"], M["cards"], M["filter"], SS.CHEV
+    def pill(k, v, label, n, color, gone=False, tip=""):
+        # gone: only planned battlefields have it. Written [hidden]; js/entity-index.js shows it while Finished only is off
+        return ('<button class="filter-pill" type="button" data-k="%s" data-v="%s" aria-pressed="false" aria-label="%s, %s"%s style="--tc:%s"%s><span class="pill-label">%s</span>'
+                '<span class="pill-n" aria-hidden="true">%d</span></button>') % (k, A(v), A(label), count_words(n), ' title="%s"' % A(tip) if tip else "", color, " hidden" if gone else "", E(label), n)
+    def sec(key, label, body, match="any"):
+        # data-match tells js/entity-index.js how the group filters; the card attribute that holds its values is the group's own name (data-uni, data-mode, data-feat)
+        return ('<div class="filter-sec is-open" data-sec="%s" data-match="%s"><button class="fold-head" type="button" aria-expanded="true">%s<span class="fold-label">%s</span><span class="fold-active"></span></button>\n'
+                '<div class="filter-sec-body">%s</div></div>') % (key, match, CHEV, label, body)
+    pills = lambda items: '<div class="filter-pills">%s</div>' % "".join(items)
+    rail = [sec("uni", "Universes", pills(pill("uni", u, t, n, c, not n) for u, t, c, n in F["universes"]))]
+    if F["modes"]: rail.append(sec("mode", FOUGHT, pills(pill("mode", x, x, n, c) for x, c, n in F["modes"])))
+    if F["features"]: rail.append(sec("feat", "Features", pills(pill("feat", f, f, n, SECTION, tip=d) for f, d, n in F["features"]), match="all"))
+
+    def uni_mark(m):
+        if m["emblem"]: return '<span class="card-uni" aria-hidden="true" title="%s" style="--uc:%s"><img loading="lazy" decoding="async" alt="" src="%s"></span>' % (A(m["universe_title"]), m["universe_color"], A(m["emblem"]))
+        return '<span class="card-uni is-letter" aria-hidden="true" title="%s" style="--uc:%s">%s</span>' % (A(m["universe_title"]), m["universe_color"], E(SS.letter(m["universe_title"])))
+    def size(m): return "%s \u00b7 %s" % (m["size_text"], floors_text(len(m["floors"])))
+    def spoken(m): return "%s, %s universe, %d by %d, %s" % (m["name"], m["universe_title"], m["size"][0], m["size"][1], floors_text(len(m["floors"])))
+    def card(m):
+        # a picture with no credit is not shown (and never asked for): a lettered tile in the universe's colour
+        pic = ('<div class="champion-image"><img alt="" src="%s"%s></div>' % (A(m["art"]), ' style="object-position:%s"' % A(m["focus"]) if m["focus"] else "") if m["shown"]
+               else '<div class="champion-image it-tile"><span aria-hidden="true">%s</span></div>' % E(m["letters"]))
+        return ('<div class="card-cell" style="--accent:%s" data-id="%s" data-name="%s" data-found="%s" data-backdrop="%s" data-uni="%s" data-mode="%s" data-feat="%s">'
+                '<a class="champion-card" href="%s" aria-label="%s" style="--accent:%s">%s<div class="champion-overlay"></div>%s'
+                '<div class="champion-name"><span class="nm-main">%s</span><span class="nm-sub bfi-size">%s</span></div><div class="accent-bar"></div></a></div>'
+                ) % (m["universe_color"], A(m["id"]), A(m["name"]), A("|".join(r["name"] for r in m["found"])), A(m["index_backdrop"]), A(m["universe"]), A("|".join(x["name"] for x in m["modes"])),
+                     A("|".join(f for f, _ in m["features"])), A(m["href"]), A(spoken(m)), m["universe_color"], pic, uni_mark(m), E(m["name"]), E(size(m)))
+    def placeholder(r):
+        # a planned battlefield: not a link, not a Tab stop, no spotlight panel. It has a universe, so that group can find it
+        return ('<div class="card-cell is-ph" style="--accent:%s" data-id="%s" data-name="%s" data-uni="%s"><div class="champion-card is-placeholder" style="--accent:%s">'
+                '<div class="champion-image it-tile"><span aria-hidden="true">%s</span></div><div class="champion-overlay"></div>%s'
+                '<div class="champion-name"><span class="nm-main">%s</span>%s<span class="sr-only">%s</span></div></div></div>'
+                ) % (PH_ACCENT, A(r["id"]), A(r["name"]), A(r["universe"]), PH_ACCENT, E(r["letters"]), uni_mark(r), E(r["name"]), "" if r["dated"] else '<span class="nm-sub bfi-size">%s</span>' % NO_DATE, PLANNED)
+    def panel(m, first):
+        mark = '<img alt="" src="%s">' % A(m["emblem"]) if m["emblem"] else '<span class="sp-uni-l" aria-hidden="true">%s</span>' % E(SS.letter(m["universe_title"]))
+        rel = m["release"]
+        badges = '<span class="sp-badge sp-uni" style="--uc:%s">%s%s</span><span class="sp-badge sp-release%s"%s>%s</span>' % (
+            m["universe_color"], mark, E(m["universe_title"]), " is-upcoming" if rel["upcoming"] else "", ' title="%s"' % A(rel["date"]) if rel["date"] else "", E(rel["text"]))
+        art = ('<div class="sp-art"><img src="%s" alt="%s"%s%s><p class="sp-credit">%s</p></div>' % (A(m["art"]), A(m["name"]), ' style="object-position:%s"' % A(m["focus"]) if m["focus"] else "",
+               "" if first else ' loading="lazy"', m["credit"].replace("cs-uncredited", "sp-uncredited")) if m["shown"]
+               else '<div class="sp-art it-tile"><span class="it-tile-l" aria-hidden="true">%s</span><p class="sp-credit"><span class="cr-none it-nopic">%s</span></p></div>' % (E(m["letters"]), NO_PICTURE))
+        L = ['<i class="sp-at" id="%s" hidden></i>' % A(m["id"]),
+             '<article class="sp-panel%s" data-id="%s" style="--ac:%s">' % (" is-first" if first else "", A(m["id"]), m["accent"]), art,
+             '<button type="button" class="sp-close" aria-label="Close the spotlight">\u00d7</button>', '<p class="sp-hint">%s</p>' % HINT, '<div class="sp-body">',
+             '<h2 class="sp-name" tabindex="-1"><span class="nm-main">%s</span></h2>' % E(m["name"]), '<p class="sp-real">%s</p>' % E(m["place"]), '<div class="sp-badges">%s</div>' % badges,
+             '<div class="sp-actions"><a class="sp-open" href="%s">Open sheet <span aria-hidden="true">\u2192</span></a></div>' % A(m["href"]),
+             '<p class="sp-tagline">%s%s</p>' % (E(m["tagline"]), "" if m["tagline"][-1:] in ".!?\u2026" else ".")]
+        # the map: each floor small, with no letters (the sheet has them); its label under it
+        L.append('<div class="sp-sec"><h3 class="sp-h">Map</h3><div class="bfi-maps">%s</div></div>' % "".join(
+            '<figure class="bfi-map">%s<figcaption>%s</figcaption></figure>' % (mini_svg(m, fi, f), E(f["label"])) for fi, f in enumerate(m["floors"])))
+        if m["modes"]:
+            L.append('<div class="sp-sec"><h3 class="sp-h">%s</h3><div class="en-modes">%s</div></div>' % (FOUGHT, "".join(
+                '<a class="en-mode" style="--mc:%s" href="%s" aria-label="%s">%s</a>' % (x["color"], A(x["href"]), A(MODE_LABEL % x["name"]), E(x["name"])) for x in m["modes"])))
+        if m["found"]:      # items, then enemies, each with its spawn text; a row is a link when the thing has a sheet
+            rows = []
+            for r in m["found"]:
+                icon = '<img src="%s" alt="" loading="lazy">' % A(r["art"]) if r["shown"] else '<span class="bfi-noimg" aria-hidden="true">%s</span>' % E(r["letters"])
+                inner = '%s<span class="si-by-t"><b>%s</b><i>%s \u00b7 %s</i></span>' % (icon, E(r["name"]), r["what"], E(r["spawn"]))
+                cls = "si-by bfi-found is-%s" % r["what"].lower()
+                rows.append('<a class="%s" href="%s">%s<span class="si-by-go" aria-hidden="true">\u2192</span></a>' % (cls, A(r["href"]), inner) if r["href"] else '<div class="%s">%s</div>' % (cls, inner))
+            L.append('<div class="sp-sec"><h3 class="sp-h">Found here</h3><div class="it-rows">%s</div></div>' % "".join(rows))
+        L.append('<div class="sp-sec"><h3 class="sp-h">Layout</h3><dl class="si-stats">%s</dl></div>' % "".join('<div><dt>%s</dt><dd>%s</dd></div>' % (E(k), E(v)) for k, v in m["numbers"]))
+        if m["features"]:
+            L.append('<div class="sp-sec"><h3 class="sp-h">Features</h3><div class="sp-links">%s</div></div>' % "".join('<span class="sp-link" style="--tc:%s" title="%s">%s</span>' % (SECTION, A(d), E(f)) for f, d in m["features"]))
+        t = m["theme"]
+        if t:   # the sheet's Theme box, as a remote for the Archive's player (js/theme-box.js). Without JavaScript: the title and the credit, no button
+            L.append('<div class="sp-sec"><h3 class="sp-h">Theme</h3><div class="cs-theme bfi-theme" data-track="%s"><button class="cs-theme-btn" type="button" aria-label="%s" hidden>'
+                     '<svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>'
+                     '<div class="cs-theme-meta"><div class="cs-theme-title">%s</div>%s%s<div class="cs-theme-note"></div></div></div></div>'
+                     % (A(t["id"]), A(THEME_HINT % t["title"]), E(t["title"]), '<div class="cs-theme-og">Original: \u201c%s\u201d</div>' % E(t["original"]) if t["original"] else "",
+                        '<div class="cs-theme-by">%s</div>' % E(t["by"]) if t["by"] else ""))
+        return "\n".join(L + ['</div>', '</article>'])
+
+    L = ['<!DOCTYPE html>', '<html lang="en">', '<head>', '<meta charset="UTF-8">', '<meta name="viewport" content="width=device-width, initial-scale=1.0">',
+         '<title>Battlefields \u2014 Champions Ultimate Edition</title>',
+         '<link rel="preconnect" href="https://fonts.googleapis.com">', '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>', '<link href="%s" rel="stylesheet">' % SS.FONTS]
+    L += ['<link rel="stylesheet" href="%s">' % c for c in INDEX_STYLES]
+    L += ['</head>', '<body class="entity-index battlefields-index">',
+          '<!-- Written by tools/site/sync_battlefields.py from %s and %s/*.js, in release order then A to Z. Edit the data, not this page. -->' % (ROSTER, BD.DIR),
+          sync_site_bar.bar(nav, "battlefields", INDEX),
+          '<header class="page-header"><div class="header-inner">',
+          '<nav class="crumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span class="crumb-sep" aria-hidden="true">/</span><span aria-current="page">Battlefields</span></nav>',
+          '<div class="title-row"><h1 class="page-title">Battlefields</h1><p class="page-subtitle">%s</p></div>' % E(SUBTITLE), '</div></header>',
+          '<div class="toolbar" id="toolbar"><div class="toolbar-inner">',
+          '<div class="search-wrap"><svg class="search-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>'
+          '<input type="search" id="search" class="search-input" placeholder="Search by name, item or enemy\u2026" autocomplete="off" aria-label="Search battlefields by name, item or enemy"></div>',
+          '<button type="button" class="toolbar-btn filters-btn" id="filter-toggle" aria-expanded="false" aria-controls="filter-panel">Filters<span class="count-pill" id="filter-count" hidden></span></button>',
+          # the Champions page's switch, in its words; on at first. js/entity-index.js keeps its state (the address, then what the reader last chose)
+          '<button type="button" class="toolbar-btn finished-toggle on" id="finished-toggle" aria-pressed="true" title="%s"><span class="dot" aria-hidden="true"></span>Finished<span class="lg"> only</span></button>' % A(SWITCH_TITLE),
+          '<span class="toolbar-spacer"></span>',
+          # the finished battlefields of all there are: what the page shows as it loads, and without JavaScript
+          '<div class="count-badge"><span class="num" id="count">%d</span> / <span id="total">%d</span><span class="lg"> battlefields</span></div>' % (len(I), len(R)),
+          '</div></div>',
+          '<div class="roster-layout" id="roster-layout" data-entity="battlefields" data-noun="battlefield" data-nouns="battlefields">',
+          '<aside class="filter-rail" id="filter-panel" aria-labelledby="filters-title">',
+          '<div class="rail-head"><h2 class="rail-title" id="filters-title">Filters</h2><button type="button" class="rail-clear" id="clear-filters">Clear all</button>'
+          '<button type="button" class="sheet-close" id="filter-close" aria-label="Close filters">\u00d7</button></div>',
+          '<input type="search" class="filter-find" id="filter-find" placeholder="Find a filter\u2026" autocomplete="off" aria-label="Find a universe, mode or feature">',
+          '<p class="filter-find-none" id="filter-find-none" hidden>No universes, modes or features match.</p>',
+          '<div class="filter-groups">', *rail, '</div>', '</aside>',
+          '<main class="roster-main" id="main" tabindex="-1">', '<h2 class="sr-only">All battlefields, in release order</h2>',
+          '<noscript><p class="noscript-note">%s</p></noscript>' % E(NOJS),
+          '<div class="active-chips" id="active-chips"></div>',
+          # the search looks in the cards' data-name and data-found (the items and enemies found there)
+          '<div class="roster-body"><div class="flat-grid card-grid" id="flat-grid" data-search="name found">', *[placeholder(r) if r.get("planned") else card(r) for r in R], '</div></div>',
+          '<div class="no-results" id="no-results" hidden><strong>No battlefields match</strong>Try removing a filter or clearing the search.'
+          '<button type="button" class="no-results-clear" id="clear-everything">Clear search and filters</button></div>',
+          '</main>',
+          '<aside class="spotlight-col is-sheet" id="spotlight" aria-label="Battlefield spotlight" style="--ac:%s">' % (I[0]["accent"] if I else SECTION),
+          *[panel(m, i == 0) for i, m in enumerate(I)], '</aside>', '</div>',
+          '<div class="scrim" id="scrim" hidden></div>', '<div class="sr-only" id="battlefields-status" role="status"></div>',
+          *['<script src="%s"></script>' % x for x in INDEX_SCRIPTS], '</body>', '</html>']
+    return "\n".join(L) + "\n"
+
+
 def main():
     args = sys.argv[1:]
     if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8")
@@ -490,11 +671,12 @@ def main():
     if only:
         for x in only:
             if x not in [m["id"] for m in M["sheets"]]: problems.append("--only: no finished battlefield '%s'" % x)
-    for rel in sorted(set(STYLES + SCRIPTS)):
+    for rel in sorted(set(STYLES + SCRIPTS + INDEX_STYLES + INDEX_SCRIPTS)):
         if not (root / rel).is_file(): problems.append(rel + " doesn't exist")
     print("sync_battlefields \u00b7 %s\n%d battlefields in the roster, %d finished \u00b7 %d floors, %d obstacles, %d lines" % (root, len(M["roster"]), len(M["sheets"]),
           sum(len(m["floors"]) for m in M["sheets"]), sum(len(m["obstacles"]) for m in M["sheets"]), sum(len(o["lines"]) for m in M["sheets"] for o in m["obstacles"]) + sum(len(r["lines"]) for m in M["sheets"] for r in m["rules"])))
     targets = [(m["href"], sheet(m, M, nav)) for m in M["sheets"] if not only or m["id"] in only] if not problems else []
+    if not problems and not only: targets.append((INDEX, page(M, nav)))      # the index, after the sheets; --only leaves it alone
     changes = []
     for rel, text_ in targets:
         if "\r" in text_ or text_.count("</html>") != 1 or not text_.rstrip().endswith("</html>"): problems.append(rel + ": would not be written whole")
@@ -504,7 +686,7 @@ def main():
     if hidden: print("Pictures with no entry in data/image-credits.js (not shown): " + ", ".join(hidden))
     if problems:
         print("PROBLEMS (nothing written):"); [print("  \u00b7 " + p) for p in problems]; sys.exit(2)
-    if not changes: print("%s in step with the data: 0 files changed." % ("Every sheet asked for is" if only else "Every battlefield sheet is")); return
+    if not changes: print("%s in step with the data: 0 files changed." % ("Every sheet asked for is" if only else "Every battlefield sheet and %s are" % INDEX)); return
     if "--apply" not in args:
         [print("  %s%s" % (c[0], " (new)" if c[1] is None else "")) for c in changes]
         print("%d files would change. Run again with --apply to write them." % len(changes)); sys.exit(1)

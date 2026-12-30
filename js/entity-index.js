@@ -1,9 +1,10 @@
 /* =====================================================================
    entity-index.js — an index of sheets: search, filters, pressing a card (2026-12-23)
-   Shared by summons.html, items.html and enemies.html.
-   Plans: Project docs claude/summons-pages-plan.md, claude/items-pages-plan.md and claude/enemies-pages-plan.md.
+   Shared by summons.html, items.html, enemies.html and battlefields.html.
+   Plans: Project docs claude/summons-pages-plan.md, claude/items-pages-plan.md, claude/enemies-pages-plan.md and
+   claude/battlefields-pages-plan.md.
 
-   The page is written whole by its script (tools/site/sync_summons.py, sync_items.py, sync_enemies.py): every card,
+   The page is written whole by its script (tools/site/sync_summons.py, sync_items.py, sync_enemies.py, sync_battlefields.py): every card,
    pill, count and spotlight panel is in the HTML, and this script reads them from there (it loads
    no data). Without it every card is a link to its sheet.
 
@@ -17,9 +18,9 @@
                                               (when left out: the group's own name, data-role)
      .card-cell       data-id, data-name, the attributes above, and data-champion or data-backdrop for a backdrop (below)
      #spotlight       aria-label              its name; the selected entry's name is added to it
-   and, only on a page that lists planned entries beside the finished ones (enemies.html):
+   and, only on a page that lists planned entries beside the finished ones (enemies.html, battlefields.html):
      .card-cell.is-ph                         a planned entry's card: no link in it and no spotlight panel. It is never
-                                              selected, and carries only the attributes it has (a name, a role, a universe)
+                                              selected, and carries only the attributes it has (a name, a universe; an enemy's role)
      #finished-toggle                         the "Finished only" switch (a button, aria-pressed, class "on")
      .filter-pill[hidden]                     a pill only planned entries have: shown while the switch is off
 
@@ -37,10 +38,12 @@
               Kept as the Champions page keeps its own: ?fin=0 in the address while it is off, and the last choice in
               localStorage ('cue-<entity>'); the address wins when it says.
    Backdrop   the selected card's data-champion: that Champion's own backdrop (as their sheet shows);
-              or its data-backdrop: that universe's backdrop (an item's home universe); else Multiversal.
+              or its data-backdrop: that universe's backdrop (an item's home universe), or, when it is a path, a
+              picture of the entry's own (a battlefield that has one); else Multiversal.
               Both are things lore/archive-ambience.js already reads from a page's entry (`champion`, and
               `backdrop`, the per-page override of lore/data/ambience.js). The page's universe is never
-              changed, so the music is Multiversal's throughout: these pages have no themes.
+              changed, so the music is Multiversal's throughout: these pages have no themes (a battlefield's Theme
+              box in its spotlight is js/theme-box.js's: a press plays that track, and nothing here knows of it).
    ===================================================================== */
 (function () {
   'use strict';

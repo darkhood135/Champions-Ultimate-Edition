@@ -1,8 +1,9 @@
 """
-test_battlefields.py - the battlefield sheets in a real browser (2026-12-29, battlefields pages rework, part 3)
-Plan: Project doc claude/battlefields-pages-plan.md ("Tests", "Browser"). battlefields.html gets its half in part 4 (--pages).
+test_battlefields.py - the battlefield sheets and battlefields.html in a real browser (2026-12-29, battlefields pages rework, parts 3 and 4)
+Plan: Project doc claude/battlefields-pages-plan.md ("Tests", "Browser"). The sheets' groups are listed here; the index's (--pages index)
+are listed above index_tests(), further down.
 
-  python test_battlefields.py [--root SITE] [--fonts DIR] [--only layout,music] [--pages sheets]
+  python test_battlefields.py [--root SITE] [--fonts DIR] [--only layout,music] [--pages sheets|index] (both when left out)
 
 Needs Playwright (see tools/roster/README.md). Serves the site with tools/p4/range_server.py. It borrows
 test_link_pages.py's helpers, roster a11y.py's contrast pass and sync_battlefields.py's model. Whether a sheet says what
@@ -31,9 +32,11 @@ layout     all the sheets (and the made-up ones) at twelve widths from 2000 to 3
            by side from 900px); the header's picture, Fought in and Theme; Stage Rules in two columns from 1200px; the
            cards in columns of 400px (four at most, one on a phone), none split; About this place; only what the
            battlefield has; the end clear of the music pill and the credit button
-map        every floor of every sheet at ten widths: the marks (letters, numbers, A, B, !, + and -) are drawn only
+map        every floor of every sheet at twelve widths: the marks (letters, numbers, A, B, !, + and -) are drawn only
            when a letter is 10px or more, which is a panel of 23px; each mark's middle is on a tile of its own kind;
-           on a phone Zoom draws the map at 23px a panel inside a sideways scroll and the page still does not scroll
+           the Zoom button is there on exactly the floors whose letters are not drawn, at any width (a phone, and a
+           mid-width window such as The Backrooms at 1366px); it draws the map at 23px a panel inside a sideways
+           scroll and the page still does not scroll
 files      no request to the site fails, no page error; every picture shown loads, and a picture with no credit is
            never asked for; each sheet shows its own backdrop when it has one, else its universe's, credited
 contrast   text against the real pixels behind it (roster a11y.py's method): every sheet top to bottom at 2000, 1100
@@ -65,14 +68,15 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parent / 'roster'))
 sys.dont_write_bytecode = True
 import phase1_common as C, a11y as A, sync_battlefields as SB, sync_site_bar
-import test_link_pages as L, sheet_tips
+import test_link_pages as L, sheet_tips, card_marks
 import numpy as np
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
 WIDTHS = [(2000, 1100), (1500, 900), (1280, 900), (1200, 900), (1199, 900), (1100, 900), (1000, 900), (900, 900), (899, 900), (640, 900), (390, 844), (320, 568)]
-MAP_WIDTHS = [(2000, 1100), (1500, 900), (1200, 900), (1199, 900), (1100, 900), (900, 900), (899, 900), (640, 900), (390, 844), (320, 568)]
-PHONE = 900                      # under this: Zoom, folded cards, Fought in and Theme in About this place (css/battlefield-sheet.css)
+MAP_WIDTHS = [(2000, 1100), (1500, 900), (1366, 768), (1280, 900), (1200, 900), (1199, 900), (1100, 900), (900, 900), (899, 900), (640, 900), (390, 844), (320, 568)]
+PHONE = 900                      # under this: folded cards, Fought in and Theme in About this place (css/battlefield-sheet.css). Zoom is by the map, not by the window:
+                                 # the button is there wherever the shown floor's letters are not drawn (its box is narrower than 23px a column), at any width (part 4)
 BESIDE = 1200                    # from this: the 400px column beside the map, Stage Rules and About this place in two columns
 LETTER, PANEL, MAX_PANEL = 10, 23, 38
 WORDS = "() => document.querySelector('main').textContent.replace(/\\s+/g, ' ').trim()"
@@ -251,18 +255,471 @@ def marks_contrast(pg, dpr=1):
     pg.evaluate(SCROLL_MAP, 0)
     return total, [done.get(i, (0.0, '?', '?', 'never in view')) for i in range(total)]
 
+# ====================================================================================================================
+# battlefields.html, the index (part 4, 2026-12-29): --pages index. What only a browser can tell; whether the page says what the
+# data says, card for card and tile for tile, is tools/roster/check_roster.js's job (section 7j).
+#
+# links     every link on the page leads somewhere; one card a roster line, in release order then A to Z; the finished
+#           ones link to their sheets
+# nojs      every card is shown, the finished ones are links and the planned ones are not; one line says so; the count
+#           is right; no search, filters, switch or spotlight; nothing planned is drawn before the script has run
+# layout    twelve widths from 2000 to 320px, with Finished only on and off (and the made-up index at four): nothing
+#           wider than the window, every card whole and as tall as the next, the rail or the drawer, the spotlight's
+#           width, the toolbar, the end clear of the music pill; card_marks.py at every width from 320 to 999px; 40px
+#           targets on phones; a spotlight's small maps inside it
+# files     no failed request or error; the backdrop is Multiversal's, and a selected battlefield's own or its
+#           universe's while it is selected; a picture with no credit is never asked for (the made-up index)
+# contrast  text against the real pixels at 2000, 1100 and 390px: nothing selected, the placeholders, each battlefield
+#           selected (the spotlight top and end), the filters open, a pill pressed, no results, the made-up index, no JavaScript
+# keys      headings, names; a placeholder holds nothing that can be pressed or focused, with the switch on and off;
+#           the switch, a card, the drawer and the phone's sheet by keyboard
+# filters   the page as it opens; with the switch on and off: every pill's count, every pill alone and every pair (the
+#           cards left, and every other pill's count), on the real page and the made-up one; a pill only planned
+#           battlefields have; the switch in the address and in localStorage; search by name, item and enemy; Clear all
+# select    pressing a card shows its panel and never scrolls the page; a second press, x and Esc clear it; a
+#           placeholder cannot be pressed; the address with a battlefield's id; the bottom sheet under 1000px
+# music     off: nothing plays, with presses, the switch, filters and keys. The Theme box in the spotlight: a press
+#           plays the battlefield's own track, a second press pauses it, and selecting another battlefield changes the
+#           backdrop and never the track
+IP = 'battlefields.html'
+IWIDTHS = [(2000, 1100), (1500, 900), (1499, 900), (1280, 900), (1279, 900), (1100, 900), (1000, 900), (999, 900), (640, 900), (390, 844), (346, 700), (320, 568)]
+TWO_UNDER = 347                  # css/entity-index.css: two cards a row at 346px and under
+IGROUPS = [('uni', False), ('mode', False), ('feat', True)]          # (group, a card needs all of the pressed pills)
+ICARD = '.card-cell[data-id="%s"] a'
+IPANEL = "id => { const p = document.querySelector('.sp-panel[data-id=\"' + id + '\"]'); return !!p && getComputedStyle(p).display !== 'none' && getComputedStyle(document.getElementById('spotlight')).visibility !== 'hidden' && p.getClientRects().length > 0; }"
+ICTX = "() => { const c = ArchiveAmbience.context(location.href); return [c.universe, c.backdrop && c.backdrop.src, !!(c.backdrop && c.backdrop.credit)]; }"
+ISNAP = """() => ({ shown: [...document.querySelectorAll('#flat-grid .card-cell')].filter(c => !c.hidden).map(c => c.dataset.id),
+  drawn: [...document.querySelectorAll('#flat-grid .card-cell')].filter(c => c.getClientRects().length).map(c => c.dataset.id), count: document.getElementById('count').textContent, total: document.getElementById('total').textContent,
+  pills: [...document.querySelectorAll('.filter-pill')].map(b => [b.dataset.k, b.dataset.v, b.hidden, b.querySelector('.pill-n').textContent, b.getAttribute('aria-pressed') === 'true']),
+  none: !document.getElementById('no-results').hidden, fin: document.getElementById('finished-toggle').getAttribute('aria-pressed') === 'true', all: document.getElementById('roster-layout').hasAttribute('data-all'), search: location.search,
+  sel: [...document.querySelectorAll('#flat-grid a[aria-pressed="true"]')].map(a => a.closest('.card-cell').dataset.id), hash: location.hash, y: Math.round(scrollY) })"""
+ICLICKS = "ps => ps.forEach(([k, v]) => [...document.querySelectorAll('.filter-pill')].find(b => b.dataset.k === k && b.dataset.v === v).click())"
+ILAY = """() => {
+  const W = document.documentElement.clientWidth, vis = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden', q = s => document.querySelector(s), box = e => e.getBoundingClientRect();
+  const over = [...document.querySelectorAll('.page-header *, .toolbar *, .roster-main *, .site-bar *, #spotlight *')].filter(e => !e.ownerSVGElement && vis(e)).filter(e => { const r = box(e); return r.right > W + 0.5 || r.left < -0.5; }).map(e => e.className || e.tagName);
+  const cells = [...document.querySelectorAll('#flat-grid .card-cell')].filter(vis), lefts = [...new Set(cells.map(c => Math.round(box(c).left)))], tops = cells.map(c => Math.round(box(c).top));
+  const clash = cells.filter(c => { const n = box(c.querySelector('.champion-name')), u = box(c.querySelector('.card-uni')), k = box(c), m = c.querySelector('.nm-main');
+    return u.bottom > n.top + 0.5 || u.left < k.left - 0.5 || n.left < k.left - 0.5 || n.right > k.right + 0.5 || m.scrollWidth > m.clientWidth + 1 || c.querySelector('.role-badge')
+      || [...c.querySelectorAll('.nm-main, .nm-sub')].some(s => vis(s) && (box(s).bottom > k.bottom + 0.5 || box(s).left < k.left - 0.5 || box(s).right > k.right + 0.5 || s.scrollWidth > s.clientWidth + 1)); }).map(c => c.dataset.id);
+  const tall = new Set(cells.map(c => Math.round(box(c).height))).size, tile = cells.filter(c => c.querySelector('.it-tile')).every(c => box(c.querySelector('.it-tile span')).bottom <= box(c.querySelector('.champion-name')).top + 1);
+  const rail = q('#filter-panel'), sp = q('#spotlight'), nav = [...document.querySelectorAll('.site-nav a')].filter(vis).map(e => Math.round(box(e).top));
+  const rows = {}; [...q('.toolbar-inner').children].filter(vis).forEach(e => { const y = Math.round((box(e).top + box(e).height / 2) / 4); (rows[y] = rows[y] || []).push(e.id || e.className.split(' ')[0]); });
+  const first = { spW: Math.round(box(sp).width), spVis: vis(sp) && box(sp).top < innerHeight, railVis: vis(rail) && box(rail).left >= 0 && box(rail).right <= W, railW: Math.round(box(rail).width), filtersBtn: vis(q('#filter-toggle')),
+    tb: Object.keys(rows).length, pageH: document.documentElement.scrollHeight, lg: vis(q('#finished-toggle .lg')), count: q('.count-badge').textContent.replace(/\\s+/g, ' ').trim() };
+  window.scrollTo(0, 1e6);
+  const last = Math.max(...cells.map(c => box(c).bottom)), pill = box(q('.axm-pill')), cr = box(q('.axa-credit'));
+  const out = { sw: document.documentElement.scrollWidth - W, over, ids: cells.map(c => c.dataset.id), cols: lefts.length, inOrder: tops.every((t, i) => !i || t >= tops[i - 1]), clash, tall, tile, first, navRows: new Set(nav).size,
+    room: Math.min(pill.top, cr.top) - last, H: innerHeight };
+  window.scrollTo(0, 0); return out; }"""
+# the spotlight panel that is shown: its small maps inside it, its Theme box, and anything in it wider than it
+ISPOT = """() => { const p = [...document.querySelectorAll('.sp-panel')].find(e => getComputedStyle(e).display !== 'none'); if (!p) return null; const b = e => e.getBoundingClientRect(), r = b(p), vis = e => e.getClientRects().length > 0;
+  const maps = [...p.querySelectorAll('.bfi-svg')].map(s => { const x = b(s); return { w: Math.round(x.width), h: Math.round(x.height), inside: x.left >= r.left - 0.5 && x.right <= r.right + 0.5, paths: s.querySelectorAll('path.t').length, texts: s.querySelectorAll('text').length, name: s.getAttribute('aria-label'), cap: s.parentElement.querySelector('figcaption').textContent }; });
+  const out = [...p.querySelectorAll('.sp-body *')].filter(e => !e.ownerSVGElement && vis(e)).filter(e => b(e).right > r.right + 0.5 || b(e).left < r.left - 0.5 || (e.children.length === 0 && e.scrollWidth > e.clientWidth + 1)).map(e => e.className || e.tagName);
+  const t = p.querySelector('.cs-theme'), btn = t && t.querySelector('.cs-theme-btn');
+  return { id: p.dataset.id, maps, out, heads: [...p.querySelectorAll('.sp-h')].map(h => h.textContent), theme: t ? { track: t.dataset.track, btn: !!btn && vis(btn), name: btn && btn.getAttribute('aria-label'), playing: t.classList.contains('is-playing'), title: t.querySelector('.cs-theme-title').textContent, size: btn ? Math.round(Math.min(b(btn).width, b(btn).height)) : 0 } : null,
+    found: [...p.querySelectorAll('.bfi-found')].map(e => [e.tagName, e.getAttribute('href') || '', e.querySelector('b').textContent]), modes: p.querySelectorAll('.en-mode').length, nums: p.querySelectorAll('.si-stats > div').length }; }"""
+
+
+def made_index(root, nav):
+    """An index no roster needs yet, from a changed copy of the data: three of the planned battlefields finished, each a copy of a real
+    one's file under its own slug, so that the filters have more to tell apart and a universe only planned battlefields had gets its pill.
+    One has no credited picture and a tagline that ends with its own mark; one keeps a backdrop of its own. Served, never written.
+    Returns (model, html, problems)."""
+    raw = read_raw(root); data = raw['data']; tmp = stage(root)
+    try:
+        M0, bad = SB.build(tmp)
+        if bad: return None, '', bad
+        done = [m['id'] for m in M0['sheets']]; planned = [c for c in M0['cards'] if c.get('planned') and c.get('dated')][:3]
+        if len(planned) < 3 or not done: return None, '', ['the made-up index needs three planned battlefields with a release and a finished one']
+        ro = tmp / SB.ROSTER; text = ro.read_text(encoding='utf-8')
+        for i, c in enumerate(planned):
+            d = copy.deepcopy(data[done[i % len(done)]]); d['slug'] = c['id']
+            if i == 0: d['art'] = 'images/battlefields/%s.jpg' % c['id']; (tmp / d['art']).touch(); d.pop('backdrop', None); d['tagline'] = 'A made-up place!'; d['modes'] = d['modes'][:1]      # no credit: a lettered tile, "No picture yet"
+            if i == 1: d['modes'] = [m[0] for m in SB.BD.MODES if m[0] not in d['modes']][:2] or d['modes']
+            (tmp / 'data/battlefields' / (c['id'] + '.js')).write_text("window.BATTLEFIELD_DATA = window.BATTLEFIELD_DATA || {};\nwindow.BATTLEFIELD_DATA['%s'] = %s;\n" % (c['id'], json.dumps(d, ensure_ascii=False, indent=1)), encoding='utf-8')
+            text, n = re.subn(r"(\{ slug: '%s',[^\n]*) \}(,?)\n" % re.escape(c['id']), lambda m: m.group(1) + ', finished: true }' + m.group(2) + '\n', text, count=1)
+            if not n: return None, '', ['the made-up index could not mark %s finished in the roster' % c['id']]
+        ro.write_text(text, encoding='utf-8')
+        V, bad = SB.build(tmp)
+        return (V, SB.page(V, nav), bad) if not bad else (None, '', bad)
+    finally: shutil.rmtree(tmp, ignore_errors=True)
+
+
+def index_tests(R, S, a, root, M, nav, context, want):
+    I, ROS, F = M['sheets'], M['cards'], M['filter']
+    ids = [m['id'] for m in I]; N, T = len(I), len(ROS); by_id = {m['id']: m for m in I}; first = I[0]
+    order = [c['id'] for c in ROS]; planned = [c for c in ROS if c.get('planned')]
+    html = (root / IP).read_text(encoding='utf-8')
+    V, vhtml, bad = made_index(root, nav)
+    R.check(V is not None and not bad and len(V['sheets']) == N + 3, 'The made-up index builds from a changed copy of the data: %d finished battlefields of %d (%s)' % (len(V['sheets']) if V else 0, T, ', '.join(m['name'] for m in (V['sheets'] if V else []) if m['id'] not in by_id)), bad[:4])
+    if V is None: return
+    plural = lambda n, w='battlefield': '%d %s%s' % (n, w, '' if n == 1 else 's')
+    BDROP = {}
+
+    def cards_of(Mx):
+        out = []
+        for c in Mx['cards']:
+            ph = bool(c.get('planned'))
+            v = dict(uni=[c['universe']], mode=[] if ph else [x['name'] for x in c['modes']], feat=[] if ph else [f for f, _ in c['features']])
+            out.append(dict(id=c['id'], ph=ph, v=v, text=(c['name'] + '\n' + ('' if ph else '|'.join(r['name'] for r in c['found']))).lower()))
+        return out
+    def passes(c, g, allof, st):
+        s = st.get(g) or set()
+        return True if not s else (s <= set(c['v'][g]) if allof else bool(s & set(c['v'][g])))
+    def left(cards, st, fin, q=''):                      # the cards a state leaves, in the page's order
+        return [c['id'] for c in cards if not (c['ph'] and fin) and q in c['text'] and all(passes(c, g, al, st) for g, al in IGROUPS)]
+    def leaves(cards, st, fin, k, v, q=''):              # what a pill says: the cards it would leave, given the others (an any-of group leaves its own pressed pills out)
+        n = 0
+        for c in cards:
+            if (c['ph'] and fin) or q not in c['text']: continue
+            if any(not passes(c, g, al, st) and (g != k or al) for g, al in IGROUPS): continue
+            n += v in c['v'][k]
+        return n
+    def there(cards, fin, k, v): return any(v in c['v'][k] for c in cards if not (c['ph'] and fin))
+    def pills_of(Mx):
+        Fx = Mx['filter']
+        return [('uni', u) for u, _, _, _ in Fx['universes']] + [('mode', x) for x, _, _ in Fx['modes']] + [('feat', f) for f, _, _ in Fx['features']]
+    def serve(pg, body):
+        def answer(r): r.fulfill(content_type='text/html; charset=utf-8', body=body)
+        pg.route(re.compile(r'.*/battlefields\.html(\?.*)?$'), answer)
+    def page(w, h, url=IP, body=None, **k):
+        c = context(w, h, has_touch=w < 700, **k); pg = c.new_page()
+        if body: serve(pg, body)
+        pg.goto(S.base + url); L.ready(pg); return c, pg
+    press = lambda pg, sid: (pg.click(ICARD % sid), pg.wait_for_timeout(150))
+    def open_rail(pg):
+        if pg.evaluate("() => !matchMedia('(min-width: 1500px)').matches && !document.getElementById('filter-panel').classList.contains('open')"): pg.click('#filter-toggle'); pg.wait_for_timeout(280)
+    c, pg = page(800, 600); BDROP.update(dict(pg.evaluate("() => ARCHIVE_AMBIENCE.universes.filter(u => u.backdrop).map(u => [u.id, u.backdrop])"))); c.close()
+    def backdrop_of(m): return m['index_backdrop'] if '/' in m['index_backdrop'] else BDROP.get(m['index_backdrop'] or 'multiversal')
+
+    if 'links' in want:
+        bad = []; hrefs = re.findall(r'<a [^>]*?href="([^"]+)"', html)
+        for h in hrefs:
+            if re.match(r'https?:', h): continue
+            u, _, frag = h.partition('#')
+            if u and not (root / u).is_file(): bad.append(h)
+            if frag and (' id="%s"' % frag) not in ((root / u).read_text(encoding='utf-8') if u else html): bad.append(h)
+        R.check(not bad and len(hrefs) > 20, 'Index links: all %d links on battlefields.html lead somewhere (a card and Open sheet to the sheet, a mode chip to its mode in The Catechism, a Found here row to the item\u2019s or the enemy\u2019s sheet)' % len(hrefs), bad[:6])
+        cards = re.findall(r'<a class="champion-card" href="([^"]+)"', html)
+        cells = re.findall(r'<div class="card-cell[^"]*" style="[^"]*" data-id="([^"]*)"', html)
+        by_release = [b['slug'] for b in sorted(M['roster'], key=lambda b: (0 if b['release'] else 1, SB.vkey(b['version']), SB.BD.az(b['name']), b['slug']))]
+        R.check(cards == [m['href'] for m in I] and cells == order == by_release,
+                'Index links: %d cards, one a roster line, by release then A to Z (a leading "The" ignored; one with no release last); the %d finished ones link to their sheets' % (T, N), cells[:4])
+
+    if 'nojs' in want:
+        on, off = context(1100, 900), context(1100, 900, java_script_enabled=False); x, y = on.new_page(), off.new_page(); x.goto(S.base + IP + '?fin=0'); y.goto(S.base + IP)
+        names = "() => [...document.querySelectorAll('#flat-grid .card-cell')].filter(c => c.getClientRects().length).map(c => c.querySelector('.champion-name').textContent.replace(/\\s+/g, ' ').trim() + ' > ' + (c.querySelector('a') ? c.querySelector('a').getAttribute('href') : 'no link'))"
+        yn = y.evaluate(names)
+        R.check(x.evaluate(names) == yn and len(yn) == T and sum(1 for n_ in yn if not n_.endswith('no link')) == N,
+                'Index, no JavaScript: all %d cards are shown, as with Finished only off; the %d finished ones are links to their sheets and the %d planned ones are not links' % (T, N, T - N), yn[:3])
+        R.check(y.is_visible('.noscript-note') and 'JavaScript' in y.inner_text('.noscript-note') and y.inner_text('.count-badge').replace('\u00a0', ' ').strip().startswith('%d / %d' % (N, T)),
+                'Index, no JavaScript: the page says so in one line, and the count reads %d / %d (the finished of all)' % (N, T), y.inner_text('.count-badge'))
+        R.check(not any(y.is_visible(s) for s in ('#search', '#filter-toggle', '#finished-toggle', '#filter-panel', '#spotlight', '.cs-theme-btn')), 'Index, no JavaScript: no search box, Filters button, Finished only switch, rail, spotlight or Theme button is shown')
+        with y.expect_navigation(): y.click(ICARD % ids[-1])
+        R.check(y.url.endswith(by_id[ids[-1]]['href']), 'Index, no JavaScript: a finished card opens its sheet', y.url)
+        y.goto(S.base + IP + '#' + ids[0]); R.check(not y.is_visible('#spotlight') and y.evaluate('scrollY') == 0, 'Index, no JavaScript: battlefields.html#%s shows the page as it is, at the top' % ids[0])
+        for w, h, want_cols in ((390, 844, 3), (320, 568, 2)):
+            y.set_viewport_size({'width': w, 'height': h}); y.goto(S.base + IP)
+            g = y.evaluate("() => ({ sw: document.documentElement.scrollWidth - innerWidth, cols: new Set([...document.querySelectorAll('.card-cell')].map(c => Math.round(c.getBoundingClientRect().left))).size })")
+            R.check(g['sw'] <= 0 and g['cols'] == want_cols, 'Index, no JavaScript, %dpx: %d cards a row, nothing wider than the window' % (w, want_cols), g)
+        y.click('.site-menu summary'); R.check(y.is_visible('.site-menu nav a:last-child') and not y.query_selector('.axa-bd'), 'Index, no JavaScript: the phone menu opens; no backdrop or player')
+        on.close(); off.close()
+        # with JavaScript, nothing planned is drawn before the script has run: the first paint has only the finished cards
+        c = context(1100, 900); pg = c.new_page(); pg.route('**/js/entity-index.js', lambda r: r.abort()); pg.goto(S.base + IP)
+        g = pg.evaluate("() => [...document.querySelectorAll('#flat-grid .card-cell')].filter(c => c.getClientRects().length).map(c => c.dataset.id)")
+        R.check(g == ids, 'Index, while the page loads (its script not yet run): only the finished cards are drawn, so nothing flashes', g[:4]); c.close()
+
+    if 'layout' in want:
+        for label, body, Mx in (('', None, M), ('made-up ', vhtml, V)):
+            fin_ids = [m['id'] for m in Mx['sheets']]; all_ids = [c['id'] for c in Mx['cards']]
+            for w, h in (IWIDTHS if not body else [(2000, 1100), (1100, 900), (390, 844), (320, 568)]):
+                for state, url in (('Finished only on', IP), ('Finished only off', IP + '?fin=0')):
+                    c, pg = page(w, h, url, body); g = pg.evaluate(ILAY); f = g['first']; at = '%dpx %sindex, %s' % (w, label, state); shown_ids = fin_ids if state.endswith('on') else all_ids; n = len(shown_ids)
+                    R.check(g['sw'] <= 0 and not g['over'], '%s: nothing wider than the window' % at, [g['sw'], g['over'][:4]])
+                    R.check(not g['clash'] and g['tile'] and g['tall'] == 1 and g['ids'] == shown_ids and g['inOrder'],
+                            '%s: %s shown, in order; on every card the name and the line under it are whole and inside the card, the universe mark is above the name, there is no badge, a tile\u2019s letters are clear of the name, and every card is as tall as the next' % (at, plural(n, 'card')), [g['clash'], g['tile'], g['tall'], g['ids'][:3]])
+                    cols = min(n, 6) if w >= 1000 else (2 if w < TWO_UNDER else 3)
+                    spw = 380 if w >= 1500 else 350 if w >= 1280 else 300
+                    ok = (g['cols'] <= 6 and g['cols'] >= min(n, 3)) if w >= 1000 else g['cols'] == min(n, cols)
+                    R.check(ok and f['railVis'] == (w >= 1500) and f['filtersBtn'] == (w < 1500) and (f['spVis'] and f['spW'] == spw if w >= 1000 else not f['spVis']) and (f['tb'] == 1 if w >= 1000 else f['tb'] <= 2) and g['navRows'] == (1 if w >= 1040 else 0),
+                            '%s: %s; %s; %s; the toolbar %s; the site bar one row' % (at, 'the filter rail beside the cards' if w >= 1500 else 'the filters behind the Filters button', 'the spotlight %dpx beside them' % spw if w >= 1000 else 'the spotlight a bottom sheet, shut',
+                                                                                    'up to six cards a row (%d)' % g['cols'] if w >= 1000 else '%d cards a row' % g['cols'], 'one row' if w >= 1000 else 'the Champions page\u2019s rows') + (', nine links' if w >= 1040 else ', behind Menu'),
+                            [g['cols'], f])
+                    R.check(g['room'] >= 0 or g['room'] < -g['H'], '%s: the last card ends clear of the music pill and the credit button' % at, g['room'])
+                    if w == 2000 and not body: R.check(f['pageH'] <= h, '%s: the page is one screen (%dpx)' % (at, f['pageH']), f['pageH'])
+                    c.close()
+        # the spotlight of each battlefield: its small maps inside it, nothing wider than it, at four widths
+        for w, h in ((2000, 1100), (1280, 900), (1000, 900), (390, 844), (320, 568)):
+            for label, body, Mx in (('', None, M), ('made-up ', vhtml, V)):
+                if body and w not in (2000, 390): continue
+                c, pg = page(w, h, IP, body); bad, n = [], 0
+                for m in Mx['sheets']:
+                    press(pg, m['id']); pg.wait_for_timeout(250); s = pg.evaluate(ISPOT); n += len(s['maps']) if s else 0
+                    want_heads = ['Map'] + (['Fought in'] if m['modes'] else []) + (['Found here'] if m['found'] else []) + ['Layout'] + (['Features'] if m['features'] else []) + (['Theme'] if m['theme'] else [])
+                    if not s or s['id'] != m['id'] or s['out'] or s['heads'] != want_heads or len(s['maps']) != len(m['floors']) or any(not x['inside'] or x['w'] < 150 or x['texts'] or not x['paths'] for x in s['maps']) \
+                       or [x['cap'] for x in s['maps']] != [f['label'] for f in m['floors']] or [x['name'] for x in s['maps']] != ['%s, %d by %d panels' % (f['label'], f['w'], f['h']) for f in m['floors']] \
+                       or s['modes'] != len(m['modes']) or s['nums'] != len(m['numbers']) or s['found'] != [['A' if r['href'] else 'DIV', r['href'], r['name']] for r in m['found']] \
+                       or bool(s['theme']) != bool(m['theme']) or (s['theme'] and (not s['theme']['btn'] or s['theme']['name'] != 'Play theme: ' + m['theme']['title'] or (w < 1000 and s['theme']['size'] < 40))): bad.append((m['id'], s and (s['out'][:3], s['heads'], s['maps'][:1], s['theme'])))
+                    if w < 1000: pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+                R.check(not bad and n > 0, '%dpx %sindex: each battlefield\u2019s spotlight holds what it has, in order (Map, Fought in, Found here, Layout, Features, Theme); every floor is a small map inside the panel with its label and its spoken name and no letters (%d maps); a Found here row is a link when the thing has a sheet; the Theme button is shown and named; nothing is wider than the panel' % (w, label, n), bad[:3])
+                c.close()
+        c, pg = page(999, 800); card_marks.run(R, pg, S.base, IP + '?fin=0', [], 'mark', TWO_UNDER); c.close()
+        for w, h in ((390, 844), (320, 568)):
+            c, pg = page(w, h, IP + '?fin=0'); t = L.small(pg)
+            press(pg, ids[0]); pg.wait_for_timeout(350); t2 = L.small(pg); pg.keyboard.press('Escape'); pg.wait_for_timeout(250); pg.click('#filter-toggle'); pg.wait_for_timeout(350); t3 = L.small(pg)
+            R.check(not t['bad'] and not t2['bad'] and not t3['bad'], '%dpx index: every target is 40px or more: the page, a spotlight open (its mode chips, rows, Open sheet, the Theme button) and the filters open' % w, (t['bad'][:4], t2['bad'][:4], t3['bad'][:4]))
+            c.close()
+
+    if 'files' in want:
+        c = context(1500, 900); pg = c.new_page(); fails, errs = [], []
+        pg.on('requestfailed', lambda r: fails.append(r.url)); pg.on('response', lambda r: fails.append('%d %s' % (r.status, r.url)) if r.status >= 400 else None); pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.goto(S.base + IP); L.ready(pg); pg.evaluate(EAGER); pg.wait_for_timeout(600); b0 = pg.evaluate(ICTX); seen = []
+        for m in I:
+            press(pg, m['id']); pg.wait_for_timeout(900); seen.append((m['id'], pg.evaluate(ICTX), backdrop_of(m)))
+        press(pg, ids[-1]); pg.wait_for_timeout(700); b1 = pg.evaluate(ICTX)
+        pg.click('#finished-toggle'); pg.wait_for_timeout(500); pg.evaluate(EAGER); pg.wait_for_timeout(500)
+        R.check(not fails and not errs, 'Index files: no request fails and no page error, with every battlefield pressed and the placeholders shown', (fails[:4], errs[:2]))
+        R.check(b0[0] == 'multiversal' and b0[1] == BDROP.get('multiversal') and b1[1] == BDROP.get('multiversal') and all(got[0] == 'multiversal' and got[1] == wantb and got[2] for _, got, wantb in seen) and len({wantb for _, _, wantb in seen}) > 1,
+                'Index files: the backdrop is Multiversal\u2019s; a selected battlefield shows its own backdrop when it has one (%s), else its universe\u2019s, credited; cleared, Multiversal\u2019s again. The universe stays Multiversal (so does the music)'
+                % ', '.join(m['name'] for m in I if '/' in m['index_backdrop']), [b0, b1, seen])
+        c.close()
+        c = context(1500, 900); pg = c.new_page(); asked = []; pg.on('request', lambda r: asked.append(r.url)); serve(pg, vhtml); pg.goto(S.base + IP + '?fin=0'); L.ready(pg); pg.evaluate(EAGER)
+        bare = [m for m in V['sheets'] if not m['shown']]
+        for m in bare: press(pg, m['id']); pg.wait_for_timeout(400)
+        tile = pg.evaluate("ids => ids.map(id => [!!document.querySelector('.card-cell[data-id=\"' + id + '\"] .champion-image.it-tile'), !!document.querySelector('.sp-panel[data-id=\"' + id + '\"] .sp-art.it-tile'), document.querySelector('.sp-panel[data-id=\"' + id + '\"] .sp-credit').textContent])", [m['id'] for m in bare])
+        R.check(bare and not any(m['art'] in u for m in bare for u in asked) and all(t == [True, True, 'No picture yet'] for t in tile), 'Made-up index: a picture with no credit is never asked for (%s): a lettered tile on the card and in the spotlight, "No picture yet"' % ', '.join(m['name'] for m in bare), tile)
+        c.close()
+
+    if 'contrast' in want:
+        for w, h in ((2000, 1100), (1100, 900), (390, 844)):
+            c, pg = page(w, h); pg.wait_for_timeout(900); pg.add_style_tag(content=HIDE_PLAYER)
+            A.contrast_pass(pg, R, 'Index, %dpx, nothing selected' % w)
+            for m in I:
+                press(pg, m['id']); pg.wait_for_timeout(1100); A.contrast_pass(pg, R, 'Index, %dpx, %s selected (over its backdrop)' % (w, m['name']))
+                pg.evaluate("() => { const s = document.getElementById('spotlight'), p = [...document.querySelectorAll('.sp-panel')].find(e => getComputedStyle(e).display !== 'none'); (getComputedStyle(s).overflowY !== 'visible' && s.scrollHeight > s.clientHeight ? s : p).scrollTop = 1e6; window.scrollTo(0, w = 0); }")
+                pg.evaluate("() => { const p = [...document.querySelectorAll('.sp-panel')].find(e => getComputedStyle(e).display !== 'none'), l = p.querySelector('.sp-sec:last-child'); l && l.scrollIntoView({ block: 'end' }); }"); pg.wait_for_timeout(300)
+                A.contrast_pass(pg, R, 'Index, %dpx, %s selected, the spotlight\u2019s end' % (w, m['name']))
+                pg.keyboard.press('Escape'); pg.wait_for_timeout(300); pg.evaluate('() => window.scrollTo(0, 0)')
+            c.close()
+            c, pg = page(w, h, IP + '?fin=0'); pg.wait_for_timeout(900); pg.add_style_tag(content=HIDE_PLAYER)
+            A.contrast_pass(pg, R, 'Index, %dpx, Finished only off (the placeholders)' % w)
+            if w < 1000: pg.evaluate('() => window.scrollTo(0, 1e6)'); pg.wait_for_timeout(200); A.contrast_pass(pg, R, 'Index, %dpx, Finished only off, the end of the grid' % w); pg.evaluate('() => window.scrollTo(0, 0)')
+            open_rail(pg); A.contrast_pass(pg, R, 'Index, %dpx, the filters open' % w)
+            k, v = pills_of(M)[-1]; pg.evaluate(ICLICKS, [[k, v]]); pg.wait_for_timeout(200); A.contrast_pass(pg, R, 'Index, %dpx, a pill pressed (%s)' % (w, v))
+            if w < 1500: pg.keyboard.press('Escape'); pg.wait_for_timeout(280)
+            pg.fill('#search', 'zzzz'); pg.wait_for_timeout(250); A.contrast_pass(pg, R, 'Index, %dpx, no results' % w); c.close()
+            c, pg = page(w, h, IP + '?fin=0', vhtml); pg.wait_for_timeout(900); pg.add_style_tag(content=HIDE_PLAYER)
+            A.contrast_pass(pg, R, 'Made-up index, %dpx, Finished only off' % w)
+            bare = next((m for m in V['sheets'] if not m['shown']), V['sheets'][0]); press(pg, bare['id']); pg.wait_for_timeout(900); A.contrast_pass(pg, R, 'Made-up index, %dpx, %s selected (no picture)' % (w, bare['name'])); c.close()
+            c = context(w, h, java_script_enabled=False); pg = c.new_page(); pg.goto(S.base + IP); pg.wait_for_timeout(500); A.contrast_pass(pg, R, 'Index, %dpx, no JavaScript' % w); c.close()
+
+    if 'keys' in want:
+        c, pg = page(1500, 900, IP + '?fin=0')
+        hs = pg.evaluate("() => [...document.querySelectorAll('h1, h2, h3')].map(h => [h.tagName, h.textContent.replace(/\\s+/g, ' ').trim()])")
+        R.check(sum(1 for t, _ in hs if t == 'H1') == 1 and hs[0] == ['H1', 'Battlefields'] and ['H2', 'Filters'] in hs and all(['H2', m['name']] in hs for m in I) and sum(1 for t, x in hs if t == 'H3' and x == 'Map') == N,
+                'Index headings: one h1; Filters, the list of cards and each battlefield\u2019s spotlight are h2; a spotlight\u2019s parts are h3', hs[:6])
+        unnamed = pg.evaluate("() => [...document.querySelectorAll('a, button')].filter(e => e.getClientRects().length && !(e.getAttribute('aria-label') || e.textContent.trim() || e.title)).map(e => e.outerHTML.slice(0, 80))")
+        R.check(not unnamed, 'Index names: every link and button that is shown has a name', unnamed[:4])
+        ph = "() => [...document.querySelectorAll('.card-cell.is-ph')].map(c => [c.querySelectorAll('a, button, [tabindex], [role=button], [href]').length, c.getClientRects().length > 0])"
+        g = pg.evaluate(ph)
+        R.check(len(g) == len(planned) and all(n == 0 and shown for n, shown in g), 'Index, Finished only off: the %d placeholders are shown and hold nothing that can be pressed or focused (no link, no button, no Tab stop)' % len(planned), g[:4])
+        # Tab from the search box through the cards: every stop is a finished card, never a placeholder
+        pg.focus('#search'); stops = []
+        for _ in range(60):
+            pg.keyboard.press('Tab'); s = pg.evaluate("() => { const e = document.activeElement, c = e.closest('.card-cell'); return [e.id || e.className, c ? c.dataset.id : '', !!e.closest('.is-ph'), !!e.closest('#spotlight')]; }")
+            stops.append(s)
+            if s[3]: break
+        got = [s[1] for s in stops if s[1]]
+        R.check(got == ids and not any(s[2] for s in stops), 'Index keyboard, Finished only off: Tab goes through the %d finished cards in order and stops on no placeholder' % N, stops[:8])
+        # the switch by keyboard
+        pg.focus('#finished-toggle'); pg.keyboard.press('Space'); pg.wait_for_timeout(150); s1 = pg.evaluate(ISNAP); pg.keyboard.press('Enter'); pg.wait_for_timeout(150); s2 = pg.evaluate(ISNAP)
+        R.check(s1['fin'] and s1['shown'] == ids and s1['drawn'] == ids and not s2['fin'] and s2['drawn'] == order, 'Index keyboard: Space and Enter on Finished only turn it on (the %d finished cards) and off (all %d)' % (N, T), (s1['shown'][:3], s2['fin']))
+        # a card by Enter: its panel, focus on its name; Esc clears and gives the card its focus back
+        pg.focus(ICARD % ids[1 % N]); pg.keyboard.press('Enter'); pg.wait_for_timeout(250)
+        foc = pg.evaluate("() => [document.activeElement.className, document.activeElement.textContent.trim()]"); shown = pg.evaluate(IPANEL, ids[1 % N]); pressed = pg.evaluate(ISNAP)['sel']
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(250); after = pg.evaluate(ISNAP)
+        R.check(shown and pressed == [ids[1 % N]] and not after['sel'] and after['hash'] in ('', '#'), 'Index keyboard: Enter on a card shows its panel and marks the card pressed; Esc clears it', (foc, shown, pressed, after['sel'], after['hash']))
+        c.close()
+        # the drawer (1280px) and the phone's sheet (390px) by keyboard
+        c, pg = page(1280, 900); pg.focus('#filter-toggle'); pg.keyboard.press('Enter'); pg.wait_for_timeout(350)
+        op = pg.evaluate("() => [document.getElementById('filter-panel').classList.contains('open'), document.getElementById('filter-toggle').getAttribute('aria-expanded'), !document.getElementById('scrim').hidden, !!document.activeElement.closest('#filter-panel')]")
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(350)
+        cl = pg.evaluate("() => [document.getElementById('filter-panel').classList.contains('open'), document.getElementById('filter-toggle').getAttribute('aria-expanded'), document.activeElement.id]")
+        R.check(op == [True, 'true', True, True] and cl == [False, 'false', 'filter-toggle'], 'Index keyboard, 1280px: Enter on Filters opens the drawer over a scrim and moves into it; Esc closes it and returns to the button', (op, cl)); c.close()
+        c, pg = page(390, 844); pg.focus(ICARD % ids[0]); pg.keyboard.press('Enter'); pg.wait_for_timeout(450)
+        op = pg.evaluate("() => { const s = document.getElementById('spotlight'), r = s.getBoundingClientRect(); return [getComputedStyle(s).visibility !== 'hidden' && r.top < innerHeight && r.height > 200, !!document.activeElement.closest('#spotlight'), s.getAttribute('aria-modal') || s.getAttribute('role') || '']; }")
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(450)
+        cl = pg.evaluate("() => { const s = document.getElementById('spotlight'), r = s.getBoundingClientRect(); return [getComputedStyle(s).visibility === 'hidden' || r.top >= innerHeight - 1, !!document.activeElement.closest('.card-cell')]; }")
+        R.check(op[0] and op[1] and cl == [True, True], 'Index keyboard, 390px: Enter on a card opens the bottom sheet and moves into it; Esc closes it and returns to the card', (op, cl)); c.close()
+
+    if 'filters' in want:
+        for label, body, Mx in (('Index filters: ', None, M), ('Made-up index: ', vhtml, V)):
+            cards = cards_of(Mx); P_ = pills_of(Mx); fin_n = len(Mx['sheets']); all_ids = [c_['id'] for c_ in cards]; fin_ids = [c_['id'] for c_ in cards if not c_['ph']]
+            c, pg = page(2000, 1100, IP, body); g = pg.evaluate(ISNAP)
+            want_p = [[k, v, not there(cards, True, k, v), str(leaves(cards, {}, True, k, v)), False] for k, v in P_]
+            R.check(g['pills'] == want_p and g['fin'] and not g['all'] and g['shown'] == fin_ids == g['drawn'] and g['count'] == str(fin_n) and g['total'] == str(len(cards)),
+                    '%sas it opens: Finished only is on, the %s shown, the count %d / %d; %d pills in the model\u2019s order, each with the finished battlefields it leaves, and the %d that only planned battlefields match are not shown'
+                    % (label, plural(fin_n, 'finished card'), fin_n, len(cards), len(P_), sum(1 for x in want_p if x[2])), [x for x, y in zip(g['pills'], want_p) if x != y][:3] or g)
+            if not body:
+                groups = pg.evaluate("() => [...document.querySelectorAll('.filter-sec')].map(s => [s.dataset.sec, s.dataset.match, s.querySelector('.fold-label').textContent])")
+                R.check(groups == [['uni', 'any', 'Universes'], ['mode', 'any', 'Fought in'], ['feat', 'all', 'Features']], 'Index filters: the three groups, in order: Universes, Fought in (any of the pressed), Features (all of them)', groups)
+                tips = pg.evaluate("() => [...document.querySelectorAll('.filter-pill[data-k=feat]')].map(b => [b.dataset.v, b.title])")
+                R.check(tips == [[f, d] for f, d, _ in F['features']], 'Index filters: a feature\u2019s pill carries its rule as hover text', tips[:2])
+            for fin in (True, False):
+                if not fin: pg.click('#finished-toggle'); pg.wait_for_timeout(100)
+                word = 'on' if fin else 'off'; g = pg.evaluate(ISNAP)
+                seen = [(k, v) for k, v in P_ if there(cards, fin, k, v)]
+                want_p = [[k, v, (k, v) not in seen, str(leaves(cards, {}, fin, k, v)), False] for k, v in P_]
+                R.check(g['pills'] == want_p and g['shown'] == left(cards, {}, fin) == g['drawn'] and g['fin'] == fin and g['all'] == (not fin) and g['count'] == str(len(g['shown'])),
+                        '%sFinished only %s: %d cards, %d pills shown, each with the cards it would leave (a planned battlefield counts for its universe, and for nothing else)' % (label, word, len(g['shown']), len(seen)), [x for x, y in zip(g['pills'], want_p) if x != y][:3] or g['shown'][:4])
+                bad = []
+                for k, v in seen:                           # every pill alone
+                    pg.evaluate(ICLICKS, [[k, v]]); g = pg.evaluate(ISNAP); st = {k: {v}}
+                    wl = left(cards, st, fin); wp = [[k2, v2, (k2, v2) not in seen, '' if (k2, v2) == (k, v) else str(leaves(cards, st, fin, k2, v2)), (k2, v2) == (k, v)] for k2, v2 in P_]
+                    if g['shown'] != wl or g['drawn'] != wl or g['count'] != str(len(wl)) or g['pills'] != wp or g['none'] != (not wl): bad.append((k, v, g['shown'][:4], wl[:4]))
+                    pg.evaluate(ICLICKS, [[k, v]])
+                R.check(not bad and pg.evaluate(ISNAP)['shown'] == left(cards, {}, fin), '%sFinished only %s: every pill pressed alone leaves exactly the cards its count said (%d pills), in order, and every other pill then says what it would leave; pressed again, all are back' % (label, word, len(seen)), bad[:3])
+                bad, n = [], 0
+                for i, (k, v) in enumerate(seen):           # every pair
+                    for k2, v2 in seen[i + 1:]:
+                        n += 1; pg.evaluate(ICLICKS, [[k, v], [k2, v2]]); g = pg.evaluate(ISNAP); st = {}; st.setdefault(k, set()).add(v); st.setdefault(k2, set()).add(v2)
+                        wl = left(cards, st, fin); wp = [[a_, b_, (a_, b_) not in seen, '' if (a_, b_) in ((k, v), (k2, v2)) else str(leaves(cards, st, fin, a_, b_)), (a_, b_) in ((k, v), (k2, v2))] for a_, b_ in P_]
+                        if g['shown'] != wl or g['drawn'] != wl or g['count'] != str(len(wl)) or g['pills'] != wp or g['none'] != (not wl): bad.append((k, v, k2, v2, g['shown'][:4], wl[:4]))
+                        pg.evaluate(ICLICKS, [[k, v], [k2, v2]])
+                R.check(not bad and n > 0, '%sFinished only %s: every pair of pills (%d pairs): the cards left are the ones the model leaves, the count says so, and every other pill says what it would then leave' % (label, word, n), bad[:3])
+            c.close()
+        cards = cards_of(M)
+        # a pill only planned battlefields match: hidden with the switch on, shown with it off, and it leaves only placeholders
+        gone = [(k, v) for k, v in pills_of(M) if not there(cards, True, k, v)]
+        c, pg = page(2000, 1100)
+        vis = "ps => ps.map(([k, v]) => { const b = [...document.querySelectorAll('.filter-pill')].find(x => x.dataset.k === k && x.dataset.v === v); return b.getClientRects().length > 0; })"
+        v0 = pg.evaluate(vis, gone); pg.click('#finished-toggle'); pg.wait_for_timeout(120); v1 = pg.evaluate(vis, gone)
+        k, v = gone[0] if gone else (None, None)
+        if gone:
+            pg.evaluate(ICLICKS, [[k, v]]); g = pg.evaluate(ISNAP); wl = left(cards, {k: {v}}, False)
+            R.check(not any(v0) and all(v1) and g['shown'] == wl and all(i_ not in by_id for i_ in wl) and wl, 'Index filters: the %d pills only planned battlefields match are not shown with Finished only on and are shown with it off; pressed, one leaves only placeholders (%s)' % (len(gone), ', '.join(wl)), (v0, v1, g['shown']))
+            pg.click('#finished-toggle'); pg.wait_for_timeout(150); g = pg.evaluate(ISNAP)
+            R.check(g['fin'] and g['shown'] == [] and g['none'], 'Index filters: with that pill pressed, Finished only on leaves nothing, and the page says "No battlefields match"', g['shown'])
+        c.close()
+        # the switch: in the address while it is off, and remembered
+        c, pg = page(1500, 900); s0 = pg.evaluate(ISNAP); pg.click('#finished-toggle'); pg.wait_for_timeout(120); s1 = pg.evaluate(ISNAP); st = pg.evaluate("() => localStorage.getItem('cue-battlefields')")
+        pg.goto(S.base + IP); L.ready(pg); s2 = pg.evaluate(ISNAP); pg.goto(S.base + IP + '?fin=1'); L.ready(pg); s3 = pg.evaluate(ISNAP)
+        R.check(s0['fin'] and 'fin' not in s0['search'] and not s1['fin'] and 'fin=0' in s1['search'] and st and json.loads(st).get('fin') is False and not s2['fin'] and s3['fin'],
+                'Index: the Finished only switch is on at first; off, the address says ?fin=0 and the choice is remembered for the next visit (localStorage "cue-battlefields"); the address wins when it says', (s0['search'], s1['search'], st, s2['fin'], s3['fin'])); c.close()
+        # search: by name, by an item, by an enemy; planned battlefields by name with the switch off
+        c, pg = page(1500, 900); bad = []
+        def find(q_, fin=True):
+            pg.fill('#search', q_); pg.wait_for_timeout(120); g = pg.evaluate(ISNAP); wl = left(cards, {}, fin, q_.lower())
+            if g['shown'] != wl or g['count'] != str(len(wl)) or ('q=' not in g['search']) != (not q_): bad.append((q_, g['shown'], wl, g['search']))
+            return wl
+        item = next((r['name'] for m in I for r in m['found'] if r['what'] == 'Item'), ''); enemy = next((r['name'] for m in I for r in m['found'] if r['what'] == 'Enemy'), '')
+        n1 = find(first['name'][:5]); n2 = find(item) if item else []; n3 = find(enemy) if enemy else []; n4 = find(item.upper()[:4]) if item else []; find('zzzz'); nn = pg.evaluate(ISNAP)['none']; find('')
+        pg.click('#finished-toggle'); pg.wait_for_timeout(120); n5 = find(planned[0]['name'][:6], False) if planned else []
+        R.check(not bad and first['id'] in n1 and (not item or n2) and (not enemy or n3) and nn and (not planned or planned[0]['id'] in n5),
+                'Index search: by name (%s), by an item found there ("%s": %s), by an enemy ("%s": %s), whatever the case; nothing found says so; with Finished only off a planned battlefield is found by its name; the address carries ?q=' % (
+                    first['name'][:5], item, plural(len(n2)), enemy, plural(len(n3))), bad[:3])
+        # chips and Clear all; the find box; the address with filters
+        find(''); k1, v1 = pills_of(M)[0] if there(cards, False, *pills_of(M)[0]) else next(p for p in pills_of(M) if there(cards, False, *p)); k2, v2 = [p for p in pills_of(M) if p[0] == 'feat'][0]
+        pg.evaluate(ICLICKS, [[k1, v1], [k2, v2]]); pg.wait_for_timeout(120); chips = pg.evaluate("() => [...document.querySelectorAll('#active-chips .chip')].map(c => c.textContent.replace('\u00d7', '').trim())"); addr = pg.evaluate('location.search')
+        pg.click('#clear-filters'); pg.wait_for_timeout(120); g = pg.evaluate(ISNAP)
+        R.check(len(chips) == 2 and ('%s=' % k1) in addr and 'feat=' in addr and not any(p[4] for p in g['pills']) and g['shown'] == left(cards, {}, False), 'Index filters: a pressed pill is a chip above the cards and a parameter in the address (?%s= and ?feat=); Clear all takes them away' % k1, (chips, addr))
+        pg.fill('#filter-find', v2[:4]); pg.wait_for_timeout(150); seen_p = pg.evaluate("() => [...document.querySelectorAll('.filter-pill')].filter(b => b.getClientRects().length).map(b => b.dataset.v)"); pg.fill('#filter-find', 'zzzz'); pg.wait_for_timeout(150); none = pg.is_visible('#filter-find-none')
+        R.check(v2 in seen_p and all(v2[:4].lower() in x.lower() for x in seen_p) and none, 'Index filters: the find box leaves the pills that match ("%s": %s) and says so when none does' % (v2[:4], ', '.join(seen_p)), seen_p); c.close()
+        c, pg = page(1500, 900, IP + '?feat=%s&fin=0' % v2.replace(' ', '+')); g = pg.evaluate(ISNAP)
+        R.check(g['shown'] == left(cards, {'feat': {v2}}, False) and not g['fin'] and [p for p in g['pills'] if p[4]] and [p[1] for p in g['pills'] if p[4]] == [v2], 'Index: an address with a filter opens with it pressed (battlefields.html?feat=%s&fin=0)' % v2.replace(' ', '+'), g['shown']); c.close()
+
+    if 'select' in want:
+        for w, h in ((2000, 1100), (1100, 900), (390, 844)):
+            c, pg = page(w, h, IP + '?fin=0'); tall = pg.evaluate("() => document.documentElement.scrollHeight - innerHeight"); bad = []
+            if tall > 60: pg.evaluate("() => window.scrollTo(0, 60)"); pg.wait_for_timeout(100)
+            y0 = pg.evaluate('Math.round(scrollY)')
+            for m in I:
+                if not pg.evaluate("id => { const r = document.querySelector('.card-cell[data-id=\"' + id + '\"]').getBoundingClientRect(), tb = document.getElementById('toolbar').getBoundingClientRect(); return r.top > tb.bottom + 4 && r.top + 40 < innerHeight; }", m['id']): continue
+                pg.click(ICARD % m['id'], position={'x': 30, 'y': 30}); pg.wait_for_timeout(350); g = pg.evaluate(ISNAP)
+                if g['sel'] != [m['id']] or g['hash'] != '#' + m['id'] or not pg.evaluate(IPANEL, m['id']) or g['y'] != y0: bad.append((m['id'], g['sel'], g['hash'], g['y'], y0))
+                if w < 1000: pg.click('.sp-panel[data-id="%s"] .sp-close' % m['id']); pg.wait_for_timeout(350)
+                else: pg.click(ICARD % m['id'], position={'x': 30, 'y': 30}); pg.wait_for_timeout(250)      # a second press clears it
+                g = pg.evaluate(ISNAP)
+                if g['sel'] or g['hash'] not in ('', '#') or g['y'] != y0: bad.append((m['id'], 'not cleared', g['sel'], g['hash'], g['y']))
+            R.check(not bad, 'Index, %dpx%s: pressing a card shows its panel, marks the card and puts its id in the address, and the page never scrolls; %s clears it, and the page still has not moved'
+                    % (w, ', scrolled %dpx down' % y0 if y0 else '', 'the sheet\u2019s \u00d7' if w < 1000 else 'a second press'), bad[:3])
+            # a placeholder cannot be pressed
+            if planned:
+                pid = planned[0]['id']; pg.evaluate("id => document.querySelector('.card-cell[data-id=\"' + id + '\"]').scrollIntoView({ block: 'center' })", pid); y1 = pg.evaluate('Math.round(scrollY)')
+                pg.click('.card-cell[data-id="%s"]' % pid, position={'x': 20, 'y': 20}); pg.wait_for_timeout(250); g = pg.evaluate(ISNAP)
+                R.check(not g['sel'] and g['hash'] in ('', '#') and g['y'] == y1 and (w >= 1000 or not pg.evaluate("() => { const s = document.getElementById('spotlight'); return getComputedStyle(s).visibility !== 'hidden' && s.getBoundingClientRect().top < innerHeight; }")),
+                        'Index, %dpx: pressing a placeholder does nothing (nothing selected, no address, no panel, no scroll)' % w, (g['sel'], g['hash'], g['y'], y1))
+            c.close()
+        c, pg = page(1500, 900); press(pg, ids[0]); pg.click('.sp-panel[data-id="%s"] .sp-close' % ids[0]) if pg.is_visible('.sp-panel[data-id="%s"] .sp-close' % ids[0]) else pg.keyboard.press('Escape'); pg.wait_for_timeout(200); a1 = pg.evaluate(ISNAP)['sel']
+        press(pg, ids[0]); pg.keyboard.press('Escape'); pg.wait_for_timeout(200); a2 = pg.evaluate(ISNAP)['sel']; press(pg, ids[0]); press(pg, ids[-1]); a3 = pg.evaluate(ISNAP)
+        R.check(not a1 and not a2 and a3['sel'] == [ids[-1]] and a3['hash'] == '#' + ids[-1] and pg.evaluate(IPANEL, ids[-1]) and not pg.evaluate(IPANEL, ids[0]), 'Index: \u00d7 and Esc clear the selection; pressing another card moves it there (one panel at a time)', (a1, a2, a3['sel']))
+        with pg.expect_navigation(): pg.click('.sp-panel[data-id="%s"] .sp-open' % ids[-1])
+        R.check(pg.url.endswith(by_id[ids[-1]]['href']), 'Index: Open sheet leads to the battlefield\u2019s sheet', pg.url); c.close()
+        c, pg = page(1500, 900, IP + '#' + ids[-1]); g = pg.evaluate(ISNAP)
+        R.check(g['sel'] == [ids[-1]] and pg.evaluate(IPANEL, ids[-1]) and g['y'] == 0, 'Index: battlefields.html#%s opens with that battlefield selected, at the top of the page' % ids[-1], g['sel'])
+        if planned:
+            pg.goto(S.base + IP + '#' + planned[0]['id']); L.ready(pg); g = pg.evaluate(ISNAP)
+            R.check(not g['sel'] and g['y'] == 0, 'Index: battlefields.html#%s (a planned battlefield) selects nothing' % planned[0]['id'], g['sel'])
+        c.close()
+        # the bottom sheet under 1000px: over a scrim, the page behind it does not move; the scrim closes it
+        c, pg = page(390, 844, IP + '?fin=0'); press(pg, ids[0]); pg.wait_for_timeout(400)
+        op = pg.evaluate("() => { const s = document.getElementById('spotlight'), r = s.getBoundingClientRect(); return [getComputedStyle(s).visibility !== 'hidden', Math.round(r.bottom) >= innerHeight - 1, r.top > 0, !document.getElementById('scrim').hidden, Math.round(scrollY), Math.round(r.width) === innerWidth || r.width <= innerWidth]; }")
+        pg.mouse.click(195, 20); pg.wait_for_timeout(450); g = pg.evaluate(ISNAP)
+        R.check(op[0] and op[1] and op[2] and op[3] and op[4] == 0 and op[5] and not g['sel'], 'Index, 390px: the spotlight is a bottom sheet over a scrim, the page behind it has not moved, and a press on the scrim closes it', (op, g['sel'])); c.close()
+
+    if 'music' in want:
+        c = context(1500, 900, init=L.PREF % 'false'); pg = c.new_page()
+        pg.add_init_script("window.__plays = 0; const o = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { window.__plays++; return o.apply(this, arguments); };")
+        pg.goto(S.base + IP); L.ready(pg); press(pg, first['id']); pg.click('#finished-toggle'); pg.evaluate(ICLICKS, [list(pills_of(M)[-1])]); pg.fill('#search', first['name'][:3]); pg.keyboard.press('Escape'); pg.hover('.sp-panel[data-id="%s"] .cs-theme' % first['id']) if first['theme'] and pg.is_visible('.sp-panel[data-id="%s"] .cs-theme' % first['id']) else None; pg.wait_for_timeout(1200)
+        R.check(not pg.evaluate('window.__plays') and not pg.evaluate(L.STATE)['playing'], 'Index, music off: nothing plays, with presses, the switch, filters, the search, keys and pointing at a Theme box'); c.close()
+        themed = [m for m in I if m['theme']]; raw = read_raw(root); files = dict(raw['tracks'])
+        need = sorted({files.get(m['theme']['id']) for m in themed} | {files.get('multiversal')})
+        if not themed or not all(x and (root / x).is_file() for x in need):
+            R.note('Index, the Theme box: not run, the audio files are not in this copy (%s)' % ', '.join(str(x) for x in need))
+        else:
+            def at(pg, track, what, playing=True):
+                try: pg.wait_for_function("([t, p]) => window.ArchiveMusic && ArchiveMusic.state().track === t && ArchiveMusic.state().playing === p && (!p || ArchiveMusic.state().time > 0.3)", arg=[track, playing], timeout=20000)
+                except Exception: pass
+                now = pg.evaluate("() => window.ArchiveMusic && ArchiveMusic.state()"); now = now and dict(track=now['track'], playing=now['playing'], time=now['time'])
+                R.check(bool(now) and now['track'] == track and now['playing'] == playing, what, now)
+            box = "id => { const e = document.querySelector('.sp-panel[data-id=\"' + id + '\"] .cs-theme'), b = e.querySelector('.cs-theme-btn'); return [e.classList.contains('is-playing'), b.getAttribute('aria-label'), b.disabled, b.getClientRects().length > 0]; }"
+            for w, h in ((1500, 900), (390, 844)):
+                for m in (themed if w == 1500 else themed[:1]):
+                    c = context(w, h, init=L.PREF % 'false', has_touch=w < 700); pg = c.new_page(); t = m['theme']
+                    pg.add_init_script("window.__plays = 0; const o = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { window.__plays++; return o.apply(this, arguments); };")
+                    pg.goto(S.base + IP); L.ready(pg); press(pg, m['id']); pg.wait_for_timeout(500); quiet = not pg.evaluate('window.__plays'); b0 = pg.evaluate(box, m['id'])
+                    btn = pg.locator('.sp-panel[data-id="%s"] .cs-theme-btn' % m['id']); btn.scroll_into_view_if_needed(); btn.click()
+                    at(pg, t['id'], 'Index Theme, %dpx, music off: a press on %s\u2019s Theme box in its spotlight plays its own track, "%s" (%s)' % (w, m['name'], t['title'], t['id']))
+                    b1 = pg.evaluate(box, m['id']); ctx1 = pg.evaluate(ICTX)
+                    R.check(quiet and b0 == [False, 'Play theme: ' + t['title'], False, True] and b1[:3] == [True, 'Pause music', False] and ctx1[0] == 'multiversal', 'Index Theme, %dpx: nothing played before the press and the button was shown and named for the track; while it plays the box says so and its button pauses; the page is still Multiversal\u2019s' % w, (quiet, b0, b1, ctx1))
+                    if w == 1500 and len(themed) > 1:
+                        other = next(x for x in themed if x is not m); press(pg, other['id']); pg.wait_for_timeout(1500); now = pg.evaluate(L.STATE); b2 = pg.evaluate(box, other['id']); ctx2 = pg.evaluate(ICTX)
+                        R.check(now['track'] == t['id'] and now['playing'] and b2[0] is False and b2[1] == 'Play theme: ' + other['theme']['title'] and ctx2[1] == backdrop_of(other),
+                                'Index Theme: selecting %s while %s\u2019s track plays changes the backdrop and never the track; %s\u2019s own box offers its track' % (other['name'], m['name'], other['name']), (now, b2, ctx2))
+                        press(pg, m['id']); pg.wait_for_timeout(300)
+                    btn.scroll_into_view_if_needed(); btn.click(); at(pg, t['id'], 'Index Theme, %dpx: a second press pauses it' % w, playing=False)
+                    c.close()
+            # music on: the index plays Multiversal's theme; a press on a Theme box moves to that track
+            m = themed[0]; c = context(1500, 900, init=L.PREF % 'true'); pg = c.new_page(); pg.goto(S.base + IP)
+            at(pg, 'multiversal', 'Index, music on: battlefields.html plays Multiversal\u2019s theme'); pg.wait_for_timeout(1200)
+            press(pg, m['id']); pg.wait_for_timeout(1200); now = pg.evaluate(L.STATE)
+            R.check(now['track'] == 'multiversal' and now['playing'], 'Index, music on: selecting %s changes the backdrop and never the track' % m['name'], now)
+            pg.locator('.sp-panel[data-id="%s"] .cs-theme-btn' % m['id']).click(); at(pg, m['theme']['id'], 'Index, music on: a press on its Theme box plays the battlefield\u2019s own track (%s)' % m['theme']['id'])
+            c.close()
+
 
 def main():
-    a = C.args(lambda ap: (ap.add_argument('--fonts'), ap.add_argument('--only', default=''), ap.add_argument('--pages', default='sheets')))
-    want = set(a.only.split(',')) if a.only else set('links nojs layout map files contrast keys cards highlight music tips'.split())
+    a = C.args(lambda ap: (ap.add_argument('--fonts'), ap.add_argument('--only', default=''), ap.add_argument('--pages', default='sheets,index')))
+    want = set(a.only.split(',')) if a.only else set('links nojs layout map files contrast keys cards highlight music tips filters select'.split())
+    index_want = want if 'index' in a.pages else set()      # battlefields.html: links nojs layout files contrast keys filters select music
     if 'sheets' not in a.pages: want = set()
     R, root = C.Report('battlefields'), Path(a.root)
     M, problems = SB.build(root)
     R.check(not problems, 'The data builds: %d battlefields in the roster, %d finished' % (len(M['roster']), len(M['sheets'])), problems[:5])
     I = M['sheets']; pages = {m['id']: m['href'] for m in I}; N = len(pages)
     nav = sync_site_bar.read_nav(root)
-    made, bad = made_up(root, nav, I)
-    R.check(not bad and len(made) == 4, 'The made-up sheets build from a changed copy of the data (%d sheets: %s)' % (len(made), '; '.join('%s: %s' % (m['name'], what) for what, m, _, _ in made)), bad[:5])
+    made, bad = made_up(root, nav, I) if 'sheets' in a.pages else ([], [])
+    if 'sheets' in a.pages: R.check(not bad and len(made) == 4, 'The made-up sheets build from a changed copy of the data (%d sheets: %s)' % (len(made), '; '.join('%s: %s' % (m['name'], what) for what, m, _, _ in made)), bad[:5])
     tabbed = next((m for m in I if len(m['floors']) > 1), None)                    # a real sheet with floor tabs
     ruled = next((m for m in I if m['area_list']), I[0])                           # a real sheet with Stage Rules and areas
     plural = lambda n, w: '%d %s%s' % (n, w, '' if n == 1 else 's')
@@ -363,7 +820,7 @@ def main():
                     whole = [x for x in order if not (w >= BESIDE and (x is d or (x is mc and ins)))]          # beside something from 1200px: the map (with its lists) and the description (with Layout)
                     if [x['t'] for x in order] != sorted(x['t'] for x in order) or any(y['t'] < x['b'] for x, y in zip(order, order[1:])) or len({(x['l'], x['r']) for x in whole}) != 1: about.append((label, 'order', [(x['t'], x['l'], x['r']) for x in order]))
                     nf, th = len(m['floors']), 2 if m['theme'] else 0
-                    exp = dict(tabs=nf if nf > 1 else 0, one=nf == 1, thumbs=nf if nf > 1 and w >= PHONE else 0, zoom=w < PHONE, keys=len(m['key']), rowsOn=len(m['obstacles']), found=len(m['found']), foundLinks=sum(1 for r in m['found'] if r['href']),
+                    exp = dict(tabs=nf if nf > 1 else 0, one=nf == 1, thumbs=nf if nf > 1 and w >= PHONE else 0, zoom=mp['ir'] - mp['il'] <= g['cols'] * PANEL + 0.0005, keys=len(m['key']), rowsOn=len(m['obstacles']), found=len(m['found']), foundLinks=sum(1 for r in m['found'] if r['href']),
                                rules=len(m['rules']), chips=len(m['area_list']) if any(r.get('areas') is True for r in m['rules']) else 0, areas=len(m['area_list']), cards=len(m['obstacles']), kinds=len({o['kind'] for o in m['obstacles']}),
                                pic=m['shown'], credit=m['shown'], themes=th, theme=th // 2, modes=len(m['modes']), arrows=2 if m['of'] > 1 else 0, log=bool(m['changelog']), summary=len(m['obstacles']) if w < PHONE else 0,
                                notes=len(m['notes']), nums=len(m['numbers']), pills=len(m['features']))
@@ -377,13 +834,13 @@ def main():
                 R.check(not rules, '%dpx: Stage Rules in %s' % (w, 'two columns' if w >= BESIDE else 'one column'), rules[:3])
                 R.check(not cards, '%dpx: the cards %s, none split between two (columns used: %s)' % (w, 'in one column' if w < PHONE else 'in columns of 400px or more, four at most', ', '.join(map(str, flow))), cards[:4])
                 R.check(not about, '%dpx: the parts in order, edge to edge (header, map, %sStage Rules, cards, About this place), and Layout %s the description' % (w, '' if w >= BESIDE else 'the two lists, ', 'beside' if w >= BESIDE else 'under'), about[:3])
-                R.check(not parts, '%dpx: only what each battlefield has (tabs with two floors or more, thumbnails and Zoom by width, a key entry a fixed tile, a row and a card an obstacle, "Found here", Stage Rules and chips, the picture and its credit, one Theme box shown, the "What it does" row on a phone)' % w, parts[:4])
+                R.check(not parts, '%dpx: only what each battlefield has (tabs with two floors or more, thumbnails by width, Zoom wherever the map\u2019s box is too narrow for its letters, a key entry a fixed tile, a row and a card an obstacle, "Found here", Stage Rules and chips, the picture and its credit, one Theme box shown, the "What it does" row on a phone)' % w, parts[:4])
                 R.check(not under, '%dpx: the last panel clears the music pill and the credit button' % w, under[:6])
                 c.close()
 
         if 'map' in want:
             for w, h in MAP_WIDTHS:
-                c = context(w, h, has_touch=w < 700); pg = c.new_page(); small, when, off, zoomed, said, n, nm, nd, nh = [], [], [], [], [], 0, 0, 0, 0
+                c = context(w, h, has_touch=w < 700); pg = c.new_page(); small, when, off, zoomed, said, there, n, nm, nd, nh, nz = [], [], [], [], [], [], 0, 0, 0, 0, 0
                 for label, m, go in every(pg):
                     go(); L.ready(pg); nf = len(m['floors'])
                     for fi in range(nf):
@@ -394,18 +851,22 @@ def main():
                         small += [(label, fi + 1, k['text'], round(k['size'], 2)) for k in drawn if k['size'] < LETTER - 0.005]
                         if (g['panel'] >= PANEL + 0.5 and len(drawn) != len(ms)) or (g['panel'] < PANEL - 0.5 and drawn) or (drawn and len(drawn) != len(ms)): when.append((label, fi + 1, round(g['panel'], 2), len(drawn), len(ms)))
                         off += [(label, fi + 1, k['text'], k['slot']) for k in drawn if k['inside'] and not k['hit']]
-                        if w < PHONE:
+                        # Zoom: there exactly where this floor's letters are not drawn (its box holds less than 23px a column), whatever the window's width
+                        has_zoom = pg.is_visible('.bf-zoom'); box = pg.evaluate(MEASURE, False)['map']; narrow = box['ir'] - box['il'] <= f['w'] * PANEL + 0.0005
+                        if has_zoom != narrow or (ms and has_zoom == bool(drawn)): there.append((label, fi + 1, 'Zoom shown' if has_zoom else 'no Zoom', round(g['panel'], 2), len(drawn), len(ms)))
+                        if has_zoom:
+                            nz += 1
                             pg.click('.bf-zoom'); pg.wait_for_timeout(80); z = pg.evaluate(MARKS); lay = pg.evaluate(MEASURE, True); mp = lay['map']
                             sizes = [k['size'] for k in z['marks']]
                             if abs(z['panel'] - PANEL) > 0.5 or (sizes and min(sizes) < LETTER - 0.005) or lay['sw'] > 0 or lay['over'] or lay['scroll']['l'] < lay['mapcol']['l'] or lay['scroll']['r'] > lay['mapcol']['r'] \
-                               or (mp['sw'] > mp['cw']) != (f['w'] * PANEL > mp['cw']): zoomed.append((label, fi + 1, round(z['panel'], 2), round(min(sizes or [0]), 2), lay['sw'], lay['over'][:2], mp['sw'], mp['cw']))
+                               or (mp['sw'] > mp['cw']) != (f['w'] * PANEL > mp['ir'] - mp['il'] + 0.5) or not pg.is_visible('.bf-zoom'): zoomed.append((label, fi + 1, round(z['panel'], 2), round(min(sizes or [0]), 2), lay['sw'], lay['over'][:2], mp['sw'], mp['cw']))
                             pg.click('.bf-zoom'); pg.wait_for_timeout(60)
                             if abs(pg.evaluate(MARKS)['panel'] - g['panel']) > 0.01: zoomed.append((label, fi + 1, 'a second press does not undo it'))
                 R.check(not small and not when and n > 0, '%dpx: on %s the marks are drawn only when a letter is %dpx or more, a panel of %dpx (%d of %d marks drawn)' % (w, plural(n, 'floor'), LETTER, PANEL, nd, nm), (small + when)[:6])
                 R.check(not off and (nh > 0 or not nd), '%dpx: every mark that is drawn has its middle on a tile of its own kind (%d in view)' % (w, nh), off[:6])
                 if w == MAP_WIDTHS[0][0]: R.check(not said, 'Every floor\u2019s map has a spoken name: its label and its size in panels', said[:4])
-                if w < PHONE: R.check(not zoomed, '%dpx: Zoom draws every floor at %dpx a panel with its marks, scrolling sideways inside its box where it is wider; the page does not; a second press undoes it' % (w, PANEL), zoomed[:4])
-                else: R.check(not pg.is_visible('.bf-zoom'), '%dpx: no Zoom button (the map is drawn as large as its column allows)' % w)
+                R.check(not there and not zoomed, '%dpx: the Zoom button is there on exactly the floors whose letters are not drawn (%d of %d); it draws each at %dpx a panel with its marks, scrolling sideways inside its box where it is wider; the page does not; a second press undoes it'
+                        % (w, nz, n, PANEL), (there + zoomed)[:4])
                 c.close()
 
         if 'files' in want:
@@ -449,6 +910,12 @@ def main():
                         A.contrast_pass(pg, R, '%s, %dpx, Zoom on' % (label, w))
                     if len(m['floors']) > 1:
                         pg.evaluate("() => window.scrollTo(0, 0)"); floor(pg, 2); pg.wait_for_timeout(200); A.contrast_pass(pg, R, '%s, %dpx, Floor 2 pressed' % (label, w))
+                c.close()
+            if tabbed:      # a mid-width window where the letters are not drawn: the Zoom button, and the map with Zoom on
+                c = context(1366, 768); pg = c.new_page(); pg.goto(S.base + tabbed['href']); L.ready(pg); pg.wait_for_timeout(900); pg.add_style_tag(content=HIDE_PLAYER); pg.evaluate(NO_MARKS)
+                if pg.is_visible('.bf-zoom'):
+                    pg.evaluate(SHOW_FLOOR); pg.wait_for_timeout(200); A.contrast_pass(pg, R, '%s, 1366px, the Zoom button' % tabbed['name'])
+                    pg.click('.bf-zoom'); pg.wait_for_timeout(250); A.contrast_pass(pg, R, '%s, 1366px, Zoom on' % tabbed['name'])
                 c.close()
             c = context(390, 844); pg = c.new_page(); pg.goto(S.base + ruled['href']); L.ready(pg); pg.add_style_tag(content=HIDE_PLAYER); pg.evaluate(NO_MARKS)
             pg.click('.site-menu summary'); pg.wait_for_timeout(100); A.contrast_pass(pg, R, 'The phone menu, open'); c.close()
@@ -501,10 +968,10 @@ def main():
                 none += [(label, r['what']) for r in stops if not r['player'] and (not r['ring'] or not r['shown'])]
                 got = {k: sum(1 for r in stops if k in r['is']) for k in ('row', 'found', 'chip', 'tab', 'theme', 'more', 'mode', 'pn', 'term', 'fold', 'zoom', 'key', 'badge', 'kind', 'div')}
                 exp = dict(row=len(m['obstacles']), found=sum(1 for r in m['found'] if r['href']), chip=len(m['area_list']) if any(r.get('areas') is True for r in m['rules']) else 0, tab=1 if len(m['floors']) > 1 else 0,
-                           theme=1 if m['theme'] else 0, more=1, mode=len(m['modes']), pn=2 if m['of'] > 1 else 0, term=pg.evaluate("() => document.querySelectorAll('main .cs-term').length"), fold=0, zoom=0, key=0, badge=0, kind=0, div=0)
+                           theme=1 if m['theme'] else 0, more=1, mode=len(m['modes']), pn=2 if m['of'] > 1 else 0, term=pg.evaluate("() => document.querySelectorAll('main .cs-term').length"), fold=0, zoom=1 if pg.is_visible('.bf-zoom') else 0, key=0, badge=0, kind=0, div=0)
                 if got != exp: odd.append((label, {k: (got[k], exp[k]) for k in exp if got[k] != exp[k]}))
             R.check(not none and n > 100, 'Keyboard: %d tab stops on %d sheets, every one shown and with a visible focus (a floor tab\u2019s and Zoom\u2019s ring is on its label)' % (n, E), none[:6])
-            R.check(not odd, 'Keyboard, 1100px: the stops are previous / next, "About this place", the mode chips, the Theme button, the floor tabs (one stop), every legend row, every "Found here" row that leads somewhere, every chip and every status term; a key entry, a badge, a kind and a row with no sheet are not', odd[:4])
+            R.check(not odd, 'Keyboard, 1100px: the stops are previous / next, "About this place", the mode chips, the Theme button, the floor tabs (one stop), every legend row, every "Found here" row that leads somewhere, every chip and every status term (and Zoom where it is shown); a key entry, a badge, a kind and a row with no sheet are not', odd[:4])
             # the floor tabs: arrow keys, as radio buttons
             for m_, label in [(tabbed, tabbed and tabbed['name'])] + [(m, lab) for lab, m, _ in every(pg, real=False) if len(m['floors']) > 2][:1]:
                 if not m_: continue
@@ -711,6 +1178,7 @@ def main():
                     R.check(not pg.query_selector('.bf-theme') and not pg.evaluate('document.body.dataset.track'), 'A sheet with no track has no Theme box and names no track of its own')
                 c.close()
         if 'tips' in want: sheet_tips.run(R, S, root, context, [(m['name'], m['href']) for m in I], 'battlefield', kind='battlefield')
+        if index_want: index_tests(R, S, a, root, M, nav, context, index_want)
         b.close()
     return R.save(a.out)
 

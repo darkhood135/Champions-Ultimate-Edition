@@ -559,8 +559,8 @@ const KNOWN = new Map();
   }
   /* ---- d2. The Champion sheets and the battlefield pages took the site bar on 2026-12-25 (tools/site/sync_site_bar.py stamps it;
           record: Project doc claude/site-bar-sheets-plan.md). A stub's bar is in the page; js/champion-sheet.js draws the sheet
-          under it. battlefields.html is hand-written until part 4 of the battlefields rework: only what the bar needs is checked.
-          The battlefield sheets are generated since 2026-12-27 (their frame: section 7i) and battlefield-template.html is gone. ---- */
+          under it. The battlefield sheets are generated since 2026-12-27 (their frame: section 7i), battlefields.html since
+          2026-12-29 (its frame: section 7j), and battlefield-template.html is gone. ---- */
   const barPages = [];
   {
     const navOf = (html) => all(/<nav[^>]*aria-label="Site">([\s\S]*?)<\/nav>/g, html).map((m) => all(/<a ([^>]*)>([^<]*)<\/a>/g, m[1])
@@ -588,18 +588,6 @@ const KNOWN = new Map();
       if (all(/<main class="cs-right" id="main" tabindex="-1">/g, js).length !== 1) barPages.push('js/champion-sheet.js: should write one <main class="cs-right" id="main" tabindex="-1"> (the skip link\'s target)');
       if (!/siteBar \? siteBar\.nextSibling : document\.body\.firstChild/.test(js)) barPages.push('js/champion-sheet.js: should put the sheet after the site bar, not before it');
       for (const m of all(/\{([^{}]*position:\s*sticky[^{}]*)\}/g, css)) { const z = /z-index:\s*(-?\d+)/.exec(m[1]); if (z && +z[1] >= 30) barPages.push('css/champion-sheet.css: something sticky has z-index ' + z[1] + ' (30 or more lies over the site bar\'s open menu)'); }
-    }
-    const fields = ['battlefields.html'];
-    for (const page of fields) {
-      if (lookup(page) !== 'ok') { barPages.push(page + ': missing'); continue; }
-      const html = fs.readFileSync(path.join(ROOT, page), 'utf8'), up = '';
-      if (!whole(html)) { barPages.push(page + ': does not end with one </html>'); continue; }
-      if (all(new RegExp('<link rel="stylesheet" href="' + up.replace(/\./g, '\\.') + 'css/site-bar\\.css">\\r?\\n<style>', 'g'), html).length !== 1) barPages.push(page + ': should load ' + up + 'css/site-bar.css on the line before its own <style>');
-      common(page, html, up, 'battlefields');
-      if (all(/ id="main" tabindex="-1"/g, html).length !== 1 || all(/ id="main"/g, html).length !== 1) barPages.push(page + ': should have one id="main" tabindex="-1" (the skip link\'s target)');
-      if (!new RegExp('<script src="' + up.replace(/\./g, '\\.') + 'js/site-page\\.js"></script>\\s*</body>').test(html)) barPages.push(page + ': ' + up + 'js/site-page.js should be the last script in the body (Esc and a press outside close the bar\'s menu)');
-      const body = /(?:^|\n)\s*body\s*\{([^}]*)\}/.exec(html);
-      if (body && /padding|margin/.test(body[1])) barPages.push(page + ': padding or margin on body would keep the site bar off the window\'s edges (put it on the page\'s own wrapper)');
     }
   }
   /* ---- e. index.html, the home page: written whole by tools/site/sync_home.py from data/home.js and the data files. What it
@@ -636,14 +624,15 @@ const KNOWN = new Map();
       // 1. the menu: data/site-nav.js in order, in its two groups, each row with its count
       const stories = (IDX.pages || []).filter((p) => p.type === 'story' && p.status === 'built').length;
       const memories = (IDX.pages || []).filter((p) => p.type === 'memory' && (p.status === 'built' || p.status === 'legacy')).length;
-      const fields = all(/<a\s+href="([^"]+)"\s+class="battlefield-card"/g, page('battlefields.html')).map((m) => m[1]);
+      try { if (!Array.isArray(ctx.BATTLEFIELD_ROSTER)) load('data/battlefield-roster.js', false); } catch (e) { /* the battlefield checks (7f2) say what is wrong with it */ }
+      const fieldLines = Array.isArray(ctx.BATTLEFIELD_ROSTER) ? ctx.BATTLEFIELD_ROSTER : [];
       try { if (!Array.isArray(ctx.ENEMY_ROSTER)) load('data/enemy-roster.js', false); } catch (e) { /* the enemy checks (7h) say what is wrong with it */ }
       const enemyLines = Array.isArray(ctx.ENEMY_ROSTER) ? ctx.ENEMY_ROSTER : [];
       const COUNT = {
         champions: finished.length + ' of ' + ROSTER.length + ' finished', links: n(names.length, 'link', 'links'),
         items: n(Object.keys(ctx.ITEMS || {}).length, 'item', 'items'), summons: n(Object.keys(ctx.SUMMONS || {}).length, 'summon', 'summons'),
         enemies: enemyLines.filter((r) => r && r.finished === true).length + ' of ' + enemyLines.length + ' finished',      // data/enemy-roster.js, never enemies.html
-        battlefields: fields.filter(file).length + ' of ' + fields.length + ' with pages',
+        battlefields: fieldLines.filter((r) => r && r.finished === true).length + ' of ' + fieldLines.length + ' finished',      // data/battlefield-roster.js, never battlefields.html (part 4)
         artifacts: n(all(/class="artifact artifact--/g, page('artifacts.html')).length, 'artifact', 'artifacts'),
         catechism: n(Object.keys(ctx.STATUSES || {}).length, 'status effect', 'status effects'),
         archive: n(stories, 'story', 'stories') + ' · ' + n(memories, 'Memory', 'Memories'),
@@ -713,7 +702,7 @@ const KNOWN = new Map();
           Worked out here on its own: it must never share code with tools/site/sync_summons.py ---- */
   const sumOwner = [], sumData = [], sumIndex = [], sumFrame = [], sumSheet = [], sumArt = [], sumPageFrame = [], sumPage = [], tipsFrame = [];
   const itemData = [], itemMakers = [], itemElsewhere = [], itemIndex = [], itemFrame = [], itemSheet = [], itemArt = [], itemCase = [], itemPageFrame = [], itemPage = [];
-  const bfRoster = [], bfFiles = [], bfTables = [], bfOwn = [], bfPages = [], bfArt = [], bfKinds = [], bfFrame = [], bfSheet = [];
+  const bfRoster = [], bfFiles = [], bfTables = [], bfOwn = [], bfPages = [], bfArt = [], bfKinds = [], bfFrame = [], bfSheet = [], bfIndexFrame = [], bfIndex = [];
   const enemyRoster = [], enemyData = [], enemyFrame = [], enemySheet = [], enemyArt = [], enemyDraft = [], enemyPageFrame = [], enemyPage = [];
   {
     const FIXS = ' (run tools/site/sync_summons.py --apply)';
@@ -1319,7 +1308,7 @@ const KNOWN = new Map();
         .map((x) => [x, x[group].find((e) => e[key] === id)]).filter((p) => p[1]);
       const fields = {}; linesB.forEach((x) => { fields[x.r.slug] = { name: x.r.name, art: x.art || '', whole: true }; });
       const release = (pairs) => pairs.map((p) => p[0].rel).filter(Boolean).sort((a, b) => cmpB(a.version, b.version))[0] || null;
-      return { fields, done: doneB, cmp: cmpB, tables: { KINDS: BKINDS, TONES: BTONES, INKS: BINKS, LEVELS: BLEVELS, FIXED: BFIXED, MODES: BMODES, FEATURES: BFEATURES },
+      return { fields, lines: linesB, done: doneB, cmp: cmpB, tables: { KINDS: BKINDS, TONES: BTONES, INKS: BINKS, LEVELS: BLEVELS, FIXED: BFIXED, MODES: BMODES, FEATURES: BFEATURES },
         whereItem: (id) => held('items', 'item', id).map(([x, e]) => ({ battlefield: x.r.slug, spawn: e.spawn })),
         whereEnemy: (id) => held('enemies', 'enemy', id).map(([x, e]) => ({ battlefield: x.r.slug, spawn: e.spawn, rule: e.rule })),
         itemRelease: (id) => release(held('items', 'item', id)), enemyRelease: (id) => release(held('enemies', 'enemy', id)) };
@@ -2029,7 +2018,7 @@ const KNOWN = new Map();
             tools/site/sync_battlefields.py. The frame; then the sheet word for word and tile for tile: every word, every tile of every
             <path> against the rows and the height, every mark, every count and number, and no words left over.
             Worked out here on its own, from what section 7f2 read: it must never share code with tools/site/sync_battlefields.py
-            or tools/site/battlefield_data.py. battlefields.html is still the old page (part 4). ---- */
+            or tools/site/battlefield_data.py. battlefields.html: section 7j, after the sheets (part 4). ---- */
     {
       const FIXB = ' (run tools/site/sync_battlefields.py --apply)', T = BFD.tables;
       const B_STYLES = ['../css/site-bar.css', '../css/champion-sheet.css', '../css/entity-sheet.css', '../css/enemy-sheet.css', '../css/battlefield-sheet.css'];
@@ -2207,7 +2196,7 @@ const KNOWN = new Map();
             n > 1 ? ['next: ../battlefields/' + next.r.slug + '.html | Next battlefield: ' + next.r.name + ' | ' + faceB(next) + ' | ' + next.r.name] : [])
           .concat(shownB(x) ? ['pic: ../' + x.art + ' | ' + (d.focus || '')] : [], ['name: ' + r.name, 'place: ' + d.place + ' · ' + d.tagline,
             'universe: ' + U.title + ' | ' + U.color + ' | ' + (U.emblem ? '../' + U.emblem : 'letter ' + String(U.title).replace(/^the\s+/i, '')[0].toUpperCase()),
-            'release: cs-release' + (upcoming ? ' is-upcoming' : '') + ' | ' + relText + ' | ' + (rel ? day(rel.date) : ''), 'more: #about | About this place ↓'], sideWant('head'), ['stage: The map'])
+            'release: cs-release' + (upcoming ? ' is-upcoming' : '') + ' | ' + relText + ' | ' + (rel ? day(rel.date) : ''), 'more: #about | About this place ↓'], sideWant('head'), ['stage: The map', 'mapcol: ' + floors.map((f, fi) => '--c' + (fi + 1) + ':' + f.W).join(';')])
           .concat(floors.length > 1 ? ['tabs: Floor'].concat(floors.map((f, fi) => 'tab: ' + [fi + 1, fi ? '' : 'checked', labelB(f, fi), fnotes(f, fi), boxB(f), fi + 1].join(' | '))) : ['one: ' + labelB(floors[0], 0) + ' | ' + fnotes(floors[0], 0)], ['zoom: Zoom'])
           .concat(...floors.map((f, fi) => ['floor: ' + (fi + 1) + ' | ' + f.W].concat(floorWant(f, fi))), keyB, notesB.map((v) => 'keynote: ' + v))
           .concat(obs.length ? ['panel: On this map ' + obs.length].concat(obs.map((o) => 'row: ' + [o.id, o.slot, o.colour, o.ink, o.letter || '', o.name, o.kind, o.countText].join(' | '))) : [], found.length ? ['panel: Found here'].concat(found) : [])
@@ -2217,6 +2206,13 @@ const KNOWN = new Map();
           .concat(['panel: About this place'], ...(Array.isArray(d.description) ? d.description : []).map((p) => ['description: ' + p].concat(proseWant(p))), ['quote: “' + d.quote + '”'], shownB(x) ? ['credit: ' + txt(CRD.html(x.art))] : [], sideWant('about'))
           .concat(['panel: Layout'], numbers.map((v) => 'num: ' + v[0] + ' | ' + v[1]), featB.length ? ['panel: Features'].concat(featB.map((v) => 'feature: ' + v[0] + ' | ' + v[1])) : [])
           .concat(log.length ? ['panel: Changelog'] : [], ...log.map((e) => ['log: ' + e.version + ' | ' + day(e.date)].concat((e.changes || []).map((c) => 'change: ' + c.type + ' | ' + ({ buff: 'Buff', nerf: 'Nerf', rework: 'Rework' }[c.type] || c.type) + ' | ' + c.text), e.rationale ? ['why: ' + e.rationale] : [])));
+
+        // for battlefields.html (section 7j): what its card and its spotlight panel say of this battlefield, the small maps tile for tile
+        x.ix = { U, accent, W, H, relText, upcoming, rel, modesB, numbers, featB, track,
+          maps: floors.map((f, fi) => ({ box: boxB(f), label: labelB(f, fi) + ', ' + f.W + ' by ' + f.H + ' panels', cap: labelB(f, fi), lines: floorWant(f, fi).filter((l) => /^ {2}(?:tile|edge): /.test(l)) })),
+          found: x.items.map((i) => { const s = ITEM[i.item] || {}, nm = s.name || i.item; return { what: 'Item', href: 'items/' + i.item + '.html', pic: s.art && CRD && CRD.get(s.art) && lookup(s.art) === 'ok' ? s.art : '', letters: initB(nm), name: nm, spawn: i.spawn }; })
+            .concat(x.enemies.map((e) => { const s = (ctx.ENEMY_DATA || {})[e.enemy] || {}, line = (ctx.ENEMY_ROSTER || []).find((y) => y.slug === e.enemy) || {}, nm = line.name || e.enemy;
+              return { what: 'Enemy', href: line.finished === true ? 'enemies/' + e.enemy + '.html' : '', pic: s.art && CRD && CRD.get(s.art) && lookup(s.art) === 'ok' ? s.art : '', letters: initB(nm), name: nm, spawn: e.spawn }; })) };
 
         /* 3. what the sheet says, read in the order it is written */
         const at2 = (re, s2) => (re.exec(s2) || [])[1] || '', LT = '<span class="bf-lt" style="--c:([^;"]*);--i:([^"]*)" aria-hidden="true">([^<]*)<\\/span>';
@@ -2256,7 +2252,8 @@ const KNOWN = new Map();
           [/<label class="bf-tab"><input class="bf-r r(\d+)" type="radio" name="floor"( checked)?><b>([^<]*)<\/b>(?:<i>([^<]*)<\/i>)?<span class="bf-thumb" aria-hidden="true"><svg class="bf-svg is-mini" viewBox="([^"]*)" focusable="false"><use href="#bf-f(\d+)"\/><\/svg><\/span><\/label>/g,
             (m) => ['tab: ' + [m[1], m[2] ? 'checked' : '', un(m[3]), un(m[4] || ''), m[5], m[6]].join(' | ')]],
           [/<p class="bf-one"><b>([^<]*)<\/b>(?:<i>([^<]*)<\/i>)?<\/p>/g, (m) => ['one: ' + un(m[1]) + ' | ' + un(m[2] || '')]],
-          [/<label class="bf-zoom"><input class="bf-z" type="checkbox">([^<]*)<\/label>/g, (m) => ['zoom: ' + un(m[1])]],
+          [/<div class="bf-mapcol" style="([^"]*)">/g, (m) => ['mapcol: ' + m[1]]],      // each floor's columns: the stylesheet shows Zoom wherever the shown floor's letters are not drawn
+          [/<span class="bf-zoomer"><label class="bf-zoom"><input class="bf-z" type="checkbox">([^<]*)<\/label><\/span>/g, (m) => ['zoom: ' + un(m[1])]],
           [/<div class="bf-floor f(\d+)" style="--cols:(\d+)"><div class="bf-scroll">/g, (m) => ['floor: ' + m[1] + ' | ' + m[2]]],
           [/<svg class="bf-svg" viewBox="([^"]*)" role="img" aria-label="([^"]*)" preserveAspectRatio="xMidYMid meet">([\s\S]*?)<\/svg>/g, svgHave],
           [new RegExp('<span class="bf-key" data-k="([^"]*)">' + LT + '([^<]*)<\\/span>', 'g'), (m) => ['key: ' + [m[1], m[2], m[3], un(m[4]), un(m[5])].join(' | ')]],
@@ -2299,12 +2296,166 @@ const KNOWN = new Map();
         // a planned battlefield, an item or an enemy without a sheet is never linked
         all(/href="\.\.\/(battlefields|items|enemies)\/([^"#]+)\.html"/g, html).forEach((m) => { if (lookup(m[1] + '/' + m[2] + '.html') !== 'ok') bfSheet.push(href + ': links to ' + m[1] + '/' + m[2] + '.html, which is ' + lookup(m[1] + '/' + m[2] + '.html')); });
       });
+
+      /* ---- 7j. battlefields.html: the index (battlefields pages rework, part 4, 2026-12-29), written whole by tools/site/sync_battlefields.py
+              after the sheets. One card a roster line, by release then A to Z ("With its mode" last): a finished battlefield's card
+              (a link, with a spotlight panel) or a planned one's placeholder (no link, no Tab stop, no panel). A filter that holds only
+              what a battlefield has; a universe only planned battlefields have is written [hidden]. The frame; then the page against
+              the data, in the order it is written: every card and placeholder, every pill and its count, the spotlights word for
+              word, the small maps tile for tile (what 7i worked out for the sheet's own map), and no words left over. ---- */
+      {
+        const PAGE = 'battlefields.html', html = lookup(PAGE) === 'ok' ? fs.readFileSync(path.join(ROOT, PAGE), 'utf8') : '';
+        const SUBT = 'The stages Champions fight on, each with its own ground, obstacles and rules.', SECB = '#6bb4ff';
+        const I_STYLES = ['css/site-bar.css', 'css/champions-roster.css', 'css/entity-index.css', 'css/battlefields-index.css'], I_SCRIPTS = ['js/entity-index.js', 'js/theme-box.js', 'js/site-page.js', 'lore/archive-shell.js'];
+        const I_RESERVED = ['main', 'toolbar', 'search', 'filter-toggle', 'filter-count', 'finished-toggle', 'count', 'total', 'roster-layout', 'filter-panel', 'filters-title', 'clear-filters', 'filter-close', 'filter-find', 'filter-find-none',
+          'active-chips', 'flat-grid', 'no-results', 'clear-everything', 'spotlight', 'scrim', 'battlefields-status'];
+        const linesI = BFD.lines.slice().sort((a, b) => (a.rel ? 0 : 1) - (b.rel ? 0 : 1) || BFD.cmp((a.rel || {}).version, (b.rel || {}).version) || (azB(a.r.name) < azB(b.r.name) ? -1 : azB(a.r.name) > azB(b.r.name) ? 1 : a.r.slug < b.r.slug ? -1 : 1));
+        const P = sheetsB.filter((x) => x.ix), byI = {}; P.forEach((x) => { byI[x.r.slug] = x; });
+        linesI.forEach((x) => { if (I_RESERVED.includes(x.r.slug)) bfIndexFrame.push('data/battlefield-roster.js, ' + x.r.slug + ': the slug is an id ' + PAGE + ' uses itself'); });
+        if ((html.match(/<\/html>/g) || []).length !== 1 || !/<\/html>\s*$/.test(html) || html.includes('\r')) bfIndexFrame.push(PAGE + (html ? ': does not end with one </html>, or has Windows line endings' : ': missing') + FIXB);
+        else {
+          // the frame
+          const tag = (/<body[^>]*>/.exec(html) || [''])[0];
+          if (tag !== '<body class="entity-index battlefields-index">') bfIndexFrame.push(PAGE + ': ' + (tag || 'no body tag') + ' · should be <body class="entity-index battlefields-index"> (no data-page: js/entity-index.js says what the page is)');
+          first(PAGE + ' stylesheets', all(/<link rel="stylesheet" href="([^"]*)">/g, html).map((m) => m[1]), I_STYLES, bfIndexFrame);
+          first(PAGE + ' scripts', all(/<script\b([^>]*)>/g, html).map((m) => (/src="([^"]*)"/.exec(m[1]) || ['', 'a script written in the page'])[1]), I_SCRIPTS, bfIndexFrame);
+          // what js/entity-index.js reads from the page: what it is, its nouns, what the search looks in, how each filter group matches, and the switch
+          if (!/<div class="roster-layout" id="roster-layout" data-entity="battlefields" data-noun="battlefield" data-nouns="battlefields">/.test(html)) bfIndexFrame.push(PAGE + ': #roster-layout should carry data-entity="battlefields" data-noun="battlefield" data-nouns="battlefields" (js/entity-index.js reads them)');
+          if (!/<div class="flat-grid card-grid" id="flat-grid" data-search="name found">/.test(html)) bfIndexFrame.push(PAGE + ': #flat-grid should carry data-search="name found" (the search looks in the cards\' data-name and data-found)');
+          first(PAGE + ' filter groups', all(/<div class="filter-sec is-open" data-sec="([a-z]+)" data-match="([a-z]*)"( data-attr="[a-z]*")?/g, html).map((m) => m[1] + ' ' + m[2] + (m[3] || '')),
+            ['uni any'].concat(P.some((x) => x.ix.modesB.length) ? ['mode any'] : [], P.some((x) => x.ix.featB.length) ? ['feat all'] : []), bfIndexFrame);
+          if (!/<button type="button" class="toolbar-btn finished-toggle on" id="finished-toggle" aria-pressed="true" title="Show only battlefields whose sheets are finished"><span class="dot" aria-hidden="true"><\/span>Finished<span class="lg"> only<\/span><\/button>/.test(html))
+            bfIndexFrame.push(PAGE + ': needs the Finished only switch, on (button#finished-toggle.finished-toggle.on, aria-pressed="true", the Champions page\'s words)');
+          if (/<style\b/.test(html)) bfIndexFrame.push(PAGE + ': has a <style> of its own');
+          if (!/<\/script>\s*<\/body>\s*<\/html>\s*$/.test(html)) bfIndexFrame.push(PAGE + ': the shell should be the last thing in the body');
+          if (!new RegExp('<body[^>]*>\\n<!--[^\\n]*-->\\n<!-- SITE BAR: ').test(html)) bfIndexFrame.push(PAGE + ': the site bar should be the first thing in <body>, after the "Written by" comment');
+          const barWant = (ctx.SITE_NAV || []).map((n) => n.href + '|' + n.label + '|' + (n.id === 'battlefields' ? 'page' : '') + '|' + (/^lore/.test(n.href) ? 'no-swap' : '')).join('\n');
+          const navs = all(/<nav[^>]*aria-label="Site">([\s\S]*?)<\/nav>/g, html).map((m) => all(/<a ([^>]*)>([^<]*)<\/a>/g, m[1])
+            .map((a) => (/href="([^"]*)"/.exec(a[1]) || [])[1] + '|' + unesc(a[2]) + '|' + ((/aria-current="([^"]*)"/.exec(a[1]) || [])[1] || '') + '|' + (/data-no-swap/.test(a[1]) ? 'no-swap' : '')).join('\n'));
+          if (navs.length !== 2 || navs.some((n) => n !== barWant)) bfIndexFrame.push(PAGE + ': its site bar differs from data/site-nav.js');
+          if (all(/<a class="skip-link" href="#main">/g, html).length !== 1 || !/<main class="roster-main" id="main" tabindex="-1">/.test(html) || (html.match(/<h1\b/g) || []).length !== 1) bfIndexFrame.push(PAGE + ': needs one skip link, <main class="roster-main" id="main" tabindex="-1"> and one h1');
+          I_RESERVED.filter((v) => !['main', 'filters-title'].includes(v)).forEach((v) => { if (all(new RegExp(' id="' + v + '"', 'g'), html).length !== 1) bfIndexFrame.push(PAGE + ': needs one id="' + v + '" (js/entity-index.js looks for it)'); });
+          const idsI = all(/ id="([^"]*)"/g, html).map((m) => m[1]), twiceI = idsI.filter((v, i) => idsI.indexOf(v) !== i);
+          if (twiceI.length) bfIndexFrame.push(PAGE + ': the id "' + twiceI[0] + '" is there twice (a battlefield\'s slug is its spotlight\'s id)');
+          // a planned battlefield's card is never a link or a Tab stop, and has no spotlight
+          all(/<div class="card-cell is-ph"[^>]*>([\s\S]*?)(?=<div class="card-cell|<\/div><\/div>\s*<div class="no-results")/g, html).forEach((m) => { if (/<a\b|<button\b|tabindex|href=|role="button"/.test(m[0])) bfIndex.push(PAGE + ': a placeholder card holds a link, a button or a Tab stop' + FIXB); });
+
+          if (P.length === sheetsB.length) {      // a finished battlefield whose sheet is missing or cut short has said so above; the index cannot be read against it
+          // what the data says the page says, top to bottom
+          const say = (n) => n + (n === 1 ? ' battlefield' : ' battlefields'), fl = (n) => n + (n === 1 ? ' floor' : ' floors');
+          const markU = (U2) => U2.emblem || 'letter ' + String(U2.title).replace(/^the\s+/i, '')[0].toUpperCase(), colU = (U2) => U2.color || '#8b919c';
+          const hasBack = (u) => (IDX.universes || []).concat(AMB.universes || []).some((y) => y.id === u && y.backdrop);
+          const left = (f) => P.filter(f).length;
+          // a pill: group | value | label | finished battlefields it leaves | colour | spoken name | written [hidden] when only planned battlefields have it | its hover text
+          const pillWant = (k, v, label, n, col, tip) => 'pill: ' + [k, v, label, n, col, label + ', ' + say(n), n ? '' : 'hidden', tip || ''].join(' | ');
+          // Multiversal first (the page's own universe), then A to Z by title, a leading "The" ignored: every universe a roster line has
+          const unis = [...new Set(linesI.map((x) => x.r.universe))].sort((a, b) => { const p = [a !== 'multiversal', azB(uniB(a).title)], q = [b !== 'multiversal', azB(uniB(b).title)]; return p[0] !== q[0] ? (p[0] ? 1 : -1) : p[1] < q[1] ? -1 : p[1] > q[1] ? 1 : 0; });
+          const modesI = T.MODES.filter((k) => left((x) => x.ix.modesB.includes(k[0]))), featsI = T.FEATURES.filter((k) => left((x) => x.ix.featB.some((v) => v[0] === k[0])));
+          const want = ['title: Battlefields — Champions Ultimate Edition', 'crumb: index.html | Home', 'crumb: here | Battlefields', 'h1: Battlefields | ' + SUBT, 'count: ' + P.length + ' / ' + linesI.length, 'sec: uni | Universes']
+            .concat(unis.map((u) => pillWant('uni', u, uniB(u).title, left((x) => x.r.universe === u), colU(uniB(u)))),
+              modesI.length ? ['sec: mode | Fought in'].concat(modesI.map((k) => pillWant('mode', k[0], k[0], left((x) => x.ix.modesB.includes(k[0])), k[1]))) : [],
+              featsI.length ? ['sec: feat | Features'].concat(featsI.map((k) => pillWant('feat', k[0], k[0], left((x) => x.ix.featB.some((v) => v[0] === k[0])), SECB, k[1]))) : [],
+              // the cards, by release then A to Z: a finished battlefield's, or a planned one's placeholder
+              ...linesI.map((y) => { const x = byI[y.r.slug], r = y.r, U = uniB(r.universe);
+                if (!x) return ['placeholder: ' + [r.slug, r.name, r.universe, 'letters ' + initB(r.name), U.title, colU(U), markU(U), y.rel ? '' : 'With its mode', ', sheet not built yet'].join(' | ')];
+                const o = x.ix, d = x.d, size = o.W + ' × ' + o.H + ' · ' + fl(x.floors.length);
+                return ['card: ' + [r.slug, r.name, o.found.map((f) => f.name).join('|'), typeof d.backdrop === 'string' && d.backdrop ? d.backdrop : (r.universe !== 'multiversal' && hasBack(r.universe) ? r.universe : ''), r.universe, o.modesB.join('|'), o.featB.map((v) => v[0]).join('|'),
+                  'battlefields/' + r.slug + '.html', shownB(x) ? x.art + (d.focus ? ' at ' + d.focus : '') : 'letters ' + initB(r.name), colU(U), U.title, colU(U), markU(U), size,
+                  r.name + ', ' + U.title + ' universe, ' + o.W + ' by ' + o.H + ', ' + fl(x.floors.length)].join(' | ')]; }),
+              ...P.map((x, i) => { const o = x.ix, d = x.d, r = x.r, U = o.U, t = o.track;
+                return ['spot: ' + r.slug + ' | ' + (i ? 'panel' : 'first') + ' | ' + o.accent].concat(shownB(x) ? ['art: ' + x.art + ' | ' + r.name + ' | ' + (d.focus || '') + ' | ' + (i ? 'lazy' : ''), 'credit: ' + txt(CRD.html(x.art))] : ['tile: ' + initB(r.name), 'credit: No picture yet'],
+                  ['name: ' + r.name, 'place: ' + d.place, 'badges: ' + [U.title + ' ' + colU(U) + ' ' + markU(U), 'sp-release' + (o.upcoming ? ' is-upcoming' : ''), o.relText, o.rel ? day(o.rel.date) : ''].join(' | '),
+                   'open: battlefields/' + r.slug + '.html', 'tagline: ' + d.tagline + (/[.!?…]$/.test(d.tagline) ? '' : '.'), 'h: Map'],
+                  ...o.maps.map((mp) => ['map: ' + mp.box + ' | ' + mp.label].concat(mp.lines, ['cap: ' + mp.cap])),
+                  o.modesB.length ? ['h: Fought in'].concat(o.modesB.map((m) => { const k = T.MODES.find((v) => v[0] === m); return 'mode: ' + m + ' | ' + k[1] + ' | catechism.html#' + k[2] + ' | ' + m + ': what this mode is, in The Catechism'; })) : [],
+                  o.found.length ? ['h: Found here'].concat(o.found.map((f) => 'found: ' + [f.href || 'no sheet', f.what.toLowerCase(), f.pic || 'letters ' + f.letters, f.name, f.what + ' · ' + f.spawn].join(' | '))) : [],
+                  ['h: Layout'], o.numbers.map((v) => 'stat: ' + v[0] + ' | ' + v[1]),
+                  o.featB.length ? ['h: Features'].concat(o.featB.map((v) => 'feature: ' + v[0] + ' | ' + SECB + ' | ' + v[1])) : [],
+                  t ? ['h: Theme', 'theme: ' + [t.id, 'Play theme: ' + t.title, t.title, t.original ? 'Original: “' + t.original + '”' : '', [t.by, t.work].filter(Boolean).join(' · ') + (t.year ? ' (' + t.year + ')' : '')].join(' | ')] : []); }));
+
+          // what the page says, read in the order it is written
+          const at3 = (re, s2) => (re.exec(s2) || [])[1] || '';
+          const markOf = (h) => at3(/<img [^>]*src="([^"]*)"/, h) || 'letter ' + txt(h);
+          const UNI = '<span class="card-uni( is-letter)?" aria-hidden="true" title="([^"]*)" style="--uc:([^"]*)">([\\s\\S]*?)<\\/span>';
+          const tilesIx = (s, size, kind) => all(/<path class="t ([^"]*)" fill="([^"]*)" stroke="([^"]*)" d="([^"]*)"><title>([^<]*)<\/title><\/path>/g, s).map((p) => { const cells = []; let whole = true;
+            const rest = p[4].replace(new RegExp('M(\\d+) (\\d+)h' + size + 'v' + size + 'h-' + size + 'z', 'g'), (z, a, b) => { if (a % UB || b % UB) whole = false; cells.push(a / UB + ',' + b / UB); return ''; });
+            return '  tile: ' + kind + ' | ' + p[1] + ' | ' + p[2] + (p[3] !== p[2] ? ' (its stroke is ' + p[3] + ')' : '') + ' | ' + un(p[5]) + (whole && !rest ? '' : ' (not whole tiles: ' + rest.slice(0, 30) + ')') + ' | ' + cells.join(' '); });
+          const svgIx = (m) => { const inner = m[3], g1 = /<g transform="translate\(1\.5 1\.5\)">([\s\S]*?)<\/g>/.exec(inner), g2 = /<g transform="translate\(3 3\)">([\s\S]*?)<\/g>/.exec(inner);
+            const t1 = g1 ? tilesIx(g1[1], 9, 'whole') : [], t2 = g2 ? tilesIx(g2[1], 6, 'small') : [], edge = /<path class="bfi-edge" d="([^"]*)"><title>Sealed: the map ends here<\/title><\/path>/.exec(inner);
+            const odd = (inner.match(/<path\b/g) || []).length !== t1.length + t2.length + (edge ? 1 : 0) || /<text\b|<use\b| id="/.test(inner);
+            return ['map: ' + m[1] + ' | ' + un(m[2])].concat(t1, t2, edge ? ['  edge: ' + edge[1]] : [], odd ? ['  paths, marks or ids that are not written as the script writes them'] : []); };
+          const READ = [
+            [/<title>([\s\S]*?)<\/title>(?=\s*<link)/g, (m) => ['title: ' + txt(m[1])]],
+            [/<nav class="crumb" aria-label="Breadcrumb">([\s\S]*?)<\/nav>/g, (m) => all(/<(a|span)( href="[^"]*"| aria-current="page")>([^<]*)<\/\1>/g, m[1]).map((y) => 'crumb: ' + (at3(/href="([^"]*)"/, y[2]) || 'here') + ' | ' + un(y[3]))],
+            [/<h1 class="page-title">([^<]*)<\/h1><p class="page-subtitle">([^<]*)<\/p>/g, (m) => ['h1: ' + un(m[1]) + ' | ' + un(m[2])]],
+            [/<div class="count-badge"><span class="num" id="count">(\d+)<\/span> \/ <span id="total">(\d+)<\/span><span class="lg"> battlefields<\/span><\/div>/g, (m) => ['count: ' + m[1] + ' / ' + m[2]]],
+            [/<div class="filter-sec is-open" data-sec="([a-z]+)"[^>]*><button class="fold-head" type="button" aria-expanded="true"><span class="fold-chev"[\s\S]*?<\/span><span class="fold-label">([^<]*)<\/span><span class="fold-active"><\/span><\/button>/g, (m) => ['sec: ' + m[1] + ' | ' + un(m[2])]],
+            [/<button class="filter-pill" type="button" data-k="([a-z]+)" data-v="([^"]*)" aria-pressed="false" aria-label="([^"]*)"(?: title="([^"]*)")? style="--tc:([^"]*)"( hidden)?><span class="pill-label">([^<]*)<\/span><span class="pill-n" aria-hidden="true">(\d+)<\/span><\/button>/g,
+              (m) => ['pill: ' + [m[1], un(m[2]), un(m[7]), m[8], m[5], un(m[3]), m[6] ? 'hidden' : '', un(m[4] || '')].join(' | ')]],
+            [new RegExp('<div class="card-cell" style="--accent:([^"]*)" data-id="([^"]*)" data-name="([^"]*)" data-found="([^"]*)" data-backdrop="([^"]*)" data-uni="([^"]*)" data-mode="([^"]*)" data-feat="([^"]*)">'
+              + '<a class="champion-card" href="([^"]*)" aria-label="([^"]*)" style="--accent:([^"]*)">(?:<div class="champion-image"><img alt="" src="([^"]*)"(?: style="object-position:([^"]*)")?><\\/div>|<div class="champion-image it-tile"><span aria-hidden="true">([^<]*)<\\/span><\\/div>)'
+              + '<div class="champion-overlay"><\\/div>' + UNI + '<div class="champion-name"><span class="nm-main">([^<]*)<\\/span><span class="nm-sub bfi-size">([^<]*)<\\/span><\\/div><div class="accent-bar"><\\/div><\\/a><\\/div>', 'g'),
+              (m) => ['card: ' + [m[2], un(m[3]) === un(m[19]) ? un(m[3]) : 'two names', un(m[4]), m[5], m[6], un(m[7]), un(m[8]), m[9], m[12] != null ? m[12] + (m[13] ? ' at ' + m[13] : '') : 'letters ' + m[14], m[1] === m[11] ? m[1] : 'accents differ',
+                un(m[16]), m[17], m[15] ? 'letter ' + txt(m[18]) : markOf(m[18]), un(m[20]), un(m[10])].join(' | ')]],
+            [new RegExp('<div class="card-cell is-ph" style="--accent:#b4b8c0" data-id="([^"]*)" data-name="([^"]*)" data-uni="([^"]*)"><div class="champion-card is-placeholder" style="--accent:#b4b8c0">'
+              + '<div class="champion-image it-tile"><span aria-hidden="true">([^<]*)<\\/span><\\/div><div class="champion-overlay"><\\/div>' + UNI
+              + '<div class="champion-name"><span class="nm-main">([^<]*)<\\/span>(?:<span class="nm-sub bfi-size">([^<]*)<\\/span>)?<span class="sr-only">([^<]*)<\\/span><\\/div><\\/div><\\/div>', 'g'),
+              (m) => ['placeholder: ' + [m[1], un(m[2]) === un(m[9]) ? un(m[2]) : 'two names', m[3], 'letters ' + m[4], un(m[6]), m[7], m[5] ? 'letter ' + txt(m[8]) : markOf(m[8]), un(m[10] || ''), un(m[11])].join(' | ')]],
+            [/<i class="sp-at" id="([^"]*)" hidden><\/i>\s*<article class="sp-panel( is-first)?" data-id="([^"]*)" style="--ac:([^"]*)">/g, (m) => ['spot: ' + (m[1] === m[3] ? m[1] : 'ids differ') + ' | ' + (m[2] ? 'first' : 'panel') + ' | ' + m[4]]],
+            [/<div class="sp-art"><img src="([^"]*)" alt="([^"]*)"(?: style="object-position:([^"]*)")?( loading="lazy")?><p class="sp-credit">([\s\S]*?)<\/p><\/div>/g, (m) => ['art: ' + m[1] + ' | ' + un(m[2]) + ' | ' + (m[3] || '') + ' | ' + (m[4] ? 'lazy' : ''), 'credit: ' + txt(m[5])]],
+            [/<div class="sp-art it-tile"><span class="it-tile-l" aria-hidden="true">([^<]*)<\/span><p class="sp-credit"><span class="cr-none it-nopic">([^<]*)<\/span><\/p><\/div>/g, (m) => ['tile: ' + m[1], 'credit: ' + un(m[2])]],
+            [/<h2 class="sp-name" tabindex="-1"><span class="nm-main">([^<]*)<\/span><\/h2>/g, (m) => ['name: ' + un(m[1])]],
+            [/<p class="sp-real">([^<]*)<\/p>/g, (m) => ['place: ' + un(m[1])]],
+            [/<div class="sp-badges"><span class="sp-badge sp-uni" style="--uc:([^"]*)">(<img alt="" src="[^"]*">|<span class="sp-uni-l" aria-hidden="true">[^<]*<\/span>)([^<]*)<\/span><span class="sp-badge (sp-release(?: is-upcoming)?)"(?: title="([^"]*)")?>([^<]*)<\/span><\/div>/g,
+              (m) => ['badges: ' + [un(m[3]) + ' ' + m[1] + ' ' + markOf(m[2]), m[4], un(m[6]), un(m[5] || '')].join(' | ')]],
+            [/<div class="sp-actions"><a class="sp-open" href="([^"]*)">Open sheet <span aria-hidden="true">→<\/span><\/a><\/div>/g, (m) => ['open: ' + m[1]]],
+            [/<p class="sp-tagline">([^<]*)<\/p>/g, (m) => ['tagline: ' + un(m[1])]],
+            [/<h3 class="sp-h">([^<]*)<\/h3>/g, (m) => ['h: ' + un(m[1])]],
+            [/<svg class="bfi-svg" viewBox="([^"]*)" role="img" aria-label="([^"]*)" preserveAspectRatio="xMidYMid meet">([\s\S]*?)<\/svg>/g, svgIx],
+            [/<figcaption>([^<]*)<\/figcaption>/g, (m) => ['cap: ' + un(m[1])]],
+            [/<a class="en-mode" style="--mc:([^"]*)" href="([^"]*)" aria-label="([^"]*)">([^<]*)<\/a>/g, (m) => ['mode: ' + un(m[4]) + ' | ' + m[1] + ' | ' + m[2] + ' | ' + un(m[3])]],
+            [/<(a|div) class="si-by bfi-found is-(item|enemy)"(?: href="([^"]*)")?>(?:<img src="([^"]*)" alt="" loading="lazy">|<span class="bfi-noimg" aria-hidden="true">([^<]*)<\/span>)<span class="si-by-t"><b>([^<]*)<\/b><i>([^<]*)<\/i><\/span>(<span class="si-by-go" aria-hidden="true">→<\/span>)?<\/\1>/g,
+              (m) => ['found: ' + [m[1] === 'a' && m[3] && m[8] ? m[3] : m[1] === 'div' && !m[3] && !m[8] ? 'no sheet' : 'a row that is half a link', m[2], m[4] != null ? m[4] : 'letters ' + m[5], un(m[6]), un(m[7])].join(' | ')]],
+            [/<dl class="si-stats">([\s\S]*?)<\/dl>/g, (m) => all(/<div><dt>([^<]*)<\/dt><dd>([^<]*)<\/dd><\/div>/g, m[1]).map((y) => 'stat: ' + un(y[1]) + ' | ' + un(y[2]))],
+            [/<span class="sp-link" style="--tc:([^"]*)" title="([^"]*)">([^<]*)<\/span>/g, (m) => ['feature: ' + un(m[3]) + ' | ' + m[1] + ' | ' + un(m[2])]],
+            [/<div class="cs-theme bfi-theme" data-track="([^"]*)"><button class="cs-theme-btn" type="button" aria-label="([^"]*)" hidden>(?:<svg class="i-(?:play|pause)" viewBox="0 0 24 24" aria-hidden="true"><path d="[^"]*"\/><\/svg>){2}<\/button><div class="cs-theme-meta"><div class="cs-theme-title">([^<]*)<\/div>(?:<div class="cs-theme-og">([^<]*)<\/div>)?(?:<div class="cs-theme-by">([^<]*)<\/div>)?<div class="cs-theme-note"><\/div><\/div><\/div>/g,
+              (m) => ['theme: ' + [m[1], un(m[2]), un(m[3]), un(m[4] || ''), un(m[5] || '')].join(' | ')]]
+          ];
+          const got = [];
+          READ.forEach(([re, sayIt]) => all(re, html).forEach((m) => got.push([m.index, sayIt(m), m[0].length])));
+          firstB(PAGE, [].concat(...got.sort((a, b) => a[0] - b[0]).map((y) => y[1])), want, bfIndex);
+          // one cell a roster line and one spotlight a finished battlefield, each closed where it should be; nothing else in the page has words the data does not give
+          if (all(/<div class="card-cell[ "]/g, html).length !== linesI.length) bfIndex.push(PAGE + ': should hold ' + linesI.length + ' cards, one per line of data/battlefield-roster.js' + FIXB);
+          if (all(/<article class="sp-panel/g, html).length !== P.length || all(/<\/article>/g, html).length !== P.length) bfIndex.push(PAGE + ': should hold ' + P.length + ' spotlight panels, one per finished battlefield' + FIXB);
+          let rest = html; got.forEach(([i, , n]) => { rest = rest.slice(0, i) + ' '.repeat(n) + rest.slice(i + n); });
+          const FIXEDI = ['Filters', 'Clear all', '×', 'No universes, modes or features match.', 'All battlefields, in release order',
+            'Search, the filters, the Finished only switch and the spotlight need JavaScript. Every finished battlefield’s card opens its sheet.', 'No battlefields match', 'Try removing a filter or clearing the search.', 'Clear search and filters', 'Click a battlefield to see it here.', 'Finished only'];
+          let over = txt(rest.slice(rest.indexOf('<header class="page-header">'), rest.lastIndexOf('<div class="scrim"')).replace(/<(nav|h1)\b[\s\S]*?<\/\1>/g, ' '));
+          FIXEDI.forEach((w) => { over = over.split(w).join(' '); });
+          if (over.replace(/\s+/g, '')) bfIndex.push(PAGE + ': has words the data does not give: "' + over.replace(/\s+/g, ' ').trim().slice(0, 80) + '"' + FIXB);
+          if (/\bcs-term\b/.test(html)) bfIndex.push(PAGE + ': has a term (a status name there is plain words: only the sheets have terms)' + FIXB);
+          // a planned battlefield, an item or an enemy without a sheet is never linked
+          all(/href="(battlefields|items|enemies)\/([^"#]+)\.html"/g, html).forEach((m) => { if (lookup(m[1] + '/' + m[2] + '.html') !== 'ok') bfIndex.push(PAGE + ': links to ' + m[1] + '/' + m[2] + '.html, which is ' + lookup(m[1] + '/' + m[2] + '.html')); });
+          }
+        }
+        // the stylesheets and the scripts: the page's own is there and whole; the shared ones hold what a page with planned entries and a Theme box needs
+        [['css/battlefields-index.css', ['.battlefields-index {', '.battlefields-index .finished-toggle.on {', '.bfi-svg {', '.bfi-svg .t {', '.bfi-noimg {', '.bfi-theme .cs-theme-btn {', '.bfi-theme .cs-theme-btn[hidden] { display: none; }', '.battlefields-index .en-mode {', '.battlefields-index .en-mode { min-height: 40px;']],
+         ['css/entity-index.css', ['.entity-index .it-tile {', '.it-rows {', '.si-by {', '.si-stats {', '.entity-index .roster-layout:not([data-all]) .card-cell.is-ph {', '.entity-index .toolbar-inner:has(.finished-toggle) {']],
+         ['js/entity-index.js', ["$('finished-toggle')", "'data-all'", "'fin'", 'd.backdrop']],
+         ['js/theme-box.js', [".cs-theme[data-track]", ".cs-theme-btn", 'btn.hidden = false']]].forEach(([f, needs]) => {
+          if (lookup(f) !== 'ok') { bfIndexFrame.push(f + ' does not exist'); return; }
+          const c = fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+          if ((c.match(/\{/g) || []).length !== (c.match(/\}/g) || []).length || !/[};)]\s*$/.test(c)) bfIndexFrame.push(f + ': cut short');
+          needs.filter((rule) => !c.includes(rule)).forEach((rule) => bfIndexFrame.push(f + ': ' + (f.endsWith('.js') ? 'no ' + rule + ' (what ' + PAGE + ' needs of it)' : 'no rule ' + rule.replace(/ \{.*$/, ''))));
+        });
+      }
       // the stylesheet holds a rule for everything a sheet can point at
       if (cssB) { [...usedSlots].filter((s) => !cssB.includes('[data-k="' + s + '"]') || !cssB.includes(':not(.k-' + s + ')')).forEach((s) => bfFrame.push('css/battlefield-sheet.css: no highlight rule for ' + s + ' ([data-k="' + s + '"] … :not(.k-' + s + '))'));
         ['it', 'en'].filter((s) => !cssB.includes('[data-k="' + s + '"]')).forEach((s) => bfFrame.push('css/battlefield-sheet.css: no highlight rule for ' + s));
         [...usedAreas].filter((s) => !cssB.includes('[data-a="' + s + '"]') || !cssB.includes('.bf-area.' + s)).forEach((s) => bfFrame.push('css/battlefield-sheet.css: no outline rule for the area ' + s));
         for (let i = 1; i <= maxFloors; i++) if (!cssB.includes('.r' + i + ':checked) .f' + i)) bfFrame.push('css/battlefield-sheet.css: no tab rule for floor ' + i);
-        ['.bf-stage {', '.bf-floor { display: none;', '.bf-marks {', '.bf-ob summary { display: none; }', '.bf-side.is-about { display: grid; }', '.bf-stage:has(.bf-z:checked) .bf-floor .bf-svg {'].filter((rule) => !cssB.includes(rule)).forEach((rule) => bfFrame.push('css/battlefield-sheet.css: no rule ' + rule.replace(/ \{.*$/, ''))); }
+        for (let i = 2; i <= maxFloors; i++) if (!cssB.includes('.bf-mapcol:has(.r' + i + ':checked) { --cols: var(--c' + i + '); }')) bfFrame.push('css/battlefield-sheet.css: no rule that gives Zoom floor ' + i + '\'s columns (.bf-mapcol:has(.r' + i + ':checked))');
+        ['.bf-stage {', '.bf-floor { display: none;', '.bf-marks {', '.bf-ob summary { display: none; }', '.bf-side.is-about { display: grid; }', '.bf-stage:has(.bf-z:checked) .bf-floor .bf-svg {', '.bf-mapcol { padding: 12px 14px 14px; min-width: 0; container: bfmap / inline-size;', '.bf-zoomer {', '@container bfzoom (min-width: 1px) { .bf-zoom { display: flex; } }'].filter((rule) => !cssB.includes(rule)).forEach((rule) => bfFrame.push('css/battlefield-sheet.css: no rule ' + rule.replace(/ \{.*$/, ''))); }
       ['css/entity-sheet.css', 'css/enemy-sheet.css'].forEach((f) => { if (lookup(f) !== 'ok') return; const c = fs.readFileSync(path.join(ROOT, f), 'utf8');
         (f === 'css/entity-sheet.css' ? [':is(.entity-sheet, .battlefield-sheet) .cs-pn-btn {', ':is(.entity-sheet, .battlefield-sheet) .cs-release {', ':is(.entity-sheet, .battlefield-sheet) .cs-ent-desc {']
           : [':is(.enemy-sheet, .battlefield-sheet) .cs-badge.en-uni {', ':is(.enemy-sheet, .battlefield-sheet) .en-mode {', ':is(.enemy-sheet, .battlefield-sheet) .en-pn-letter {'])
@@ -2325,7 +2476,7 @@ const KNOWN = new Map();
   check('ERROR', 'Link pages whose effect rows differ from the data' + FIX, effects);
   check('ERROR', 'links.html with the wrong frame: body tag, stylesheets, scripts or site bar' + FIX, indexFrame);
   check('ERROR', 'champions.html with the wrong frame: stylesheets, scripts, skip link, site bar or grid', rosterFrame);
-  check('ERROR', 'Champion sheets or battlefields.html without what the site bar needs (stylesheet, bar, skip link and its target, scripts)', barPages);
+  check('ERROR', 'Champion sheets without what the site bar needs (stylesheet, bar, skip link and its target, scripts)', barPages);
   check('ERROR', 'links.html differs from the data: categories, order, counts, portraits or Leaders' + FIX, index);
   check('ERROR', 'index.html (the home page) with the wrong frame: body tag, stylesheets, scripts or site bar (run tools/site/sync_home.py --apply)', homeFrame);
   check('ERROR', 'index.html (the home page) differs from the data: menu, counts, featured Champion, Archive pages or credits (run tools/site/sync_home.py --apply)', home);
@@ -2363,6 +2514,8 @@ const KNOWN = new Map();
   check('ERROR', 'Battlefield sheets with no finished line in data/battlefield-roster.js and no data file', bfPages);
   check('ERROR', 'Battlefield sheets with the wrong frame: body tag, stylesheets, scripts or site bar, or a stylesheet or script of theirs that is missing a rule (run tools/site/sync_battlefields.py --apply)', bfFrame);
   check('ERROR', 'Battlefield sheets that differ from the data: any word, tile, mark, colour, count, number, credit, item, enemy, mode, status or the order', bfSheet);
+  check('ERROR', 'battlefields.html with the wrong frame: body tag, stylesheets, scripts, site bar, the Finished only switch or an id its script needs (run tools/site/sync_battlefields.py --apply)', bfIndexFrame);
+  check('ERROR', 'battlefields.html differs from the data: a card or a placeholder, the order, a filter pill or its count, a spotlight or a tile of its small maps (run tools/site/sync_battlefields.py --apply)', bfIndex);
   check('WARN', 'Battlefield pictures with no entry in data/image-credits.js (not shown)', bfArt);
   check('WARN', 'Obstacle kinds with no definition in The Catechism yet (the kind on a card is not a link until then)', bfKinds);
 }

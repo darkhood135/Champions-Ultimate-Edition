@@ -48,7 +48,7 @@ Checks `data/roster.js` against the 40 data files, the sheets, the images, `LINK
 - `champions.html` has the right frame: `css/site-bar.css` and its own stylesheet (never `css/site.css`, which would change the
   cards), its last three scripts in order, one skip link, and the site bar as in `data/site-nav.js`
 - `index.html` (the home page) says what the data says: the menu is `data/site-nav.js` in order, in its two groups, with every
-  count (enemies from the lines of `data/enemy-roster.js`, battlefields and artifacts from their pages); the featured Champion of `data/home.js` is finished
+  count (enemies from the lines of `data/enemy-roster.js`, battlefields from the lines of `data/battlefield-roster.js`, artifacts from their page); the featured Champion of `data/home.js` is finished
   and has a backdrop of their own, and the page shows their name, role, universe, release, tagline, both pictures and both
   credits (or "Artist uncredited"); every Archive pick is a built page, in order; "Art on this page" has a credit for every
   picture the page shows; the name's colour reads at 4.5:1; and its frame (stylesheets, its two scripts and no other, a site
@@ -347,9 +347,9 @@ doc `claude/site-bar-sheets-plan.md`):
   `lore/archive-shell.js`, no `data-page` and no `id="main"` of its own
 - `js/champion-sheet.js` writes `<main class="cs-right" id="main" tabindex="-1">` and puts the sheet after the bar;
   nothing sticky in `css/champion-sheet.css` has a `z-index` of 30 or more (the form bar's is 29)
-- `battlefields.html` (the battlefield sheets are generated since 2026-12-27 and have their own frame check): `css/site-bar.css` on the line before the page's
-  `<style>`, the bar first in the body with Battlefields marked, one skip link and one `id="main" tabindex="-1"`,
-  `js/site-page.js` as the last script, no padding or margin on `body`
+- `battlefields.html` is generated since 2026-12-29 and, like the battlefield sheets (since 2026-12-27), has a frame check of its own:
+  what its bar needs is asked there (the bar first in the body with Battlefields marked, one skip link and one
+  `id="main" tabindex="-1"`, the shell last)
 
 In a browser: `tools/site/test_bar_pages.py`. The stub check that was already here (`js/term-tips.js` before
 `js/champion-sheet.js`) is unchanged.

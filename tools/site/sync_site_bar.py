@@ -22,7 +22,7 @@ from pathlib import Path
 PAGES = [("links/*.html", "links"), ("links.html", "links"), ("champions.html", "champions"), ("index.html", None), ("summons.html", "summons"), ("summons/*.html", "summons"),
          ("items.html", "items"), ("items/*.html", "items"),
          # 2026-12-25: the Champion sheets (stubs; js/champion-sheet.js draws the sheet under the bar) and the battlefield pages. Since 2026-12-27
-         # the battlefield sheets are written whole, bar included, by tools/site/sync_battlefields.py; battlefields.html is hand-written until its rework
+         # the battlefield sheets are written whole, bar included, by tools/site/sync_battlefields.py, and so is battlefields.html since 2026-12-29
          ("champions/*.html", "champions"), ("battlefields.html", "battlefields"), ("battlefields/*.html", "battlefields"),
          # 2026-12-25: the enemy sheets and enemies.html (tools/site/sync_enemies.py writes them whole, bar included)
          ("enemies/*.html", "enemies"), ("enemies.html", "enemies")]

@@ -6,368 +6,14 @@
 <title>Battlefields — Champions Ultimate Edition</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site-bar.css">
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background: #0d0e11;
-    color: #f0f1f3;
-    min-height: 100vh;
-  }
-
-  /* ====================== HEADER ====================== */
-  .page-header {
-    border-bottom: 1px solid #2c3038;
-    background: #0a0b0e;
-    padding: 28px 32px 32px;
-  }
-
-  .header-inner {
-    max-width: 1320px;
-    margin: 0 auto;
-  }
-
-  .back-link {
-    color: #a3a8b3;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 500;
-    margin-bottom: 18px;
-    display: inline-block;
-    transition: color 0.15s ease;
-  }
-
-  .back-link:hover { color: #4aa3ff; }
-
-  .page-title {
-    font-size: 36px;
-    font-weight: 800;
-    letter-spacing: -0.5px;
-    color: #4aa3ff;
-    margin-bottom: 6px;
-  }
-
-  .page-subtitle {
-    font-size: 15px;
-    color: #a3a8b3;
-    font-style: italic;
-  }
-
-  /* ====================== CONTAINER ====================== */
-  .container:focus { outline: none; }      /* the skip link's target */
-  .container {
-    max-width: 1320px;
-    margin: 0 auto;
-    padding: 28px 32px 60px;
-  }
-
-  /* ====================== TOOLBAR ====================== */
-  .toolbar {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    flex-wrap: wrap;
-    margin-bottom: 14px;
-  }
-
-  .search-wrap {
-    position: relative;
-    flex: 1;
-    min-width: 240px;
-    max-width: 480px;
-  }
-
-  .search-icon {
-    position: absolute;
-    left: 14px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #6b7280;
-    pointer-events: none;
-    font-size: 14px;
-  }
-
-  .search-input {
-    width: 100%;
-    background: #14161a;
-    border: 1px solid #2c3038;
-    border-radius: 999px;
-    padding: 10px 14px 10px 38px;
-    color: #f0f1f3;
-    font-family: inherit;
-    font-size: 14px;
-    transition: border-color 0.15s ease, background 0.15s ease;
-  }
-
-  .search-input::placeholder { color: #6b7280; }
-  .search-input:focus { outline: none; border-color: #4aa3ff; background: #1c1d22; }
-
-  .toolbar-btn {
-    background: #14161a;
-    border: 1px solid #2c3038;
-    color: #c5c8d0;
-    padding: 9px 16px;
-    border-radius: 999px;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .toolbar-btn:hover { color: #f0f1f3; border-color: #3c4047; }
-  .toolbar-btn.active { color: #6bb4ff; border-color: #4aa3ff; background: rgba(74, 163, 255, 0.08); }
-
-  .toolbar-btn .count-pill {
-    background: #4aa3ff;
-    color: #03112e;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 1px 7px;
-    border-radius: 999px;
-  }
-
-  .count-badge {
-    margin-left: auto;
-    color: #a3a8b3;
-    font-size: 13px;
-    font-weight: 500;
-    background: #14161a;
-    border: 1px solid #2c3038;
-    padding: 9px 16px;
-    border-radius: 999px;
-  }
-
-  .count-badge .num { color: #f0f1f3; font-weight: 700; }
-
-  /* ====================== ACTIVE CHIPS ====================== */
-  .active-chips {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    min-height: 24px;
-    margin-bottom: 18px;
-  }
-
-  .active-chips:empty { margin-bottom: 0; min-height: 0; }
-
-  .chip {
-    background: rgba(74, 163, 255, 0.1);
-    border: 1px solid rgba(74, 163, 255, 0.4);
-    color: #6bb4ff;
-    font-size: 12px;
-    font-weight: 600;
-    padding: 4px 10px 4px 12px;
-    border-radius: 6px;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    transition: background 0.12s ease;
-  }
-
-  .chip:hover { background: rgba(74, 163, 255, 0.18); }
-
-  .chip .x { font-size: 14px; line-height: 1; opacity: 0.7; }
-
-  /* ====================== FILTER PANEL ====================== */
-  .filter-panel {
-    background: #14161a;
-    border: 1px solid #2c3038;
-    border-radius: 12px;
-    padding: 0 22px;
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height 0.2s ease, padding 0.2s ease, margin-bottom 0.2s ease;
-    margin-bottom: 0;
-  }
-
-  .filter-panel.open {
-    max-height: 1200px;
-    padding: 18px 22px 20px;
-    margin-bottom: 22px;
-  }
-
-  .filter-group { margin-bottom: 18px; }
-  .filter-group:last-child { margin-bottom: 0; }
-
-  .filter-label {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: #6b7280;
-    margin-bottom: 10px;
-  }
-
-  .filter-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .filter-pill {
-    background: #1c1d22;
-    border: 1px solid #2c3038;
-    color: #c5c8d0;
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 500;
-    padding: 5px 11px;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: all 0.12s ease;
-  }
-
-  .filter-pill:hover { color: #f0f1f3; border-color: #3c4047; }
-  .filter-pill.active {
-    background: rgba(74, 163, 255, 0.15);
-    border-color: #4aa3ff;
-    color: #6bb4ff;
-  }
-
-  /* ====================== BATTLEFIELD GRID ====================== */
-  .battlefield-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    gap: 14px;
-  }
-
-  .battlefield-card {
-    position: relative;
-    aspect-ratio: 1 / 1;
-    border-radius: 10px;
-    background: #14161a;
-    border: 1px solid #2c3038;
-    overflow: hidden;
-    text-decoration: none;
-    color: #f0f1f3;
-    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    display: block;
-  }
-
-  .battlefield-card:hover {
-    transform: translateY(-3px);
-    border-color: #4aa3ff;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
-  }
-
-  .battlefield-image {
-    position: absolute;
-    inset: 0;
-    background-size: cover;
-    background-position: center;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(160deg, #1c1d22 0%, #14161a 100%);
-    color: #4f535c;
-    font-size: 24px;
-    font-weight: 700;
-    letter-spacing: 3px;
-    transition: transform 0.25s ease;
-  }
-
-  .battlefield-card:hover .battlefield-image { transform: scale(1.04); }
-
-  .battlefield-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .battlefield-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg,
-      transparent 35%,
-      rgba(13, 14, 17, 0.6) 70%,
-      rgba(13, 14, 17, 0.98) 100%);
-    pointer-events: none;
-  }
-
-  .universe-badge {
-    position: absolute;
-    top: 8px;
-    left: 8px;
-    background: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(4px);
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    padding: 4px 7px;
-    border-radius: 4px;
-    z-index: 2;
-  }
-
-  .universe-badge[data-universe="Marvel"] { color: #ff8585; }
-  .universe-badge[data-universe="DC"]     { color: #6bb4ff; }
-  .universe-badge[data-universe="The Backrooms"] { color: #facc15; }
-  .universe-badge[data-universe="Multiversal"]     { color: #c084fc; }
-
-  .battlefield-name {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    padding: 10px 12px 14px;
-    z-index: 2;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 1);
-  }
-
-  .battlefield-name .name {
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 0.2px;
-    line-height: 1.2;
-    margin-bottom: 4px;
-  }
-
-  .battlefield-name .sub {
-    font-size: 10px;
-    color: #c5c8d0;
-    font-weight: 500;
-    letter-spacing: 0.5px;
-    font-style: italic;
-  }
-
-  /* No results message */
-  .no-results {
-    text-align: center;
-    padding: 60px 20px;
-    color: #6b7280;
-    font-size: 14px;
-    grid-column: 1 / -1;
-  }
-
-  .no-results strong {
-    display: block;
-    color: #a3a8b3;
-    font-size: 18px;
-    font-weight: 600;
-    margin-bottom: 8px;
-  }
-
-  /* ====================== RESPONSIVE ====================== */
-  @media (max-width: 600px) {
-    .page-header { padding: 22px 18px; }
-    .page-title { font-size: 28px; }
-    .container { padding: 22px 18px 40px; }
-    .toolbar { gap: 8px; }
-    .toolbar .search-wrap { min-width: 100%; }
-    .count-badge { margin-left: 0; }
-    .battlefield-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
-  }
-</style>
+<link rel="stylesheet" href="css/champions-roster.css">
+<link rel="stylesheet" href="css/entity-index.css">
+<link rel="stylesheet" href="css/battlefields-index.css">
 </head>
-<body>
+<body class="entity-index battlefields-index">
+<!-- Written by tools/site/sync_battlefields.py from data/battlefield-roster.js and data/battlefields/*.js, in release order then A to Z. Edit the data, not this page. -->
 <!-- SITE BAR: written by tools/site/sync_site_bar.py from data/site-nav.js -->
 <a class="skip-link" href="#main">Skip to the content</a>
 <header class="site-bar"><div class="site-bar-in">
@@ -397,476 +43,114 @@
     </nav></details>
 </div></header>
 <!-- /SITE BAR -->
-
-<header class="page-header">
-  <div class="header-inner">
-    <a href="index.html" class="back-link">← Back to home</a>
-    <h1 class="page-title">Battlefields</h1>
-    <p class="page-subtitle">The stages where Champions fight — each with its own elevation, obstacles and game-mode rotation.</p>
-  </div>
-</header>
-
-<div class="container" id="main" tabindex="-1">
-
-  <!-- TOOLBAR -->
-  <div class="toolbar">
-    <div class="search-wrap">
-      <span class="search-icon">🔍</span>
-      <input type="search" id="search" class="search-input" placeholder="Search by stage name…" autocomplete="off">
-    </div>
-    <button class="toolbar-btn" id="filter-toggle">
-      Filters
-      <span class="count-pill" id="filter-count" style="display: none;">0</span>
-    </button>
-    <button class="toolbar-btn" id="clear-filters">Clear</button>
-    <div class="count-badge">
-      <span class="num" id="count">0</span> / <span id="total">0</span> battlefields
-    </div>
-  </div>
-
-  <!-- ACTIVE FILTER CHIPS (auto-populated) -->
-  <div class="active-chips" id="active-chips"></div>
-
-  <!-- FILTER PANEL -->
-  <div class="filter-panel" id="filter-panel">
-    <div class="filter-group">
-      <div class="filter-label">Game Mode</div>
-      <div class="filter-pills" data-category="mode">
-        <button class="filter-pill" data-value="Main Story">Main Story</button>
-        <button class="filter-pill" data-value="Event Story">Event Story</button>
-        <button class="filter-pill" data-value="Arena">Arena</button>
-        <button class="filter-pill" data-value="Clash">Clash</button>
-        <button class="filter-pill" data-value="The Dark Dimension">The Dark Dimension</button>
-        <button class="filter-pill" data-value="Crisis on Infinite Earths">Crisis on Infinite Earths</button>
-        <button class="filter-pill" data-value="Flashpoint">Flashpoint</button>
-        <button class="filter-pill" data-value="Danger Room">Danger Room</button>
-      </div>
-    </div>
-    <div class="filter-group">
-      <div class="filter-label">Universe</div>
-      <div class="filter-pills" data-category="universe">
-        <button class="filter-pill" data-value="Marvel">Marvel</button>
-        <button class="filter-pill" data-value="DC">DC</button>
-        <button class="filter-pill" data-value="The Backrooms">The Backrooms</button>
-        <button class="filter-pill" data-value="Multiversal">Multiversal</button>
-      </div>
-    </div>
-    <div class="filter-group">
-      <div class="filter-label">Hazards</div>
-      <div class="filter-pills" data-category="hazard">
-        <button class="filter-pill" data-value="Verticality">Verticality</button>
-        <button class="filter-pill" data-value="Destructible Obstacles">Destructible Obstacles</button>
-        <button class="filter-pill" data-value="Environmental Damage">Environmental Damage</button>
-        <button class="filter-pill" data-value="Item Spawns">Item Spawns</button>
-        <button class="filter-pill" data-value="Enemy Spawns">Enemy Spawns</button>
-        <button class="filter-pill" data-value="Open Field">Open Field</button>
-        <button class="filter-pill" data-value="Stage Events">Stage Events</button>
-      </div>
-    </div>
-    <div class="filter-group">
-      <div class="filter-label">Environment</div>
-      <div class="filter-pills" data-category="environment">
-        <button class="filter-pill" data-value="Outdoor">Outdoor</button>
-        <button class="filter-pill" data-value="Indoor">Indoor</button>
-        <button class="filter-pill" data-value="Anti-Air">Anti-Air</button>
-        <button class="filter-pill" data-value="Special Tiles">Special Tiles</button>
-        <button class="filter-pill" data-value="Multi-Floor">Multi-Floor</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- =============================================
-       BATTLEFIELD GRID
-       Each card data-* attributes drive filtering.
-       Replace href, image and metadata per stage.
-       ============================================= -->
-  <div class="battlefield-grid" id="battlefield-grid">
-
-    <a href="battlefields/brooklyn-rooftops.html" class="battlefield-card"
-       data-name="Brooklyn Rooftops" data-universe="Marvel"
-       data-modes="Main Story,Arena,Clash,Flashpoint"
-       data-hazards="Verticality,Destructible Obstacles,Item Spawns"
-       data-environment="Outdoor">
-      <div class="battlefield-image"><img src="images/battlefields/brooklyn-rooftops.jpg" alt="Brooklyn Rooftops"></div>
-      <div class="battlefield-overlay"></div>
-      <div class="universe-badge" data-universe="Marvel">Marvel</div>
-      <div class="battlefield-name">
-        <div class="name">Brooklyn Rooftops</div>
-        <div class="sub">Street-level Sprawl</div>
-      </div>
-    </a>
-
-    <a href="battlefields/the-daily-bugle.html" class="battlefield-card"
-       data-name="The Daily Bugle" data-universe="Marvel"
-       data-modes="Main Story,Arena,Clash"
-       data-hazards="Destructible Obstacles,Item Spawns"
-       data-environment="Indoor">
-      <div class="battlefield-image">THE DAILY BUGLE</div>
-      <div class="battlefield-overlay"></div>
-      <div class="universe-badge" data-universe="Marvel">Marvel</div>
-      <div class="battlefield-name">
-        <div class="name">The Daily Bugle</div>
-        <div class="sub">Cramped newsroom interior</div>
-      </div>
-    </a>
-
-    <a href="battlefields/times-square.html" class="battlefield-card"
-       data-name="Times Square" data-universe="Marvel"
-       data-modes="Main Story,Event Story,Arena"
-       data-hazards="Item Spawns,Open Field"
-       data-environment="Outdoor">
-      <div class="battlefield-image">TIMES SQUARE</div>
-      <div class="battlefield-overlay"></div>
-      <div class="universe-badge" data-universe="Marvel">Marvel</div>
-      <div class="battlefield-name">
-        <div class="name">Times Square</div>
-        <div class="sub">Open plaza, civilian-dense</div>
-      </div>
-    </a>
-
-    <a href="battlefields/avengers-tower.html" class="battlefield-card"
-       data-name="Avengers Tower" data-universe="Marvel"
-       data-modes="Main Story,Event Story,Arena,Clash"
-       data-hazards="Verticality,Item Spawns"
-       data-environment="Indoor,Multi-Floor">
-      <div class="battlefield-image">AVENGERS TOWER</div>
-      <div class="battlefield-overlay"></div>
-      <div class="universe-badge" data-universe="Marvel">Marvel</div>
-      <div class="battlefield-name">
-        <div class="name">Avengers Tower</div>
-        <div class="sub">Multi-floor HQ, rooftop pad</div>
-      </div>
-    </a>
-
-    <a href="battlefields/pym-labs.html" class="battlefield-card"
-       data-name="Pym Labs" data-universe="Marvel"
-       data-modes="Main Story,Event Story"
-       data-hazards="Destructible Obstacles,Environmental Damage"
-       data-environment="Indoor">
-      <div class="battlefield-image">PYM LABS</div>
-      <div class="battlefield-overlay"></div>
-      <div class="universe-badge" data-universe="Marvel">Marvel</div>
-      <div class="battlefield-name">
-        <div class="name">Pym Labs</div>
-        <div class="sub">Volatile size-shifting research floor</div>
-      </div>
-    </a>
-
-    <a href="battlefields/ace-chemicals.html" class="battlefield-card"
-       data-name="ACE Chemicals" data-universe="DC"
-       data-modes="Main Story,Event Story,Arena,Danger Room"
-       data-hazards="Verticality,Destructible Obstacles,Environmental Damage,Item Spawns,Stage Events"
-       data-environment="Indoor,Special Tiles">
-      <div class="battlefield-image"><img src="images/battlefields/ace-chemicals.jpg" alt="ACE Chemicals"></div>
-      <div class="battlefield-overlay"></div>
-      <div class="universe-badge" data-universe="DC">DC</div>
-      <div class="battlefield-name">
-        <div class="name">ACE Chemicals</div>
-        <div class="sub">Acid vats and flooding wings</div>
-      </div>
-    </a>
-
-    <a href="battlefields/gotham-streets.html" class="battlefield-card"
-       data-name="Gotham Streets" data-universe="DC"
-       data-modes="Main Story,Arena,Clash,Flashpoint"
-       data-hazards="Destructible Obstacles,Item Spawns"
-       data-environment="Outdoor">
-      <div class="battlefield-image">GOTHAM STREETS</div>
-      <div class="battlefield-overlay"></div>
-      <div class="universe-badge" data-universe="DC">DC</div>
-      <div class="battlefield-name">
-        <div class="name">Gotham Streets</div>
-        <div class="sub">Rain-slick alleys and corners</div>
-      </div>
-    </a>
-
-    <a href="battlefields/wayne-manor.html" class="battlefield-card"
-       data-name="Wayne Manor" data-universe="DC"
-       data-modes="Main Story,Event Story,Clash"
-       data-hazards="Destructible Obstacles,Item Spawns"
-       data-environment="Outdoor">
-      <div class="battlefield-image">WAYNE MANOR</div>
-      <div class="battlefield-overlay"></div>
-      <div class="universe-badge" data-universe="DC">DC</div>
-      <div class="battlefield-name">
-        <div class="name">Wayne Manor</div>
-        <div class="sub">Estate grounds, drawing rooms</div>
-      </div>
-    </a>
-
-    <a href="battlefields/the-batcave.html" class="battlefield-card"
-       data-name="The Batcave" data-universe="DC"
-       data-modes="Main Story,Danger Room"
-       data-hazards="Verticality,Destructible Obstacles"
-       data-environment="Indoor,Multi-Floor">
-      <div class="battlefield-image">THE BATCAVE</div>
-      <div class="battlefield-overlay"></div>
-      <div class="universe-badge" data-universe="DC">DC</div>
-      <div class="battlefield-name">
-        <div class="name">The Batcave</div>
-        <div class="sub">Tiered training cavern</div>
-      </div>
-    </a>
-
-    <a href="battlefields/arkham-asylum.html" class="battlefield-card"
-       data-name="Arkham Asylum" data-universe="DC"
-       data-modes="Main Story,Event Story,Arena"
-       data-hazards="Environmental Damage,Item Spawns"
-       data-environment="Indoor">
-      <div class="battlefield-image">ARKHAM ASYLUM</div>
-      <div class="battlefield-overlay"></div>
-      <div class="universe-badge" data-universe="DC">DC</div>
-      <div class="battlefield-name">
-        <div class="name">Arkham Asylum</div>
-        <div class="sub">Corridors, cells, broken glass</div>
-      </div>
-    </a>
-
-    <a href="battlefields/metropolis-skyline.html" class="battlefield-card"
-       data-name="Metropolis Skyline" data-universe="DC"
-       data-modes="Main Story,Arena,Clash,Flashpoint"
-       data-hazards="Verticality,Open Field"
-       data-environment="Outdoor">
-      <div class="battlefield-image">METROPOLIS SKYLINE</div>
-      <div class="battlefield-overlay"></div>
-      <div class="universe-badge" data-universe="DC">DC</div>
-      <div class="battlefield-name">
-        <div class="name">Metropolis Skyline</div>
-        <div class="sub">Open-air rooftops, long sightlines</div>
-      </div>
-    </a>
-
-    <a href="battlefields/the-daily-planet.html" class="battlefield-card"
-       data-name="The Daily Planet" data-universe="DC"
-       data-modes="Main Story,Arena"
-       data-hazards="Verticality,Destructible Obstacles"
-       data-environment="Indoor,Multi-Floor">
-      <div class="battlefield-image">THE DAILY PLANET</div>
-      <div class="battlefield-overlay"></div>
-      <div class="universe-badge" data-universe="DC">DC</div>
-      <div class="battlefield-name">
-        <div class="name">The Daily Planet</div>
-        <div class="sub">Globe rooftop and newsroom floors</div>
-      </div>
-    </a>
-
-    <a href="battlefields/the-watchtower.html" class="battlefield-card"
-       data-name="The Watchtower" data-universe="DC"
-       data-modes="Main Story,Event Story,Clash"
-       data-hazards="Verticality,Open Field"
-       data-environment="Indoor">
-      <div class="battlefield-image">THE WATCHTOWER</div>
-      <div class="battlefield-overlay"></div>
-      <div class="universe-badge" data-universe="DC">DC</div>
-      <div class="battlefield-name">
-        <div class="name">The Watchtower</div>
-        <div class="sub">Orbital station, viewing decks</div>
-      </div>
-    </a>
-
-    <a href="battlefields/danger-room.html" class="battlefield-card"
-       data-name="Danger Room" data-universe="Multiversal"
-       data-modes="Danger Room"
-       data-hazards=""
-       data-environment="Indoor">
-      <div class="battlefield-image">DANGER ROOM</div>
-      <div class="battlefield-overlay"></div>
-      <div class="universe-badge" data-universe="Multiversal">Multiversal</div>
-      <div class="battlefield-name">
-        <div class="name">Danger Room</div>
-        <div class="sub">Programmable holographic terrain</div>
-      </div>
-    </a>
-
-    <a href="battlefields/the-dark-dimension.html" class="battlefield-card"
-       data-name="The Dark Dimension" data-universe="Multiversal"
-       data-modes="The Dark Dimension"
-       data-hazards="Environmental Damage,Open Field"
-       data-environment="Outdoor">
-      <div class="battlefield-image">THE DARK DIMENSION</div>
-      <div class="battlefield-overlay"></div>
-      <div class="universe-badge" data-universe="Multiversal">Multiversal</div>
-      <div class="battlefield-name">
-        <div class="name">The Dark Dimension</div>
-        <div class="sub">Wave-survival arena, no exit</div>
-      </div>
-    </a>
-
-    <a href="battlefields/crisis-nexus.html" class="battlefield-card"
-       data-name="Crisis Nexus" data-universe="Multiversal"
-       data-modes="Crisis on Infinite Earths"
-       data-hazards="Verticality,Open Field"
-       data-environment="Outdoor">
-      <div class="battlefield-image">CRISIS NEXUS</div>
-      <div class="battlefield-overlay"></div>
-      <div class="universe-badge" data-universe="Multiversal">Multiversal</div>
-      <div class="battlefield-name">
-        <div class="name">Crisis Nexus</div>
-        <div class="sub">Clan-vs-clan multiversal arena</div>
-      </div>
-    </a>
-
-    <a href="battlefields/the-backrooms.html" class="battlefield-card"
-       data-name="The Backrooms" data-universe="The Backrooms"
-       data-modes="Event Story,Arena"
-       data-hazards="Destructible Obstacles,Enemy Spawns"
-       data-environment="Indoor,Anti-Air,Special Tiles,Multi-Floor">
-      <div class="battlefield-image"><img src="images/battlefields/the-backrooms.jpg" alt="The Backrooms"></div>
-      <div class="battlefield-overlay"></div>
-      <div class="universe-badge" data-universe="The Backrooms">Backrooms</div>
-      <div class="battlefield-name">
-        <div class="name">The Backrooms</div>
-        <div class="sub">Maze of endless rooms, two floors</div>
-      </div>
-    </a>
-
-  </div>
-
-  <!-- No-results state (shown via JS when grid is empty) -->
-  <div class="no-results" id="no-results" style="display: none;">
-    <strong>No battlefields match those filters</strong>
-    Try removing one of the active filters or clearing them all.
-  </div>
-
+<header class="page-header"><div class="header-inner">
+<nav class="crumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span class="crumb-sep" aria-hidden="true">/</span><span aria-current="page">Battlefields</span></nav>
+<div class="title-row"><h1 class="page-title">Battlefields</h1><p class="page-subtitle">The stages Champions fight on, each with its own ground, obstacles and rules.</p></div>
+</div></header>
+<div class="toolbar" id="toolbar"><div class="toolbar-inner">
+<div class="search-wrap"><svg class="search-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg><input type="search" id="search" class="search-input" placeholder="Search by name, item or enemy…" autocomplete="off" aria-label="Search battlefields by name, item or enemy"></div>
+<button type="button" class="toolbar-btn filters-btn" id="filter-toggle" aria-expanded="false" aria-controls="filter-panel">Filters<span class="count-pill" id="filter-count" hidden></span></button>
+<button type="button" class="toolbar-btn finished-toggle on" id="finished-toggle" aria-pressed="true" title="Show only battlefields whose sheets are finished"><span class="dot" aria-hidden="true"></span>Finished<span class="lg"> only</span></button>
+<span class="toolbar-spacer"></span>
+<div class="count-badge"><span class="num" id="count">3</span> / <span id="total">10</span><span class="lg"> battlefields</span></div>
+</div></div>
+<div class="roster-layout" id="roster-layout" data-entity="battlefields" data-noun="battlefield" data-nouns="battlefields">
+<aside class="filter-rail" id="filter-panel" aria-labelledby="filters-title">
+<div class="rail-head"><h2 class="rail-title" id="filters-title">Filters</h2><button type="button" class="rail-clear" id="clear-filters">Clear all</button><button type="button" class="sheet-close" id="filter-close" aria-label="Close filters">×</button></div>
+<input type="search" class="filter-find" id="filter-find" placeholder="Find a filter…" autocomplete="off" aria-label="Find a universe, mode or feature">
+<p class="filter-find-none" id="filter-find-none" hidden>No universes, modes or features match.</p>
+<div class="filter-groups">
+<div class="filter-sec is-open" data-sec="uni" data-match="any"><button class="fold-head" type="button" aria-expanded="true"><span class="fold-chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M4 6l4 4 4-4"/></svg></span><span class="fold-label">Universes</span><span class="fold-active"></span></button>
+<div class="filter-sec-body"><div class="filter-pills"><button class="filter-pill" type="button" data-k="uni" data-v="multiversal" aria-pressed="false" aria-label="Multiversal, 0 battlefields" style="--tc:#a78bfa" hidden><span class="pill-label">Multiversal</span><span class="pill-n" aria-hidden="true">0</span></button><button class="filter-pill" type="button" data-k="uni" data-v="backrooms" aria-pressed="false" aria-label="The Backrooms, 1 battlefield" style="--tc:#facc15"><span class="pill-label">The Backrooms</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="uni" data-v="dc" aria-pressed="false" aria-label="DC, 1 battlefield" style="--tc:#2f9be0"><span class="pill-label">DC</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="uni" data-v="dragon-ball" aria-pressed="false" aria-label="Dragon Ball, 0 battlefields" style="--tc:#f7941d" hidden><span class="pill-label">Dragon Ball</span><span class="pill-n" aria-hidden="true">0</span></button><button class="filter-pill" type="button" data-k="uni" data-v="drunken-goddess-reflux" aria-pressed="false" aria-label="Drunken Goddess Reflux, 0 battlefields" style="--tc:#ec4899" hidden><span class="pill-label">Drunken Goddess Reflux</span><span class="pill-n" aria-hidden="true">0</span></button><button class="filter-pill" type="button" data-k="uni" data-v="marvel" aria-pressed="false" aria-label="Marvel, 1 battlefield" style="--tc:#e23636"><span class="pill-label">Marvel</span><span class="pill-n" aria-hidden="true">1</span></button></div></div></div>
+<div class="filter-sec is-open" data-sec="mode" data-match="any"><button class="fold-head" type="button" aria-expanded="true"><span class="fold-chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M4 6l4 4 4-4"/></svg></span><span class="fold-label">Fought in</span><span class="fold-active"></span></button>
+<div class="filter-sec-body"><div class="filter-pills"><button class="filter-pill" type="button" data-k="mode" data-v="Main Story" aria-pressed="false" aria-label="Main Story, 2 battlefields" style="--tc:#6bb4ff"><span class="pill-label">Main Story</span><span class="pill-n" aria-hidden="true">2</span></button><button class="filter-pill" type="button" data-k="mode" data-v="Event Story" aria-pressed="false" aria-label="Event Story, 2 battlefields" style="--tc:#c084fc"><span class="pill-label">Event Story</span><span class="pill-n" aria-hidden="true">2</span></button><button class="filter-pill" type="button" data-k="mode" data-v="Arena" aria-pressed="false" aria-label="Arena, 3 battlefields" style="--tc:#fca5a5"><span class="pill-label">Arena</span><span class="pill-n" aria-hidden="true">3</span></button><button class="filter-pill" type="button" data-k="mode" data-v="Clash" aria-pressed="false" aria-label="Clash, 1 battlefield" style="--tc:#fdba74"><span class="pill-label">Clash</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="mode" data-v="Flashpoint" aria-pressed="false" aria-label="Flashpoint, 1 battlefield" style="--tc:#f5b921"><span class="pill-label">Flashpoint</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="mode" data-v="Danger Room" aria-pressed="false" aria-label="Danger Room, 1 battlefield" style="--tc:#67e8f9"><span class="pill-label">Danger Room</span><span class="pill-n" aria-hidden="true">1</span></button></div></div></div>
+<div class="filter-sec is-open" data-sec="feat" data-match="all"><button class="fold-head" type="button" aria-expanded="true"><span class="fold-chev" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M4 6l4 4 4-4"/></svg></span><span class="fold-label">Features</span><span class="fold-active"></span></button>
+<div class="filter-sec-body"><div class="filter-pills"><button class="filter-pill" type="button" data-k="feat" data-v="Elevation" aria-pressed="false" aria-label="Elevation, 2 battlefields" title="Has raised or sunken ground: height decides who can reach and target whom." style="--tc:#6bb4ff"><span class="pill-label">Elevation</span><span class="pill-n" aria-hidden="true">2</span></button><button class="filter-pill" type="button" data-k="feat" data-v="Multi-Floor" aria-pressed="false" aria-label="Multi-Floor, 1 battlefield" title="Has more than one floor. Units on different floors cannot interact." style="--tc:#6bb4ff"><span class="pill-label">Multi-Floor</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="feat" data-v="Void Gaps" aria-pressed="false" aria-label="Void Gaps, 1 battlefield" title="Has void to jump across or be pushed into." style="--tc:#6bb4ff"><span class="pill-label">Void Gaps</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="feat" data-v="Destructible Obstacles" aria-pressed="false" aria-label="Destructible Obstacles, 3 battlefields" title="Has obstacles that can be destroyed." style="--tc:#6bb4ff"><span class="pill-label">Destructible Obstacles</span><span class="pill-n" aria-hidden="true">3</span></button><button class="filter-pill" type="button" data-k="feat" data-v="Hazards" aria-pressed="false" aria-label="Hazards, 2 battlefields" title="Has obstacles that deal damage or inflict statuses themselves." style="--tc:#6bb4ff"><span class="pill-label">Hazards</span><span class="pill-n" aria-hidden="true">2</span></button><button class="filter-pill" type="button" data-k="feat" data-v="Special Tiles" aria-pressed="false" aria-label="Special Tiles, 2 battlefields" title="Has panels with rules of their own." style="--tc:#6bb4ff"><span class="pill-label">Special Tiles</span><span class="pill-n" aria-hidden="true">2</span></button><button class="filter-pill" type="button" data-k="feat" data-v="Item Spawns" aria-pressed="false" aria-label="Item Spawns, 2 battlefields" title="Items can be picked up here." style="--tc:#6bb4ff"><span class="pill-label">Item Spawns</span><span class="pill-n" aria-hidden="true">2</span></button><button class="filter-pill" type="button" data-k="feat" data-v="Enemy Spawns" aria-pressed="false" aria-label="Enemy Spawns, 1 battlefield" title="An enemy can appear here, hostile to both teams." style="--tc:#6bb4ff"><span class="pill-label">Enemy Spawns</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="feat" data-v="Stage Events" aria-pressed="false" aria-label="Stage Events, 1 battlefield" title="The map itself changes on a schedule." style="--tc:#6bb4ff"><span class="pill-label">Stage Events</span><span class="pill-n" aria-hidden="true">1</span></button><button class="filter-pill" type="button" data-k="feat" data-v="Airborne Disabled" aria-pressed="false" aria-label="Airborne Disabled, 1 battlefield" title="Airborne movement is disabled on at least one floor." style="--tc:#6bb4ff"><span class="pill-label">Airborne Disabled</span><span class="pill-n" aria-hidden="true">1</span></button></div></div></div>
 </div>
-
-<script>
-  const searchInput  = document.getElementById('search');
-  const filterToggle = document.getElementById('filter-toggle');
-  const filterPanel  = document.getElementById('filter-panel');
-  const clearBtn     = document.getElementById('clear-filters');
-  const filterCount  = document.getElementById('filter-count');
-  const activeChips  = document.getElementById('active-chips');
-  const countEl      = document.getElementById('count');
-  const totalEl      = document.getElementById('total');
-  const cards        = Array.from(document.querySelectorAll('.battlefield-card'));
-  const pills        = Array.from(document.querySelectorAll('.filter-pill'));
-  const noResults    = document.getElementById('no-results');
-
-  // Active filters by category
-  const active = { mode: new Set(), universe: new Set(), hazard: new Set(), environment: new Set() };
-
-  totalEl.textContent = cards.length;
-
-  function activeFilterCount() {
-    return active.mode.size + active.universe.size + active.hazard.size + active.environment.size;
-  }
-
-  function renderChips() {
-    activeChips.innerHTML = '';
-    for (const category of ['mode', 'universe', 'hazard', 'environment']) {
-      for (const value of active[category]) {
-        const chip = document.createElement('span');
-        chip.className = 'chip';
-        chip.dataset.category = category;
-        chip.dataset.value = value;
-        chip.innerHTML = `${value} <span class="x">×</span>`;
-        chip.addEventListener('click', () => {
-          active[category].delete(value);
-          // Sync pill state
-          const pill = document.querySelector(
-            `.filter-pill[data-value="${value}"]`
-          );
-          if (pill && pill.parentElement.dataset.category === category) {
-            pill.classList.remove('active');
-          }
-          applyFilters();
-        });
-        activeChips.appendChild(chip);
-      }
-    }
-  }
-
-  function applyFilters() {
-    const search = searchInput.value.toLowerCase().trim();
-    let visible = 0;
-
-    cards.forEach(card => {
-      const name = card.dataset.name.toLowerCase();
-      const universe    = card.dataset.universe;
-      const modes       = (card.dataset.modes       || '').split(',').map(s => s.trim()).filter(Boolean);
-      const hazards     = (card.dataset.hazards     || '').split(',').map(s => s.trim()).filter(Boolean);
-      const environment = (card.dataset.environment || '').split(',').map(s => s.trim()).filter(Boolean);
-
-      let match = true;
-
-      if (search && !name.includes(search)) {
-        match = false;
-      }
-      if (match && active.universe.size > 0 && !active.universe.has(universe)) {
-        match = false;
-      }
-      if (match && active.mode.size > 0) {
-        for (const f of active.mode) {
-          if (!modes.includes(f)) { match = false; break; }
-        }
-      }
-      if (match && active.hazard.size > 0) {
-        for (const f of active.hazard) {
-          if (!hazards.includes(f)) { match = false; break; }
-        }
-      }
-      if (match && active.environment.size > 0) {
-        for (const f of active.environment) {
-          if (!environment.includes(f)) { match = false; break; }
-        }
-      }
-
-      card.style.display = match ? '' : 'none';
-      if (match) visible++;
-    });
-
-    countEl.textContent = visible;
-    noResults.style.display = visible === 0 ? 'block' : 'none';
-
-    // Update filter count pill
-    const n = activeFilterCount();
-    if (n > 0) {
-      filterCount.style.display = 'inline-block';
-      filterCount.textContent = n;
-    } else {
-      filterCount.style.display = 'none';
-    }
-
-    renderChips();
-  }
-
-  // Filter pill clicks
-  pills.forEach(pill => {
-    pill.addEventListener('click', () => {
-      const category = pill.parentElement.dataset.category;
-      const value = pill.dataset.value;
-      if (active[category].has(value)) {
-        active[category].delete(value);
-        pill.classList.remove('active');
-      } else {
-        active[category].add(value);
-        pill.classList.add('active');
-      }
-      applyFilters();
-    });
-  });
-
-  // Search input
-  searchInput.addEventListener('input', applyFilters);
-
-  // Filter panel toggle
-  filterToggle.addEventListener('click', () => {
-    filterPanel.classList.toggle('open');
-    filterToggle.classList.toggle('active');
-  });
-
-  // Clear all
-  clearBtn.addEventListener('click', () => {
-    searchInput.value = '';
-    for (const cat of ['mode', 'universe', 'hazard', 'environment']) active[cat].clear();
-    pills.forEach(p => p.classList.remove('active'));
-    applyFilters();
-  });
-
-  applyFilters();
-</script>
+</aside>
+<main class="roster-main" id="main" tabindex="-1">
+<h2 class="sr-only">All battlefields, in release order</h2>
+<noscript><p class="noscript-note">Search, the filters, the Finished only switch and the spotlight need JavaScript. Every finished battlefield’s card opens its sheet.</p></noscript>
+<div class="active-chips" id="active-chips"></div>
+<div class="roster-body"><div class="flat-grid card-grid" id="flat-grid" data-search="name found">
+<div class="card-cell" style="--accent:#2f9be0" data-id="ace-chemicals" data-name="ACE Chemicals" data-found="Chemical Canister|Explosive Gel|Smoke Grenade|Medkit|Hazmat Suit" data-backdrop="images/battlefields/ace-chemicals.jpg" data-uni="dc" data-mode="Main Story|Event Story|Arena|Danger Room" data-feat="Elevation|Destructible Obstacles|Hazards|Special Tiles|Item Spawns|Stage Events"><a class="champion-card" href="battlefields/ace-chemicals.html" aria-label="ACE Chemicals, DC universe, 36 by 20, 1 floor" style="--accent:#2f9be0"><div class="champion-image"><img alt="" src="images/battlefields/ace-chemicals.jpg"></div><div class="champion-overlay"></div><span class="card-uni" aria-hidden="true" title="DC" style="--uc:#2f9be0"><img loading="lazy" decoding="async" alt="" src="images/lore/logos/dc.png"></span><div class="champion-name"><span class="nm-main">ACE Chemicals</span><span class="nm-sub bfi-size">36 × 20 · 1 floor</span></div><div class="accent-bar"></div></a></div>
+<div class="card-cell" style="--accent:#e23636" data-id="brooklyn-rooftops" data-name="Brooklyn Rooftops" data-found="Medkit|Lantern|Firework" data-backdrop="marvel" data-uni="marvel" data-mode="Main Story|Arena|Clash|Flashpoint" data-feat="Elevation|Void Gaps|Destructible Obstacles|Item Spawns"><a class="champion-card" href="battlefields/brooklyn-rooftops.html" aria-label="Brooklyn Rooftops, Marvel universe, 32 by 7, 1 floor" style="--accent:#e23636"><div class="champion-image"><img alt="" src="images/battlefields/brooklyn-rooftops.jpg"></div><div class="champion-overlay"></div><span class="card-uni" aria-hidden="true" title="Marvel" style="--uc:#e23636"><img loading="lazy" decoding="async" alt="" src="images/lore/logos/marvel.png"></span><div class="champion-name"><span class="nm-main">Brooklyn Rooftops</span><span class="nm-sub bfi-size">32 × 7 · 1 floor</span></div><div class="accent-bar"></div></a></div>
+<div class="card-cell is-ph" style="--accent:#b4b8c0" data-id="the-danger-room" data-name="The Danger Room" data-uni="marvel"><div class="champion-card is-placeholder" style="--accent:#b4b8c0"><div class="champion-image it-tile"><span aria-hidden="true">DR</span></div><div class="champion-overlay"></div><span class="card-uni" aria-hidden="true" title="Marvel" style="--uc:#e23636"><img loading="lazy" decoding="async" alt="" src="images/lore/logos/marvel.png"></span><div class="champion-name"><span class="nm-main">The Danger Room</span><span class="sr-only">, sheet not built yet</span></div></div></div>
+<div class="card-cell is-ph" style="--accent:#b4b8c0" data-id="kamis-lookout" data-name="Kami’s Lookout" data-uni="dragon-ball"><div class="champion-card is-placeholder" style="--accent:#b4b8c0"><div class="champion-image it-tile"><span aria-hidden="true">KL</span></div><div class="champion-overlay"></div><span class="card-uni" aria-hidden="true" title="Dragon Ball" style="--uc:#f7941d"><img loading="lazy" decoding="async" alt="" src="images/lore/logos/dragon-ball.png"></span><div class="champion-name"><span class="nm-main">Kami’s Lookout</span><span class="sr-only">, sheet not built yet</span></div></div></div>
+<div class="card-cell is-ph" style="--accent:#b4b8c0" data-id="metropolis" data-name="Metropolis" data-uni="dc"><div class="champion-card is-placeholder" style="--accent:#b4b8c0"><div class="champion-image it-tile"><span aria-hidden="true">M</span></div><div class="champion-overlay"></div><span class="card-uni" aria-hidden="true" title="DC" style="--uc:#2f9be0"><img loading="lazy" decoding="async" alt="" src="images/lore/logos/dc.png"></span><div class="champion-name"><span class="nm-main">Metropolis</span><span class="sr-only">, sheet not built yet</span></div></div></div>
+<div class="card-cell is-ph" style="--accent:#b4b8c0" data-id="the-spark" data-name="The Spark" data-uni="multiversal"><div class="champion-card is-placeholder" style="--accent:#b4b8c0"><div class="champion-image it-tile"><span aria-hidden="true">S</span></div><div class="champion-overlay"></div><span class="card-uni is-letter" aria-hidden="true" title="Multiversal" style="--uc:#a78bfa">M</span><div class="champion-name"><span class="nm-main">The Spark</span><span class="sr-only">, sheet not built yet</span></div></div></div>
+<div class="card-cell is-ph" style="--accent:#b4b8c0" data-id="world-martial-arts-tournament" data-name="World Martial Arts Tournament" data-uni="dragon-ball"><div class="champion-card is-placeholder" style="--accent:#b4b8c0"><div class="champion-image it-tile"><span aria-hidden="true">WM</span></div><div class="champion-overlay"></div><span class="card-uni" aria-hidden="true" title="Dragon Ball" style="--uc:#f7941d"><img loading="lazy" decoding="async" alt="" src="images/lore/logos/dragon-ball.png"></span><div class="champion-name"><span class="nm-main">World Martial Arts Tournament</span><span class="sr-only">, sheet not built yet</span></div></div></div>
+<div class="card-cell" style="--accent:#facc15" data-id="the-backrooms" data-name="The Backrooms" data-found="The Pirate" data-backdrop="backrooms" data-uni="backrooms" data-mode="Event Story|Arena" data-feat="Multi-Floor|Destructible Obstacles|Hazards|Special Tiles|Enemy Spawns|Airborne Disabled"><a class="champion-card" href="battlefields/the-backrooms.html" aria-label="The Backrooms, The Backrooms universe, 42 by 21, 2 floors" style="--accent:#facc15"><div class="champion-image"><img alt="" src="images/battlefields/the-backrooms.jpg"></div><div class="champion-overlay"></div><span class="card-uni is-letter" aria-hidden="true" title="The Backrooms" style="--uc:#facc15">B</span><div class="champion-name"><span class="nm-main">The Backrooms</span><span class="nm-sub bfi-size">42 × 21 · 2 floors</span></div><div class="accent-bar"></div></a></div>
+<div class="card-cell is-ph" style="--accent:#b4b8c0" data-id="pandemonium" data-name="Pandemonium" data-uni="drunken-goddess-reflux"><div class="champion-card is-placeholder" style="--accent:#b4b8c0"><div class="champion-image it-tile"><span aria-hidden="true">P</span></div><div class="champion-overlay"></div><span class="card-uni" aria-hidden="true" title="Drunken Goddess Reflux" style="--uc:#ec4899"><img loading="lazy" decoding="async" alt="" src="images/lore/logos/drunken-goddess-reflux.png"></span><div class="champion-name"><span class="nm-main">Pandemonium</span><span class="sr-only">, sheet not built yet</span></div></div></div>
+<div class="card-cell is-ph" style="--accent:#b4b8c0" data-id="the-dark-dimension" data-name="The Dark Dimension" data-uni="multiversal"><div class="champion-card is-placeholder" style="--accent:#b4b8c0"><div class="champion-image it-tile"><span aria-hidden="true">DD</span></div><div class="champion-overlay"></div><span class="card-uni is-letter" aria-hidden="true" title="Multiversal" style="--uc:#a78bfa">M</span><div class="champion-name"><span class="nm-main">The Dark Dimension</span><span class="nm-sub bfi-size">With its mode</span><span class="sr-only">, sheet not built yet</span></div></div></div>
+</div></div>
+<div class="no-results" id="no-results" hidden><strong>No battlefields match</strong>Try removing a filter or clearing the search.<button type="button" class="no-results-clear" id="clear-everything">Clear search and filters</button></div>
+</main>
+<aside class="spotlight-col is-sheet" id="spotlight" aria-label="Battlefield spotlight" style="--ac:#2f9be0">
+<i class="sp-at" id="ace-chemicals" hidden></i>
+<article class="sp-panel is-first" data-id="ace-chemicals" style="--ac:#2f9be0">
+<div class="sp-art"><img src="images/battlefields/ace-chemicals.jpg" alt="ACE Chemicals"><p class="sp-credit">Art by <span class="cr-n">Gray Rogers</span> &middot; <span class="cr-w">Batman: The Enemy Within concept art (Telltale)</span></p></div>
+<button type="button" class="sp-close" aria-label="Close the spotlight">×</button>
+<p class="sp-hint">Click a battlefield to see it here.</p>
+<div class="sp-body">
+<h2 class="sp-name" tabindex="-1"><span class="nm-main">ACE Chemicals</span></h2>
+<p class="sp-real">Gotham City, New Jersey</p>
+<div class="sp-badges"><span class="sp-badge sp-uni" style="--uc:#2f9be0"><img alt="" src="images/lore/logos/dc.png">DC</span><span class="sp-badge sp-release" title="April 28, 2027">Launch · v1.0.0</span></div>
+<div class="sp-actions"><a class="sp-open" href="battlefields/ace-chemicals.html">Open sheet <span aria-hidden="true">→</span></a></div>
+<p class="sp-tagline">Acid vats and flooding wings.</p>
+<div class="sp-sec"><h3 class="sp-h">Map</h3><div class="bfi-maps"><figure class="bfi-map"><svg class="bfi-svg" viewBox="-1 -1 434 242" role="img" aria-label="Floor 1 · The Plant, 36 by 20 panels" preserveAspectRatio="xMidYMid meet"><g transform="translate(1.5 1.5)"><path class="t k-fl" fill="#2a3340" stroke="#2a3340" d="M0 0h9v9h-9zM12 0h9v9h-9zM24 0h9v9h-9zM36 0h9v9h-9zM48 0h9v9h-9zM60 0h9v9h-9zM72 0h9v9h-9zM84 0h9v9h-9zM96 0h9v9h-9zM108 0h9v9h-9zM120 0h9v9h-9zM144 0h9v9h-9zM156 0h9v9h-9zM168 0h9v9h-9zM180 0h9v9h-9zM192 0h9v9h-9zM228 0h9v9h-9zM240 0h9v9h-9zM252 0h9v9h-9zM264 0h9v9h-9zM276 0h9v9h-9zM300 0h9v9h-9zM312 0h9v9h-9zM324 0h9v9h-9zM336 0h9v9h-9zM348 0h9v9h-9zM360 0h9v9h-9zM372 0h9v9h-9zM384 0h9v9h-9zM396 0h9v9h-9zM408 0h9v9h-9zM420 0h9v9h-9zM0 12h9v9h-9zM36 12h9v9h-9zM48 12h9v9h-9zM60 12h9v9h-9zM72 12h9v9h-9zM84 12h9v9h-9zM96 12h9v9h-9zM108 12h9v9h-9zM132 12h9v9h-9zM144 12h9v9h-9zM180 12h9v9h-9zM192 12h9v9h-9zM204 12h9v9h-9zM216 12h9v9h-9zM228 12h9v9h-9zM240 12h9v9h-9zM276 12h9v9h-9zM288 12h9v9h-9zM312 12h9v9h-9zM324 12h9v9h-9zM336 12h9v9h-9zM348 12h9v9h-9zM360 12h9v9h-9zM372 12h9v9h-9zM384 12h9v9h-9zM420 12h9v9h-9zM0 24h9v9h-9zM36 24h9v9h-9zM48 24h9v9h-9zM60 24h9v9h-9zM72 24h9v9h-9zM84 24h9v9h-9zM96 24h9v9h-9zM108 24h9v9h-9zM120 24h9v9h-9zM132 24h9v9h-9zM144 24h9v9h-9zM156 24h9v9h-9zM168 24h9v9h-9zM180 24h9v9h-9zM204 24h9v9h-9zM216 24h9v9h-9zM240 24h9v9h-9zM252 24h9v9h-9zM264 24h9v9h-9zM276 24h9v9h-9zM288 24h9v9h-9zM300 24h9v9h-9zM312 24h9v9h-9zM324 24h9v9h-9zM336 24h9v9h-9zM348 24h9v9h-9zM360 24h9v9h-9zM372 24h9v9h-9zM384 24h9v9h-9zM420 24h9v9h-9zM0 36h9v9h-9zM12 36h9v9h-9zM24 36h9v9h-9zM36 36h9v9h-9zM48 36h9v9h-9zM60 36h9v9h-9zM84 36h9v9h-9zM120 36h9v9h-9zM132 36h9v9h-9zM288 36h9v9h-9zM300 36h9v9h-9zM336 36h9v9h-9zM360 36h9v9h-9zM372 36h9v9h-9zM384 36h9v9h-9zM396 36h9v9h-9zM408 36h9v9h-9zM420 36h9v9h-9zM0 48h9v9h-9zM12 48h9v9h-9zM24 48h9v9h-9zM36 48h9v9h-9zM48 48h9v9h-9zM60 48h9v9h-9zM72 48h9v9h-9zM84 48h9v9h-9zM120 48h9v9h-9zM132 48h9v9h-9zM144 48h9v9h-9zM180 48h9v9h-9zM192 48h9v9h-9zM228 48h9v9h-9zM240 48h9v9h-9zM276 48h9v9h-9zM288 48h9v9h-9zM300 48h9v9h-9zM336 48h9v9h-9zM348 48h9v9h-9zM360 48h9v9h-9zM372 48h9v9h-9zM384 48h9v9h-9zM396 48h9v9h-9zM408 48h9v9h-9zM420 48h9v9h-9zM0 60h9v9h-9zM12 60h9v9h-9zM24 60h9v9h-9zM60 60h9v9h-9zM72 60h9v9h-9zM84 60h9v9h-9zM108 60h9v9h-9zM120 60h9v9h-9zM132 60h9v9h-9zM144 60h9v9h-9zM276 60h9v9h-9zM288 60h9v9h-9zM300 60h9v9h-9zM312 60h9v9h-9zM336 60h9v9h-9zM348 60h9v9h-9zM360 60h9v9h-9zM396 60h9v9h-9zM408 60h9v9h-9zM420 60h9v9h-9zM0 72h9v9h-9zM12 72h9v9h-9zM24 72h9v9h-9zM36 72h9v9h-9zM48 72h9v9h-9zM60 72h9v9h-9zM72 72h9v9h-9zM84 72h9v9h-9zM120 72h9v9h-9zM144 72h9v9h-9zM276 72h9v9h-9zM300 72h9v9h-9zM336 72h9v9h-9zM348 72h9v9h-9zM360 72h9v9h-9zM372 72h9v9h-9zM384 72h9v9h-9zM396 72h9v9h-9zM408 72h9v9h-9zM420 72h9v9h-9zM0 84h9v9h-9zM24 84h9v9h-9zM36 84h9v9h-9zM48 84h9v9h-9zM60 84h9v9h-9zM72 84h9v9h-9zM84 84h9v9h-9zM336 84h9v9h-9zM348 84h9v9h-9zM360 84h9v9h-9zM372 84h9v9h-9zM384 84h9v9h-9zM396 84h9v9h-9zM420 84h9v9h-9zM0 96h9v9h-9zM12 96h9v9h-9zM24 96h9v9h-9zM48 96h9v9h-9zM60 96h9v9h-9zM72 96h9v9h-9zM84 96h9v9h-9zM336 96h9v9h-9zM348 96h9v9h-9zM360 96h9v9h-9zM372 96h9v9h-9zM396 96h9v9h-9zM408 96h9v9h-9zM420 96h9v9h-9zM0 108h9v9h-9zM24 108h9v9h-9zM36 108h9v9h-9zM48 108h9v9h-9zM60 108h9v9h-9zM72 108h9v9h-9zM348 108h9v9h-9zM360 108h9v9h-9zM372 108h9v9h-9zM384 108h9v9h-9zM396 108h9v9h-9zM420 108h9v9h-9zM0 120h9v9h-9zM12 120h9v9h-9zM24 120h9v9h-9zM48 120h9v9h-9zM60 120h9v9h-9zM72 120h9v9h-9zM348 120h9v9h-9zM360 120h9v9h-9zM372 120h9v9h-9zM396 120h9v9h-9zM408 120h9v9h-9zM420 120h9v9h-9zM0 132h9v9h-9zM24 132h9v9h-9zM36 132h9v9h-9zM48 132h9v9h-9zM60 132h9v9h-9zM72 132h9v9h-9zM84 132h9v9h-9zM336 132h9v9h-9zM348 132h9v9h-9zM360 132h9v9h-9zM372 132h9v9h-9zM384 132h9v9h-9zM396 132h9v9h-9zM420 132h9v9h-9zM0 144h9v9h-9zM12 144h9v9h-9zM24 144h9v9h-9zM48 144h9v9h-9zM60 144h9v9h-9zM72 144h9v9h-9zM84 144h9v9h-9zM336 144h9v9h-9zM348 144h9v9h-9zM360 144h9v9h-9zM372 144h9v9h-9zM396 144h9v9h-9zM408 144h9v9h-9zM420 144h9v9h-9zM0 156h9v9h-9zM12 156h9v9h-9zM24 156h9v9h-9zM36 156h9v9h-9zM48 156h9v9h-9zM72 156h9v9h-9zM84 156h9v9h-9zM108 156h9v9h-9zM120 156h9v9h-9zM144 156h9v9h-9zM276 156h9v9h-9zM300 156h9v9h-9zM312 156h9v9h-9zM336 156h9v9h-9zM348 156h9v9h-9zM372 156h9v9h-9zM384 156h9v9h-9zM396 156h9v9h-9zM408 156h9v9h-9zM420 156h9v9h-9zM0 168h9v9h-9zM12 168h9v9h-9zM24 168h9v9h-9zM60 168h9v9h-9zM72 168h9v9h-9zM84 168h9v9h-9zM108 168h9v9h-9zM120 168h9v9h-9zM132 168h9v9h-9zM144 168h9v9h-9zM276 168h9v9h-9zM288 168h9v9h-9zM300 168h9v9h-9zM312 168h9v9h-9zM336 168h9v9h-9zM348 168h9v9h-9zM360 168h9v9h-9zM396 168h9v9h-9zM408 168h9v9h-9zM420 168h9v9h-9zM0 180h9v9h-9zM12 180h9v9h-9zM24 180h9v9h-9zM36 180h9v9h-9zM48 180h9v9h-9zM60 180h9v9h-9zM72 180h9v9h-9zM84 180h9v9h-9zM120 180h9v9h-9zM132 180h9v9h-9zM144 180h9v9h-9zM180 180h9v9h-9zM192 180h9v9h-9zM228 180h9v9h-9zM240 180h9v9h-9zM276 180h9v9h-9zM288 180h9v9h-9zM300 180h9v9h-9zM336 180h9v9h-9zM348 180h9v9h-9zM360 180h9v9h-9zM372 180h9v9h-9zM384 180h9v9h-9zM396 180h9v9h-9zM408 180h9v9h-9zM420 180h9v9h-9zM0 192h9v9h-9zM12 192h9v9h-9zM24 192h9v9h-9zM36 192h9v9h-9zM48 192h9v9h-9zM60 192h9v9h-9zM84 192h9v9h-9zM120 192h9v9h-9zM132 192h9v9h-9zM288 192h9v9h-9zM300 192h9v9h-9zM336 192h9v9h-9zM360 192h9v9h-9zM372 192h9v9h-9zM384 192h9v9h-9zM396 192h9v9h-9zM408 192h9v9h-9zM420 192h9v9h-9zM0 204h9v9h-9zM36 204h9v9h-9zM48 204h9v9h-9zM60 204h9v9h-9zM72 204h9v9h-9zM84 204h9v9h-9zM96 204h9v9h-9zM108 204h9v9h-9zM120 204h9v9h-9zM132 204h9v9h-9zM144 204h9v9h-9zM156 204h9v9h-9zM168 204h9v9h-9zM180 204h9v9h-9zM204 204h9v9h-9zM216 204h9v9h-9zM240 204h9v9h-9zM252 204h9v9h-9zM264 204h9v9h-9zM276 204h9v9h-9zM288 204h9v9h-9zM300 204h9v9h-9zM312 204h9v9h-9zM324 204h9v9h-9zM336 204h9v9h-9zM348 204h9v9h-9zM360 204h9v9h-9zM372 204h9v9h-9zM384 204h9v9h-9zM420 204h9v9h-9zM0 216h9v9h-9zM36 216h9v9h-9zM48 216h9v9h-9zM60 216h9v9h-9zM72 216h9v9h-9zM84 216h9v9h-9zM96 216h9v9h-9zM108 216h9v9h-9zM132 216h9v9h-9zM144 216h9v9h-9zM180 216h9v9h-9zM192 216h9v9h-9zM204 216h9v9h-9zM216 216h9v9h-9zM228 216h9v9h-9zM240 216h9v9h-9zM276 216h9v9h-9zM288 216h9v9h-9zM312 216h9v9h-9zM324 216h9v9h-9zM336 216h9v9h-9zM348 216h9v9h-9zM360 216h9v9h-9zM372 216h9v9h-9zM384 216h9v9h-9zM420 216h9v9h-9zM0 228h9v9h-9zM12 228h9v9h-9zM24 228h9v9h-9zM36 228h9v9h-9zM48 228h9v9h-9zM60 228h9v9h-9zM72 228h9v9h-9zM84 228h9v9h-9zM96 228h9v9h-9zM108 228h9v9h-9zM120 228h9v9h-9zM144 228h9v9h-9zM156 228h9v9h-9zM168 228h9v9h-9zM180 228h9v9h-9zM192 228h9v9h-9zM228 228h9v9h-9zM240 228h9v9h-9zM252 228h9v9h-9zM264 228h9v9h-9zM276 228h9v9h-9zM300 228h9v9h-9zM312 228h9v9h-9zM324 228h9v9h-9zM336 228h9v9h-9zM348 228h9v9h-9zM360 228h9v9h-9zM372 228h9v9h-9zM384 228h9v9h-9zM396 228h9v9h-9zM408 228h9v9h-9zM420 228h9v9h-9z"><title>Floor</title></path><path class="t k-lp1" fill="#55657c" stroke="#55657c" d="M204 60h9v9h-9zM216 60h9v9h-9zM204 72h9v9h-9zM216 72h9v9h-9zM96 84h9v9h-9zM108 84h9v9h-9zM120 84h9v9h-9zM132 84h9v9h-9zM144 84h9v9h-9zM180 84h9v9h-9zM192 84h9v9h-9zM204 84h9v9h-9zM216 84h9v9h-9zM228 84h9v9h-9zM240 84h9v9h-9zM276 84h9v9h-9zM288 84h9v9h-9zM300 84h9v9h-9zM312 84h9v9h-9zM324 84h9v9h-9zM96 96h9v9h-9zM108 96h9v9h-9zM120 96h9v9h-9zM132 96h9v9h-9zM144 96h9v9h-9zM180 96h9v9h-9zM192 96h9v9h-9zM204 96h9v9h-9zM216 96h9v9h-9zM228 96h9v9h-9zM240 96h9v9h-9zM276 96h9v9h-9zM288 96h9v9h-9zM300 96h9v9h-9zM312 96h9v9h-9zM324 96h9v9h-9zM96 108h9v9h-9zM108 108h9v9h-9zM120 108h9v9h-9zM132 108h9v9h-9zM144 108h9v9h-9zM156 108h9v9h-9zM168 108h9v9h-9zM180 108h9v9h-9zM192 108h9v9h-9zM204 108h9v9h-9zM216 108h9v9h-9zM228 108h9v9h-9zM240 108h9v9h-9zM252 108h9v9h-9zM264 108h9v9h-9zM276 108h9v9h-9zM288 108h9v9h-9zM300 108h9v9h-9zM312 108h9v9h-9zM324 108h9v9h-9zM96 120h9v9h-9zM108 120h9v9h-9zM120 120h9v9h-9zM132 120h9v9h-9zM144 120h9v9h-9zM156 120h9v9h-9zM168 120h9v9h-9zM180 120h9v9h-9zM192 120h9v9h-9zM204 120h9v9h-9zM216 120h9v9h-9zM228 120h9v9h-9zM240 120h9v9h-9zM252 120h9v9h-9zM264 120h9v9h-9zM276 120h9v9h-9zM288 120h9v9h-9zM300 120h9v9h-9zM312 120h9v9h-9zM324 120h9v9h-9zM96 132h9v9h-9zM108 132h9v9h-9zM120 132h9v9h-9zM132 132h9v9h-9zM144 132h9v9h-9zM180 132h9v9h-9zM192 132h9v9h-9zM204 132h9v9h-9zM216 132h9v9h-9zM228 132h9v9h-9zM240 132h9v9h-9zM276 132h9v9h-9zM288 132h9v9h-9zM300 132h9v9h-9zM312 132h9v9h-9zM324 132h9v9h-9zM96 144h9v9h-9zM108 144h9v9h-9zM120 144h9v9h-9zM132 144h9v9h-9zM144 144h9v9h-9zM180 144h9v9h-9zM192 144h9v9h-9zM204 144h9v9h-9zM216 144h9v9h-9zM228 144h9v9h-9zM240 144h9v9h-9zM276 144h9v9h-9zM288 144h9v9h-9zM300 144h9v9h-9zM312 144h9v9h-9zM324 144h9v9h-9zM204 156h9v9h-9zM216 156h9v9h-9zM204 168h9v9h-9zM216 168h9v9h-9z"><title>Raised ground (+1)</title></path><path class="t k-sa" fill="#3e76fd" stroke="#3e76fd" d="M12 84h9v9h-9zM36 96h9v9h-9zM12 108h9v9h-9zM36 120h9v9h-9zM12 132h9v9h-9zM36 144h9v9h-9z"><title>Spawn point · Team A</title></path><path class="t k-sb" fill="#e3002f" stroke="#e3002f" d="M408 84h9v9h-9zM384 96h9v9h-9zM408 108h9v9h-9zM384 120h9v9h-9zM408 132h9v9h-9zM384 144h9v9h-9z"><title>Spawn point · Team B</title></path><path class="t k-i1 k-it" fill="#f2c300" stroke="#f2c300" d="M120 12h9v9h-9zM300 12h9v9h-9z"><title>Item spawn 1 · Chemical Canister</title></path><path class="t k-i2 k-it" fill="#f2c300" stroke="#f2c300" d="M108 72h9v9h-9zM312 72h9v9h-9z"><title>Item spawn 2 · Explosive Gel</title></path><path class="t k-i3 k-it" fill="#f2c300" stroke="#f2c300" d="M120 216h9v9h-9zM300 216h9v9h-9z"><title>Item spawn 3 · Smoke Grenade</title></path><path class="t k-i4 k-it" fill="#f2c300" stroke="#f2c300" d="M60 156h9v9h-9zM360 156h9v9h-9z"><title>Item spawn 4 · Medkit</title></path><path class="t k-o1" fill="#f17306" stroke="#f17306" d="M156 60h9v9h-9zM168 60h9v9h-9zM180 60h9v9h-9zM192 60h9v9h-9zM228 60h9v9h-9zM240 60h9v9h-9zM252 60h9v9h-9zM264 60h9v9h-9zM156 72h9v9h-9zM168 72h9v9h-9zM180 72h9v9h-9zM192 72h9v9h-9zM228 72h9v9h-9zM240 72h9v9h-9zM252 72h9v9h-9zM264 72h9v9h-9zM156 84h9v9h-9zM168 84h9v9h-9zM252 84h9v9h-9zM264 84h9v9h-9zM156 96h9v9h-9zM168 96h9v9h-9zM252 96h9v9h-9zM264 96h9v9h-9zM156 132h9v9h-9zM168 132h9v9h-9zM252 132h9v9h-9zM264 132h9v9h-9zM156 144h9v9h-9zM168 144h9v9h-9zM252 144h9v9h-9zM264 144h9v9h-9zM156 156h9v9h-9zM168 156h9v9h-9zM180 156h9v9h-9zM192 156h9v9h-9zM228 156h9v9h-9zM240 156h9v9h-9zM252 156h9v9h-9zM264 156h9v9h-9zM156 168h9v9h-9zM168 168h9v9h-9zM180 168h9v9h-9zM192 168h9v9h-9zM228 168h9v9h-9zM240 168h9v9h-9zM252 168h9v9h-9zM264 168h9v9h-9z"><title>The Great Vat</title></path><path class="t k-o2" fill="#f6a865" stroke="#f6a865" d="M72 36h9v9h-9zM348 36h9v9h-9zM108 48h9v9h-9zM312 48h9v9h-9zM108 180h9v9h-9zM312 180h9v9h-9zM72 192h9v9h-9zM348 192h9v9h-9z"><title>Chemical Drum</title></path><path class="t k-o4" fill="#a4e590" stroke="#a4e590" d="M192 24h9v9h-9zM228 24h9v9h-9zM156 48h9v9h-9zM168 48h9v9h-9zM252 48h9v9h-9zM264 48h9v9h-9zM156 180h9v9h-9zM168 180h9v9h-9zM252 180h9v9h-9zM264 180h9v9h-9zM192 204h9v9h-9zM228 204h9v9h-9z"><title>Acid Spill</title></path><path class="t k-o8" fill="#8c6fb7" stroke="#8c6fb7" d="M132 0h9v9h-9zM288 0h9v9h-9zM132 228h9v9h-9zM288 228h9v9h-9z"><title>Pipe Valve</title></path><path class="t k-o9" fill="#d8bffd" stroke="#d8bffd" d="M204 0h9v9h-9zM216 0h9v9h-9zM204 228h9v9h-9zM216 228h9v9h-9z"><title>Hazmat Locker</title></path><path class="t k-o10" fill="#2dedf9" stroke="#2dedf9" d="M204 48h9v9h-9zM216 48h9v9h-9zM132 72h9v9h-9zM288 72h9v9h-9zM84 108h9v9h-9zM336 108h9v9h-9zM84 120h9v9h-9zM336 120h9v9h-9zM132 156h9v9h-9zM288 156h9v9h-9zM204 180h9v9h-9zM216 180h9v9h-9z"><title>Stairs</title></path><path class="t k-o11" fill="#e3dcca" stroke="#e3dcca" d="M156 12h9v9h-9zM168 12h9v9h-9zM252 12h9v9h-9zM264 12h9v9h-9zM36 60h9v9h-9zM48 60h9v9h-9zM372 60h9v9h-9zM384 60h9v9h-9zM36 168h9v9h-9zM48 168h9v9h-9zM372 168h9v9h-9zM384 168h9v9h-9zM156 216h9v9h-9zM168 216h9v9h-9zM252 216h9v9h-9zM264 216h9v9h-9z"><title>Pipe Run</title></path><path class="t k-o12" fill="#878a90" stroke="#878a90" d="M96 36h9v9h-9zM108 36h9v9h-9zM144 36h9v9h-9zM156 36h9v9h-9zM168 36h9v9h-9zM180 36h9v9h-9zM192 36h9v9h-9zM204 36h9v9h-9zM216 36h9v9h-9zM228 36h9v9h-9zM240 36h9v9h-9zM252 36h9v9h-9zM264 36h9v9h-9zM276 36h9v9h-9zM312 36h9v9h-9zM324 36h9v9h-9zM96 48h9v9h-9zM324 48h9v9h-9zM96 60h9v9h-9zM324 60h9v9h-9zM96 72h9v9h-9zM324 72h9v9h-9zM96 156h9v9h-9zM324 156h9v9h-9zM96 168h9v9h-9zM324 168h9v9h-9zM96 180h9v9h-9zM324 180h9v9h-9zM96 192h9v9h-9zM108 192h9v9h-9zM144 192h9v9h-9zM156 192h9v9h-9zM168 192h9v9h-9zM180 192h9v9h-9zM192 192h9v9h-9zM204 192h9v9h-9zM216 192h9v9h-9zM228 192h9v9h-9zM240 192h9v9h-9zM252 192h9v9h-9zM264 192h9v9h-9zM276 192h9v9h-9zM312 192h9v9h-9zM324 192h9v9h-9z"><title>Plant Wall</title></path><path class="t k-o13" fill="#b5b6ba" stroke="#b5b6ba" d="M12 12h9v9h-9zM24 12h9v9h-9zM396 12h9v9h-9zM408 12h9v9h-9zM12 24h9v9h-9zM24 24h9v9h-9zM396 24h9v9h-9zM408 24h9v9h-9zM12 204h9v9h-9zM24 204h9v9h-9zM396 204h9v9h-9zM408 204h9v9h-9zM12 216h9v9h-9zM24 216h9v9h-9zM396 216h9v9h-9zM408 216h9v9h-9z"><title>Storage Silo</title></path></g><g transform="translate(3 3)"><path class="t k-o2" fill="#f6a865" stroke="#f6a865" d="M180 84h6v6h-6zM240 84h6v6h-6zM96 144h6v6h-6zM324 144h6v6h-6z"><title>Chemical Drum, on raised ground (+1)</title></path><path class="t k-o3" fill="#6c975f" stroke="#6c975f" d="M156 108h6v6h-6zM168 108h6v6h-6zM252 108h6v6h-6zM264 108h6v6h-6zM156 120h6v6h-6zM168 120h6v6h-6zM252 120h6v6h-6zM264 120h6v6h-6z"><title>Rotating Gantry, on raised ground (+1)</title></path><path class="t k-o5" fill="#c7efba" stroke="#c7efba" d="M204 60h6v6h-6zM216 60h6v6h-6zM204 72h6v6h-6zM216 72h6v6h-6zM204 156h6v6h-6zM216 156h6v6h-6zM204 168h6v6h-6zM216 168h6v6h-6z"><title>Corroded Catwalk, on raised ground (+1)</title></path><path class="t k-o6" fill="#c098fb" stroke="#c098fb" d="M144 84h6v6h-6zM276 84h6v6h-6z"><title>Gantry Control, on raised ground (+1)</title></path><path class="t k-o7" fill="#d8bffd" stroke="#d8bffd" d="M204 96h6v6h-6zM216 96h6v6h-6z"><title>Flood Control Console, on raised ground (+1)</title></path><path class="t k-o14" fill="#787b80" stroke="#787b80" d="M204 108h6v6h-6zM216 108h6v6h-6zM204 120h6v6h-6zM216 120h6v6h-6z"><title>Mixing Reactor, on raised ground (+1)</title></path></g><path class="bfi-edge" d="M0 0H432M0 240H432M0 0V240M432 0V240"><title>Sealed: the map ends here</title></path></svg><figcaption>Floor 1 · The Plant</figcaption></figure></div></div>
+<div class="sp-sec"><h3 class="sp-h">Fought in</h3><div class="en-modes"><a class="en-mode" style="--mc:#6bb4ff" href="catechism.html#main-story" aria-label="Main Story: what this mode is, in The Catechism">Main Story</a><a class="en-mode" style="--mc:#c084fc" href="catechism.html#event-story" aria-label="Event Story: what this mode is, in The Catechism">Event Story</a><a class="en-mode" style="--mc:#fca5a5" href="catechism.html#arena" aria-label="Arena: what this mode is, in The Catechism">Arena</a><a class="en-mode" style="--mc:#67e8f9" href="catechism.html#danger-room" aria-label="Danger Room: what this mode is, in The Catechism">Danger Room</a></div></div>
+<div class="sp-sec"><h3 class="sp-h">Found here</h3><div class="it-rows"><a class="si-by bfi-found is-item" href="items/chemical-canister.html"><img src="images/item-images/chemical-canister.png" alt="" loading="lazy"><span class="si-by-t"><b>Chemical Canister</b><i>Item · 2 tiles</i></span><span class="si-by-go" aria-hidden="true">→</span></a><a class="si-by bfi-found is-item" href="items/explosive-gel.html"><img src="images/item-images/explosive-gel.png" alt="" loading="lazy"><span class="si-by-t"><b>Explosive Gel</b><i>Item · 2 tiles</i></span><span class="si-by-go" aria-hidden="true">→</span></a><a class="si-by bfi-found is-item" href="items/smoke-grenade.html"><img src="images/item-images/smoke-grenade.png" alt="" loading="lazy"><span class="si-by-t"><b>Smoke Grenade</b><i>Item · 2 tiles</i></span><span class="si-by-go" aria-hidden="true">→</span></a><a class="si-by bfi-found is-item" href="items/medkit.html"><img src="images/item-images/medkit.png" alt="" loading="lazy"><span class="si-by-t"><b>Medkit</b><i>Item · 2 tiles</i></span><span class="si-by-go" aria-hidden="true">→</span></a><a class="si-by bfi-found is-item" href="items/hazmat-suit.html"><span class="bfi-noimg" aria-hidden="true">HS</span><span class="si-by-t"><b>Hazmat Suit</b><i>Item · Hazmat Lockers: 4 suits</i></span><span class="si-by-go" aria-hidden="true">→</span></a></div></div>
+<div class="sp-sec"><h3 class="sp-h">Layout</h3><dl class="si-stats"><div><dt>Size</dt><dd>36 × 20</dd></div><div><dt>Floors</dt><dd>1</dd></div><div><dt>Panels in play</dt><dd>720</dd></div><div><dt>Spawn points</dt><dd>6 a team</dd></div><div><dt>Item spawns</dt><dd>8</dd></div><div><dt>Enemy spawns</dt><dd>0</dd></div><div><dt>Height levels</dt><dd>2</dd></div><div><dt>Obstacles</dt><dd>14</dd></div></dl></div>
+<div class="sp-sec"><h3 class="sp-h">Features</h3><div class="sp-links"><span class="sp-link" style="--tc:#6bb4ff" title="Has raised or sunken ground: height decides who can reach and target whom.">Elevation</span><span class="sp-link" style="--tc:#6bb4ff" title="Has obstacles that can be destroyed.">Destructible Obstacles</span><span class="sp-link" style="--tc:#6bb4ff" title="Has obstacles that deal damage or inflict statuses themselves.">Hazards</span><span class="sp-link" style="--tc:#6bb4ff" title="Has panels with rules of their own.">Special Tiles</span><span class="sp-link" style="--tc:#6bb4ff" title="Items can be picked up here.">Item Spawns</span><span class="sp-link" style="--tc:#6bb4ff" title="The map itself changes on a schedule.">Stage Events</span></div></div>
+<div class="sp-sec"><h3 class="sp-h">Theme</h3><div class="cs-theme bfi-theme" data-track="battlefield-ace-chemicals"><button class="cs-theme-btn" type="button" aria-label="Play theme: Under the Hood" hidden><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button><div class="cs-theme-meta"><div class="cs-theme-title">Under the Hood</div><div class="cs-theme-og">Original: “Remnants”</div><div class="cs-theme-by">Nick Arundel · Batman: Arkham Knight (2015)</div><div class="cs-theme-note"></div></div></div></div>
+</div>
+</article>
+<i class="sp-at" id="brooklyn-rooftops" hidden></i>
+<article class="sp-panel" data-id="brooklyn-rooftops" style="--ac:#e44646">
+<div class="sp-art"><img src="images/battlefields/brooklyn-rooftops.jpg" alt="Brooklyn Rooftops" loading="lazy"><p class="sp-credit">Photo: <span class="cr-n">Waverly Terrace (503DTLA)</span> &middot; <span class="cr-w">venue listing photo</span></p></div>
+<button type="button" class="sp-close" aria-label="Close the spotlight">×</button>
+<p class="sp-hint">Click a battlefield to see it here.</p>
+<div class="sp-body">
+<h2 class="sp-name" tabindex="-1"><span class="nm-main">Brooklyn Rooftops</span></h2>
+<p class="sp-real">Brooklyn, New York</p>
+<div class="sp-badges"><span class="sp-badge sp-uni" style="--uc:#e23636"><img alt="" src="images/lore/logos/marvel.png">Marvel</span><span class="sp-badge sp-release" title="April 28, 2027">Launch · v1.0.0</span></div>
+<div class="sp-actions"><a class="sp-open" href="battlefields/brooklyn-rooftops.html">Open sheet <span aria-hidden="true">→</span></a></div>
+<p class="sp-tagline">Street-level Sprawl.</p>
+<div class="sp-sec"><h3 class="sp-h">Map</h3><div class="bfi-maps"><figure class="bfi-map"><svg class="bfi-svg" viewBox="-1 -1 386 86" role="img" aria-label="Floor 1 · Rooftops, 32 by 7 panels" preserveAspectRatio="xMidYMid meet"><g transform="translate(1.5 1.5)"><path class="t k-fl" fill="#2a3340" stroke="#2a3340" d="M0 0h9v9h-9zM12 0h9v9h-9zM24 0h9v9h-9zM36 0h9v9h-9zM48 0h9v9h-9zM60 0h9v9h-9zM96 0h9v9h-9zM132 0h9v9h-9zM240 0h9v9h-9zM252 0h9v9h-9zM264 0h9v9h-9zM276 0h9v9h-9zM312 0h9v9h-9zM324 0h9v9h-9zM336 0h9v9h-9zM348 0h9v9h-9zM360 0h9v9h-9zM372 0h9v9h-9zM0 12h9v9h-9zM24 12h9v9h-9zM48 12h9v9h-9zM60 12h9v9h-9zM96 12h9v9h-9zM108 12h9v9h-9zM120 12h9v9h-9zM132 12h9v9h-9zM240 12h9v9h-9zM276 12h9v9h-9zM312 12h9v9h-9zM324 12h9v9h-9zM348 12h9v9h-9zM372 12h9v9h-9zM0 24h9v9h-9zM12 24h9v9h-9zM24 24h9v9h-9zM36 24h9v9h-9zM48 24h9v9h-9zM60 24h9v9h-9zM96 24h9v9h-9zM108 24h9v9h-9zM120 24h9v9h-9zM132 24h9v9h-9zM240 24h9v9h-9zM276 24h9v9h-9zM312 24h9v9h-9zM324 24h9v9h-9zM336 24h9v9h-9zM348 24h9v9h-9zM360 24h9v9h-9zM372 24h9v9h-9zM0 36h9v9h-9zM24 36h9v9h-9zM48 36h9v9h-9zM60 36h9v9h-9zM96 36h9v9h-9zM108 36h9v9h-9zM120 36h9v9h-9zM132 36h9v9h-9zM240 36h9v9h-9zM252 36h9v9h-9zM276 36h9v9h-9zM312 36h9v9h-9zM324 36h9v9h-9zM348 36h9v9h-9zM372 36h9v9h-9zM0 48h9v9h-9zM12 48h9v9h-9zM24 48h9v9h-9zM36 48h9v9h-9zM48 48h9v9h-9zM60 48h9v9h-9zM96 48h9v9h-9zM108 48h9v9h-9zM132 48h9v9h-9zM144 48h9v9h-9zM156 48h9v9h-9zM168 48h9v9h-9zM180 48h9v9h-9zM192 48h9v9h-9zM204 48h9v9h-9zM216 48h9v9h-9zM228 48h9v9h-9zM240 48h9v9h-9zM252 48h9v9h-9zM264 48h9v9h-9zM276 48h9v9h-9zM312 48h9v9h-9zM324 48h9v9h-9zM336 48h9v9h-9zM348 48h9v9h-9zM360 48h9v9h-9zM372 48h9v9h-9zM0 60h9v9h-9zM24 60h9v9h-9zM48 60h9v9h-9zM60 60h9v9h-9zM132 60h9v9h-9zM144 60h9v9h-9zM156 60h9v9h-9zM168 60h9v9h-9zM180 60h9v9h-9zM192 60h9v9h-9zM204 60h9v9h-9zM216 60h9v9h-9zM228 60h9v9h-9zM240 60h9v9h-9zM252 60h9v9h-9zM264 60h9v9h-9zM276 60h9v9h-9zM312 60h9v9h-9zM324 60h9v9h-9zM348 60h9v9h-9zM372 60h9v9h-9zM0 72h9v9h-9zM12 72h9v9h-9zM24 72h9v9h-9zM36 72h9v9h-9zM48 72h9v9h-9zM60 72h9v9h-9zM144 72h9v9h-9zM156 72h9v9h-9zM168 72h9v9h-9zM180 72h9v9h-9zM192 72h9v9h-9zM204 72h9v9h-9zM216 72h9v9h-9zM264 72h9v9h-9zM276 72h9v9h-9zM312 72h9v9h-9zM324 72h9v9h-9zM336 72h9v9h-9zM348 72h9v9h-9zM360 72h9v9h-9zM372 72h9v9h-9z"><title>Floor</title></path><path class="t k-lm1" fill="#171d26" stroke="#171d26" d="M144 0h9v9h-9zM156 0h9v9h-9zM168 0h9v9h-9zM180 0h9v9h-9zM192 0h9v9h-9zM204 0h9v9h-9zM216 0h9v9h-9zM228 0h9v9h-9zM144 12h9v9h-9zM156 12h9v9h-9zM168 12h9v9h-9zM180 12h9v9h-9zM192 12h9v9h-9zM204 12h9v9h-9zM216 12h9v9h-9zM228 12h9v9h-9zM144 24h9v9h-9zM156 24h9v9h-9zM168 24h9v9h-9zM180 24h9v9h-9zM192 24h9v9h-9zM204 24h9v9h-9zM216 24h9v9h-9zM228 24h9v9h-9zM144 36h9v9h-9zM156 36h9v9h-9zM168 36h9v9h-9zM180 36h9v9h-9zM192 36h9v9h-9zM204 36h9v9h-9zM216 36h9v9h-9zM228 36h9v9h-9z"><title>Sunken ground (−1)</title></path><path class="t k-lp1" fill="#55657c" stroke="#55657c" d="M96 60h9v9h-9zM108 60h9v9h-9zM120 60h9v9h-9zM96 72h9v9h-9zM108 72h9v9h-9zM120 72h9v9h-9z"><title>Raised ground (+1)</title></path><path class="t k-sa" fill="#3e76fd" stroke="#3e76fd" d="M12 12h9v9h-9zM36 12h9v9h-9zM12 36h9v9h-9zM36 36h9v9h-9zM12 60h9v9h-9zM36 60h9v9h-9z"><title>Spawn point · Team A</title></path><path class="t k-sb" fill="#e3002f" stroke="#e3002f" d="M336 12h9v9h-9zM360 12h9v9h-9zM336 36h9v9h-9zM360 36h9v9h-9zM336 60h9v9h-9zM360 60h9v9h-9z"><title>Spawn point · Team B</title></path><path class="t k-ir k-it" fill="#f2c300" stroke="#f2c300" d="M264 36h9v9h-9zM132 72h9v9h-9zM252 72h9v9h-9z"><title>Item spawn (random)</title></path><path class="t k-o1" fill="#c098fb" stroke="#c098fb" d="M108 0h9v9h-9zM120 0h9v9h-9zM228 72h9v9h-9zM240 72h9v9h-9z"><title>Pigeon Coop</title></path><path class="t k-o2" fill="#2dedf9" stroke="#2dedf9" d="M120 48h9v9h-9z"><title>Ladder</title></path><path class="t k-o3" fill="#b3816a" stroke="#b3816a" d="M252 12h9v9h-9zM264 12h9v9h-9zM252 24h9v9h-9zM264 24h9v9h-9z"><title>Water Tower</title></path><path class="t k-o4" fill="#e3dcca" stroke="#e3dcca" d="M72 0h9v9h-9zM300 0h9v9h-9zM72 12h9v9h-9zM300 12h9v9h-9zM72 24h9v9h-9zM300 24h9v9h-9zM72 36h9v9h-9zM300 36h9v9h-9zM72 48h9v9h-9zM300 48h9v9h-9zM72 60h9v9h-9zM300 60h9v9h-9zM72 72h9v9h-9zM300 72h9v9h-9z"><title>Brick Parapet</title></path></g><g transform="translate(3 3)"><path class="t k-ir k-it" fill="#f2c300" stroke="#f2c300" d="M216 0h6v6h-6z"><title>Item spawn (random), on sunken ground (−1)</title></path><path class="t k-o1" fill="#c098fb" stroke="#c098fb" d="M168 36h6v6h-6zM180 36h6v6h-6z"><title>Pigeon Coop, on sunken ground (−1)</title></path><path class="t k-o2" fill="#2dedf9" stroke="#2dedf9" d="M144 12h6v6h-6zM216 36h6v6h-6z"><title>Ladder, on sunken ground (−1)</title></path></g></svg><figcaption>Floor 1 · Rooftops</figcaption></figure></div></div>
+<div class="sp-sec"><h3 class="sp-h">Fought in</h3><div class="en-modes"><a class="en-mode" style="--mc:#6bb4ff" href="catechism.html#main-story" aria-label="Main Story: what this mode is, in The Catechism">Main Story</a><a class="en-mode" style="--mc:#fca5a5" href="catechism.html#arena" aria-label="Arena: what this mode is, in The Catechism">Arena</a><a class="en-mode" style="--mc:#fdba74" href="catechism.html#clash-mode" aria-label="Clash: what this mode is, in The Catechism">Clash</a><a class="en-mode" style="--mc:#f5b921" href="catechism.html#flashpoint" aria-label="Flashpoint: what this mode is, in The Catechism">Flashpoint</a></div></div>
+<div class="sp-sec"><h3 class="sp-h">Found here</h3><div class="it-rows"><a class="si-by bfi-found is-item" href="items/medkit.html"><img src="images/item-images/medkit.png" alt="" loading="lazy"><span class="si-by-t"><b>Medkit</b><i>Item · 2 tiles</i></span><span class="si-by-go" aria-hidden="true">→</span></a><a class="si-by bfi-found is-item" href="items/lantern.html"><span class="bfi-noimg" aria-hidden="true">L</span><span class="si-by-t"><b>Lantern</b><i>Item · 1 tile</i></span><span class="si-by-go" aria-hidden="true">→</span></a><a class="si-by bfi-found is-item" href="items/firework.html"><img src="images/item-images/firework.png" alt="" loading="lazy"><span class="si-by-t"><b>Firework</b><i>Item · 1 tile</i></span><span class="si-by-go" aria-hidden="true">→</span></a></div></div>
+<div class="sp-sec"><h3 class="sp-h">Layout</h3><dl class="si-stats"><div><dt>Size</dt><dd>32 × 7</dd></div><div><dt>Floors</dt><dd>1</dd></div><div><dt>Panels in play</dt><dd>210</dd></div><div><dt>Spawn points</dt><dd>6 a team</dd></div><div><dt>Item spawns</dt><dd>4</dd></div><div><dt>Enemy spawns</dt><dd>0</dd></div><div><dt>Height levels</dt><dd>3</dd></div><div><dt>Obstacles</dt><dd>4</dd></div></dl></div>
+<div class="sp-sec"><h3 class="sp-h">Features</h3><div class="sp-links"><span class="sp-link" style="--tc:#6bb4ff" title="Has raised or sunken ground: height decides who can reach and target whom.">Elevation</span><span class="sp-link" style="--tc:#6bb4ff" title="Has void to jump across or be pushed into.">Void Gaps</span><span class="sp-link" style="--tc:#6bb4ff" title="Has obstacles that can be destroyed.">Destructible Obstacles</span><span class="sp-link" style="--tc:#6bb4ff" title="Items can be picked up here.">Item Spawns</span></div></div>
+<div class="sp-sec"><h3 class="sp-h">Theme</h3><div class="cs-theme bfi-theme" data-track="battlefield-brooklyn-rooftops"><button class="cs-theme-btn" type="button" aria-label="Play theme: Brawl in Kings County" hidden><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button><div class="cs-theme-meta"><div class="cs-theme-title">Brawl in Kings County</div><div class="cs-theme-og">Original: “City on Alert”</div><div class="cs-theme-by">John Paesano · Marvel’s Spider-Man (2018)</div><div class="cs-theme-note"></div></div></div></div>
+</div>
+</article>
+<i class="sp-at" id="the-backrooms" hidden></i>
+<article class="sp-panel" data-id="the-backrooms" style="--ac:#facc15">
+<div class="sp-art"><img src="images/battlefields/the-backrooms.jpg" alt="The Backrooms" loading="lazy"><p class="sp-credit">Photo: <span class="cr-n">the original Backrooms photo</span> &middot; <span class="cr-w">Oshkosh, Wisconsin (2002); photographer reportedly Bill Magritz Sr.</span></p></div>
+<button type="button" class="sp-close" aria-label="Close the spotlight">×</button>
+<p class="sp-hint">Click a battlefield to see it here.</p>
+<div class="sp-body">
+<h2 class="sp-name" tabindex="-1"><span class="nm-main">The Backrooms</span></h2>
+<p class="sp-real">Unknown</p>
+<div class="sp-badges"><span class="sp-badge sp-uni" style="--uc:#facc15"><span class="sp-uni-l" aria-hidden="true">B</span>The Backrooms</span><span class="sp-badge sp-release is-upcoming" title="September 28, 2029">Coming in v1.29.0</span></div>
+<div class="sp-actions"><a class="sp-open" href="battlefields/the-backrooms.html">Open sheet <span aria-hidden="true">→</span></a></div>
+<p class="sp-tagline">Maze of endless rooms, two floors.</p>
+<div class="sp-sec"><h3 class="sp-h">Map</h3><div class="bfi-maps"><figure class="bfi-map"><svg class="bfi-svg" viewBox="-1 -1 506 254" role="img" aria-label="Floor 1 · The Maze, 42 by 21 panels" preserveAspectRatio="xMidYMid meet"><g transform="translate(1.5 1.5)"><path class="t k-fl" fill="#2a3340" stroke="#2a3340" d="M180 12h9v9h-9zM192 12h9v9h-9zM24 24h9v9h-9zM48 24h9v9h-9zM60 24h9v9h-9zM96 24h9v9h-9zM108 24h9v9h-9zM120 24h9v9h-9zM132 24h9v9h-9zM144 24h9v9h-9zM156 24h9v9h-9zM168 24h9v9h-9zM180 24h9v9h-9zM192 24h9v9h-9zM204 24h9v9h-9zM216 24h9v9h-9zM228 24h9v9h-9zM240 24h9v9h-9zM264 24h9v9h-9zM336 24h9v9h-9zM348 24h9v9h-9zM360 24h9v9h-9zM24 36h9v9h-9zM36 36h9v9h-9zM48 36h9v9h-9zM60 36h9v9h-9zM72 36h9v9h-9zM96 36h9v9h-9zM156 36h9v9h-9zM168 36h9v9h-9zM180 36h9v9h-9zM192 36h9v9h-9zM204 36h9v9h-9zM216 36h9v9h-9zM228 36h9v9h-9zM240 36h9v9h-9zM264 36h9v9h-9zM336 36h9v9h-9zM348 36h9v9h-9zM360 36h9v9h-9zM24 48h9v9h-9zM36 48h9v9h-9zM48 48h9v9h-9zM72 48h9v9h-9zM96 48h9v9h-9zM156 48h9v9h-9zM168 48h9v9h-9zM180 48h9v9h-9zM192 48h9v9h-9zM216 48h9v9h-9zM228 48h9v9h-9zM240 48h9v9h-9zM252 48h9v9h-9zM264 48h9v9h-9zM276 48h9v9h-9zM288 48h9v9h-9zM300 48h9v9h-9zM312 48h9v9h-9zM336 48h9v9h-9zM348 48h9v9h-9zM360 48h9v9h-9zM36 60h9v9h-9zM48 60h9v9h-9zM60 60h9v9h-9zM72 60h9v9h-9zM96 60h9v9h-9zM156 60h9v9h-9zM168 60h9v9h-9zM180 60h9v9h-9zM192 60h9v9h-9zM216 60h9v9h-9zM228 60h9v9h-9zM240 60h9v9h-9zM252 60h9v9h-9zM264 60h9v9h-9zM276 60h9v9h-9zM288 60h9v9h-9zM300 60h9v9h-9zM312 60h9v9h-9zM336 60h9v9h-9zM348 60h9v9h-9zM360 60h9v9h-9zM24 72h9v9h-9zM36 72h9v9h-9zM48 72h9v9h-9zM60 72h9v9h-9zM96 72h9v9h-9zM156 72h9v9h-9zM168 72h9v9h-9zM180 72h9v9h-9zM192 72h9v9h-9zM216 72h9v9h-9zM228 72h9v9h-9zM240 72h9v9h-9zM252 72h9v9h-9zM264 72h9v9h-9zM276 72h9v9h-9zM288 72h9v9h-9zM300 72h9v9h-9zM336 72h9v9h-9zM348 72h9v9h-9zM360 72h9v9h-9zM24 84h9v9h-9zM36 84h9v9h-9zM48 84h9v9h-9zM60 84h9v9h-9zM72 84h9v9h-9zM84 84h9v9h-9zM96 84h9v9h-9zM108 84h9v9h-9zM120 84h9v9h-9zM132 84h9v9h-9zM144 84h9v9h-9zM156 84h9v9h-9zM168 84h9v9h-9zM180 84h9v9h-9zM192 84h9v9h-9zM216 84h9v9h-9zM228 84h9v9h-9zM240 84h9v9h-9zM264 84h9v9h-9zM276 84h9v9h-9zM288 84h9v9h-9zM300 84h9v9h-9zM312 84h9v9h-9zM324 84h9v9h-9zM336 84h9v9h-9zM348 84h9v9h-9zM360 84h9v9h-9zM24 96h9v9h-9zM36 96h9v9h-9zM48 96h9v9h-9zM60 96h9v9h-9zM72 96h9v9h-9zM84 96h9v9h-9zM96 96h9v9h-9zM108 96h9v9h-9zM120 96h9v9h-9zM132 96h9v9h-9zM228 96h9v9h-9zM240 96h9v9h-9zM264 96h9v9h-9zM276 96h9v9h-9zM288 96h9v9h-9zM300 96h9v9h-9zM312 96h9v9h-9zM336 96h9v9h-9zM348 96h9v9h-9zM360 96h9v9h-9zM372 96h9v9h-9zM384 96h9v9h-9zM396 96h9v9h-9zM420 96h9v9h-9zM432 96h9v9h-9zM444 96h9v9h-9zM456 96h9v9h-9zM468 96h9v9h-9zM96 108h9v9h-9zM108 108h9v9h-9zM132 108h9v9h-9zM144 108h9v9h-9zM156 108h9v9h-9zM168 108h9v9h-9zM180 108h9v9h-9zM192 108h9v9h-9zM204 108h9v9h-9zM216 108h9v9h-9zM228 108h9v9h-9zM240 108h9v9h-9zM264 108h9v9h-9zM276 108h9v9h-9zM288 108h9v9h-9zM300 108h9v9h-9zM312 108h9v9h-9zM324 108h9v9h-9zM336 108h9v9h-9zM348 108h9v9h-9zM360 108h9v9h-9zM372 108h9v9h-9zM384 108h9v9h-9zM396 108h9v9h-9zM420 108h9v9h-9zM432 108h9v9h-9zM444 108h9v9h-9zM456 108h9v9h-9zM468 108h9v9h-9zM24 120h9v9h-9zM36 120h9v9h-9zM48 120h9v9h-9zM60 120h9v9h-9zM72 120h9v9h-9zM84 120h9v9h-9zM96 120h9v9h-9zM108 120h9v9h-9zM120 120h9v9h-9zM132 120h9v9h-9zM144 120h9v9h-9zM156 120h9v9h-9zM168 120h9v9h-9zM180 120h9v9h-9zM192 120h9v9h-9zM204 120h9v9h-9zM216 120h9v9h-9zM228 120h9v9h-9zM240 120h9v9h-9zM264 120h9v9h-9zM276 120h9v9h-9zM288 120h9v9h-9zM300 120h9v9h-9zM312 120h9v9h-9zM324 120h9v9h-9zM336 120h9v9h-9zM348 120h9v9h-9zM360 120h9v9h-9zM372 120h9v9h-9zM384 120h9v9h-9zM396 120h9v9h-9zM408 120h9v9h-9zM420 120h9v9h-9zM432 120h9v9h-9zM444 120h9v9h-9zM456 120h9v9h-9zM24 132h9v9h-9zM36 132h9v9h-9zM48 132h9v9h-9zM60 132h9v9h-9zM72 132h9v9h-9zM84 132h9v9h-9zM96 132h9v9h-9zM108 132h9v9h-9zM120 132h9v9h-9zM132 132h9v9h-9zM144 132h9v9h-9zM156 132h9v9h-9zM168 132h9v9h-9zM180 132h9v9h-9zM192 132h9v9h-9zM204 132h9v9h-9zM264 132h9v9h-9zM276 132h9v9h-9zM288 132h9v9h-9zM300 132h9v9h-9zM312 132h9v9h-9zM384 132h9v9h-9zM396 132h9v9h-9zM408 132h9v9h-9zM420 132h9v9h-9zM432 132h9v9h-9zM444 132h9v9h-9zM456 132h9v9h-9zM468 132h9v9h-9zM24 144h9v9h-9zM36 144h9v9h-9zM48 144h9v9h-9zM60 144h9v9h-9zM72 144h9v9h-9zM108 144h9v9h-9zM120 144h9v9h-9zM132 144h9v9h-9zM144 144h9v9h-9zM300 144h9v9h-9zM312 144h9v9h-9zM324 144h9v9h-9zM336 144h9v9h-9zM360 144h9v9h-9zM372 144h9v9h-9zM384 144h9v9h-9zM396 144h9v9h-9zM408 144h9v9h-9zM420 144h9v9h-9zM432 144h9v9h-9zM444 144h9v9h-9zM456 144h9v9h-9zM468 144h9v9h-9zM24 156h9v9h-9zM36 156h9v9h-9zM48 156h9v9h-9zM60 156h9v9h-9zM84 156h9v9h-9zM108 156h9v9h-9zM120 156h9v9h-9zM132 156h9v9h-9zM144 156h9v9h-9zM156 156h9v9h-9zM168 156h9v9h-9zM180 156h9v9h-9zM192 156h9v9h-9zM204 156h9v9h-9zM216 156h9v9h-9zM228 156h9v9h-9zM300 156h9v9h-9zM312 156h9v9h-9zM324 156h9v9h-9zM336 156h9v9h-9zM360 156h9v9h-9zM372 156h9v9h-9zM384 156h9v9h-9zM396 156h9v9h-9zM408 156h9v9h-9zM432 156h9v9h-9zM444 156h9v9h-9zM456 156h9v9h-9zM468 156h9v9h-9zM24 168h9v9h-9zM36 168h9v9h-9zM48 168h9v9h-9zM72 168h9v9h-9zM84 168h9v9h-9zM96 168h9v9h-9zM108 168h9v9h-9zM120 168h9v9h-9zM132 168h9v9h-9zM144 168h9v9h-9zM156 168h9v9h-9zM168 168h9v9h-9zM180 168h9v9h-9zM192 168h9v9h-9zM204 168h9v9h-9zM216 168h9v9h-9zM228 168h9v9h-9zM288 168h9v9h-9zM300 168h9v9h-9zM312 168h9v9h-9zM324 168h9v9h-9zM336 168h9v9h-9zM360 168h9v9h-9zM372 168h9v9h-9zM384 168h9v9h-9zM396 168h9v9h-9zM408 168h9v9h-9zM420 168h9v9h-9zM432 168h9v9h-9zM444 168h9v9h-9zM456 168h9v9h-9zM468 168h9v9h-9zM24 180h9v9h-9zM36 180h9v9h-9zM60 180h9v9h-9zM72 180h9v9h-9zM84 180h9v9h-9zM96 180h9v9h-9zM108 180h9v9h-9zM120 180h9v9h-9zM132 180h9v9h-9zM144 180h9v9h-9zM156 180h9v9h-9zM168 180h9v9h-9zM180 180h9v9h-9zM192 180h9v9h-9zM204 180h9v9h-9zM216 180h9v9h-9zM228 180h9v9h-9zM252 180h9v9h-9zM264 180h9v9h-9zM276 180h9v9h-9zM288 180h9v9h-9zM300 180h9v9h-9zM312 180h9v9h-9zM324 180h9v9h-9zM336 180h9v9h-9zM348 180h9v9h-9zM360 180h9v9h-9zM372 180h9v9h-9zM384 180h9v9h-9zM396 180h9v9h-9zM24 192h9v9h-9zM48 192h9v9h-9zM60 192h9v9h-9zM72 192h9v9h-9zM84 192h9v9h-9zM108 192h9v9h-9zM120 192h9v9h-9zM216 192h9v9h-9zM228 192h9v9h-9zM252 192h9v9h-9zM264 192h9v9h-9zM276 192h9v9h-9zM288 192h9v9h-9zM300 192h9v9h-9zM348 192h9v9h-9zM360 192h9v9h-9zM372 192h9v9h-9zM384 192h9v9h-9zM396 192h9v9h-9zM36 204h9v9h-9zM48 204h9v9h-9zM60 204h9v9h-9zM72 204h9v9h-9zM84 204h9v9h-9zM108 204h9v9h-9zM120 204h9v9h-9zM144 204h9v9h-9zM156 204h9v9h-9zM180 204h9v9h-9zM192 204h9v9h-9zM204 204h9v9h-9zM216 204h9v9h-9zM228 204h9v9h-9zM240 204h9v9h-9zM252 204h9v9h-9zM264 204h9v9h-9zM276 204h9v9h-9zM288 204h9v9h-9zM300 204h9v9h-9zM324 204h9v9h-9zM336 204h9v9h-9zM348 204h9v9h-9zM360 204h9v9h-9zM372 204h9v9h-9zM384 204h9v9h-9zM396 204h9v9h-9zM420 204h9v9h-9zM432 204h9v9h-9zM444 204h9v9h-9zM456 204h9v9h-9zM468 204h9v9h-9zM24 216h9v9h-9zM36 216h9v9h-9zM48 216h9v9h-9zM60 216h9v9h-9zM72 216h9v9h-9zM84 216h9v9h-9zM108 216h9v9h-9zM120 216h9v9h-9zM132 216h9v9h-9zM144 216h9v9h-9zM156 216h9v9h-9zM168 216h9v9h-9zM180 216h9v9h-9zM192 216h9v9h-9zM204 216h9v9h-9zM216 216h9v9h-9zM228 216h9v9h-9zM240 216h9v9h-9zM252 216h9v9h-9zM264 216h9v9h-9zM276 216h9v9h-9zM288 216h9v9h-9zM300 216h9v9h-9zM324 216h9v9h-9zM336 216h9v9h-9zM348 216h9v9h-9zM360 216h9v9h-9zM372 216h9v9h-9zM384 216h9v9h-9zM396 216h9v9h-9zM444 216h9v9h-9zM456 216h9v9h-9zM468 216h9v9h-9zM24 228h9v9h-9zM48 228h9v9h-9zM60 228h9v9h-9zM72 228h9v9h-9zM84 228h9v9h-9zM108 228h9v9h-9zM120 228h9v9h-9zM132 228h9v9h-9zM144 228h9v9h-9zM168 228h9v9h-9zM180 228h9v9h-9zM192 228h9v9h-9zM204 228h9v9h-9zM216 228h9v9h-9zM228 228h9v9h-9zM240 228h9v9h-9zM252 228h9v9h-9zM264 228h9v9h-9zM276 228h9v9h-9zM288 228h9v9h-9zM300 228h9v9h-9zM324 228h9v9h-9zM336 228h9v9h-9zM348 228h9v9h-9zM360 228h9v9h-9zM372 228h9v9h-9zM384 228h9v9h-9zM396 228h9v9h-9zM444 228h9v9h-9zM468 228h9v9h-9z"><title>Floor</title></path><path class="t k-e1 k-en" fill="#ef8fc0" stroke="#ef8fc0" d="M456 12h9v9h-9zM36 228h9v9h-9zM456 228h9v9h-9z"><title>Enemy spawn · The Pirate</title></path><path class="t k-o1" fill="#f17306" stroke="#f17306" d="M324 96h9v9h-9z"><title>Inverted Stop Sign</title></path><path class="t k-o2" fill="#a4e590" stroke="#a4e590" d="M384 12h9v9h-9zM396 12h9v9h-9zM408 12h9v9h-9zM420 12h9v9h-9zM432 12h9v9h-9zM444 12h9v9h-9zM468 12h9v9h-9zM384 24h9v9h-9zM396 24h9v9h-9zM408 24h9v9h-9zM420 24h9v9h-9zM432 24h9v9h-9zM444 24h9v9h-9zM456 24h9v9h-9zM468 24h9v9h-9zM372 36h9v9h-9zM384 36h9v9h-9zM396 36h9v9h-9zM408 36h9v9h-9zM420 36h9v9h-9zM432 36h9v9h-9zM444 36h9v9h-9zM456 36h9v9h-9zM468 36h9v9h-9zM372 48h9v9h-9zM384 48h9v9h-9zM396 48h9v9h-9zM408 48h9v9h-9zM420 48h9v9h-9zM432 48h9v9h-9zM444 48h9v9h-9zM456 48h9v9h-9zM468 48h9v9h-9zM384 60h9v9h-9zM396 60h9v9h-9zM408 60h9v9h-9zM420 60h9v9h-9zM432 60h9v9h-9zM444 60h9v9h-9zM456 60h9v9h-9zM468 60h9v9h-9zM384 72h9v9h-9zM396 72h9v9h-9zM408 72h9v9h-9zM420 72h9v9h-9zM432 72h9v9h-9zM444 72h9v9h-9zM456 72h9v9h-9zM468 72h9v9h-9zM432 84h9v9h-9zM444 84h9v9h-9zM456 84h9v9h-9z"><title>False Exterior</title></path><path class="t k-o3" fill="#c098fb" stroke="#c098fb" d="M36 24h9v9h-9zM72 24h9v9h-9zM60 48h9v9h-9zM24 60h9v9h-9zM72 72h9v9h-9zM312 72h9v9h-9zM120 108h9v9h-9zM468 120h9v9h-9zM288 156h9v9h-9zM420 156h9v9h-9zM156 228h9v9h-9z"><title>Chair</title></path><path class="t k-o4" fill="#2dedf9" stroke="#2dedf9" d="M180 0h9v9h-9zM192 0h9v9h-9zM228 240h9v9h-9zM240 240h9v9h-9z"><title>Door</title></path><path class="t k-o5" fill="#b3816a" stroke="#b3816a" d="M276 24h9v9h-9zM288 24h9v9h-9zM300 24h9v9h-9zM312 24h9v9h-9zM108 36h9v9h-9zM120 36h9v9h-9zM132 36h9v9h-9zM144 36h9v9h-9zM276 36h9v9h-9zM288 36h9v9h-9zM300 36h9v9h-9zM312 36h9v9h-9zM108 48h9v9h-9zM120 48h9v9h-9zM132 48h9v9h-9zM144 48h9v9h-9zM108 60h9v9h-9zM120 60h9v9h-9zM132 60h9v9h-9zM144 60h9v9h-9zM108 72h9v9h-9zM120 72h9v9h-9zM132 72h9v9h-9zM144 72h9v9h-9zM216 132h9v9h-9zM228 132h9v9h-9zM240 132h9v9h-9zM252 156h9v9h-9zM264 156h9v9h-9zM276 156h9v9h-9zM252 168h9v9h-9zM264 168h9v9h-9zM276 168h9v9h-9zM420 216h9v9h-9zM432 216h9v9h-9zM420 228h9v9h-9zM432 228h9v9h-9z"><title>Pile of Furniture</title></path><path class="t k-o6" fill="#e3dcca" stroke="#e3dcca" d="M252 24h9v9h-9zM84 36h9v9h-9zM252 36h9v9h-9zM84 48h9v9h-9zM252 84h9v9h-9zM144 96h9v9h-9zM156 96h9v9h-9zM168 96h9v9h-9zM252 96h9v9h-9zM48 108h9v9h-9zM60 108h9v9h-9zM252 108h9v9h-9zM252 120h9v9h-9zM156 144h9v9h-9zM168 144h9v9h-9zM180 144h9v9h-9zM192 144h9v9h-9zM348 144h9v9h-9zM348 156h9v9h-9zM348 168h9v9h-9zM96 192h9v9h-9zM144 192h9v9h-9zM156 192h9v9h-9zM96 204h9v9h-9zM312 204h9v9h-9zM312 216h9v9h-9zM312 228h9v9h-9z"><title>Half-Wall</title></path><path class="t k-o7" fill="#98af9b" stroke="#98af9b" d="M420 180h9v9h-9zM432 180h9v9h-9zM444 180h9v9h-9zM456 180h9v9h-9zM468 180h9v9h-9zM420 192h9v9h-9zM432 192h9v9h-9zM444 192h9v9h-9zM456 192h9v9h-9zM468 192h9v9h-9z"><title>Couches</title></path><path class="t k-o8" fill="#878a90" stroke="#878a90" d="M168 0h9v9h-9zM204 0h9v9h-9zM372 0h9v9h-9zM384 0h9v9h-9zM396 0h9v9h-9zM408 0h9v9h-9zM420 0h9v9h-9zM432 0h9v9h-9zM444 0h9v9h-9zM456 0h9v9h-9zM468 0h9v9h-9zM480 0h9v9h-9zM12 12h9v9h-9zM24 12h9v9h-9zM36 12h9v9h-9zM48 12h9v9h-9zM60 12h9v9h-9zM72 12h9v9h-9zM84 12h9v9h-9zM96 12h9v9h-9zM108 12h9v9h-9zM120 12h9v9h-9zM132 12h9v9h-9zM144 12h9v9h-9zM156 12h9v9h-9zM168 12h9v9h-9zM204 12h9v9h-9zM216 12h9v9h-9zM228 12h9v9h-9zM240 12h9v9h-9zM252 12h9v9h-9zM264 12h9v9h-9zM276 12h9v9h-9zM288 12h9v9h-9zM300 12h9v9h-9zM312 12h9v9h-9zM324 12h9v9h-9zM336 12h9v9h-9zM348 12h9v9h-9zM360 12h9v9h-9zM372 12h9v9h-9zM480 12h9v9h-9zM12 24h9v9h-9zM84 24h9v9h-9zM324 24h9v9h-9zM372 24h9v9h-9zM480 24h9v9h-9zM12 36h9v9h-9zM324 36h9v9h-9zM480 36h9v9h-9zM12 48h9v9h-9zM204 48h9v9h-9zM324 48h9v9h-9zM480 48h9v9h-9zM12 60h9v9h-9zM84 60h9v9h-9zM204 60h9v9h-9zM324 60h9v9h-9zM372 60h9v9h-9zM480 60h9v9h-9zM12 72h9v9h-9zM84 72h9v9h-9zM204 72h9v9h-9zM324 72h9v9h-9zM372 72h9v9h-9zM480 72h9v9h-9zM12 84h9v9h-9zM204 84h9v9h-9zM372 84h9v9h-9zM384 84h9v9h-9zM396 84h9v9h-9zM408 84h9v9h-9zM420 84h9v9h-9zM468 84h9v9h-9zM480 84h9v9h-9zM12 96h9v9h-9zM180 96h9v9h-9zM192 96h9v9h-9zM204 96h9v9h-9zM216 96h9v9h-9zM408 96h9v9h-9zM480 96h9v9h-9zM12 108h9v9h-9zM24 108h9v9h-9zM36 108h9v9h-9zM72 108h9v9h-9zM84 108h9v9h-9zM408 108h9v9h-9zM480 108h9v9h-9zM12 120h9v9h-9zM480 120h9v9h-9zM12 132h9v9h-9zM252 132h9v9h-9zM324 132h9v9h-9zM336 132h9v9h-9zM348 132h9v9h-9zM360 132h9v9h-9zM372 132h9v9h-9zM480 132h9v9h-9zM12 144h9v9h-9zM84 144h9v9h-9zM96 144h9v9h-9zM204 144h9v9h-9zM216 144h9v9h-9zM228 144h9v9h-9zM240 144h9v9h-9zM252 144h9v9h-9zM264 144h9v9h-9zM276 144h9v9h-9zM288 144h9v9h-9zM480 144h9v9h-9zM12 156h9v9h-9zM72 156h9v9h-9zM96 156h9v9h-9zM240 156h9v9h-9zM480 156h9v9h-9zM12 168h9v9h-9zM60 168h9v9h-9zM240 168h9v9h-9zM480 168h9v9h-9zM12 180h9v9h-9zM48 180h9v9h-9zM240 180h9v9h-9zM408 180h9v9h-9zM480 180h9v9h-9zM12 192h9v9h-9zM36 192h9v9h-9zM132 192h9v9h-9zM168 192h9v9h-9zM180 192h9v9h-9zM192 192h9v9h-9zM204 192h9v9h-9zM240 192h9v9h-9zM312 192h9v9h-9zM324 192h9v9h-9zM336 192h9v9h-9zM408 192h9v9h-9zM480 192h9v9h-9zM12 204h9v9h-9zM24 204h9v9h-9zM132 204h9v9h-9zM168 204h9v9h-9zM408 204h9v9h-9zM480 204h9v9h-9zM12 216h9v9h-9zM96 216h9v9h-9zM408 216h9v9h-9zM480 216h9v9h-9zM12 228h9v9h-9zM96 228h9v9h-9zM408 228h9v9h-9zM480 228h9v9h-9zM12 240h9v9h-9zM24 240h9v9h-9zM36 240h9v9h-9zM48 240h9v9h-9zM60 240h9v9h-9zM72 240h9v9h-9zM84 240h9v9h-9zM96 240h9v9h-9zM108 240h9v9h-9zM120 240h9v9h-9zM132 240h9v9h-9zM144 240h9v9h-9zM156 240h9v9h-9zM168 240h9v9h-9zM180 240h9v9h-9zM192 240h9v9h-9zM204 240h9v9h-9zM216 240h9v9h-9zM252 240h9v9h-9zM264 240h9v9h-9zM276 240h9v9h-9zM288 240h9v9h-9zM300 240h9v9h-9zM312 240h9v9h-9zM324 240h9v9h-9zM336 240h9v9h-9zM348 240h9v9h-9zM360 240h9v9h-9zM372 240h9v9h-9zM384 240h9v9h-9zM396 240h9v9h-9zM408 240h9v9h-9zM420 240h9v9h-9zM432 240h9v9h-9zM444 240h9v9h-9zM456 240h9v9h-9zM468 240h9v9h-9zM480 240h9v9h-9z"><title>Wall</title></path></g><path class="bfi-edge" d="M168 0H216M372 0H492M12 12H168M216 12H372M12 252H492M12 12V252M168 0V12M216 0V12M372 0V12M492 0V252"><title>Sealed: the map ends here</title></path></svg><figcaption>Floor 1 · The Maze</figcaption></figure><figure class="bfi-map"><svg class="bfi-svg" viewBox="-1 -1 506 254" role="img" aria-label="Floor 2 · The Street, 42 by 21 panels" preserveAspectRatio="xMidYMid meet"><g transform="translate(1.5 1.5)"><path class="t k-fl" fill="#2a3340" stroke="#2a3340" d="M12 60h9v9h-9zM24 60h9v9h-9zM36 60h9v9h-9zM48 60h9v9h-9zM60 60h9v9h-9zM120 60h9v9h-9zM132 60h9v9h-9zM144 60h9v9h-9zM156 60h9v9h-9zM168 60h9v9h-9zM180 60h9v9h-9zM192 60h9v9h-9zM204 60h9v9h-9zM216 60h9v9h-9zM228 60h9v9h-9zM300 60h9v9h-9zM312 60h9v9h-9zM324 60h9v9h-9zM336 60h9v9h-9zM348 60h9v9h-9zM360 60h9v9h-9zM372 60h9v9h-9zM384 60h9v9h-9zM396 60h9v9h-9zM408 60h9v9h-9zM420 60h9v9h-9zM432 60h9v9h-9zM444 60h9v9h-9zM456 60h9v9h-9zM468 60h9v9h-9zM480 60h9v9h-9zM12 72h9v9h-9zM24 72h9v9h-9zM36 72h9v9h-9zM48 72h9v9h-9zM60 72h9v9h-9zM72 72h9v9h-9zM84 72h9v9h-9zM96 72h9v9h-9zM108 72h9v9h-9zM120 72h9v9h-9zM132 72h9v9h-9zM144 72h9v9h-9zM156 72h9v9h-9zM168 72h9v9h-9zM180 72h9v9h-9zM192 72h9v9h-9zM204 72h9v9h-9zM216 72h9v9h-9zM228 72h9v9h-9zM300 72h9v9h-9zM312 72h9v9h-9zM324 72h9v9h-9zM372 72h9v9h-9zM384 72h9v9h-9zM396 72h9v9h-9zM408 72h9v9h-9zM420 72h9v9h-9zM432 72h9v9h-9zM444 72h9v9h-9zM456 72h9v9h-9zM468 72h9v9h-9zM480 72h9v9h-9zM12 84h9v9h-9zM36 84h9v9h-9zM60 84h9v9h-9zM72 84h9v9h-9zM84 84h9v9h-9zM96 84h9v9h-9zM144 84h9v9h-9zM156 84h9v9h-9zM168 84h9v9h-9zM180 84h9v9h-9zM192 84h9v9h-9zM204 84h9v9h-9zM216 84h9v9h-9zM228 84h9v9h-9zM240 84h9v9h-9zM252 84h9v9h-9zM264 84h9v9h-9zM276 84h9v9h-9zM288 84h9v9h-9zM300 84h9v9h-9zM312 84h9v9h-9zM324 84h9v9h-9zM372 84h9v9h-9zM384 84h9v9h-9zM396 84h9v9h-9zM408 84h9v9h-9zM420 84h9v9h-9zM432 84h9v9h-9zM456 84h9v9h-9zM480 84h9v9h-9zM12 96h9v9h-9zM24 96h9v9h-9zM36 96h9v9h-9zM48 96h9v9h-9zM60 96h9v9h-9zM72 96h9v9h-9zM84 96h9v9h-9zM96 96h9v9h-9zM144 96h9v9h-9zM156 96h9v9h-9zM168 96h9v9h-9zM180 96h9v9h-9zM192 96h9v9h-9zM204 96h9v9h-9zM216 96h9v9h-9zM228 96h9v9h-9zM240 96h9v9h-9zM252 96h9v9h-9zM264 96h9v9h-9zM276 96h9v9h-9zM288 96h9v9h-9zM300 96h9v9h-9zM312 96h9v9h-9zM324 96h9v9h-9zM372 96h9v9h-9zM384 96h9v9h-9zM396 96h9v9h-9zM408 96h9v9h-9zM420 96h9v9h-9zM432 96h9v9h-9zM444 96h9v9h-9zM456 96h9v9h-9zM468 96h9v9h-9zM480 96h9v9h-9zM12 108h9v9h-9zM24 108h9v9h-9zM36 108h9v9h-9zM48 108h9v9h-9zM60 108h9v9h-9zM72 108h9v9h-9zM84 108h9v9h-9zM96 108h9v9h-9zM144 108h9v9h-9zM156 108h9v9h-9zM168 108h9v9h-9zM180 108h9v9h-9zM192 108h9v9h-9zM204 108h9v9h-9zM216 108h9v9h-9zM228 108h9v9h-9zM240 108h9v9h-9zM252 108h9v9h-9zM264 108h9v9h-9zM276 108h9v9h-9zM288 108h9v9h-9zM300 108h9v9h-9zM312 108h9v9h-9zM324 108h9v9h-9zM372 108h9v9h-9zM384 108h9v9h-9zM396 108h9v9h-9zM408 108h9v9h-9zM420 108h9v9h-9zM432 108h9v9h-9zM444 108h9v9h-9zM456 108h9v9h-9zM468 108h9v9h-9zM480 108h9v9h-9zM12 120h9v9h-9zM36 120h9v9h-9zM60 120h9v9h-9zM72 120h9v9h-9zM84 120h9v9h-9zM96 120h9v9h-9zM144 120h9v9h-9zM156 120h9v9h-9zM168 120h9v9h-9zM180 120h9v9h-9zM192 120h9v9h-9zM204 120h9v9h-9zM216 120h9v9h-9zM228 120h9v9h-9zM240 120h9v9h-9zM252 120h9v9h-9zM264 120h9v9h-9zM276 120h9v9h-9zM288 120h9v9h-9zM300 120h9v9h-9zM312 120h9v9h-9zM324 120h9v9h-9zM372 120h9v9h-9zM384 120h9v9h-9zM396 120h9v9h-9zM408 120h9v9h-9zM420 120h9v9h-9zM432 120h9v9h-9zM456 120h9v9h-9zM480 120h9v9h-9zM12 132h9v9h-9zM24 132h9v9h-9zM36 132h9v9h-9zM48 132h9v9h-9zM60 132h9v9h-9zM72 132h9v9h-9zM84 132h9v9h-9zM96 132h9v9h-9zM144 132h9v9h-9zM156 132h9v9h-9zM168 132h9v9h-9zM180 132h9v9h-9zM192 132h9v9h-9zM204 132h9v9h-9zM252 132h9v9h-9zM264 132h9v9h-9zM276 132h9v9h-9zM288 132h9v9h-9zM300 132h9v9h-9zM312 132h9v9h-9zM324 132h9v9h-9zM336 132h9v9h-9zM348 132h9v9h-9zM360 132h9v9h-9zM372 132h9v9h-9zM384 132h9v9h-9zM396 132h9v9h-9zM408 132h9v9h-9zM420 132h9v9h-9zM432 132h9v9h-9zM444 132h9v9h-9zM456 132h9v9h-9zM468 132h9v9h-9zM480 132h9v9h-9zM12 144h9v9h-9zM24 144h9v9h-9zM36 144h9v9h-9zM48 144h9v9h-9zM60 144h9v9h-9zM72 144h9v9h-9zM84 144h9v9h-9zM96 144h9v9h-9zM144 144h9v9h-9zM156 144h9v9h-9zM168 144h9v9h-9zM180 144h9v9h-9zM192 144h9v9h-9zM204 144h9v9h-9zM252 144h9v9h-9zM264 144h9v9h-9zM276 144h9v9h-9zM288 144h9v9h-9zM300 144h9v9h-9zM312 144h9v9h-9zM324 144h9v9h-9zM336 144h9v9h-9zM348 144h9v9h-9zM360 144h9v9h-9zM372 144h9v9h-9zM384 144h9v9h-9zM432 144h9v9h-9zM444 144h9v9h-9zM456 144h9v9h-9zM468 144h9v9h-9zM480 144h9v9h-9zM12 156h9v9h-9zM36 156h9v9h-9zM60 156h9v9h-9zM72 156h9v9h-9zM84 156h9v9h-9zM96 156h9v9h-9zM108 156h9v9h-9zM120 156h9v9h-9zM132 156h9v9h-9zM144 156h9v9h-9zM156 156h9v9h-9zM168 156h9v9h-9zM180 156h9v9h-9zM192 156h9v9h-9zM204 156h9v9h-9zM252 156h9v9h-9zM264 156h9v9h-9zM276 156h9v9h-9zM288 156h9v9h-9zM300 156h9v9h-9zM312 156h9v9h-9zM324 156h9v9h-9zM336 156h9v9h-9zM348 156h9v9h-9zM360 156h9v9h-9zM372 156h9v9h-9zM384 156h9v9h-9zM432 156h9v9h-9zM456 156h9v9h-9zM480 156h9v9h-9zM12 168h9v9h-9zM24 168h9v9h-9zM36 168h9v9h-9zM48 168h9v9h-9zM60 168h9v9h-9zM72 168h9v9h-9zM84 168h9v9h-9zM96 168h9v9h-9zM108 168h9v9h-9zM120 168h9v9h-9zM132 168h9v9h-9zM144 168h9v9h-9zM156 168h9v9h-9zM168 168h9v9h-9zM180 168h9v9h-9zM192 168h9v9h-9zM204 168h9v9h-9zM216 168h9v9h-9zM228 168h9v9h-9zM240 168h9v9h-9zM252 168h9v9h-9zM264 168h9v9h-9zM276 168h9v9h-9zM288 168h9v9h-9zM300 168h9v9h-9zM312 168h9v9h-9zM324 168h9v9h-9zM336 168h9v9h-9zM348 168h9v9h-9zM360 168h9v9h-9zM372 168h9v9h-9zM384 168h9v9h-9zM432 168h9v9h-9zM444 168h9v9h-9zM456 168h9v9h-9zM468 168h9v9h-9zM480 168h9v9h-9zM12 180h9v9h-9zM24 180h9v9h-9zM36 180h9v9h-9zM48 180h9v9h-9zM60 180h9v9h-9zM72 180h9v9h-9zM228 180h9v9h-9zM240 180h9v9h-9zM252 180h9v9h-9zM264 180h9v9h-9zM276 180h9v9h-9zM288 180h9v9h-9zM300 180h9v9h-9zM372 180h9v9h-9zM384 180h9v9h-9zM396 180h9v9h-9zM408 180h9v9h-9zM420 180h9v9h-9zM432 180h9v9h-9zM444 180h9v9h-9zM456 180h9v9h-9zM468 180h9v9h-9zM480 180h9v9h-9z"><title>Floor</title></path><path class="t k-sa" fill="#3e76fd" stroke="#3e76fd" d="M24 84h9v9h-9zM48 84h9v9h-9zM24 120h9v9h-9zM48 120h9v9h-9zM24 156h9v9h-9zM48 156h9v9h-9z"><title>Spawn point · Team A</title></path><path class="t k-sb" fill="#e3002f" stroke="#e3002f" d="M444 84h9v9h-9zM468 84h9v9h-9zM444 120h9v9h-9zM468 120h9v9h-9zM444 156h9v9h-9zM468 156h9v9h-9z"><title>Spawn point · Team B</title></path><path class="t k-o4" fill="#2dedf9" stroke="#2dedf9" d="M216 48h9v9h-9zM228 48h9v9h-9zM288 192h9v9h-9zM300 192h9v9h-9z"><title>Door</title></path><path class="t k-o5" fill="#b3816a" stroke="#b3816a" d="M72 60h9v9h-9zM84 60h9v9h-9zM96 60h9v9h-9zM108 60h9v9h-9zM240 60h9v9h-9zM252 60h9v9h-9zM264 60h9v9h-9zM276 60h9v9h-9zM288 60h9v9h-9zM240 72h9v9h-9zM252 72h9v9h-9zM264 72h9v9h-9zM276 72h9v9h-9zM288 72h9v9h-9zM336 72h9v9h-9zM348 72h9v9h-9zM360 72h9v9h-9zM108 84h9v9h-9zM120 84h9v9h-9zM132 84h9v9h-9zM336 84h9v9h-9zM348 84h9v9h-9zM360 84h9v9h-9zM108 96h9v9h-9zM120 96h9v9h-9zM132 96h9v9h-9zM336 96h9v9h-9zM348 96h9v9h-9zM360 96h9v9h-9zM108 108h9v9h-9zM120 108h9v9h-9zM132 108h9v9h-9zM336 108h9v9h-9zM348 108h9v9h-9zM360 108h9v9h-9zM108 120h9v9h-9zM120 120h9v9h-9zM132 120h9v9h-9zM336 120h9v9h-9zM348 120h9v9h-9zM360 120h9v9h-9zM108 132h9v9h-9zM120 132h9v9h-9zM132 132h9v9h-9zM216 132h9v9h-9zM228 132h9v9h-9zM240 132h9v9h-9zM108 144h9v9h-9zM120 144h9v9h-9zM132 144h9v9h-9zM216 144h9v9h-9zM228 144h9v9h-9zM240 144h9v9h-9zM396 144h9v9h-9zM408 144h9v9h-9zM420 144h9v9h-9zM216 156h9v9h-9zM228 156h9v9h-9zM240 156h9v9h-9zM396 156h9v9h-9zM408 156h9v9h-9zM420 156h9v9h-9zM396 168h9v9h-9zM408 168h9v9h-9zM420 168h9v9h-9zM84 180h9v9h-9zM96 180h9v9h-9zM108 180h9v9h-9zM120 180h9v9h-9zM132 180h9v9h-9zM144 180h9v9h-9zM156 180h9v9h-9zM168 180h9v9h-9zM180 180h9v9h-9zM192 180h9v9h-9zM204 180h9v9h-9zM216 180h9v9h-9zM312 180h9v9h-9zM324 180h9v9h-9zM336 180h9v9h-9zM348 180h9v9h-9zM360 180h9v9h-9z"><title>Pile of Furniture</title></path><path class="t k-o8" fill="#878a90" stroke="#878a90" d="M0 48h9v9h-9zM12 48h9v9h-9zM24 48h9v9h-9zM36 48h9v9h-9zM48 48h9v9h-9zM60 48h9v9h-9zM72 48h9v9h-9zM84 48h9v9h-9zM96 48h9v9h-9zM108 48h9v9h-9zM120 48h9v9h-9zM132 48h9v9h-9zM144 48h9v9h-9zM156 48h9v9h-9zM168 48h9v9h-9zM180 48h9v9h-9zM192 48h9v9h-9zM204 48h9v9h-9zM240 48h9v9h-9zM252 48h9v9h-9zM264 48h9v9h-9zM276 48h9v9h-9zM288 48h9v9h-9zM300 48h9v9h-9zM312 48h9v9h-9zM324 48h9v9h-9zM336 48h9v9h-9zM348 48h9v9h-9zM360 48h9v9h-9zM372 48h9v9h-9zM384 48h9v9h-9zM396 48h9v9h-9zM408 48h9v9h-9zM420 48h9v9h-9zM432 48h9v9h-9zM444 48h9v9h-9zM456 48h9v9h-9zM468 48h9v9h-9zM480 48h9v9h-9zM492 48h9v9h-9zM0 60h9v9h-9zM492 60h9v9h-9zM0 72h9v9h-9zM492 72h9v9h-9zM0 84h9v9h-9zM492 84h9v9h-9zM0 96h9v9h-9zM492 96h9v9h-9zM0 108h9v9h-9zM492 108h9v9h-9zM0 120h9v9h-9zM492 120h9v9h-9zM0 132h9v9h-9zM492 132h9v9h-9zM0 144h9v9h-9zM492 144h9v9h-9zM0 156h9v9h-9zM492 156h9v9h-9zM0 168h9v9h-9zM492 168h9v9h-9zM0 180h9v9h-9zM492 180h9v9h-9zM0 192h9v9h-9zM12 192h9v9h-9zM24 192h9v9h-9zM36 192h9v9h-9zM48 192h9v9h-9zM60 192h9v9h-9zM72 192h9v9h-9zM84 192h9v9h-9zM96 192h9v9h-9zM108 192h9v9h-9zM120 192h9v9h-9zM132 192h9v9h-9zM144 192h9v9h-9zM156 192h9v9h-9zM168 192h9v9h-9zM180 192h9v9h-9zM192 192h9v9h-9zM204 192h9v9h-9zM216 192h9v9h-9zM228 192h9v9h-9zM240 192h9v9h-9zM252 192h9v9h-9zM264 192h9v9h-9zM276 192h9v9h-9zM312 192h9v9h-9zM324 192h9v9h-9zM336 192h9v9h-9zM348 192h9v9h-9zM360 192h9v9h-9zM372 192h9v9h-9zM384 192h9v9h-9zM396 192h9v9h-9zM408 192h9v9h-9zM420 192h9v9h-9zM432 192h9v9h-9zM444 192h9v9h-9zM456 192h9v9h-9zM468 192h9v9h-9zM480 192h9v9h-9zM492 192h9v9h-9z"><title>Wall</title></path></g><path class="bfi-edge" d="M0 48H504M0 204H504M0 48V204M504 48V204"><title>Sealed: the map ends here</title></path></svg><figcaption>Floor 2 · The Street</figcaption></figure></div></div>
+<div class="sp-sec"><h3 class="sp-h">Fought in</h3><div class="en-modes"><a class="en-mode" style="--mc:#c084fc" href="catechism.html#event-story" aria-label="Event Story: what this mode is, in The Catechism">Event Story</a><a class="en-mode" style="--mc:#fca5a5" href="catechism.html#arena" aria-label="Arena: what this mode is, in The Catechism">Arena</a></div></div>
+<div class="sp-sec"><h3 class="sp-h">Found here</h3><div class="it-rows"><a class="si-by bfi-found is-enemy" href="enemies/the-pirate.html"><img src="images/enemy-images/the-pirate.jpg" alt="" loading="lazy"><span class="si-by-t"><b>The Pirate</b><i>Enemy · 1 of 3 tiles · Hostile to All</i></span><span class="si-by-go" aria-hidden="true">→</span></a></div></div>
+<div class="sp-sec"><h3 class="sp-h">Layout</h3><dl class="si-stats"><div><dt>Size</dt><dd>42 × 21</dd></div><div><dt>Floors</dt><dd>2</dd></div><div><dt>Panels in play</dt><dd>1,360</dd></div><div><dt>Spawn points</dt><dd>6 a team</dd></div><div><dt>Item spawns</dt><dd>0</dd></div><div><dt>Enemy spawns</dt><dd>3</dd></div><div><dt>Height levels</dt><dd>1</dd></div><div><dt>Obstacles</dt><dd>8</dd></div></dl></div>
+<div class="sp-sec"><h3 class="sp-h">Features</h3><div class="sp-links"><span class="sp-link" style="--tc:#6bb4ff" title="Has more than one floor. Units on different floors cannot interact.">Multi-Floor</span><span class="sp-link" style="--tc:#6bb4ff" title="Has obstacles that can be destroyed.">Destructible Obstacles</span><span class="sp-link" style="--tc:#6bb4ff" title="Has obstacles that deal damage or inflict statuses themselves.">Hazards</span><span class="sp-link" style="--tc:#6bb4ff" title="Has panels with rules of their own.">Special Tiles</span><span class="sp-link" style="--tc:#6bb4ff" title="An enemy can appear here, hostile to both teams.">Enemy Spawns</span><span class="sp-link" style="--tc:#6bb4ff" title="Airborne movement is disabled on at least one floor.">Airborne Disabled</span></div></div>
+<div class="sp-sec"><h3 class="sp-h">Theme</h3><div class="cs-theme bfi-theme" data-track="battlefield-the-backrooms"><button class="cs-theme-btn" type="button" aria-label="Play theme: Forgotten Memory" hidden><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button><div class="cs-theme-meta"><div class="cs-theme-title">Forgotten Memory</div><div class="cs-theme-og">Original: “Handprint”</div><div class="cs-theme-by">Kane Parsons &amp; Edo Van Breemen · Backrooms (2026)</div><div class="cs-theme-note"></div></div></div></div>
+</div>
+</article>
+</aside>
+</div>
+<div class="scrim" id="scrim" hidden></div>
+<div class="sr-only" id="battlefields-status" role="status"></div>
+<script src="js/entity-index.js"></script>
+<script src="js/theme-box.js"></script>
 <script src="js/site-page.js"></script>
-
+<script src="lore/archive-shell.js"></script>
 </body>
 </html>

@@ -1,0 +1,74 @@
+
+/* =====================================================================
+   battlefields-index.css — what only battlefields.html has (2026-12-29)
+   Plan: Project doc claude/battlefields-pages-plan.md (part 4).
+
+   battlefields.html is written whole by tools/site/sync_battlefields.py and loads css/site-bar.css,
+   css/champions-roster.css (header, toolbar, the Finished only switch, filter rail, cards, the placeholder
+   card, spotlight), css/entity-index.css (what it shares with summons.html, items.html and enemies.html: the
+   layout by width, one spotlight panel per entry shown by :target, the phone's bottom sheet, the lettered
+   tile, the rows, placeholder cells, the page without JavaScript) and then this file.
+   Everything here is scoped to <body class="entity-index battlefields-index">.
+   A card has no badge: its universe's mark, its name and one line under it ("36 × 20 · 1 floor").
+   The spotlight's small maps are the sheet's own tiles with no letters; its Theme box is the sheet's
+   (js/theme-box.js: a remote for the Archive's player), drawn here because css/champion-sheet.css is not loaded.
+   ===================================================================== */
+
+/* the Battlefields section's colour where the Champions page uses its red: title, focus rings, the rail's top edge */
+.battlefields-index { --red: #6bb4ff; }
+.battlefields-index .toolbar-btn[aria-expanded="true"] { color: #a9d2ff; background: rgba(107, 180, 255, 0.10); }
+.battlefields-index .toolbar-btn .count-pill { color: #06213d; }
+.battlefields-index .rail-clear:hover { color: #a9d2ff; }
+/* the Finished only switch, on: the section's blue (the Champions page's is green) */
+.battlefields-index .finished-toggle.on { color: #a9d2ff; border-color: #3f78b4; background: rgba(107, 180, 255, 0.10); }
+.battlefields-index .finished-toggle.on:hover { color: #cfe5ff; border-color: #6bb4ff; }
+.battlefields-index .finished-toggle.on .dot { background: #6bb4ff; }
+
+/* ---------- a card: the size and the floors under the name ---------- */
+.battlefields-index .champion-name .nm-sub.bfi-size { margin-top: 3px; font-variant-numeric: tabular-nums; }
+/* a planned battlefield's tile: grey letters (the tile itself is dimmed with the card's picture, css/champions-roster.css) */
+.battlefields-index .champion-card.is-placeholder .it-tile span { color: #c5c8d0; }
+.battlefields-index .is-placeholder .nm-sub.bfi-size { color: #b4b8c0; }
+
+/* ---------- the spotlight ---------- */
+/* the map: a floor an <svg>, one under the other, each with its label */
+.bfi-maps { display: grid; gap: 10px; }
+.bfi-map { margin: 0; }
+.bfi-svg { display: block; width: 100%; height: auto; box-sizing: border-box; padding: 6px; background: #0a0b0e; border: 1px solid var(--border); border-radius: 8px; }
+.bfi-svg .t { stroke-width: 1; stroke-linejoin: round; }
+.bfi-edge { fill: none; stroke: #8b93a1; stroke-width: .7; stroke-linecap: square; }
+.bfi-map figcaption { margin-top: 5px; font-size: 12px; color: var(--muted); }
+/* Fought in: the mode chips, as on a sheet and on enemies.html */
+.battlefields-index .en-modes { display: flex; flex-wrap: wrap; gap: 6px; }
+.battlefields-index .en-mode { display: inline-flex; align-items: center; min-height: 28px; padding: 3px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; text-decoration: none;
+  color: var(--mc); background: color-mix(in srgb, var(--mc) 14%, #14161a); border: 1px solid color-mix(in srgb, var(--mc) 45%, #14161a); }
+.battlefields-index .en-mode:hover { background: color-mix(in srgb, var(--mc) 24%, #14161a); }
+.battlefields-index .en-mode:focus-visible { outline: 2px solid color-mix(in srgb, var(--ac) 60%, #fff); outline-offset: 2px; }
+/* Found here: the shared row (css/entity-index.css). An item's picture is a rounded square, an enemy's a face;
+   one with no credited picture is a lettered tile; one with no sheet is not a link */
+.bfi-found.is-item img { border-radius: 8px; object-position: center; }
+.bfi-noimg { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #1a1c21; border: 1px solid var(--border); font-size: 13px; font-weight: 800; color: #c5c8d0; }
+.bfi-found.is-item .bfi-noimg { border-radius: 8px; }
+div.bfi-found:hover { border-color: var(--border); }
+/* Theme: the title and the credit, and a round button once js/theme-box.js shows it */
+.bfi-theme { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: #101216; }
+.bfi-theme .cs-theme-btn { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #4a505c; background: #22262d; color: #f0f1f3; cursor: pointer; }
+.bfi-theme .cs-theme-btn[hidden] { display: none; }
+.bfi-theme .cs-theme-btn:hover { background: #2c313a; border-color: #6b7280; }
+.bfi-theme .cs-theme-btn:focus-visible { outline: 2px solid color-mix(in srgb, var(--ac) 60%, #fff); outline-offset: 2px; }
+.bfi-theme .cs-theme-btn:disabled { opacity: .6; cursor: default; }
+.bfi-theme .cs-theme-btn svg { width: 16px; height: 16px; fill: currentColor; }
+.bfi-theme .cs-theme-btn .i-pause, .bfi-theme.is-playing .cs-theme-btn .i-play { display: none; }
+.bfi-theme.is-playing .cs-theme-btn .i-pause { display: block; }
+.bfi-theme .cs-theme-meta { min-width: 0; }
+.bfi-theme .cs-theme-title { font-size: 14px; font-weight: 700; color: var(--text); }
+.bfi-theme .cs-theme-og { font-size: 12px; font-style: italic; color: var(--muted); }
+.bfi-theme .cs-theme-by { font-size: 11.5px; color: var(--muted); }
+.bfi-theme .cs-theme-note { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+.bfi-theme .cs-theme-note:empty { display: none; }
+.bfi-theme.is-missing .cs-theme-note { color: #fca5a5; }
+
+@media (max-width: 999px) {
+  .battlefields-index .en-mode { min-height: 40px; padding-left: 14px; padding-right: 14px; }
+  .bfi-theme .cs-theme-btn { width: 44px; height: 44px; }
+}

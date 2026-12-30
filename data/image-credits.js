@@ -171,6 +171,11 @@
     'images/lore/banners/memories/turned-away.jpg': { artist: '@akayashi11037', url: 'https://x.com/akayashi11037' },
     'images/lore/banners/memories/penance.jpg': { artists: [{ name: 'Geoff Shaw' }, { name: 'Antonio Fabela', role: 'colors' }], work: 'Thanos #15 (Marvel, 2018)' },
     'images/lore/banners/memories/you-have-me.jpg': { artist: '@Doggy78844152', url: 'https://x.com/Doggy78844152' },
+    'images/lore/banners/memories/some-other-night.jpg': as(DGR, { kind: 'screenshot' }),
+    'images/lore/banners/memories/twice.jpg': as(DGR, { kind: 'screenshot' }),
+    'images/lore/banners/memories/before-the-fall.jpg': as(DGR, { kind: 'screenshot' }),
+    'images/lore/banners/memories/unforgivable.jpg': as(DGR, { kind: 'screenshot' }),
+    'images/lore/banners/memories/breaking-her-hold.jpg': as(DGR, { kind: 'screenshot' }),
 
     /* ---------- Story banners ---------- */
     'images/lore/banners/the-philosophers-stone.jpg':                { artist: 'Jim Kay',        url: 'https://www.creepyscrawlers.com' },

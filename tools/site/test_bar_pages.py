@@ -2,12 +2,12 @@
 test_bar_pages.py - the site bar on the pages that have no test of their own (2026-12-25)
 Record: Project doc claude/site-bar-sheets-plan.md.
 
-  python test_bar_pages.py [--root SITE] [--fonts DIR] [--only bar,keys] [--pages champions/goku.html,battlefields.html]
+  python test_bar_pages.py [--root SITE] [--fonts DIR] [--only bar,keys] [--pages champions/goku.html,battlefields/ace-chemicals.html]
 
 Setup and options as test_link_pages.py (beside this file), whose helpers it borrows.
 The pages: the Champion sheets (champions/*.html; js/champion-sheet.js draws the sheet under the bar) and the battlefield
-pages (battlefields.html, hand-written until its rework, and battlefields/*.html, written by tools/site/sync_battlefields.py since
-2026-12-27; battlefield-template.html was deleted that day). Whether each page's bar says what
+sheets (battlefields/*.html, written by tools/site/sync_battlefields.py since 2026-12-27; battlefield-template.html was deleted
+that day, and battlefields.html, generated since 2026-12-29, is tested with the other indexes: test_battlefields.py --pages index). Whether each page's bar says what
 data/site-nav.js says is tools/roster/check_roster.js's job; this is what only a browser can tell.
 
 bar    at 2000, 1040, 1039 and 390px: no request to the site fails and no page error; the bar is the first thing on the
@@ -49,7 +49,7 @@ MENU = """() => [...document.querySelectorAll('.site-menu nav a')].map(a => { co
 
 def pages(root):
     out = [('champions/' + p.name, 'champions') for p in sorted((root / 'champions').glob('*.html'))]
-    out += [('battlefields.html', 'battlefields')] + [('battlefields/' + p.name, 'battlefields') for p in sorted((root / 'battlefields').glob('*.html'))]
+    out += [('battlefields/' + p.name, 'battlefields') for p in sorted((root / 'battlefields').glob('*.html'))]      # battlefields.html has its own test since 2026-12-29 (test_battlefields.py --pages index)
     return out
 
 

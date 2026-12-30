@@ -17,6 +17,9 @@ the page's longest label, so this measures it instead of trusting it:
 
 run(R, pg, base, page, labels, noun, two_under) adds the checks to R. `two_under`: the page shows two cards a row in a window
 narrower than this, three from it up to 999px.
+
+A page whose cards have no badge (battlefields.html, 2026-12-29) passes no labels: the rule holds by itself there, so what is
+asked is that no card has a badge, that every mark is inside its card and above the name, and the cards a row.
 """
 MIN_ROOM = 4
 WIDTHS = list(range(320, 431)) + list(range(440, 1000, 10)) + [999]
@@ -27,6 +30,9 @@ MEASURE = """labels => { const cells = [...document.querySelectorAll('.card-grid
       let g = br.left - ur.right; if (br.right > k.right + 0.5 || ur.left < k.left - 0.5 || br.left < k.left) g = -999;
       if (g < min) { min = g; who = b.textContent.trim(); } } return [Math.round(min * 10) / 10, who]; };
   const out = { cols, n: cells.length, marks: cells.filter(c => c.querySelector('.card-uni') && c.querySelector('.role-badge')).length, shown: room(), worst: [1e9, ''] };
+  out.unis = cells.filter(c => c.querySelector('.card-uni')).length; out.badges = cells.filter(c => c.querySelector('.role-badge')).length;
+  out.loose = cells.filter(c => { const u = c.querySelector('.card-uni'), n = c.querySelector('.champion-name'); if (!u) return true; const ur = u.getBoundingClientRect(), k = c.getBoundingClientRect(), nr = n.getBoundingClientRect();
+    return ur.left < k.left - 0.5 || ur.right > k.right + 0.5 || ur.top < k.top - 0.5 || ur.bottom > nr.top + 0.5 || ur.width < 12; }).map(c => c.textContent.trim().slice(0, 24));
   const bs = cells.map(c => c.querySelector('.role-badge')).filter(Boolean), keep = bs.map(b => b.textContent);
   for (const l of labels) { bs.forEach(b => { b.textContent = l; }); const r = room(); if (r[0] < out.worst[0]) out.worst = [r[0], l]; }
   bs.forEach((b, i) => { b.textContent = keep[i]; });
@@ -38,6 +44,17 @@ def run(R, pg, base, page, labels, noun, two_under):
     pg.set_viewport_size({'width': 999, 'height': 800}); pg.goto(base + page)
     pg.wait_for_function("() => document.querySelectorAll('.card-grid .champion-card').length > 0 && document.fonts.status === 'loaded'", timeout=20000); pg.wait_for_timeout(300)
     close, could, small, cols, wide, got = [], [], [], [], [], {}
+    if not labels:      # a page with no badge on its cards
+        loose = []
+        for w in WIDTHS:
+            pg.set_viewport_size({'width': w, 'height': 800}); pg.wait_for_timeout(50)
+            m = pg.evaluate(MEASURE, []); got[w] = m
+            if m['loose'] or m['badges'] or m['unis'] != m['n'] or not m['n']: loose.append((w, m['loose'][:3], m['badges'], m['unis'], m['n']))
+            if m['cols'] != (2 if w < two_under else 3): cols.append((w, m['cols']))
+            if m['over'] > 0: wide.append((w, m['over']))
+        R.check(not loose, '%s, %d widths from 320 to 999px: no card has a badge, so the phone card rule holds by itself; on every card the universe mark is inside the card and above the name (%d cards)' % (page, len(WIDTHS), got[999]['n']), loose[:6])
+        R.check(not cols and not wide, '%s: three cards a row from %dpx up to 999px, two under it, and nothing wider than the window' % (page, two_under), (cols[:6], wide[:6]))
+        return got
     for w in WIDTHS:
         pg.set_viewport_size({'width': w, 'height': 800}); pg.wait_for_timeout(50)
         m = pg.evaluate(MEASURE, labels); got[w] = m

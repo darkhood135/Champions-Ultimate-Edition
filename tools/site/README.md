@@ -39,8 +39,9 @@ Writes the home page whole, in LF, from `data/home.js` (the featured Champion, a
 pages: Tyler's picks, nothing rotates) and the data files: the menu from `data/site-nav.js` (its `group` field: game or
 story) with a count on every row, the Champion from `data/roster.js`, their data file and `lore/data/ambience.js`, the tiles
 from `lore/data/archive-index.js`, every credit from `data/image-credits.js`. Enemies are counted from the lines of
-`data/enemy-roster.js` ("1 of 16 finished"; the page never reads `enemies.html`); battlefields and artifacts are counted
-from their pages until they have data files. The pitch and "Still to come" are fixed words at the top of the script. The
+`data/enemy-roster.js` ("1 of 16 finished"; the page never reads `enemies.html`), battlefields from the lines of
+`data/battlefield-roster.js` ("3 of 10 finished", since 2026-12-29; never `battlefields.html`); artifacts are counted
+from their page until they have data files. The pitch and "Still to come" are fixed words at the top of the script. The
 Champion's colour is lightened for the name and the button when it would read under 4.5:1 on the card.
 Run it after changing `data/home.js`, and after anything that changes a count (a new Champion, link, item, summon, status, story
 or Memory): `check_roster.js --strict` fails when the page is out of step. A pick that is not finished, not built or has no
@@ -117,7 +118,7 @@ the data and run this. Plan and results: Project doc `claude/items-pages-plan.md
 - **Found on** (since 2026-12-27, part 1 of the battlefields rework): written once, in the battlefield's file
   (`data/battlefields/<slug>.js`, `items`), and read through `tools/site/battlefield_data.py`. An item's file has no `foundOn`
   (one that has is refused). Since part 2 (2026-12-27) the battlefield sheets are written from the same files by
-  `tools/site/sync_battlefields.py` ("Found here" on a sheet), so nothing is typed twice; `battlefields.html` is still the old page.
+  `tools/site/sync_battlefields.py` ("Found here" on a sheet), so nothing is typed twice; since part 4 (2026-12-29) `battlefields.html` is written by it too ("Found here" in a spotlight).
 - **Statuses** (2026-12-24): a status's name in "quotes" on an effect line or a kit card is written as the term a Champion
   sheet draws (`effect()` in `sync_summons.py`, which the summon sheets use too), and `js/term-tips.js` opens its box. See
   "A sheet of one entry" below. Other quoted names (the item's own, "Acid Spill", "Item") stay plain words.
@@ -280,11 +281,11 @@ battlefield page) and `damage_test2.py` (`enemies.html`, the shared script and s
 
 ## test_bar_pages.py (Python 3 + Playwright)
 
-    python tools/site/test_bar_pages.py [--only bar,menu,keys,nojs] [--pages champions/goku.html,battlefields.html]
+    python tools/site/test_bar_pages.py [--only bar,menu,keys,nojs] [--pages champions/goku.html,battlefields/ace-chemicals.html]
 
 The site bar on the pages that have no test of their own (2026-12-25; record: Project doc `claude/site-bar-sheets-plan.md`):
-the 40 Champion sheets and the 4 battlefield pages (`battlefields.html`, hand-written until its rework, and `battlefields/*.html`,
-written by `sync_battlefields.py` since 2026-12-27; `battlefield-template.html` was deleted that day). Setup as `test_link_pages.py`.
+the Champion sheets and the battlefield sheets (`battlefields/*.html`, written by `sync_battlefields.py` since 2026-12-27;
+`battlefield-template.html` was deleted that day; `battlefields.html`, generated since 2026-12-29, has its own test: `test_battlefields.py --pages index`). Setup as `test_link_pages.py`.
 9 checks, 8 of them over all 44 pages:
 
 - `bar` at 2000, 1040, 1039 and 390px: nothing fails to load, the bar is first and as wide as the window, the page starts under
@@ -421,11 +422,9 @@ pressing a form's name does (`TermTips.onGo`). A link's name on a summon sheet i
   `lore/archive-shell.js`. `js/champion-sheet.js` puts the sheet after the bar and writes `<main class="cs-right" id="main"
   tabindex="-1">`. The sheet's two dialogs (Synergies, the Wardrobe) cover the bar and keep Tab inside themselves; like the
   rest of the sheet behind them, the bar is not made inert
-- a battlefield page is hand-written with its own `<style>`: `css/site-bar.css` on the line before it, no padding on `body`
-  (the sheet's wrapper has it, so the bar runs the full width), `id="main" tabindex="-1"` on the wrapper (`.sheet`: the name
-  and description sit above `<main>`; `.container` on `battlefields.html`), `js/site-page.js` as the last script. That is
-  `battlefields.html` alone since 2026-12-27: a battlefield sheet is written whole by `sync_battlefields.py` from a line of
-  `data/battlefield-roster.js` and a file from `data/battlefields/_template.js`, never from a copied page
+- no battlefield page is hand-written any more: a battlefield sheet is written whole by `sync_battlefields.py` from a line of
+  `data/battlefield-roster.js` and a file from `data/battlefields/_template.js`, never from a copied page (since 2026-12-27),
+  and `battlefields.html` by the same script (since 2026-12-29), bar included
 
 What any such page needs:
 
