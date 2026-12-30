@@ -56,6 +56,7 @@
 
 /* ---------- the stage: the map beside "On this map" and "Found here" ---------- */
 .bf-stage { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 14px; align-items: start; }
+.bf-stage:not(:has(.bf-insp)) { grid-template-columns: minmax(0, 1fr); }      /* nothing to list beside it (no obstacles, nothing found): the map has the whole width */
 .bf-mapcol { padding: 12px 14px 14px; min-width: 0; }
 .bf-tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin-bottom: 10px; }
 .bf-tabset { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }

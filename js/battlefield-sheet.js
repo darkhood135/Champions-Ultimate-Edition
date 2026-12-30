@@ -9,7 +9,9 @@
      the fields stay in view, and the "What it does" row opens the lines.
    - A legend row ("On this map") or an address that names a card
      (#chemical-drum) opens that card.
-   - A sector's chip in the Stage Rules shows its floor, when the map has tabs.
+   - A sector's chip in the Stage Rules shows its floor, when the map has tabs,
+     and keeps focus after its press has moved to the map, so its outline
+     stays there (2026-12-29: a browser drops focus when it moves to #map).
    Without this script every card is open on every screen, and nothing else
    changes: the floor tabs, Zoom and the highlight are CSS
    (css/battlefield-sheet.css).
@@ -34,6 +36,11 @@
   document.addEventListener('click', function (ev) {
     var t = ev.target, row = t.closest && t.closest('a.bf-row'), chip = t.closest && t.closest('.bf-chip[data-floor]'), tab;
     if (row) open(row.getAttribute('href').slice(1), false);      // pressed again while the address already names it: no hashchange
-    if (chip) { tab = document.querySelector('.bf-r.r' + chip.getAttribute('data-floor')); if (tab) tab.checked = true; }
+    if (chip) {
+      tab = document.querySelector('.bf-r.r' + chip.getAttribute('data-floor')); if (tab) tab.checked = true;
+      // the press moves to the map, and a browser takes focus off the chip on the way there: give it back (without
+      // scrolling back to it), so the sector's outline stays on the map while the chip has focus
+      setTimeout(function () { try { chip.focus({ preventScroll: true }); } catch (e) { chip.focus(); } }, 0);
+    }
   });
 })();

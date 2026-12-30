@@ -1,6 +1,6 @@
 """
-sheet_tips.py - the `tips` group of test_items.py, test_summons.py and test_link_pages.py (2026-12-24 sheet tooltips; 2026-12-25
-summaries and link pages)
+sheet_tips.py - the `tips` group of test_items.py, test_summons.py, test_enemies.py, test_link_pages.py and test_battlefields.py
+(2026-12-24 sheet tooltips; 2026-12-25 summaries and link pages; 2026-12-29 battlefield sheets)
 Plan: Project doc claude/sheet-tooltips-plan.md.
 
 Not run by itself:  python test_items.py --only tips     python test_summons.py --only tips     python test_link_pages.py --only tips
@@ -49,6 +49,9 @@ KINDS = {
     'sheet': dict(lines='.cs-ab-effects li, .cs-tagline, .ss-more p, .it-desc, .en-beh .en-line, .en-rule li, .en-rew li span', root='.cs-root', away='.cs-ab-name', row=None, pages='%s sheets',
                   where='on an effect line, in the summary or in the description'),
     'link': dict(lines='.fx', root='#main', away='.panel-head h2', row='.row', pages='%s pages', where='on an effect row'),
+    # a battlefield sheet (2026-12-29): an obstacle's lines (folded on a phone: the group opens the card as a reader does), a Stage Rule's lines, the description
+    'battlefield': dict(lines='.bf-ob .cs-ab-effects li, .bf-rule .bf-rl, .bf-desc > p:not(.bf-credit)', root='main', away='.bf-ob .cs-ab-name', row=None, pages='%s sheets',
+                        where='in an obstacle\u2019s lines, a Stage Rule or the description'),
 }
 # every line that can hold a term: the quoted names in its words, and the terms it holds
 LINES = """sel => [...document.querySelectorAll(sel)].map(li => ({ text: li.textContent,
@@ -116,7 +119,7 @@ def read(root):
 
 
 def run(R, S, root, context, pages, noun, kind='sheet'):
-    """pages: [(name, href)] in the order of the pages. noun: 'item', 'summon' or 'link'. kind: a key of KINDS."""
+    """pages: [(name, href)] in the order of the pages. noun: 'item', 'summon', 'enemy', 'link' or 'battlefield'. kind: a key of KINDS."""
     ST, TIERS = read(root); N = len(pages); K = KINDS[kind]; PAGES = K['pages'] % noun
     def arrive(pg, f, wait=0):
         """Open the page and every closed <details> that holds a term; the terms the reader can then reach, by index."""
