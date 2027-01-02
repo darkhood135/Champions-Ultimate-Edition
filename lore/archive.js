@@ -288,7 +288,9 @@
      Counts:              <span data-count="memories:<arc>[:written]"></span>
      ------------------------------------------------------------------ */
   function memoriesOf(arc) { return IDX.pages.filter(function (p) { return p.type === 'memory' && p.arc === arc; }); }
-  function memoriesBy(anchor) { return IDX.pages.filter(function (p) { return p.type === 'memory' && p.anchor === anchor; }); }
+  /* hideOn in the index keeps a Memory off one character's page (its card, count and art) */
+  function hiddenOn(m, who) { return (m.hideOn || []).indexOf(who) >= 0; }
+  function memoriesBy(anchor) { return IDX.pages.filter(function (p) { return p.type === 'memory' && p.anchor === anchor && !hiddenOn(p, anchor); }); }
   /* Worlds Entwined stories (Acts + Event Stories) on their one timeline (archive-architecture.md §15) */
   function entwinedStories() {
     return IDX.pages.filter(function (p) { return p.type === 'story' && p.half === 'entwined'; })
@@ -368,6 +370,7 @@
         box.insertAdjacentHTML('beforeend', art.filter(function (m) { return m.arc === id; }).map(artFig).join(''));
         return;
       }
+      art = art.filter(function (m) { return !hiddenOn(m, id); });
       var own = storyOrdered(art.filter(function (m) { return m.anchor === id; }));
       var cast = storyOrdered(art.filter(function (m) { return m.anchor !== id && (m.cast || []).indexOf(id) >= 0; }));
       var html = '';

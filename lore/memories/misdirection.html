@@ -9,49 +9,307 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <style>
   * { box-sizing:border-box; margin:0; padding:0; }
-  :root { --bg:#0d0e11; --panel:#14161a; --border:#2c3038; --text:#f0f1f3; --muted:#c5c8d0;
-    --dim:#6b7280; --mem:#7cc0ff; --mem-bright:#a9d6ff; --mem-deep:rgba(124,192,255,0.14); }
+  :root {
+    --bg:#0d0e11; --panel:#14161a; --panel-2:#191b20; --border:#2c3038;
+    --text:#f0f1f3; --muted:#c5c8d0; --dim:#6b7280;
+    --mem:#ec4899; --mem-bright:#f9a8d4; --mem-deep:rgba(236,72,153,0.14);
+    --lore:#efb73f;
+  }
   body { font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
     background:var(--bg); color:var(--text); min-height:100vh; padding:34px 28px 90px; }
-  .container { max-width:880px; margin:0 auto; }
-  .back-link { display:inline-block; color:var(--mem); text-decoration:none; font-size:13px; font-weight:600; margin-bottom:18px; transition:color .15s ease, transform .15s ease; }
+  .container { max-width:1120px; margin:0 auto; }
+
+  .crumbs { font-size:12.5px; color:var(--dim); margin-bottom:16px; letter-spacing:0.3px; line-height:1.7; }
+  .crumbs a { color:var(--dim); text-decoration:none; transition:color .15s ease; }
+  .crumbs a:hover { color:var(--mem-bright); }
+  .crumbs .sep { margin:0 7px; opacity:0.6; }
+  .crumbs .here { color:var(--muted); }
+  .back-link { display:inline-block; color:var(--mem); text-decoration:none; font-size:13px;
+    font-weight:600; margin-bottom:22px; transition:color .15s ease, transform .15s ease; }
   .back-link:hover { color:var(--mem-bright); transform:translateX(-3px); }
-  .crumbs { font-size:12.5px; color:var(--dim); margin-bottom:22px; }
-  .crumbs a { color:var(--dim); text-decoration:none; } .crumbs a:hover { color:var(--mem-bright); }
-  .crumbs .sep { margin:0 7px; opacity:0.6; } .crumbs .here { color:var(--muted); }
-  .mem-head { display:flex; align-items:center; gap:16px; margin-bottom:20px; }
-  .portrait { width:64px; height:64px; border-radius:50%; object-fit:cover; object-position:top center; border:2px solid var(--mem); flex-shrink:0; }
-  .portrait.glyph { display:flex; align-items:center; justify-content:center; font-family:'Spectral',Georgia,serif; font-size:26px; color:var(--mem); background:linear-gradient(145deg,#1b2733,#141a22); }
-  .mem-titles .name { font-size:11px; font-weight:700; letter-spacing:2.5px; text-transform:uppercase; color:var(--dim); }
-  .mem-titles h1 { font-family:'Spectral',Georgia,serif; font-size:38px; font-weight:600; line-height:1.05; }
-  .mem-titles .sub { font-size:13px; color:var(--dim); margin-top:4px; } .mem-titles .sub b { color:var(--mem); font-weight:600; }
-  .lede { font-family:'Spectral',Georgia,serif; font-size:17px; line-height:1.7; color:#dfe2e8; margin:6px 0 18px; }
-  .lede em { color:#eef2f7; }
-  .stub { padding:16px 20px; border-radius:12px; background:var(--mem-deep); border:1px solid rgba(124,192,255,0.3); font-size:13px; color:var(--muted); line-height:1.6; }
-  .stub strong { color:var(--mem-bright); font-weight:600; }
+
+  .scene-banner { position:relative; border-radius:16px; overflow:hidden; border:1px solid var(--border);
+    height:300px; margin-bottom:28px; }
+  .scene-banner .fallback { position:absolute; inset:0; z-index:0;
+    background:
+      radial-gradient(130% 120% at 25% 10%, rgba(236,72,153,0.20) 0%, transparent 55%),
+      radial-gradient(120% 120% at 90% 90%, rgba(239,183,63,0.12) 0%, transparent 50%),
+      linear-gradient(160deg,#2c1522 0%,#121318 100%); }
+  .scene-banner .img { position:absolute; inset:0; z-index:0; background-size:cover; background-position:center; }
+  .scene-banner .vignette { position:absolute; inset:0; z-index:1;
+    background:linear-gradient(180deg, rgba(13,14,17,0.15) 0%, rgba(13,14,17,0.25) 70%, rgba(13,14,17,0.75) 100%); }
+  .scene-banner .label { position:absolute; bottom:12px; right:14px; z-index:2;
+    font-size:9.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--dim); opacity:0.6; }
+
+  .mbody { display:grid; grid-template-columns:300px 1fr; gap:32px; align-items:start; }
+  .info { grid-column:1; grid-row:1; position:sticky; top:24px; }
+  .scene { grid-column:2; grid-row:1; }
+
+  .info-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; overflow:hidden; }
+  .info-thumb { position:relative; height:120px; border-bottom:1px solid var(--border); }
+  .info-thumb .fallback { position:absolute; inset:0;
+    background:radial-gradient(120% 120% at 50% 20%, rgba(236,72,153,0.18) 0%, transparent 60%),
+      linear-gradient(160deg,#2c1a24 0%,#15161a 100%); }
+  .info-thumb .img { position:absolute; inset:0; background-size:cover; background-position:center; }
+  .info-thumb .cap { position:absolute; bottom:8px; right:10px;
+    font-size:8.5px; letter-spacing:1.3px; text-transform:uppercase; color:var(--dim); opacity:0.6; }
+  .info-head { padding:16px 18px 6px; }
+  .info-head .k { font-size:10px; font-weight:700; letter-spacing:2.5px; text-transform:uppercase; color:var(--mem); }
+  .info-head .t { font-family:'Spectral',Georgia,serif; font-size:18px; font-weight:600; margin-top:3px; }
+  .info-list { padding:8px 18px 18px; }
+  .info-row { padding:10px 0; border-top:1px solid #23262c; }
+  .info-row:first-child { border-top:none; }
+  .info-row .lbl { font-size:10px; font-weight:700; letter-spacing:1.3px; text-transform:uppercase; color:var(--dim); margin-bottom:3px; }
+  .info-row .val { font-size:13px; color:var(--text); line-height:1.5; }
+  .info-row .val a { color:var(--mem); text-decoration:none; }
+  .info-row .val a:hover { color:var(--mem-bright); text-decoration:underline; }
+  .info-row .val .muted { color:var(--dim); font-style:italic; }
+  .char-chip { display:inline-flex; align-items:center; gap:7px; margin:3px 6px 3px 0;
+    padding:3px 9px 3px 3px; border-radius:999px; background:var(--panel-2); border:1px solid var(--border);
+    text-decoration:none; color:var(--text); font-size:12px; font-weight:500; }
+  .char-chip:hover { border-color:var(--mem); }
+  .char-chip img { width:20px; height:20px; border-radius:50%; object-fit:cover; object-position:top center; }
+  .char-chip .ini { width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:9.5px; font-weight:700; color:var(--mem); background:#1e1018; border:1px solid var(--border); }
+  .char-chip.anchor { border-color:var(--mem); }
+
+  .scene-head { display:flex; align-items:center; gap:18px; margin-bottom:8px; }
+  .scene-portrait { width:76px; height:76px; border-radius:50%; object-fit:cover; object-position:top center;
+    border:3px solid var(--mem); flex-shrink:0; box-shadow:0 0 0 4px rgba(236,72,153,0.12); }
+  .scene-portrait.glyph { display:flex; align-items:center; justify-content:center;
+    font-family:'Spectral',Georgia,serif; font-size:32px; color:var(--mem); background:linear-gradient(145deg,#331b29,#22141b); }
+  .scene-titles .memlabel { font-size:11px; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:var(--dim); margin-bottom:4px; }
+  .scene-titles h1 { font-family:'Spectral',Georgia,serif; font-size:40px; font-weight:600; line-height:1.03; }
+  .scene-titles .anchor-sub { font-size:14px; color:var(--dim); margin-top:6px; }
+  .scene-titles .anchor-sub b { color:var(--mem); font-weight:600; }
+
+  .scene-rule { height:1px; background:linear-gradient(90deg, var(--mem) 0%, transparent 70%); margin:22px 0 26px; opacity:0.5; }
+
+  .prose p { font-family:'Spectral',Georgia,serif; font-size:17.5px; line-height:1.78; color:#dfe2e8; margin-bottom:20px; }
+  .prose p.first { display:flow-root; } /* a one-line opening still clears its drop cap */
+  .prose p.first::first-letter { font-size:54px; font-weight:600; float:left; line-height:0.82; padding:7px 11px 0 0; color:var(--mem); }
+  .prose em { color:#eef2f7; }
+  .scene-end { text-align:center; color:var(--mem); font-size:18px; margin:10px 0 6px; opacity:0.7; }
+
+  footer { text-align:center; margin-top:54px; padding-top:26px; border-top:1px solid var(--border); color:#4f535c; font-size:12.5px; }
+
+  @media (max-width:820px){
+    .mbody { grid-template-columns:1fr; }
+    .info, .scene { grid-column:1; grid-row:auto; }
+    .scene { order:1; } .info { order:2; position:static; }
+    .scene-titles h1 { font-size:32px; }
+    .scene-portrait { width:60px; height:60px; }
+  }
+
+  .cnotice { display:flex; gap:10px; align-items:flex-start; margin:0 0 14px; padding:11px 16px; border-radius:10px; background:rgba(248,113,113,0.08); border:1px solid rgba(248,113,113,0.38); font-size:13.5px; color:var(--muted); line-height:1.55; }
+  .cnotice b { color:#f87171; font-weight:600; } .cnotice .ico { color:#f87171; }
 </style>
 </head>
 <body>
 <div class="container">
+
   <a href="../worlds-entwined/opening-pandoras-box.html" class="back-link">&larr; Back to Opening Pandora&rsquo;s Box</a>
   <div class="crumbs">
     <a href="../../index.html">Home</a><span class="sep">/</span><a href="../../lore.html">The Archive</a><span class="sep">/</span><a href="../worlds-entwined.html">Worlds Entwined</a><span class="sep">/</span><a href="../worlds-entwined/opening-pandoras-box.html">Opening Pandora&rsquo;s Box</a><span class="sep">/</span><span class="here">Memory</span>
   </div>
 
-  <div class="mem-head">
-    <img class="portrait" src="../../images/champion-images/zatanna.jpg" alt="Zatanna">
-    <div class="mem-titles">
-      <div class="name">Memory</div>
-      <h1>Misdirection</h1>
-      <div class="sub"><b>Zatanna</b> Memory &middot; Opening Pandora&rsquo;s Box &middot; Return to Pandemonium</div>
+  <div class="cnotice" role="note"><span class="ico" aria-hidden="true">&#9888;</span><div><b>Content Notice.</b> Deals with Alcohol Abuse, Vomit, Death and Crucifixion. Read at your own discretion.</div></div>
+
+  <!-- ============ SCENE BANNER ============ -->
+  <div class="scene-banner">
+    <div class="fallback"></div>
+    <div class="img" style="background-image:url('../../images/lore/banners/memories/misdirection.jpg'); background-position:center 28%;"></div>
+    <div class="vignette"></div>
+  </div>
+
+  <!-- ============ TWO-COLUMN BODY ============ -->
+  <div class="mbody">
+
+    <!-- ---------- SCENE ---------- -->
+    <div class="scene">
+      <div class="scene-head">
+        <img class="scene-portrait" src="../../images/champion-images/zatanna.jpg" alt="Zatanna">
+        <div class="scene-titles">
+          <div class="memlabel">Memory</div>
+          <h1>Misdirection</h1>
+          <div class="anchor-sub"><b>Zatanna</b> Memory &middot; Opening Pandora&rsquo;s Box &middot; Return to Pandemonium</div>
+        </div>
+      </div>
+      <div class="scene-rule"></div>
+
+      <div class="prose">
+        <p class="first">“Laeh!” Zatanna said, pressing her hand over Magik’s slashed arm as it slowly began to seal itself shut. “Give me just a few moments and you should be back to normal.”</p>
+        <p>“Thank you,” Magik said quietly, like she was embarrassed. She’d been adamant no one help her up until that moment, always wanting to seem so tough. Beneath it all, however, she was a big softy.</p>
+        <p>“You’re welcome.” Zatanna smiled back at her, keeping her palm in place while the spell did its work. She turned to the others in the room, each lost in thought. Strange leaned against the wall, utterly defeated. Wong was pacing from one end of the room to the other, never stopping to stand or sit. Constantine was slumped on a chair in the corner, working his way through a fresh pack of cigarettes after losing his last one to Pandemonium.</p>
+        <p>In the time since they’d made it back, Iron Man and Batman had shown up for assistance, hearing about the issue at hand from Strange. Iron Man was scanning Hell on the central computer, changing parameters as he looked for any sign of The Summoner. Batman, meanwhile, stood by his side and double-checked every change.</p>
+        <p>“I don’t think we’ll find anything like this.” Iron Man sighed, his mask open as he turned towards the others. “Messing with this any further won’t make a solution magically appear.”</p>
+        <p>“So what, you’re saying we need to give up?” Magik slammed her good fist onto her leg.</p>
+        <p>“I’m saying we need to wait,” he replied. “It’s not optimal, but unless any of you have a way in, that’s all we’ve got to work…” He stopped mid-sentence, staring at the doorway behind Magik. They all turned to where he was looking.</p>
+        <p>The Summoner, safe and sound, stood in it.</p>
+        <p>“By the Shades of the Seraphim! Summoner!” Strange was off the wall in an instant. “How in the world did you make it back here?” Wong, for the first time in an hour, stood still.</p>
+        <p>The Summoner didn’t answer right away. He looked from one of them to the next, and it took Zatanna a second to realize he was counting. Only when he’d reached the last of them did his shoulders relax.</p>
+        <p>“It’s… a long story.”</p>
+        <p>“We’ve got the time,” Constantine replied, his cigarette still in his mouth. Batman looked at it disapprovingly, always the one to get on him about smoking in the central rooms.</p>
+        <p>“Then I’ll tell it.” The Summoner made his way closer to the center of the room.</p>
+        <p>“Start back at when we were thrown out,” Zatanna said, trying to guide their conversation to something productive. “What happened?”</p>
+        <p>His fingers tapped against his staff as he thought for a moment.</p>
+        <p>“When she cast you all out, I’d be lying if I said I wasn’t terrified. Seeing people of your skill get thrown aside like that? Well…” He was telling it to the floor rather than to any of them. “I thought she was going to hurt me. But she didn’t.”</p>
+        <p>“Then what <em>did</em> she do?” Magik asked impatiently.</p>
+        <p>“She held her hand out to me, picked me up off the floor. I asked if you were all safe, and she told me you’d only been sent out the door.” He looked up at them again and stopped on Magik, on Zatanna’s hand still wrapped around her arm. “Did… Magik, did you—”</p>
+        <p>“I’m fine,” she grumbled. Zatanna felt the arm go rigid under her palm. Magik was holding something back, and Zatanna knew what. He’d tried to stop her, after all, from killing the demon.</p>
+        <p>“I’m sorry. I didn’t know you were in any danger.” His eyes dropped again. “She… she offered me a choice: play a drinking game with her, or leave. She promised me answers if I won. So I played.”</p>
+        <p>“So you’re telling me you were off drinking while the rest of us were fighting to save your sorry arse?” Constantine barked. “Unbelievable.”</p>
+        <p>“I didn’t know, I’m sorry. And… I thought the information would be good for us.”</p>
+        <p>“We do need the information, but that doesn’t change how reckless it was to play that game with her,” Strange chimed in. “Regardless, continue, Summoner. What was this ‘game’?”</p>
+        <p>“She called it ‘Russian roulette with alcohol’.”</p>
+        <p>He told them how it worked. Three glasses at a time, no way of knowing which was the strongest, and whoever puked it all up first lost. There were cards, currency, rules that changed every few turns. It was the most Zatanna had ever heard him say at once; this was a man who could get through an entire mission on a dozen words.</p>
+        <p>Iron Man, who usually would’ve had a joke ready, had gone back to his screen. He wasn’t typing anything.</p>
+        <p>“Something about it did rub me the wrong way, though,” The Summoner added.</p>
+        <p>“You don’t say?” Constantine cut in.</p>
+        <p>“I mean besides the obvious.” The Summoner glanced at him sideways. “When I sat down on that stool, she told me I’d agreed to ‘everything in play’. I didn’t quite know what I was getting into. Not to mention, the alcohol wasn’t normal. All the bottles had an icon on them resembling a bunny, and when I took my first drink, she told me it would’ve nearly killed a normal human.”</p>
+        <p>“By the— That’s the same emblem I saw when I tried to break open the outside door!” Strange blurted. “How many did you drink?”</p>
+        <p>“I… I don’t know exactly.” Zatanna and Magik exchanged a glance of dread. “But none of it affected me. I was able to beat her pretty easily, actually.”</p>
+        <p><em>He reeks of liquor, yet his hands are completely steady…</em></p>
+        <p>He’d said it quickly, too, like something he hoped no one would look at for too long.</p>
+        <p>“So what’d you ask her?” Zatanna said carefully.</p>
+        <p>“I asked her about the bar, first. She told me it used to be a mental thing, before. It didn’t exist physically until the incursions began, and Pandemonium itself had been sealed until… well… I…” He gulped. “I unsealed it. Taking her down off that cross is what opened it.” His hand moved to his neck. “I… I messed up. I’m sorry.”</p>
+        <p>“That’s a lot of apologies, mate.” Constantine tossed his burnt cigarette onto the ground without care. “Tell me why, again, we should tolerate you continuing to cause us issues?”</p>
+        <p>“He’s our friend, John, not a stranger. One situation and you rush to blame him?” Zatanna spat. He huffed and said no more. Even if The Summoner was off somehow, she wasn’t going to make any assumptions on where he stood. He’d proven himself to be an ally to good ever since she’d met him. “Please continue, Summoner.”</p>
+        <p>“…Okay,” he began again. “When she was discussing that place, her realm, she was excited at the idea of others coming in, especially now that it was physical. She said I was her first patron since they reopened, though—”</p>
+        <p>“Since they reopened?” Batman hadn’t raised his voice, but the room went quiet for him anyway. “So what did she do to her patrons in the past?”</p>
+        <p>“I’m not certain. Maybe just played the game? There’s no one in there now, at least. It was only me. But she’s… looking forward to bringing others in. She spoke of ‘salvation’. She wanted to ‘provide an escape’ to weary souls. And she said she’d felt other Hells closing in, like they were trying to break through.”</p>
+        <p><em>So she felt the presence of Blackheart and his army.</em></p>
+        <p>Those of them who’d been in that graveyard exchanged glances.</p>
+        <p>“She told me she finds people who are too overwhelmed, too fatigued, and calls them,” he went on. “She was somewhat vague, but she said she’d ‘take care of them’, and that people walk in of their own accord.”</p>
+        <p>“And did she ask you to stay?” Strange questioned.</p>
+        <p>“She tried to get me to, though she wasn’t forceful about it.”</p>
+        <p>“Obviously. She wants your soul.” Constantine laughed a little, as though it were funny. “This is simple stuff. If it’s a demon, it wants something from you. Namely, souls.”</p>
+        <p>“That’s not what she said,” The Summoner responded, a little too fast. “She only said I’d need to stay another round if I lost, nothing more. If she truly wanted my soul, she would’ve requested it.”</p>
+        <p>“What about <em>other</em> people?” Zatanna questioned. “Considering she’s calling others in, what would happen if they lost?”</p>
+        <p>“I… I don’t know,” he admitted. “She wasn’t clear. But if she didn’t want my soul, then I’d hope—”</p>
+        <p>“You believe her?” Constantine shook his head. “Bloody hell, you’re lost in there.”</p>
+        <p>“That he is!” Magik shouted, cutting in like she couldn’t hold it back anymore. She pulled her arm out from under Zatanna’s hand. “Why did you try to stop me from killing her? I had my sword to her throat and you told me to <em>stop</em>.”</p>
+        <p>Zatanna glanced over, knowing Batman would feel some way about that. His eyes had narrowed on The Summoner.</p>
+        <p>“We attacked her first,” The Summoner replied. “We had no reason to assume—”</p>
+        <p>It was a good answer. It was even true. But Zatanna had seen his face in that bar, right after the word left his mouth, and he’d been just as shocked by it as she was. The reason had come later.</p>
+        <p><em>He’s looking for an excuse.</em></p>
+        <p>“We broke in there to put an <em>end</em> to the anomaly, did we not?” Magik was on her feet now. “If you want it gone, you cut it down at the source.”</p>
+        <p>“I wanted to find out what it was, first.”</p>
+        <p>“It’s a bar run by a demon. This shouldn’t be complicated.”</p>
+        <p>“I know next to nothing about magic, and even I could tell you that,” Iron Man chimed in, his back still to them.</p>
+        <p>“She didn’t… she didn’t seem like a threat to me.” He was backing himself into a corner, and Zatanna knew he was covering for something.</p>
+        <p>“So her casting us out meant nothing to you?!” Magik shouted. “I worked my ass off to try to save you, and you didn’t consider her a <em>threat</em>?”</p>
+        <p>“I didn’t mean it like that.” He took a step towards her. She took one back. “I’m sorry, Magik. If I had known you were in any danger, I would’ve left immediately. I swear, I didn’t mean for—”</p>
+        <p>“Wong, did she cause any trouble when she was here?” Strange asked, elevating his voice over the others.</p>
+        <p>“She never stepped outside of her room,” Wong asserted. “She only spoke when she knocked and asked for The Summoner. I never even heard her leave.”</p>
+        <p>“Wait, hold on, so she asked for him <em>before</em> this?” Magik spat. “So she’s been trying for his soul since the start?”</p>
+        <p>For the first time since he’d walked in, The Summoner had nothing to say. Zatanna was about to ask him what, exactly, she’d wanted.</p>
+        <p>“The succubus wants her ‘darling’,” Constantine snickered. “We’re all in agreement that’s what she is, right? Seems blatantly obvious to me.”</p>
+        <p>And just like that, the question was gone. The Summoner let out a breath, his grip loosening on his staff. He was relieved.</p>
+        <p><em>He knows what she wants, and he’s not telling us.</em></p>
+        <p>“It’s certainly possible,” Strange muttered.</p>
+        <p>“Oh, it’s more than possible! Look at ’im! She got into his head, guaranteed!” Constantine motioned towards The Summoner, like anyone was crazy to think otherwise. “One girl calls him ‘darling’ and he folds under the pressure!”</p>
+        <p>The Summoner slumped a little in place. One of those hands, so steady through all that liquor, had begun to twitch. Constantine was being a dick, but he was right; The Summoner was defensive of her in a way that felt nearly inexplicable without demonic influence involved.</p>
+        <p>“Whether he’s possessed or immensely ignorant, that still leaves no explanation as to <em>how</em> he got back.” Batman had left the computer without a sound, and his voice only got quieter the closer he came. “You said this place is impenetrable, accessible only by you and who you allow. So why does every problem here seem to stem from <em>you</em>?”</p>
+        <p>“I chose to return here on my own,” The Summoner replied.</p>
+        <p>It was a careful sentence. Zatanna would’ve built it the same way.</p>
+        <p>“You <em>chose</em> to return here, but did you do it yourself?” Batman stopped only inches from his face. The Summoner didn’t flinch, though he didn’t answer, either. “If she can access this place, you’ve put everyone here at risk. And you’ll be just as responsible as her for whatever unfolds. Nothing gets in here unless you—”</p>
+        <p>“He probably teleported in here on his own, Batman. Like he always does.” The words were out before Zatanna had decided to say them. She put her hand on Batman’s shoulder. “Let’s not jump to any conclusions, okay?”</p>
+        <p>She’d seen The Summoner teleport plenty of times. Not once had he needed a door.</p>
+        <p>At that, he turned to her, a knowing in his eyes that she could read even through the white lenses in his cowl. He’d trained under her father. He knew exactly what it looked like when a Zatara wanted him watching the other hand.</p>
+        <p><em>You’re trying to cover for him.</em></p>
+        <p>In a way, he was right. She’d just given an entire room a reason to stop worrying, and she didn’t believe a word of it. Still, her intuition told her this was deeper than they all knew, The Summoner included. Even if his judgment was impacted, he was still himself at the core, and she didn’t want everyone ganging up on him while he was already down.</p>
+        <p>“He just came back from dealing with a demon by himself. I’d say we’ve hounded him enough, wouldn’t you agree?” Batman held his glare. “We should be relieved he’s even here at all.”</p>
+        <p>It took a while, but he backed down.</p>
+        <p>“You’re smarter than this, Zatanna,” he said, his voice low as he stepped past her.</p>
+        <p>Maybe he was right. Maybe this was reckless. But as she looked to The Summoner again, the grateful nod he gave her told her otherwise.</p>
+        <p>“How would you all feel about continuing this later?” She sighed, looking around the room. Magik had curled up in her chair, facing the wall. Constantine shrugged, as though he couldn’t care less. Iron Man was still staring at the same screen.</p>
+        <p>“I suppose so,” Strange finally said. “But we will continue later, yes?” The Summoner nodded lightly.</p>
+        <p>“Worlds are colliding, and you all still treat time like a privilege we have.” Batman didn’t yell. It would’ve been easier if he had. “Don’t call me back unless we’re going to actually <em>do</em> something about the problem.” With that, he was gone, and silence followed. Iron Man left next, not saying a word as his mask slid shut.</p>
+        <p>The Summoner’s eyes were on Magik. He tried to make his way to her, and Zatanna calmly stopped him with a hand.</p>
+        <p>“She probably just needs space right now,” she whispered. He cared, that was something she never doubted, but Magik needed time. “We’ll discuss it later, okay?”</p>
+        <p>“…Okay.” He stayed where he was, holding his staff like he’d forgotten what it was for. With that, she felt she’d made the right choice. No one fully possessed would act like this, his care for the others still as noticeable as always.</p>
+        <p>She walked over to Strange and stopped beside him, keeping her voice down.</p>
+        <p>“So, Stephen. What are your thoughts?”</p>
+        <p>He took multiple seconds to answer.</p>
+        <p>“I’m worried, Zatanna. If she really is affecting his mind at all…” He watched as The Summoner made his way out of the room, his stride uncertain. “We’ve got worse problems than Pandemonium.”</p>
+        <p>She could’ve told him right then. The liquor and the steady hands. The reason that had come too late. The breath he’d let out when no one asked.</p>
+        <p>“He’s exhausted, Stephen,” she said instead. “Let him rest.”</p>
+        <p>It was true. The best misdirection always was.</p>
+      </div>
+
+      <div class="scene-end">&#10022;</div>
     </div>
+
+    <!-- ---------- INFO sidebar ---------- -->
+    <aside class="info">
+      <div class="info-card">
+        <div class="info-thumb">
+          <div class="fallback"></div>
+          <div class="img" style="background-image:url('../../images/lore/banners/memories/misdirection.jpg');"></div>
+        </div>
+        <div class="info-head">
+          <div class="k">Memory File</div>
+          <div class="t">Misdirection</div>
+        </div>
+        <div class="info-list">
+          <div class="info-row">
+            <div class="lbl">Anchor Character</div>
+            <div class="val">Zatanna</div>
+          </div>
+          <div class="info-row">
+            <div class="lbl">Origin</div>
+            <div class="val">Drunken Goddess Reflux</div>
+          </div>
+          <div class="info-row">
+            <div class="lbl">Source Arc</div>
+            <div class="val"><a href="../worlds-entwined/opening-pandoras-box.html">Opening Pandora&rsquo;s Box</a> &middot; Return to Pandemonium</div>
+          </div>
+          <div class="info-row">
+            <div class="lbl">Image Artist</div>
+            <div class="val" data-credit-for="images/lore/banners/memories/misdirection.jpg" data-credit-style="bare">Jorge Molina</div>
+          </div>
+          <div class="info-row">
+            <div class="lbl">Author</div>
+            <div class="val"><span class="muted">@DarkHood135</span></div>
+          </div>
+          <div class="info-row">
+            <div class="lbl">Date Released</div>
+            <div class="val"><span class="muted">01/01/2027</span></div>
+          </div>
+          <div class="info-row">
+            <div class="lbl">Labels</div>
+            <div class="val"><span style="color:#f2c94c;">&#9733; Author&rsquo;s favorite</span></div>
+          </div>
+          <div class="info-row">
+            <div class="lbl">Reading Time</div>
+            <div class="val">~12 min &middot; 2,660 words</div>
+          </div>
+          <div class="info-row">
+            <div class="lbl">Appears In</div>
+            <div class="val"><a href="../worlds-entwined/opening-pandoras-box.html">The Archive &middot; Opening Pandora&rsquo;s Box</a></div>
+          </div>
+          <div class="info-row">
+            <div class="lbl">Characters Present</div>
+            <div class="val">
+              <span class="char-chip anchor" title="Article not written yet"><img src="../../images/champion-images/zatanna.jpg" alt="Zatanna">Zatanna</span>
+              <a class="char-chip" href="../../champions/the-summoner.html"><img src="../../images/champion-images/the-summoner.jpg" alt="The Summoner">The Summoner</a>
+              <span class="char-chip" title="Article not written yet"><img src="../../images/champion-images/doctor-strange.jpg" alt="Doctor Strange">Doctor Strange</span>
+              <span class="char-chip" title="Article not written yet"><img src="../../images/champion-images/magik.jpg" alt="Magik">Magik</span>
+              <span class="char-chip" title="Article not written yet"><img src="../../images/champion-images/john-constantine.jpg" alt="John Constantine">John Constantine</span>
+              <span class="char-chip" title="Article not written yet"><img src="../../images/champion-images/batman.jpg" alt="Batman">Batman</span>
+              <a class="char-chip" href="../wiki/iron-man.html"><img src="../../images/champion-images/iron-man.jpg" alt="Iron Man">Iron Man</a>
+              <span class="char-chip" title="Article not written yet"><span class="ini">W</span>Wong</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
   </div>
 
-  <p class="lede">The Summoner comes back to base with answers for everyone. Zatanna knows misdirection when she sees it.</p>
+  <footer>Champions Ultimate Edition &middot; A Memory of The Archive</footer>
 
-  <div class="stub">
-    <strong>This Memory is being written.</strong> The full scene &mdash; banner, Info sidebar, and the chapter-depth vignette &mdash; will replace this placeholder. For now this confirms the inline link from the story article resolves to its canonical page.
-  </div>
 </div>
 <script src="../archive-shell.js"></script>
 </body>

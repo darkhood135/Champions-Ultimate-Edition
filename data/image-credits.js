@@ -171,6 +171,8 @@
     'images/lore/banners/memories/turned-away.jpg': { artist: '@akayashi11037', url: 'https://x.com/akayashi11037' },
     'images/lore/banners/memories/penance.jpg': { artists: [{ name: 'Geoff Shaw' }, { name: 'Antonio Fabela', role: 'colors' }], work: 'Thanos #15 (Marvel, 2018)' },
     'images/lore/banners/memories/you-have-me.jpg': { artist: '@Doggy78844152', url: 'https://x.com/Doggy78844152' },
+    'images/lore/banners/memories/shut-out.jpg': { artist: 'Clark Huggins', url: 'https://www.clarkhuggins.com', work: 'Constantine & Doctor Strange' },
+    'images/lore/banners/memories/misdirection.jpg': { artist: 'Jorge Molina', work: 'Batman (Vol. 4) #8 variant cover (DC, 2026)' },
     'images/lore/banners/memories/some-other-night.jpg': as(DGR, { kind: 'screenshot' }),
     'images/lore/banners/memories/twice.jpg': as(DGR, { kind: 'screenshot' }),
     'images/lore/banners/memories/before-the-fall.jpg': as(DGR, { kind: 'screenshot' }),
@@ -294,6 +296,7 @@
     'images/lore/wiki/past-of-superman.jpg':              { artists: [{ name: 'Ian Churchill', url: 'https://dc.fandom.com/wiki/Category:Ian_Churchill/Penciler_Images' }] },
     'images/lore/wiki/clark-and-lex-childhood.jpg':       { artists: [{ name: 'Leinil Francis Yu', url: 'https://dc.fandom.com/wiki/Category:Leinil_Francis_Yu/Penciler_Images' }, { name: 'Gerry Alanguilan', role: 'inks', url: 'https://dc.fandom.com/wiki/Category:Gerry_Alanguilan/Inker_Images' }, { name: 'Dave McCaig', role: 'colors', url: 'https://dc.fandom.com/wiki/Category:Dave_McCaig/Colorist_Images' }], work: 'Superman: Birthright (DC, 2003\u201304)' },
     'images/lore/wiki/the-beast-of-smallville.jpg':       { artists: [{ name: 'Dustin Nguyen', url: 'https://dc.fandom.com/wiki/Category:Dustin_Nguyen/Penciler_Images' }] },
+    'images/lore/wiki/strange-and-constantine.jpg':       { artist: 'Clark Huggins', url: 'https://www.clarkhuggins.com', work: 'Constantine & Doctor Strange' },
     'images/lore/wiki/first-outing.jpg':                  { artists: [{ name: 'John Byrne', url: 'https://dc.fandom.com/wiki/Category:John_Byrne/Penciler_Images' }, { name: 'Dick Giordano', role: 'inks', url: 'https://dc.fandom.com/wiki/Category:Dick_Giordano/Inker_Images' }, { name: 'Tom Ziuko', role: 'colors', url: 'https://dc.fandom.com/wiki/Category:Tom_Ziuko/Colorist_Images' }], work: 'The Man of Steel #1 (DC, 1986)' },
     'images/lore/wiki/the-daily-planet-tower.jpg':        { artists: [{ name: 'Lee Weeks', url: 'https://dc.fandom.com/wiki/Category:Lee_Weeks/Penciler_Images' }, { name: 'Elizabeth Breitweiser', role: 'colors', url: 'https://dc.fandom.com/wiki/Category:Elizabeth_Breitweiser/Colorist_Images' }] },
     'images/lore/wiki/lexcorp-lex.jpg':                   { artists: [{ name: 'David Finch', url: 'https://dc.fandom.com/wiki/Category:David_Finch/Penciler_Images' }, { name: 'Joe Weems', role: 'inks', url: 'https://dc.fandom.com/wiki/Category:Joe_Weems/Inker_Images' }, { name: 'Peter Steigerwald', role: 'colors', url: 'https://dc.fandom.com/wiki/Category:Peter_Steigerwald/Colorist_Images' }] },
@@ -575,6 +578,20 @@
     'images/champion-images/zatanna.jpg': { artist: 'Jamal Campbell', work: 'Zatanna #1 cover (DC, 2025)' },
     'images/champion-images/renders/zatanna(render-1).jpg': { artist: 'Jamal Campbell', work: 'Zatanna #1 cover (DC, 2025)' },
 
+    /* ---------- Iron Man's Archive article, added 2027-01-02 (Tyler's credits) ---------- */
+    'images/champion-images/renders/iron-man(render-1).jpg': { artists: [{ name: 'CAFU' }, { name: 'Frank D\'Armata', role: 'colors' }], work: 'Iron Man (Vol. 6) #1 (Marvel, 2020)' },
+    'images/lore/wiki/yinsen-and-tony.jpg': { artists: [{ name: 'Paco Medina' }, { name: 'Juan Vlasco', role: 'inks' }, { name: 'Jesus Aburtov', role: 'colors' }], work: 'U.S.Avengers #8 (Marvel, 2017)' },
+    'images/lore/wiki/founding-avengers.jpg': { artist: 'Alex Ross' },
+    'images/lore/wiki/tony-drunk-flight.jpg': { artists: [{ name: 'John Romita Jr.' }, { name: 'Bob Layton', role: 'inks' }, { name: 'Bob Sharen', role: 'colors' }, { name: 'John Costanza', role: 'letters' }], work: 'The Invincible Iron Man #128 (Marvel, 1979)' },
+    'images/lore/wiki/baby-in-the-snow.jpg': { artists: [{ name: 'Luke McDonnell' }, { name: 'Steve Mitchell', role: 'inks' }], work: 'Iron Man #182 (Marvel, 1984)' },
+    'images/lore/wiki/silver-centurion-vs-iron-monger.jpg': { artist: 'St\u00e9phane Roux', work: 'Avengers Assemble (Vol. 2) #14AU textless variant cover (Marvel, 2013)' },
+    'images/lore/wiki/iron-man-vs-stingray.jpg': { artists: [{ name: 'Mark D. Bright' }, { name: 'Bob Layton', role: 'inks' }, { name: 'Nel Yomtov', role: 'colors' }, { name: 'Janice Chiang', role: 'letters' }], work: 'Iron Man #226 (Marvel, 1988)' },
+    'images/lore/wiki/extremis.jpg': { artist: 'Adi Granov', work: 'Iron Man: Extremis (Marvel)' },
+    'images/lore/wiki/iron-man-and-captain-america-stamford.jpg': { artist: 'Steve McNiven', work: 'Civil War #1 (Marvel, 2006)' },
+    'images/lore/wiki/osborn-vs-iron-man.jpg': { artists: [{ name: 'Salvador Larroca' }, { name: 'Frank D\'Armata', role: 'colors' }], work: 'Invincible Iron Man #19 (Marvel, 2009)' },
+    'images/lore/wiki/tony-meets-riri.jpg': { artists: [{ name: 'Mike Deodato Jr.' }, { name: 'Frank Martin Jr.', role: 'colors' }, { name: 'Clayton Cowles', role: 'letters' }], work: 'Invincible Iron Man (2015) #12 (Marvel, 2016)' },
+    'images/lore/wiki/tony-and-rhodey.jpg': { artists: [{ name: 'David Marquez' }, { name: 'Justin Ponsor', role: 'colors' }], work: 'Civil War II #2 (Marvel, 2016)' },
+
     /* ---------- Transformations ---------- */
     'images/champion-images/transformations/frieza(full-power).jpg': as(DOKKAN, { work: 'LR AGL Frieza (Full Power)' }),
     'images/champion-images/transformations/shadow(super).jpg':      { artist: '@DaffDuff_Art', url: 'https://x.com/DaffDuff_Art' },
@@ -608,6 +625,7 @@
     'images/champion-images/costumes/frieza(third-form).jpg':       as(DB_ANIME, { kind: 'screenshot', work: 'episode 82' }),
     'images/champion-images/costumes/green-lantern(spectre).jpg':   { artist: 'Ethan Van Sciver', work: 'Green Lantern: Rebirth #1 cover (DC, 2004)' },
     'images/champion-images/costumes/green-lantern(war).jpg':       { kind: 'screenshot', source: 'Justice League: War', owner: '\u00a9 Warner Bros. Animation', work: 'animated film (2014)' },
+    'images/champion-images/costumes/iron-man(model-1).jpg':        { artists: [{ name: 'Steve Dillon' }, { name: 'Andy Lanning', role: 'inks' }, { name: 'Matt Hollingsworth', role: 'colors' }], work: 'Ultimate Avengers 3 #2 (Marvel, 2010)' }, /* check: the issue number */
     'images/champion-images/costumes/iron-man(model-37).jpg':       { artists: [{ name: 'David Marquez' }, { name: 'Justin Ponsor', role: 'colors' }], work: 'Invincible Iron Man (Vol. 3) #1 (Marvel, 2015)' }, /* check */
     'images/champion-images/costumes/iron-man(model-4).jpg':        { artist: 'Marc Silvestri', work: 'Invincible Iron Man #14 variant cover (Marvel, 2009)' },
     'images/champion-images/costumes/iron-man(model-49).jpg':       { artist: 'Greg Land', work: 'Iron Man (Vol. 5) #4 (Marvel, 2013)' }, /* check */
